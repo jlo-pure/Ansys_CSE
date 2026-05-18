@@ -36,13 +36,37 @@ function Join-WatchMetrics {
   return @($Watch -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 }
 
+function Get-FirstAeroStrategy {
+  param($Strategies)
+  foreach ($strategy in @($Strategies)) {
+    if ([string]$strategy.mode -ne "SETUP FIRST") { return $strategy }
+  }
+  return Get-FirstArrayItem $Strategies
+}
+
+function Get-GateCautions {
+  param($Gates)
+  $items = @()
+  foreach ($gate in @($Gates)) {
+    $status = [string]$gate.status
+    $blocks = 0
+    if ($null -ne $gate.blocks_doe) { $blocks = [int]$gate.blocks_doe }
+    if ($blocks -eq 0 -and $status -ne "" -and $status -ne "PASS") {
+      $items += $gate
+    }
+  }
+  return $items
+}
+
 $trustGrade = [string]$handoff.trust.grade
 $trustScore = [double]$handoff.trust.score
 $doeInclude = [int]$handoff.doe_fit.include
 $blockers = @($handoff.doe_blockers)
-$topStrategy = Get-FirstArrayItem $handoff.optimization_strategy
+$topStrategy = Get-FirstAeroStrategy $handoff.optimization_strategy
 $topAction = Get-FirstArrayItem $handoff.ranked_action_plan
 $fingerprint = @($handoff.fingerprint) -join " | "
+$gateCautions = Get-GateCautions $handoff.reliability_gates
+$gateCautionText = @($gateCautions | ForEach-Object { "$($_.name) $($_.status)=$($_.value) limit $($_.limit)" }) -join "; "
 
 if ($blockers.Count -gt 0 -or $trustGrade -eq "REJECT" -or $doeInclude -eq 0) {
   $blockerNames = @($blockers | ForEach-Object { $_.name }) -join ", "
@@ -57,18 +81,36 @@ if ($blockers.Count -gt 0 -or $trustGrade -eq "REJECT" -or $doeInclude -eq 0) {
     rationale = "Trust is $trustScore $trustGrade and DOE fit is '$($handoff.doe_fit.text)'. Required setup actions: $blockerActions."
     validation_metrics = @("GATE Power Error LE 0p025", "GATE Rothalpy Error LE 0p020", "GATE Eff Cross Check LE 0p030", "GATE Yplus Max LE 2 SST")
     stop_condition = "Do not resume aero DOE until no hard DOE blockers remain and trust is MEDIUM or HIGH."
+    recommendation_type = "setup_fix"
   }
 }
 elseif ($topStrategy) {
   $watch = Join-WatchMetrics $topStrategy.watch
   if ($watch.Count -eq 0 -and $topAction) { $watch = @($topAction.label) }
+  $validation = @($watch + @("GATE Power Error LE 0p025", "GATE Rothalpy Error LE 0p020", "GATE Eff Cross Check LE 0p030") | Select-Object -Unique)
+  $cautionClause = if ($gateCautions.Count -gt 0) { " Non-blocking cautions to keep on the dashboard: $gateCautionText." } else { "" }
   $recommendation = [ordered]@{
-    summary = "Use the top CSE strategy index for the next controlled perturbation."
+    summary = "Proceed with the strongest aero move: $($topStrategy.mode)."
     confidence = if ($trustGrade -eq "HIGH") { "high" } else { "medium" }
-    next_change = [string]$topStrategy.change
-    rationale = "Trust is $trustScore $trustGrade, DOE fit is enabled, fingerprint is '$fingerprint', and the top strategy is $($topStrategy.mode) with priority $([math]::Round([double]$topStrategy.priority,2))."
-    validation_metrics = $watch
-    stop_condition = [string]$topStrategy.stop_condition
+    next_change = "Run a controlled aero perturbation: $([string]$topStrategy.change)"
+    rationale = "DOE fit is enabled with trust $trustScore $trustGrade. Fingerprint is '$fingerprint'. The strongest non-setup strategy is $($topStrategy.mode) with priority $([math]::Round([double]$topStrategy.priority,2)).$cautionClause"
+    validation_metrics = $validation
+    stop_condition = "$([string]$topStrategy.stop_condition) Also stop if any reliability caution becomes a hard DOE blocker."
+    recommendation_type = "aero_doe"
+    selected_strategy = [ordered]@{
+      mode = [string]$topStrategy.mode
+      priority = [double]$topStrategy.priority
+      rank = [int]$topStrategy.rank
+    }
+    reliability_cautions = @($gateCautions | ForEach-Object {
+      [ordered]@{
+        name = [string]$_.name
+        status = [string]$_.status
+        value = $_.value
+        limit = [string]$_.limit
+        action = [string]$_.action
+      }
+    })
   }
 }
 elseif ($topAction) {
@@ -79,6 +121,7 @@ elseif ($topAction) {
     rationale = "Trust is $trustScore $trustGrade and the top failing action is $($topAction.label)."
     validation_metrics = @($topAction.label)
     stop_condition = "Stop if the target metric improves while total efficiency or reliability gates degrade."
+    recommendation_type = "metric_target"
   }
 }
 else {
@@ -89,6 +132,7 @@ else {
     rationale = "The handoff did not contain a dominant strategy or ranked action."
     validation_metrics = @("health", "trust", "efficiency", "first_move_severity")
     stop_condition = "Stop when one strategy index becomes dominant or any reliability gate fails."
+    recommendation_type = "exploratory_sweep"
   }
 }
 
@@ -96,6 +140,7 @@ $recommendation | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $jsonOut -E
 @(
   "SUMMARY: $($recommendation.summary)",
   "CONFIDENCE: $($recommendation.confidence)",
+  "TYPE: $($recommendation.recommendation_type)",
   "NEXT CHANGE: $($recommendation.next_change)",
   "RATIONALE: $($recommendation.rationale)",
   "VALIDATION METRICS: $($recommendation.validation_metrics -join '; ')",
