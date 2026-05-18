@@ -1,6 +1,9 @@
 # Generated CFD-Post run outputs
 local_runs/
 remote_runs/
+inventory/
+harvest/
+workbench_runs/
 
 # Large copied/package/cache artifacts
 dist/

@@ -1,0 +1,9 @@
+# encoding: utf-8
+# Read-only Workbench smoke journal for runner validation.
+SetScriptVersion(Version="25.2.170")
+print("Codex Workbench health check")
+try:
+    systems = GetAllSystems()
+    print("System count: " + str(len(systems)))
+except Exception as e:
+    print("System count unavailable: " + str(e))

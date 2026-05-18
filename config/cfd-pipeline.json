@@ -1,0 +1,71 @@
+{
+  "sshHost": "cfd",
+  "remoteRunRoot": "C:\\Users\\ohara\\codex_cse_runs",
+  "ansysProjectsRoot": "C:\\ansys_projects",
+  "cfdPostExe": "C:\\Program Files\\ANSYS Inc\\v252\\CFD-Post\\bin\\cfdpost.exe",
+  "runWb2Exe": "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+  "workbenchScriptVersion": "25.2.170",
+  "projects": [
+    {
+      "key": "IE_CW_VTF",
+      "kind": "compressor_meanline",
+      "projectPath": "C:\\ansys_projects\\IE_CW_VTF.wbpj",
+      "filesPath": "C:\\ansys_projects\\IE_CW_VTF_files",
+      "designPointLog": "C:\\ansys_projects\\IE_CW_VTF_files\\user_files\\DesignPointLog.csv",
+      "notes": "Newest compact meanline/response-surface project observed on CFD host."
+    },
+    {
+      "key": "IE_CW_2",
+      "kind": "compressor_exploration",
+      "projectPath": "C:\\ansys_projects\\IE_CW_2.wbpj",
+      "filesPath": "C:\\ansys_projects\\IE_CW_2_files",
+      "designPointLog": "C:\\ansys_projects\\IE_CW_2_files\\user_files\\DesignPointLog.csv",
+      "notes": "Useful reference history. Treat as read-only unless explicitly promoted."
+    },
+    {
+      "key": "IE_CW",
+      "kind": "compressor_cfd",
+      "projectPath": "C:\\ansys_projects\\IE_CW.wbpj",
+      "filesPath": "C:\\ansys_projects\\IE_CW_files",
+      "designPointLog": "C:\\ansys_projects\\IE_CW_files\\user_files\\DesignPointLog.csv",
+      "notes": "Contains recent CFX result dp71 usable for compressor CSE validation."
+    },
+    {
+      "key": "CW_1",
+      "kind": "compressor_meanline_archive",
+      "projectPath": "C:\\ansys_projects\\CW_1.wbpj",
+      "filesPath": "C:\\ansys_projects\\CW_1_files",
+      "designPointLog": "C:\\ansys_projects\\CW_1_files\\user_files\\DesignPointLog.csv",
+      "notes": "Recommended-design history from the older automation pass."
+    }
+  ],
+  "cfdpostCases": [
+    {
+      "key": "TW_BASELINE",
+      "component": "turbine",
+      "cse": "TW_7.cse",
+      "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp710\\TFF\\CFX\\Turbomachinery Fluid Flow_026.res",
+      "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp710\\TFF\\CFX",
+      "handoffJson": "TW_7_ai_handoff.json",
+      "handoffTxt": "TW_7_ai_handoff.txt"
+    },
+    {
+      "key": "CW_BASELINE",
+      "component": "compressor",
+      "cse": "CW_8.cse",
+      "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX_cw3_125k_001.res",
+      "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX",
+      "handoffJson": "CW_8_ai_handoff.json",
+      "handoffTxt": "CW_8_ai_handoff.txt"
+    },
+    {
+      "key": "IE_CW_DP71",
+      "component": "compressor",
+      "cse": "CW_8.cse",
+      "result": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX\\Turbomachinery Fluid Flow_005.res",
+      "workDir": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX",
+      "handoffJson": "CW_8_ai_handoff.json",
+      "handoffTxt": "CW_8_ai_handoff.txt"
+    }
+  ]
+}
