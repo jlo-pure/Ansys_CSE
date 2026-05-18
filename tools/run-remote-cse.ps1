@@ -126,6 +126,8 @@ foreach (`$job in `$jobs) {
   `$out = Join-Path `$jobDir 'cfdpost.stdout.txt'
   `$err = Join-Path `$jobDir 'cfdpost.stderr.txt'
   `$log = Join-Path `$jobDir 'run-info.txt'
+  `$rawExit = `$null
+  `$hasErrorText = `$false
 
   @(
     "Started: `$(Get-Date -Format o)",
@@ -152,19 +154,25 @@ foreach (`$job in `$jobs) {
   Push-Location `$job.WorkDir
   try {
     & `$cfdPost -batch `$remoteCse `$job.ResultPath > `$out 2> `$err
-    `$exit = `$LASTEXITCODE
+    `$rawExit = `$LASTEXITCODE
   }
   catch {
-    `$exit = 9999
+    `$rawExit = 9999
     `$_.Exception.ToString() | Set-Content -LiteralPath `$err -Encoding ASCII
   }
   finally {
     Pop-Location
   }
   `$sw.Stop()
+  `$stdoutText = if (Test-Path -LiteralPath `$out) { Get-Content -Raw -LiteralPath `$out } else { '' }
+  `$stderrText = if (Test-Path -LiteralPath `$err) { Get-Content -Raw -LiteralPath `$err } else { '' }
+  `$hasErrorText = (`$stdoutText -match '-- ERROR --') -or (`$stderrText -match 'Batch run .* failed|-- ERROR --|error loading|does not exist or is not readable')
+  `$exit = if (`$rawExit -eq 0 -and `$hasErrorText) { 9100 } else { `$rawExit }
 
   @(
+    "RawExitCode: `$rawExit",
     "ExitCode: `$exit",
+    "HasErrorText: `$hasErrorText",
     "ElapsedSec: `$([math]::Round(`$sw.Elapsed.TotalSeconds,2))",
     "Finished: `$(Get-Date -Format o)"
   ) | Add-Content -LiteralPath `$log -Encoding ASCII
@@ -183,6 +191,8 @@ foreach (`$job in `$jobs) {
   `$summary += [pscustomobject]@{
     Name = `$job.Name
     ExitCode = `$exit
+    RawExitCode = `$rawExit
+    HasErrorText = `$hasErrorText
     ElapsedSec = [math]::Round(`$sw.Elapsed.TotalSeconds,2)
     JobDir = `$jobDir
     Work = `$job.WorkDir

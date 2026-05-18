@@ -81,6 +81,12 @@ Run a configured CFD-Post case:
 .\tools\run-cfdpost-case.ps1 -CaseKey TW_BASELINE
 ```
 
+When a Workbench project is open, run CFD-Post from the detached run directory so handoff files and logs do not write into the active project folder:
+
+```powershell
+.\tools\run-cfdpost-case.ps1 -CaseKey TW_BASELINE -DetachedWorkDir
+```
+
 Run all configured CFD-Post cases, including experimental validation cases:
 
 ```powershell
@@ -106,4 +112,5 @@ Only run Workbench without `-DryRun` when the journal is intended to modify or u
 - CW test result: `C:\Users\ohara\OneDrive\Desktop\Ansys\CW_IE_HP_files\dp9894\CFX\CFX\CFX_cw3_125k_001.res`
 - Meanline candidate project: `C:\ansys_projects\IE_CW_VTF.wbpj`
 - Compressor CSE validation result: `C:\ansys_projects\IE_CW_files\dp71\TFF\CFX\Turbomachinery Fluid Flow_005.res`
-- Latest verified state: both CSE files pass static checks. `TW_BASELINE` runs as `CFDPOST_OK` with high trust. `CW_BASELINE` runs as `CFDPOST_OK` with medium trust and an aero DOE recommendation. `IE_CW_DP71` generates a handoff but remains rejected by hard setup gates.
+- Latest verified state: both CSE files pass static checks. `TW_BASELINE` runs as `CFDPOST_OK` with high trust in detached mode. `CW_BASELINE` runs as `CFDPOST_OK` with medium trust and an aero DOE recommendation. `IE_CW_DP71` generates a handoff but remains rejected by hard setup gates.
+- CFD-Post can print fatal `-- ERROR --` messages while returning process exit `0`; runners treat those log signatures as effective exit code `9100`.

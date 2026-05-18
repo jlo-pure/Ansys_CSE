@@ -5,7 +5,8 @@ param(
   [string]$OutputRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) "remote_runs"),
   [string]$RunId = (Get-Date -Format "yyyyMMdd_HHmmss"),
   [switch]$NoFetch,
-  [switch]$NoAnalyze
+  [switch]$NoAnalyze,
+  [switch]$DetachedWorkDir
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,6 +45,12 @@ foreach (`$case in @(`$payload.cases)) {
   `$stdout = Join-Path `$caseDir 'cfdpost.stdout.txt'
   `$stderr = Join-Path `$caseDir 'cfdpost.stderr.txt'
   `$info = Join-Path `$caseDir 'run-info.txt'
+  `$sw = `$null
+  `$rawExit = `$null
+  `$hasErrorText = `$false
+  `$executionWorkDir = if ('$DetachedWorkDir' -eq 'True') { `$caseDir } else { [string]`$case.workDir }
+  `$handoffJsonPath = Join-Path `$executionWorkDir `$case.handoffJson
+  `$handoffTxtPath = Join-Path `$executionWorkDir `$case.handoffTxt
   `$disableOptionalVisuals = (`$case.PSObject.Properties.Name -contains 'disableOptionalVisuals') -and [bool]`$case.disableOptionalVisuals
   @(
     "Started: `$(Get-Date -Format o)",
@@ -54,15 +61,18 @@ foreach (`$case in @(`$payload.cases)) {
     "CFDPost: `$cfdPost",
     "CSE: `$remoteCse",
     "Result: `$(`$case.result)",
-    "Work: `$(`$case.workDir)",
+    "ConfiguredWork: `$(`$case.workDir)",
+    "ExecutionWork: `$executionWorkDir",
+    "DetachedWorkDir: $DetachedWorkDir",
     "DisableOptionalVisuals: `$disableOptionalVisuals"
   ) | Set-Content -LiteralPath `$info -Encoding ASCII
   if (-not (Test-Path -LiteralPath `$cfdPost)) { `$exit = 9003 }
   elseif (-not (Test-Path -LiteralPath `$remoteCse)) { `$exit = 9004 }
   elseif (-not (Test-Path -LiteralPath `$case.result)) { `$exit = 9005 }
+  elseif (-not (Test-Path -LiteralPath `$executionWorkDir)) { `$exit = 9006 }
   else {
     `$sw = [Diagnostics.Stopwatch]::StartNew()
-    Push-Location `$case.workDir
+    Push-Location `$executionWorkDir
     try {
       if (`$disableOptionalVisuals) {
         `$env:CSE_DISABLE_OPTIONAL_VISUALS = '1'
@@ -71,20 +81,28 @@ foreach (`$case in @(`$payload.cases)) {
         Remove-Item Env:CSE_DISABLE_OPTIONAL_VISUALS -ErrorAction SilentlyContinue
       }
       & `$cfdPost -batch `$remoteCse `$case.result > `$stdout 2> `$stderr
-      `$exit = `$LASTEXITCODE
+      `$rawExit = `$LASTEXITCODE
     }
     catch {
-      `$exit = 9999
+      `$rawExit = 9999
       `$_.Exception.ToString() | Set-Content -LiteralPath `$stderr -Encoding ASCII
     }
     finally {
       Pop-Location
     }
     `$sw.Stop()
+    `$stdoutText = if (Test-Path -LiteralPath `$stdout) { Get-Content -Raw -LiteralPath `$stdout } else { '' }
+    `$stderrText = if (Test-Path -LiteralPath `$stderr) { Get-Content -Raw -LiteralPath `$stderr } else { '' }
+    `$hasErrorText = (`$stdoutText -match '-- ERROR --') -or (`$stderrText -match 'Batch run .* failed|-- ERROR --|error loading|does not exist or is not readable')
+    `$exit = if (`$rawExit -eq 0 -and `$hasErrorText) { 9100 } else { `$rawExit }
   }
+  if (`$null -eq `$rawExit) { `$rawExit = `$exit }
+  if (`$null -eq `$hasErrorText) { `$hasErrorText = `$false }
   if (-not `$sw) { `$elapsed = 0 } else { `$elapsed = [math]::Round(`$sw.Elapsed.TotalSeconds,2) }
   @(
+    "RawExitCode: `$rawExit",
     "ExitCode: `$exit",
+    "HasErrorText: `$hasErrorText",
     "ElapsedSec: `$elapsed",
     "Finished: `$(Get-Date -Format o)"
   ) | Add-Content -LiteralPath `$info -Encoding ASCII
@@ -92,11 +110,14 @@ foreach (`$case in @(`$payload.cases)) {
     Case = `$case.key
     Component = `$case.component
     ExitCode = `$exit
+    RawExitCode = `$rawExit
+    HasErrorText = `$hasErrorText
     ElapsedSec = `$elapsed
     JobDir = `$caseDir
-    Work = `$case.workDir
-    HandoffJson = Join-Path `$case.workDir `$case.handoffJson
-    HandoffTxt = Join-Path `$case.workDir `$case.handoffTxt
+    ConfiguredWork = `$case.workDir
+    ExecutionWork = `$executionWorkDir
+    HandoffJson = `$handoffJsonPath
+    HandoffTxt = `$handoffTxtPath
     DisableOptionalVisuals = `$disableOptionalVisuals
   }
 }
@@ -115,8 +136,14 @@ if (-not $NoFetch) {
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\run-info.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_run-info.txt") -Optional
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\cfdpost.stdout.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_cfdpost.stdout.txt") -Optional
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\cfdpost.stderr.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_cfdpost.stderr.txt") -Optional
-    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $case.workDir $case.handoffJson) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffJson)") -Optional
-    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $case.workDir $case.handoffTxt) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffTxt)") -Optional
+    if ($DetachedWorkDir) {
+      $remoteHandoffDir = Join-Path (Join-Path $remoteRunDir $case.key) ""
+    }
+    else {
+      $remoteHandoffDir = $case.workDir
+    }
+    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteHandoffDir $case.handoffJson) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffJson)") -Optional
+    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteHandoffDir $case.handoffTxt) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffTxt)") -Optional
     $handoff = Join-Path $localRunDir "$($case.key)_$($case.handoffJson)"
     $runInfo = Join-Path $localRunDir "$($case.key)_run-info.txt"
     $stdoutLog = Join-Path $localRunDir "$($case.key)_cfdpost.stdout.txt"
