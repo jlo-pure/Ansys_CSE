@@ -1133,7 +1133,7 @@ END
 !   }
 !   $margin{$lbl} = $marg;
 !   if ($cat eq "G") {
-!     $status{$lbl} = $failed ? "GATE_FAIL" : "GATE_OK";
+!     $status{$lbl} = ($failed && $lbl =~ /Yplus/ && defined($v) && $v <= 300) ? "GATE_CAUTION" : ($failed ? "GATE_FAIL" : "GATE_OK");
 !   } elsif ($failed) {
 !     $status{$lbl} = "FAIL";
 !     push @fails, $c;
@@ -1459,6 +1459,26 @@ END
 
 ! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
+! my $gate_fail_power = $gate_v_power > 0.025 ? 1 : 0;
+! my $gate_fail_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
+! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
+! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
+! my $gate_fail_yplus_wall = $yplus_max > 300.0 ? 1 : 0;
+! my $yplus_interpretation = $gate_fail_yplus_wall ? "fails SST and wall-function screening" :
+!                            $gate_fail_yplus_sst  ? "fails strict SST yplus screening; may be acceptable only with validated wall treatment" :
+!                                                     "passes strict SST yplus screening";
+! my @reliability_gates;
+! sub addReliabilityGate {
+!   my ($name,$expr,$value,$limit,$status,$blocks,$action) = @_;
+!   push @reliability_gates, { name=>$name, expression=>$expr, value=>0+$value, limit=>$limit, status=>$status, blocks_doe=>$blocks, action=>$action };
+! }
+! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025", $gate_fail_power?"FAIL":"PASS", $gate_fail_power, "run more solver iterations and confirm shaft/enthalpy power use the same domains");
+! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020", $gate_fail_roth?"FAIL":"PASS", $gate_fail_roth, "check rotating-interface setup, mesh quality and LE/TE locator placement");
+! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
+! addReliabilityGate("Yplus strict SST", "GATE Yplus Max LE 2 SST", $yplus_max, "<=2 SST / <=300 wall-function", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
+! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
+! my $hard_gate_fail = @doe_blockers ? 1 : 0;
+! push @fingerprint, "gate-suspect" if $hard_gate_fail;
 ! my $trust_score = 100;
 ! $trust_score -= 35 if $gate_v_power > 0.025;
 ! $trust_score -= 25 if $gate_v_roth  > 0.020;
@@ -1542,10 +1562,11 @@ END
 
 ! # -----------------------------------------------------------------------
 ! # DOE FITNESS FLAG
-! # A run is fit for RSM if: no gate failures AND health score >= 50
-! # AND no physical inconsistency patterns detected
+! # A run is fit for RSM if: no hard gate failures AND health score >= 50
+! # AND no physical inconsistency patterns detected. Strict SST Yplus failure
+! # de-rates trust, but only blocks DOE if it exceeds wall-function scale.
 ! # -----------------------------------------------------------------------
-! my $gate_fail = ($gate_v_power > 0.025 || $gate_v_roth > 0.020);
+! my $gate_fail = $hard_gate_fail;
 ! my $has_inconsistency = grep { $_->{name} =~ /INCONSISTENCY/ } @patterns;
 ! my $doe_fit = (!$gate_fail && $health_score >= 50 && !$has_inconsistency) ? 1 : 0;
 ! my $doe_str = $doe_fit ? "YES - Include in DOE response surface" : "NO  - Exclude from RSM fit";
@@ -1569,6 +1590,17 @@ END
 ! my $nwarn  = scalar @warns;
 ! my $npass  = scalar @passes;
 ! my $ntotal = $nfail + $nwarn + $npass;
+! my $ngate_fail=0; my $ngate_caution=0; my $ngate_ok=0; my $nna=0;
+! foreach my $c (@constraints) {
+!   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!   my $st = $status{$lbl} || "N/A";
+!   $nna++ if $st eq "N/A";
+!   if ($cat eq "G") {
+!     $ngate_fail++ if $st eq "GATE_FAIL";
+!     $ngate_caution++ if $st eq "GATE_CAUTION";
+!     $ngate_ok++ if $st eq "GATE_OK";
+!   }
+! }
 
 ! my $diag_html = "";
 
@@ -1808,7 +1840,7 @@ END
 !   report_path=>"./CW_8_Report.htm",
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
-!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, total=>$ntotal },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
 !   category_scores=>{
 !     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
 !     loading=>{ score=>0+$load_score, grade=>$load_grade },
@@ -1817,6 +1849,9 @@ END
 !     convergence=>{ score=>0+$gate_score, grade=>$gate_grade }
 !   },
 !   doe_fit=>{ include=>$doe_fit, text=>$doe_str },
+!   doe_blockers=>\@doe_blockers,
+!   reliability_gates=>\@reliability_gates,
+!   yplus_interpretation=>$yplus_interpretation,
 !   fingerprint=>\@fingerprint,
 !   self_heal_notes=>\@self_heal_notes,
 !   root_cause_patterns=>\@ai_patterns,
@@ -1852,6 +1887,18 @@ END
 !   print $tfh "Trust: $trust_score $trust_grade\n";
 !   print $tfh "DOE fit: $doe_str\n";
 !   print $tfh "Fingerprint: " . join(" | ", @fingerprint) . "\n\n";
+!   print $tfh "Yplus interpretation: $yplus_interpretation\n";
+!   print $tfh "RELIABILITY GATES:\n";
+!   foreach my $g (@reliability_gates) {
+!     print $tfh "- $g->{name}: $g->{status} value=$g->{value} limit=$g->{limit}";
+!     print $tfh " BLOCKS_DOE" if $g->{blocks_doe};
+!     print $tfh "\n";
+!   }
+!   if (@doe_blockers) {
+!     print $tfh "DOE BLOCKERS:\n";
+!     foreach my $g (@doe_blockers) { print $tfh "- $g->{name}: $g->{action}\n"; }
+!   }
+!   print $tfh "\n";
 !   print $tfh "AGENT TASK: Analyze the JSON file and recommend exactly one next setup or geometry change. Reject unreliable CFD first.\n\n";
 !   print $tfh "SELF-HEAL NOTES:\n"; foreach my $x (@self_heal_notes) { print $tfh "- $x\n"; }
 !   print $tfh "\nROOT CAUSE PATTERNS:\n"; foreach my $p (@patterns) { print $tfh "- $p->{name}: $p->{action}\n"; }
