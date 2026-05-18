@@ -87,7 +87,7 @@ Run all configured CFD-Post cases, including experimental validation cases:
 .\tools\run-cfdpost-case.ps1 -All
 ```
 
-Current `IE_CW_DP71` status: the result is useful, but not plug-compatible with `CW_8.cse` yet. The latest smoke run exits `9999` with an uninitialized `$varMin` in the CSE report path. Keep it as an experimental validation case until the compressor CSE is adapted for that project layout.
+Current `IE_CW_DP71` status: the CSE produces handoff artifacts in metrics-only mode, but the result is still rejected by reliability gates (`HANDOFF_REJECTED_RESULT`). Treat it as a bad setup/result validation case, not a usable optimization point.
 
 Dry-run a Workbench journal dispatch without executing RunWB2:
 
@@ -102,8 +102,8 @@ Only run Workbench without `-DryRun` when the journal is intended to modify or u
 - CFD host: `cfd`
 - CFD-Post executable: `C:\Program Files\ANSYS Inc\v252\CFD-Post\bin\cfdpost.exe`
 - Workbench executable: `C:\Program Files\ANSYS Inc\v252\Framework\bin\Win64\RunWB2.exe`
-- TW test result: `C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp710\TFF\CFX\Turbomachinery Fluid Flow_026.res`
+- TW test result: `C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp713\TFF\CFX\Turbomachinery Fluid Flow_027.res`
 - CW test result: `C:\Users\ohara\OneDrive\Desktop\Ansys\CW_IE_HP_files\dp9894\CFX\CFX\CFX_cw3_125k_001.res`
 - Meanline candidate project: `C:\ansys_projects\IE_CW_VTF.wbpj`
 - Compressor CSE validation result: `C:\ansys_projects\IE_CW_files\dp71\TFF\CFX\Turbomachinery Fluid Flow_005.res`
-- Latest verified state: both CSE files pass static checks and run in CFD-Post with exit code `0`.
+- Latest verified state: both CSE files pass static checks. `TW_BASELINE` runs as `CFDPOST_OK` with high trust. `CW_BASELINE` runs as `CFDPOST_OK` with medium trust and an aero DOE recommendation. `IE_CW_DP71` generates a handoff but remains rejected by hard setup gates.

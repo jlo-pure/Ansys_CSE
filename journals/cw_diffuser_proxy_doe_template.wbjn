@@ -1,0 +1,50 @@
+# encoding: utf-8
+# Template only. Review baseline design-point name and parameter values before execution.
+# Creates a three-point diffuser-area proxy sweep by duplicating an existing design point.
+#
+# Intended project key: IE_CW_VTF
+# Primary proxy: P5 (D3Hub / diffuser-area proxy)
+# Hold fixed: P1, P2, P3, P6, P9
+
+SetScriptVersion(Version="25.2.170")
+
+BASE_DESIGN_POINT_NAME = "70"
+
+# Fill these from the accepted baseline/candidate before running.
+P1_BASE = "2.5095473453063035"
+P2_BASE = "0.14204189721813068 [kg s^-1]"
+P3_BASE = "115269.70046025932 [rev min^-1]"
+P5_BASE_MM = 11.359740411195745
+P6_BASE = "62.874293483679885 [deg]"
+P9_BASE = "28.249684260330827 [deg]"
+
+def make_candidate(note, p5_multiplier):
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    candidate = base_dp.Duplicate()
+    candidate.SetEntityProperties(
+        Properties=Set(Retained=True, Exported=False, UpdateOrder=0, Note=note))
+
+    p1 = Parameters.GetParameter(Name="P1")
+    p2 = Parameters.GetParameter(Name="P2")
+    p3 = Parameters.GetParameter(Name="P3")
+    p5 = Parameters.GetParameter(Name="P5")
+    p6 = Parameters.GetParameter(Name="P6")
+    p9 = Parameters.GetParameter(Name="P9")
+
+    p5_value = P5_BASE_MM * p5_multiplier
+    candidate.SetParameterExpressions(ParameterExpressions={
+        p1: P1_BASE,
+        p2: P2_BASE,
+        p3: P3_BASE,
+        p5: str(p5_value) + " [mm]",
+        p6: P6_BASE,
+        p9: P9_BASE
+    })
+    return candidate
+
+make_candidate("CW_DIFF_A0_BASE: diffuser proxy baseline recheck", 1.000)
+make_candidate("CW_DIFF_A1_OPEN: P5 +5 percent diffuser-area proxy", 1.050)
+make_candidate("CW_DIFF_A2_CLOSE: P5 -5 percent diffuser-area proxy", 0.950)
+
+Parameters.SetDesignPointsOutOfDate()
+Save(Overwrite=True)

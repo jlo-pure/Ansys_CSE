@@ -1,0 +1,59 @@
+{
+  "plan_name": "CW_BASELINE_diffuser_doe",
+  "source_run": "remote_runs/20260517_212821",
+  "source_case": "CW_BASELINE",
+  "recommendation_type": "aero_doe",
+  "selected_strategy": "DIFFUSER DOE",
+  "project_key": "IE_CW_VTF",
+  "project_path": "C:\\ansys_projects\\IE_CW_VTF.wbpj",
+  "primary_branch": {
+    "name": "diffuser_area_proxy_sweep",
+    "primary_parameter": "P5",
+    "primary_parameter_label": "D3Hub / diffuser-area proxy",
+    "candidates": [
+      {
+        "name": "CW_DIFF_A0_BASE",
+        "p5_multiplier": 1.0
+      },
+      {
+        "name": "CW_DIFF_A1_OPEN",
+        "p5_multiplier": 1.05
+      },
+      {
+        "name": "CW_DIFF_A2_CLOSE",
+        "p5_multiplier": 0.95
+      }
+    ],
+    "hold_fixed": [
+      "P1",
+      "P2",
+      "P3",
+      "P6",
+      "P9"
+    ]
+  },
+  "validation_metrics": [
+    "Diffuser priority index",
+    "CON Cp Diffuser 0p40 to 0p60",
+    "LOSS Diffuser Loss Fraction INFO",
+    "Pt TE Non Uniformity",
+    "GATE Power Error LE 0p025",
+    "GATE Rothalpy Error LE 0p020",
+    "GATE Eff Cross Check LE 0p030",
+    "GATE Yplus Max LE 2 SST"
+  ],
+  "stop_conditions": {
+    "power_error_hard_max": 0.05,
+    "rothalpy_error_hard_max": 0.05,
+    "efficiency_cross_check_max": 0.03,
+    "yplus_wall_function_max": 300.0
+  },
+  "fallback_branch": {
+    "name": "SPANWISE MATCH DOE",
+    "candidate_parameters": [
+      "P6",
+      "P9"
+    ],
+    "trigger": "No P5 candidate lowers diffuser priority without increasing rotor loss, TE Mach non-uniformity, or LE shroud Mach."
+  }
+}
