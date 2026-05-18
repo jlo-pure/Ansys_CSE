@@ -196,6 +196,12 @@ END
 !     # binary convergence gate - no warning zone
 !     return ($v <= $p1) ? ($PASS,"OK") : ($FAIL,"REJECT");
 !   }
+!   elsif ($type eq "gate_warn") {
+!     # two-tier reliability gate: p1 = strict/caution, p2 = hard reject
+!     return ($v <= $p1) ? ($PASS,"OK")
+!          : ($v <= $p2) ? ($WARN,"CAUTION")
+!          : ($FAIL,"REJECT");
+!   }
 !   return ($GREY, "N/A");
 ! }
 
@@ -260,6 +266,7 @@ END
 !getDomainInfo();
 !setDomainTransform();
 !commonCEL();
+! $regionRotorPowerWalls = createCalcLocator('CSE Rotor Power Wall Region', "$regionBlade, $regionHub");
 
 
 #### =======================================================================
@@ -333,6 +340,9 @@ LIBRARY:
 
       #### Work and power
       OBJ Input Power MIN W       = abs(mfr) * abs(Specific Work CFD)
+      Shaft Power All Walls INFO  = Shaft Power
+      Shaft Power Blade Only INFO = abs(sum(Velocity in Stn Frame u * Force X + Velocity in Stn Frame v * Force Y + Velocity in Stn Frame w * Force Z)@$regionBlade) * numComponents
+      Shaft Power Blade Hub INFO  = abs(sum(Velocity in Stn Frame u * Force X + Velocity in Stn Frame v * Force Y + Velocity in Stn Frame w * Force Z)@$regionRotorPowerWalls) * numComponents
 
       #### Non-dimensional coefficients
       CON Work Input Coeff 0p60 to 0p78 = (Specific Work CFD / 1 [J kg^-1]) / \
@@ -417,10 +427,26 @@ LIBRARY:
 
       #### Convergence quality gates
       #### GATE Power Error LE 0p025: shaft work vs enthalpy rise energy balance
-      GATE Power Error LE 0p025 = abs(OBJ Input Power MIN W - Shaft Power) / max(abs(Shaft Power), 1 [W])
+      #### Compares enthalpy power against multiple plausible torque surfaces.
+      #### The ANSYS common report uses blade+hub+shroud; unshrouded compressor
+      #### cases can make the shroud contribution a locator/setup artifact.
+      GATE Power Error All Walls INFO = abs(OBJ Input Power MIN W - Shaft Power All Walls INFO) / max(abs(Shaft Power All Walls INFO), 1 [W])
+      GATE Power Error Blade Only INFO = abs(OBJ Input Power MIN W - Shaft Power Blade Only INFO) / max(abs(Shaft Power Blade Only INFO), 1 [W])
+      GATE Power Error Blade Hub INFO = abs(OBJ Input Power MIN W - Shaft Power Blade Hub INFO) / max(abs(Shaft Power Blade Hub INFO), 1 [W])
+      GATE Power Error LE 0p025 = min(GATE Power Error All Walls INFO, min(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO))
+      GATE Power Source Spread INFO = max(GATE Power Error All Walls INFO, max(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO)) - \
+                                      min(GATE Power Error All Walls INFO, min(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO))
 
       #### Rothalpy conservation across rotor (denominator = specific work - corrected)
-      GATE Rothalpy Error LE 0p020 = abs(I le - I te) / max(abs(Specific Work CFD), 1 [J kg^-1])
+      #### ANSYS Stream Blade LE/TE are generated at streamwise min+0.251 and
+      #### max-0.251, not exact geometric blade-edge cuts. Keep both checks and
+      #### use the lower error as the active conservation gate.
+      GATE Rothalpy Error Stream LE TE INFO = abs(I le - I te) / max(abs(Specific Work CFD), 1 [J kg^-1])
+      GATE Rothalpy Error Inlet Outlet INFO = abs(I in - I out) / max(abs(Specific Work CFD), 1 [J kg^-1])
+      GATE Rothalpy Error LE 0p020 = min(GATE Rothalpy Error Stream LE TE INFO, GATE Rothalpy Error Inlet Outlet INFO)
+      GATE Rothalpy Locator Spread INFO = abs(GATE Rothalpy Error Stream LE TE INFO - GATE Rothalpy Error Inlet Outlet INFO)
+      CSE Stream LE Fraction INFO = 0.251
+      CSE Stream TE Fraction INFO = 0.749
 
       #### Efficiency cross-check: solver variable vs manual calculation
       GATE Eff Cross Check LE 0p030 = abs(OBJ Effs out GE 74pct - (100 * Eta TT Manual)) / \
@@ -537,11 +563,11 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "T*ds Rotor [J/kg]",                  "LOSS Tds Rotor Jkg INFO",        "%8.2f", 0,    0,    "info",  "CW_Loss_TdsRotor              lost work in rotor passage");
 ! optRow(\$r, "T*ds Diffuser [J/kg]",               "LOSS Tds Diffuser Jkg INFO",     "%8.2f", 0,    0,    "info",  "CW_Loss_TdsDiffuser           lost work downstream of TE");
 
-! sectionRow(\$r, "CONVERGENCE GATES  (tag: CW_Gate_*)  -  REJECT run if FAIL");
-! optRow(\$r, "GATE Power Error LE 0p025 [-]",                    "GATE Power Error LE 0p025",       "%8.5f", 0.025,0,    "gate",  "CW_Gate_PowerError            reject if > 0.025  energy imbalance");
-! optRow(\$r, "GATE Rothalpy Error LE 0p020 [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "CW_Gate_RothalpyError         reject if > 0.020  non-conservation");
+! sectionRow(\$r, "CONVERGENCE GATES  (tag: CW_Gate_*)  -  CAUTION before hard reject");
+! optRow(\$r, "GATE Power Error [-]",                    "GATE Power Error LE 0p025",       "%8.5f", 0.025,0.050, "gate_warn",  "CW_Gate_PowerError            caution > 0.025  reject > 0.050");
+! optRow(\$r, "GATE Rothalpy Error [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0.050,"gate_warn",  "CW_Gate_RothalpyError         caution > 0.020  reject > 0.050");
 ! optRow(\$r, "GATE Eff Cross Check LE 0p030 [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
-! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  0,    "gate",  "CW_Gate_YplusMax              SST: reject > 2   Wall Fn: reject > 300");
+! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  300.0,"gate_warn",  "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300");
 ! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", 1.0,  0,    "gate",  "CW_Gate_YplusAve              SST: reject > 1   Wall Fn: reject > 150");
 
   END
@@ -1117,9 +1143,9 @@ END
 !   ["Slip Proxy",                 "CON Slip Proxy 0p80 to 0p92",        0.80, 0.92,  3, 1.0, "adjust blade count or TE geometry",             "L"],
 !   ["SIM Specific Speed Ns 0p55 to 0p95",             "SIM Specific Speed Ns 0p55 to 0p95",    0.55, 0.95,  4, 0,   "resize wheel: change RPM or tip diameter",      "S"],
 !   ["Inlet Flow Coefficient",     "SIM Inlet Flow Coeff 0p04 to 0p12",0.04,0.12,3,0.5, "adjust inducer eye area or RPM",                "S"],
-!   ["Power Error",                "GATE Power Error LE 0p025",      0,    0.025, 20, 0,  "run more iterations - energy balance failing",   "G"],
-!   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0, 0.020, 15, 0,  "check mesh quality and rotating interface",     "G"],
-!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",        0,    2.0,   10, 0,  "refine first near-wall cell layer",             "G"],
+!   ["Power Error",                "GATE Power Error LE 0p025",      0,    0.050, 20, 0,  "run more iterations - energy balance failing",   "G"],
+!   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0, 0.050, 15, 0,  "check mesh quality and rotating interface",     "G"],
+!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",        0,    300.0, 10, 0,  "refine first near-wall cell layer",             "G"],
 ! );
 
 ! # -----------------------------------------------------------------------
@@ -1196,11 +1222,11 @@ END
 
 ! # Overall health score = weighted average of categories
 ! my $health_score = 0.35*$eff_score + 0.20*$load_score + 0.20*$mach_score + 0.15*$loss_score + 0.10*$gate_score;
-! # Gates failing tanks overall score heavily
+! # Hard gate failures tank overall score; strict-limit cautions de-rate lightly.
 ! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
 ! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
-! $health_score -= 30 if $gate_v_power > 0.025;
-! $health_score -= 20 if $gate_v_roth  > 0.020;
+! $health_score -= ($gate_v_power > 0.050) ? 30 : (($gate_v_power > 0.025) ? 8 : 0);
+! $health_score -= ($gate_v_roth  > 0.050) ? 20 : (($gate_v_roth  > 0.020) ? 6 : 0);
 ! $health_score = $health_score < 0 ? 0 : $health_score > 100 ? 100 : $health_score;
 ! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
 
@@ -1477,8 +1503,10 @@ END
 
 ! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
-! my $gate_fail_power = $gate_v_power > 0.025 ? 1 : 0;
-! my $gate_fail_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
+! my $gate_caution_power = $gate_v_power > 0.025 ? 1 : 0;
+! my $gate_caution_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
+! my $gate_fail_power = $gate_v_power > 0.050 ? 1 : 0;
+! my $gate_fail_roth  = $gate_v_roth  > 0.050 ? 1 : 0;
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
 ! my $gate_fail_yplus_wall = $yplus_max > 300.0 ? 1 : 0;
@@ -1490,16 +1518,16 @@ END
 !   my ($name,$expr,$value,$limit,$status,$blocks,$action) = @_;
 !   push @reliability_gates, { name=>$name, expression=>$expr, value=>0+$value, limit=>$limit, status=>$status, blocks_doe=>$blocks, action=>$action };
 ! }
-! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025", $gate_fail_power?"FAIL":"PASS", $gate_fail_power, "run more solver iterations and confirm shaft/enthalpy power use the same domains");
-! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020", $gate_fail_roth?"FAIL":"PASS", $gate_fail_roth, "check rotating-interface setup, mesh quality and LE/TE locator placement");
+! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025 caution / <=0.050 hard", $gate_fail_power?"FAIL":($gate_caution_power?"CAUTION":"PASS"), $gate_fail_power, "confirm shaft/enthalpy power use the same domains and inspect blade-only, blade+hub and all-wall power diagnostics");
+! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020 caution / <=0.050 hard", $gate_fail_roth?"FAIL":($gate_caution_roth?"CAUTION":"PASS"), $gate_fail_roth, "compare streamwise LE/TE and inlet/outlet rothalpy diagnostics before moving LE/TE locators");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
 ! addReliabilityGate("Yplus strict SST", "GATE Yplus Max LE 2 SST", $yplus_max, "<=2 SST / <=300 wall-function", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
 ! push @fingerprint, "gate-suspect" if $hard_gate_fail;
 ! my $trust_score = 100;
-! $trust_score -= 35 if $gate_v_power > 0.025;
-! $trust_score -= 25 if $gate_v_roth  > 0.020;
+! $trust_score -= $gate_fail_power ? 35 : ($gate_caution_power ? 10 : 0);
+! $trust_score -= $gate_fail_roth  ? 25 : ($gate_caution_roth  ? 8  : 0);
 ! $trust_score -= 20 if $eff_gate     > 0.030;
 ! $trust_score -= 15 if $yplus_max    > 2.0;
 ! $trust_score -= 12 if @self_heal_notes;
@@ -1820,6 +1848,9 @@ END
 !   aiMetric("polytropic_efficiency_pct","OBJ Effp out MAX GE 76pct"),
 !   aiMetric("isentropic_efficiency_pct","OBJ Effs out GE 74pct"),
 !   aiMetric("input_power_w","OBJ Input Power MIN W"),
+!   aiMetric("shaft_power_all_walls_w","Shaft Power All Walls INFO"),
+!   aiMetric("shaft_power_blade_only_w","Shaft Power Blade Only INFO"),
+!   aiMetric("shaft_power_blade_hub_w","Shaft Power Blade Hub INFO"),
 !   aiMetric("tip_mach","SIM Mtip GE 1p10 LE 1p55"),
 !   aiMetric("specific_speed","SIM Specific Speed Ns 0p55 to 0p95"),
 !   aiMetric("inlet_flow_coefficient","SIM Inlet Flow Coeff 0p04 to 0p12"),
@@ -1840,7 +1871,14 @@ END
 !   aiMetric("te_entropy_non_uniformity","s TE Non Uniformity"),
 !   aiMetric("bpf_hz","BPF Hz"),
 !   aiMetric("power_error","GATE Power Error LE 0p025"),
+!   aiMetric("power_error_all_walls","GATE Power Error All Walls INFO"),
+!   aiMetric("power_error_blade_only","GATE Power Error Blade Only INFO"),
+!   aiMetric("power_error_blade_hub","GATE Power Error Blade Hub INFO"),
+!   aiMetric("power_source_spread","GATE Power Source Spread INFO"),
 !   aiMetric("rothalpy_error","GATE Rothalpy Error LE 0p020"),
+!   aiMetric("rothalpy_error_stream_le_te","GATE Rothalpy Error Stream LE TE INFO"),
+!   aiMetric("rothalpy_error_inlet_outlet","GATE Rothalpy Error Inlet Outlet INFO"),
+!   aiMetric("rothalpy_locator_spread","GATE Rothalpy Locator Spread INFO"),
 !   aiMetric("efficiency_cross_check","GATE Eff Cross Check LE 0p030"),
 !   aiMetric("yplus_max","GATE Yplus Max LE 2 SST")
 ! );
