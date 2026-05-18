@@ -1,0 +1,23 @@
+# Generated CFD-Post run outputs
+local_runs/
+remote_runs/
+
+# Large copied/package/cache artifacts
+dist/
+*.zip
+
+# CFD/Workbench result files should stay in the ANSYS project folders
+*.res
+*.def
+*.cas
+*.dat
+*.out
+*.trn
+*.ccl
+
+# Local/editor noise
+.vs/
+.vscode/
+*.tmp
+*.bak
+~$*

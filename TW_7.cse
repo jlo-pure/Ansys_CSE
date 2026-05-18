@@ -1,0 +1,2301 @@
+#### =======================================================================
+#### AUTOMOTIVE RADIAL TURBINE WHEEL - CFD POST REPORT
+#### =======================================================================
+####
+#### DROP-IN SESSION FILE  -  Load via File > Load State in CFX-Post.
+#### Contains main report AND advanced analysis in a single file.
+#### No need to load a second file.
+#### No user editing required. All values auto-detected from solution.
+####
+#### KEY TURBINE DIFFERENCES vs COMPRESSOR:
+####   - Flow direction: HIGH pressure inlet --> LOW pressure outlet
+####   - Work is EXTRACTED not added: H out < H in, Shaft Power is positive output
+####   - Efficiency is TS (total-to-static) not TT - automotive turbines exhaust
+####     to atmosphere so static exit conditions are the reference
+####   - Velocity ratio U/C0 replaces work input coefficient as key loading metric
+####   - No De Haller criterion - turbine passages accelerate then decelerate
+####     differently; instead use Zweifel loading and AN^2 stress proxy
+####   - Tip clearance loss is the dominant loss mechanism for radial turbines;
+####     the clearance-to-span ratio is the single most important geometric lever
+####   - LE incidence at rotor is critical - unlike compressor, turbine rotors
+####     are sensitive to both positive and negative incidence
+####   - Exit swirl (absolute) should be minimised - residual swirl = wasted energy
+####   - Deep turbomachinery advisor: setup guardrails, U/C0 and nozzle
+####     diagnostics, tip-leakage clues, AN2 stress screening, acoustic
+####     blade-count alternatives, and next-run DOE recipes.
+####   - AI handoff export: writes machine-readable JSON plus a text brief
+####     for an external agent, then imports an optional recommendation file
+####     on the next report load.
+####
+#### EXPRESSION NAMING CONVENTION:
+####   OBJ    Primary objectives (maximize/minimize)
+####   CON    Aerodynamic and loading constraints
+####   SIM    Similarity and scaling parameters
+####   LOSS   Loss decomposition metrics
+####   GATE   Convergence quality gates (auto-reject failed runs)
+####   GEO    Auto-detected geometry
+####
+#### REQUIRES:
+####   Standard CFX-Post installation with CUE_LOCAL_DATA_DIR set.
+####   Steady-state compressible CFX turbine solution loaded.
+####   Turbo workspace configured in CFX-Pre (hub/shroud/blade regions).
+#### =======================================================================
+
+COMMAND FILE:
+  CFX Post Version = 22.0
+END
+
+
+#### -----------------------------------------------------------------------
+#### REPORT CONFIGURATION
+#### -----------------------------------------------------------------------
+
+REPORT:
+  Excluded Report Items = /COMMENT:User Data
+  REPORT PROPERTIES:
+    Report Template Name = Automotive Radial TW Report
+    Keywords = turbo, radial, turbine, rotor, automotive, turbocharger, optimization
+    Report Template Description = \
+      Drop-in CFD post-processing and optimization support report for a \
+      single-stage automotive radial turbine wheel. Dynamic pass/fail \
+      colouring on all metrics, prefixed expressions for Workbench \
+      parameter mapping, and actionable turbine-specific guidance text.
+  END
+  PUBLISH:
+    Default Report Name = TW_7 Report
+    Report Format = HTML
+    Report Path = ./TW_7_Report.htm
+    Save Images In Separate Folder = true
+    OUTPUT SETTINGS:
+      Chart Image Type = png
+      Chart Size = Custom
+      Custom Chart Size Height = 400
+      Custom Chart Size Width = 600
+      Figure Image Type = png
+      Figure Size = Custom
+      Custom Figure Size Height = 576
+      Custom Figure Size Width = 720
+      Fit Views = Off
+    END
+  END
+  FILE INFORMATION OPTIONS:
+    Include In Report = true
+  END
+  MESH STATISTICS OPTIONS:
+    Include In Report = true
+    Show Number of Elements = On
+    Show Number of Nodes = On
+    Show Edge Length Ratio = On
+  END
+  PHYSICS SUMMARY OPTIONS:
+    Include In Report = true
+    Show Domain Physics = On
+    Show Boundary Physics = On
+  END
+  SOLUTION SUMMARY OPTIONS:
+    Include In Report = false
+  END
+END
+
+
+#### -----------------------------------------------------------------------
+#### LOAD COMMON TURBO SUBROUTINES
+#### -----------------------------------------------------------------------
+
+! no warnings qw(redefine);
+! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
+> readsession filename=$dataDir/PostReports/turboReportCommon.cse
+
+
+#### -----------------------------------------------------------------------
+#### TITLE PAGE
+#### -----------------------------------------------------------------------
+
+TITLE PAGE:
+  Report Title = Automotive Radial Turbine Wheel - CFD Performance Report
+  Include ANSYS Logo = On
+  Include Date = On
+  Include TOC = On
+  Show Captions in TOC = true
+  Title Page Exists = true
+END
+
+
+#### =======================================================================
+#### PERL HELPER SUBROUTINES
+#### =======================================================================
+
+#### evalStatus - evaluate a CEL expression against a target threshold
+#### Returns (background_hex_colour, status_text)
+
+! sub evalStatus {
+!   my ($expr, $p1, $p2, $type) = @_;
+!   my $PASS = "d4edda";
+!   my $WARN = "fff3cd";
+!   my $FAIL = "f8d7da";
+!   my $GREY = "f0f0f0";
+!   return ($GREY, "---") if $type eq "info";
+!   return ($GREY, "N/A") unless exprExists($expr);
+!   my ($v, $u);
+!   eval { ($v, $u) = evaluate($expr); };
+!   return ($GREY, "N/A") if $@ || !defined($v);
+!   if ($type eq "min") {
+!     my $w = $p1 * 0.95;
+!     return ($v >= $p1) ? ($PASS,"PASS") : ($v >= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "max") {
+!     # value must be <= limit; accept legacy calls that pass the max in p2
+!     my $limit = ($p1 != 0) ? $p1 : $p2;
+!     my $w = $limit * 1.05;
+!     return ($v <= $limit) ? ($PASS,"PASS") : ($v <= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "range") {
+!     my $margin = ($p2 - $p1) * 0.10;
+!     return ($v >= $p1 && $v <= $p2) ? ($PASS,"PASS")
+!          : ($v >= $p1-$margin && $v <= $p2+$margin) ? ($WARN,"WARN")
+!          : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "gate") {
+!     return ($v <= $p1) ? ($PASS,"OK") : ($FAIL,"REJECT");
+!   }
+!   return ($GREY, "N/A");
+! }
+
+#### optRow - generate one coloured data row in a TABLE CELLS block
+
+! sub optRow {
+!   my ($rowRef, $label, $expr, $fmt, $p1, $p2, $type, $target) = @_;
+!   my ($bg, $st) = evalStatus($expr, $p1, $p2, $type);
+!   my $r = $$rowRef;
+!   my $valCell = exprExists($expr) ? "=$expr" : "$expr (undefined)";
+    A$r = "$label", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B$r = "$valCell", False, False, False, Right, False, 0, Font Name, 1|1, $fmt, False, $bg, 000000, True
+    C$r = "$st", False, False, False, Center, False, 1, Font Name, 1|1, %s, True, $bg, 000000, True
+    D$r = "$target", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+!   $$rowRef++;
+! }
+
+#### sectionRow - shaded section-header row
+
+! sub sectionRow {
+!   my ($rowRef, $label) = @_;
+!   my $r = $$rowRef;
+    A$r = "$label", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    B$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    C$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    D$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+!   $$rowRef++;
+! }
+
+
+#### =======================================================================
+#### TURBO INITIALISATION
+#### =======================================================================
+
+! if ( objectExists('Velocity.Trnavg') ) {
+!   my $error = 'Transient Blade Row data detected. ' .
+!               'This report requires steady-state results only.';
+!   if (defined(&CUEPost::reportError)) { CUEPost::reportError($error) }
+!   else { print $error, "\n" }
+! }
+
+!initTurbo();
+
+#### For a turbine: isRotor = 1, flowType = Compressible
+#### getDomainInfo auto-detects all locators from the solution
+! $isRotor  = 1;
+! $flowType = "Compressible";
+
+!getDomainInfo();
+!setDomainTransform();
+!commonCEL();
+
+
+#### =======================================================================
+#### CUSTOM AUTOMOTIVE TURBINE CEL EXPRESSIONS
+#### All locators use auto-detected Perl variables from getDomainInfo.
+####
+#### TURBINE SIGN CONVENTION:
+####   H in > H out  (enthalpy drops through turbine)
+####   Shaft Power is positive (work extracted)
+####   Total Pressure Ratio = Pt_in / Pt_out > 1 (expansion ratio)
+####   Expansion Ratio = Pt_in / Pt_out (reciprocal of compressor PR)
+#### =======================================================================
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+
+      #### ================================================================
+      #### BLOCK 1: GEOMETRY  (all auto-computed from solution)
+      #### ================================================================
+
+      #### Rotor inlet tip diameter (auto from commonCEL Radius at LE)
+      #### For a radial turbine the rotor inlet is at the tip (large radius)
+      GEO D rotor in  = 2 * areaAve(Radius)@$regionStreamLE
+      GEO R rotor in  = GEO D rotor in / 2
+
+      #### Rotor exit diameter - exducer tip
+      GEO D exducer   = 2 * areaAve(Radius)@$regionStreamTE
+      GEO R exducer   = GEO D exducer / 2
+
+      #### Blade height at rotor inlet (span from hub to shroud at LE)
+      #### Used for AN^2 stress proxy and clearance ratio
+      GEO b rotor in  = maxVal(Radius)@$regionStreamLE - \
+                        minVal(Radius)@$regionStreamLE
+
+      #### ================================================================
+      #### BLOCK 2: VELOCITY AND SPEED
+      #### ================================================================
+
+      #### Speed of sound at turbine inlet
+      ain turb = areaAve(Local Speed of Sound)@$regionInlet
+
+      #### Blade speed at rotor inlet tip (dominant reference speed)
+      #### U in for turbine = tip speed at rotor inlet = large radius
+      U rotor in  = abs(areaAve(Rotation Velocity)@$regionStreamLE)
+      U rotor out = abs(areaAve(Rotation Velocity)@$regionStreamTE)
+
+      #### Local guardrails. These let the CSE produce a diagnosis instead of
+      #### hard-failing when a locator is empty or a setup is only partly solved.
+      GEO D rotor in safe INFO = max(GEO D rotor in, 1e-9 [m])
+      GEO D exducer safe INFO = max(GEO D exducer, 1e-9 [m])
+      U rotor in safe INFO = max(U rotor in, 1e-6 [m s^-1])
+      U rotor out safe INFO = max(U rotor out, 1e-6 [m s^-1])
+
+      #### Isentropic spouting velocity C0
+      #### C0 = sqrt(2 * delta_Hs_ts) where delta_Hs_ts = isentropic TS work
+      #### This is the reference velocity for the velocity ratio U/C0
+      #### C0^2 = 2 * Hs ts  (total-to-static isentropic enthalpy drop)
+      C0 spouting = sqrt(2 * max(OBJ Hs ts Jkg INFO, 1 [m^2 s^-2]))
+
+      #### Scalar velocity powers used by distortion / kinetic-energy metrics
+      CSE Velocity Squared INFO = Velocity in Stn Frame^2
+      CSE Velocity Cubed INFO = Velocity in Stn Frame^3
+
+      #### Default rotor inlet metal-angle vector used by the companion
+      #### incidence-angle metric. Override this value for a specific blade
+      #### family if the design metal angle differs.
+      inletangle = 71.984741690613035 [degree]
+      inletradial = -cos(inletangle)
+      inlettheta = sin(inletangle)
+
+      #### ================================================================
+      #### BLOCK 3: PRESSURE AND TEMPERATURE
+      #### ================================================================
+
+      #### Static pressure (absolute)
+      P turb in  = areaAve(Pressure)@$regionInlet  + Reference Pressure
+      P turb out = areaAve(Pressure)@$regionOutlet + Reference Pressure
+      P turb le  = areaAve(Pressure)@$regionStreamLE + Reference Pressure
+      P turb te  = areaAve(Pressure)@$regionStreamTE + Reference Pressure
+      P turb out safe INFO = max(P turb out, 1 [Pa])
+
+      #### Total pressure station frame
+      Pt turb in  = massFlowAve(Total Pressure in Stn Frame)@$regionInlet  + Reference Pressure
+      Pt turb le  = massFlowAve(Total Pressure in Stn Frame)@$regionStreamLE + Reference Pressure
+      Pt turb te  = massFlowAve(Total Pressure in Stn Frame)@$regionStreamTE + Reference Pressure
+      Pt turb out = massFlowAve(Total Pressure in Stn Frame)@$regionOutlet + Reference Pressure
+      Pt turb in safe INFO = max(Pt turb in, 1 [Pa])
+      Pt turb out safe INFO = max(Pt turb out, 1 [Pa])
+
+      #### Total pressure relative frame (rotor loss)
+      Pt rel turb le = massFlowAve(Total Pressure in Rel Frame)@$regionStreamLE + Reference Pressure
+      Pt rel turb te = massFlowAve(Total Pressure in Rel Frame)@$regionStreamTE + Reference Pressure
+
+      #### Total temperature
+      Tt turb in  = massFlowAve(Total Temperature in Stn Frame)@$regionInlet
+      Tt turb le  = massFlowAve(Total Temperature in Stn Frame)@$regionStreamLE
+      Tt turb te  = massFlowAve(Total Temperature in Stn Frame)@$regionStreamTE
+      Tt turb out = massFlowAve(Total Temperature in Stn Frame)@$regionOutlet
+      Tt turb in safe INFO = max(Tt turb in, 1 [K])
+
+      #### Static temperature
+      T turb in  = massFlowAve(Temperature)@$regionInlet
+      T turb le  = massFlowAve(Temperature)@$regionStreamLE
+      T turb out = massFlowAve(Temperature)@$regionOutlet
+      T turb te  = massFlowAve(Temperature)@$regionStreamTE
+
+      #### ================================================================
+      #### BLOCK 4: DENSITY AND FLOW
+      #### ================================================================
+
+      rho turb in  = areaAve(Density)@$regionInlet
+      rho turb out = areaAve(Density)@$regionOutlet
+      rho turb te  = areaAve(Density)@$regionStreamTE
+      rho turb in safe INFO = max(rho turb in, 1e-9 [kg m^-3])
+
+      #### ================================================================
+      #### BLOCK 5: ENTHALPY AND ENTROPY
+      #### ================================================================
+
+      #### Static enthalpy
+      hstatic turb in  = massFlowAve(Static Enthalpy)@$regionInlet
+      hstatic turb le  = massFlowAve(Static Enthalpy)@$regionStreamLE
+      hstatic turb out = massFlowAve(Static Enthalpy)@$regionOutlet
+      hstatic turb te  = massFlowAve(Static Enthalpy)@$regionStreamTE
+
+      #### Total enthalpy (station frame)
+      H turb in  = massFlowAve(Total Enthalpy in Stn Frame)@$regionInlet
+      H turb le  = massFlowAve(Total Enthalpy in Stn Frame)@$regionStreamLE
+      H turb te  = massFlowAve(Total Enthalpy in Stn Frame)@$regionStreamTE
+      H turb out = massFlowAve(Total Enthalpy in Stn Frame)@$regionOutlet
+
+      #### Rothalpy (conserved through rotor in steady state)
+      I turb le  = massFlowAve(Rothalpy)@$regionStreamLE
+      I turb te  = massFlowAve(Rothalpy)@$regionStreamTE
+
+      #### Static entropy
+      s turb in  = massFlowAve(Static Entropy)@$regionInlet
+      s turb le  = massFlowAve(Static Entropy)@$regionStreamLE
+      s turb te  = massFlowAve(Static Entropy)@$regionStreamTE
+      s turb out = massFlowAve(Static Entropy)@$regionOutlet
+
+      #### ================================================================
+      #### BLOCK 6: MACH NUMBERS
+      #### ================================================================
+
+      M rel turb in  = massFlowAve(Mach Number)@$regionInlet
+      M rel turb le  = massFlowAve(Mach Number)@$regionStreamLE
+      M rel turb te  = massFlowAve(Mach Number)@$regionStreamTE
+      M rel turb out = massFlowAve(Mach Number)@$regionOutlet
+
+      M abs turb in  = massFlowAve(Mach Number in Stn Frame)@$regionInlet
+      M abs turb le  = massFlowAve(Mach Number in Stn Frame)@$regionStreamLE
+      M abs turb te  = massFlowAve(Mach Number in Stn Frame)@$regionStreamTE
+      M abs turb out = massFlowAve(Mach Number in Stn Frame)@$regionOutlet
+
+      #### Hub and shroud relative Mach at LE and TE
+      #### For turbine: LE shroud = largest radius = highest blade speed
+      M rel le shroud turb = maxVal(Mach Number)@$regionStreamLE
+      M rel le hub turb    = minVal(Mach Number)@$regionStreamLE
+      M rel te shroud turb = maxVal(Mach Number)@$regionStreamTE
+      M rel te hub turb    = minVal(Mach Number)@$regionStreamTE
+
+      #### ================================================================
+      #### BLOCK 7: VISCOSITY
+      #### ================================================================
+
+      mu turb in = areaAve(Dynamic Viscosity)@$regionInlet
+      mu turb in safe INFO = max(mu turb in, 1e-12 [kg m^-1 s^-1])
+
+      #### ================================================================
+      #### BLOCK 8: OBJECTIVES - EFFICIENCY AND POWER
+      #### ================================================================
+
+      #### Specific work extracted (positive for turbine: H in > H out)
+      OBJ Specific Work Jkg INFO = H turb in - H turb out
+
+      #### Shaft power extracted (positive output)
+      OBJ Shaft Power Turbine MAX W = abs(sum(Velocity in Stn Frame u * Force X + \
+                                        Velocity in Stn Frame v * Force Y + \
+                                        Velocity in Stn Frame w * Force Z) \
+                                    @$regionBlade) * numComponents
+
+      #### Thermodynamic power from enthalpy drop
+      OBJ Input Enthalpy Power W = abs(mfr) * abs(OBJ Specific Work Jkg INFO)
+
+      #### Expansion ratio (reciprocal of compressor PR - always > 1)
+      OBJ Expansion Ratio TT TARGET = Pt turb in / Pt turb out safe INFO
+      OBJ Expansion Ratio TS TARGET = Pt turb in / P turb out safe INFO
+
+      #### Isentropic enthalpy drops - fully unit-stripped to avoid CEL dimension errors
+      #### CEL treats [J/kg] and [m^2/s^2] as different unit families even though equal
+      #### Strip units, compute dimensionless, reapply [m^2 s^-2] at end
+      #### Hs_tt = Cp * Tt_in * (1 - (Pt_out/Pt_in)^((gamma-1)/gamma))
+      #### Hs_ts = Cp * Tt_in * (1 - (P_out /Pt_in)^((gamma-1)/gamma))
+      #### Cp turb JkgK and gamma are explicit knobs. Defaults preserve air-test
+      #### behavior; use exhaust-gas values if the material model is not dry air.
+      Cp turb JkgK = 1004.5 [J kg^-1 K^-1]
+      gamma = 1.4
+
+      OBJ Hs tt Jkg INFO = max((Cp turb JkgK / 1 [J kg^-1 K^-1]) * (Tt turb in / 1 [K]) * \
+                  (1 - (Pt turb out / Pt turb in safe INFO)^((gamma-1)/gamma)) * \
+                  1 [m^2 s^-2], 1 [m^2 s^-2])
+
+      OBJ Hs ts Jkg INFO = max((Cp turb JkgK / 1 [J kg^-1 K^-1]) * (Tt turb in / 1 [K]) * \
+                  (1 - (P turb out / Pt turb in safe INFO)^((gamma-1)/gamma)) * \
+                  1 [m^2 s^-2], 1 [m^2 s^-2])
+
+      #### Total-to-static isentropic efficiency (primary objective)
+      #### Strip [J/kg] from numerator to match [m^2 s^-2] denominator
+      OBJ Effs ts MAX GE 72pct = 100 * (OBJ Specific Work Jkg INFO / 1 [m^2 s^-2]) / \
+                    max(OBJ Hs ts Jkg INFO / 1 [m^2 s^-2], 1e-6)
+
+      #### Total-to-total isentropic efficiency (secondary)
+      OBJ Effs tt GE 75pct = 100 * (OBJ Specific Work Jkg INFO / 1 [m^2 s^-2]) / \
+                    max(OBJ Hs tt Jkg INFO / 1 [m^2 s^-2], 1e-6)
+
+      #### Solver-computed efficiencies replaced with manual calculations
+      #### using only Pressure and Temperature - always available in any CFX solution
+      #### TT isentropic efficiency (manual cross-check)
+      OBJ Effs solver XCHECK = 100 * (1 - Tt turb out / Tt turb in safe INFO) / \
+                        max(1 - (P turb out / Pt turb in safe INFO)^((gamma-1)/gamma), 1e-6)
+      #### Polytropic efficiency (Rogers & Mayhew form)
+      OBJ Effp solver XCHECK = 100 * abs(ln(Tt turb out / max(Tt turb in, 1 [K]))) / \
+                        max(abs((gamma-1)/gamma * ln(Pt turb out / max(Pt turb in, 1 [Pa]))), 1e-6)
+
+      #### ================================================================
+      #### BLOCK 9: CONSTRAINTS - VELOCITY RATIO AND LOADING
+      #### ================================================================
+
+      #### Velocity ratio U/C0 - THE primary design parameter for radial turbines
+      #### Optimal range: 0.65-0.72 for maximum efficiency
+      #### Below 0.60: under-speed, high exit swirl losses
+      #### Above 0.78: over-speed, high rotor relative velocity losses
+      CON Velocity Ratio 0p65 to 0p72 = U rotor in safe INFO / max(C0 spouting, 1 [m s^-1])
+
+      #### Blade loading coefficient (turbine form: work / U^2)
+      #### For turbine: psi = (H_in - H_out) / U^2  (opposite sign to compressor)
+      #### Target: 0.8 - 1.2 for well-loaded radial turbine
+      CON Blade Loading Coeff 0p80 to 1p20 = (OBJ Specific Work Jkg INFO / 1 [J kg^-1]) / \
+                                  max((U rotor in safe INFO / 1 [m s^-1])^2, 1e-12)
+
+      #### Flow coefficient at rotor exit (exducer)
+      #### phi_ex = Cm_ex / U_ex  controls exit Mach and swirl
+      #### Target: 0.20 - 0.35 for minimal exit losses
+      CON Exit Flow Coeff 0p20 to 0p35 = abs(areaAve(Velocity Meridional)@$regionStreamTE) / \
+                            U rotor out safe INFO
+
+      #### Degree of reaction - static enthalpy drop in rotor / total enthalpy drop
+      #### Both terms should be positive for a turbine (enthalpy decreases)
+      #### Using abs() on denominator prevents divide-by-zero if expressions are borderline
+      CON Reaction Turbine 0p40 to 0p60 = (hstatic turb le - hstatic turb te) / \
+                              max(abs(H turb in - H turb out), 1 [J kg^-1])
+
+      #### Rotor inlet absolute Mach number
+      #### Should be < 0.90 to avoid passage shock losses at rotor entry
+      CON M abs LE LE 0p90 = M abs turb le
+
+      #### Rotor exit relative Mach number (exducer exit)
+      #### Target: 0.40 - 0.70; high values = choke risk in exducer
+      CON M rel TE mean 0p40 to 0p70 = M rel turb te
+
+      #### Rotor exit absolute Mach number
+      #### Should be < 0.50 for low exit kinetic energy loss
+      CON M abs TE LE 0p50 = M abs turb te
+
+      #### Exit swirl proxy - ratio of circumferential to meridional velocity at outlet
+      #### Uses Velocity Meridional (confirmed solver variable) instead of Velocity in Stn Frame Circumferential
+      #### which may not be available at all locators
+      CON Exit Swirl Proxy LE 0p18 = abs(areaAve(Velocity in Stn Frame Circumferential)@$regionOutlet) / \
+                              max(abs(areaAve(Velocity Meridional)@$regionOutlet), 1 [m s^-1])
+
+      #### Rotor LE incidence proxy
+      #### Relative swirl velocity mismatch at rotor LE normalised by blade speed
+      #### Wu_le = relative circumferential velocity at LE
+      #### For zero-incidence design Wu_le should equal U_le
+      #### proxy = |Wu_le - U_le| / U_le
+      CON Incidence Proxy LE 0p15 = abs(areaAve(Velocity Circumferential)@$regionStreamLE - \
+                                U rotor in safe INFO) / U rotor in safe INFO
+
+      #### Angle-based incidence companion metric when inletangle is available
+      #### from turboReportCommon. It is not used alone as the hard gate because
+      #### blade-metal angle conventions can differ between models.
+      CON Incidence Angle Abs LE INFO = abs(Beta le - inletangle)
+
+      #### Exducer relative Mach spread (hub to shroud)
+      #### Large spread = non-uniform exit flow = mixing losses downstream
+      CON M rel TE spread LE 0p40 = M rel te shroud turb - M rel te hub turb
+
+      #### ================================================================
+      #### BLOCK 10: SIMILARITY PARAMETERS
+      #### ================================================================
+
+      #### Turbine specific speed (Ns) - dimensionless, unit-stripped
+      #### Uses volumetric flow at exit (lower density, larger volume)
+      rho0 turb out = areaAve(Total Density in Stn Frame)@$regionOutlet
+      rho0 turb out safe INFO = max(rho0 turb out, 1e-9 [kg m^-3])
+      Q0 turb out   = abs(mfr) / rho0 turb out safe INFO
+
+      SIM Specific Speed Ns 0p50 to 0p90 = ((2 * U rotor in safe INFO / GEO D rotor in safe INFO) / 1 [s^-1]) * \
+                                 sqrt(max(Q0 turb out / 1 [m^3 s^-1], 1e-12)) / \
+                                 (max(OBJ Hs ts Jkg INFO / 1 [m^2 s^-2], 1e-6)^0.75)
+
+      #### Specific diameter
+      SIM Specific Diameter Ds INFO = (GEO D rotor in safe INFO / 1 [m]) * \
+                                    (max(OBJ Hs ts Jkg INFO / 1 [m^2 s^-2], 1e-6)^0.25) / \
+                                    sqrt(max(Q0 turb out / 1 [m^3 s^-1], 1e-12))
+
+      #### Tip speed Mach number at rotor inlet
+      SIM Mtip Turbine 0p50 to 0p90 = U rotor in safe INFO / max(ain turb, 1e-6 [m s^-1])
+
+      #### Machine Reynolds number
+      SIM Re Turbine GE 1e5 = rho turb in safe INFO * U rotor in safe INFO * GEO D rotor in safe INFO / \
+                              mu turb in safe INFO
+
+      #### AN^2 stress proxy (blade stress indicator)
+      #### AN^2 = blade annulus area * N^2 proportional to centrifugal blade stress
+      #### For automotive turbines keep AN^2 < 3.5e10 m^2 RPM^2 typically
+      #### Approximated from tip area and shaft frequency
+      Shaft Freq Turb = U rotor in safe INFO / (3.14159265 * GEO D rotor in safe INFO)
+      GEO Annulus Area Rotor In INFO = 3.14159265 * max(GEO R rotor in^2 - minVal(Radius)@$regionStreamLE^2, 0 [m^2])
+      SIM AN2 Proxy INFO = GEO Annulus Area Rotor In INFO * \
+                      (Shaft Freq Turb * 60)^2
+
+      #### ================================================================
+      #### BLOCK 11: LOSS DECOMPOSITION
+      #### ================================================================
+
+      #### Rotor passage total pressure loss (relative frame)
+      #### For turbine: loss = Pt_rel_in - Pt_rel_out (pressure drops in direction of flow)
+      LOSS Rotor Pt Loss Pa INFO = Pt rel turb le - Pt rel turb te
+
+      #### Rotor loss coefficient (kinetic energy basis)
+      LOSS Rotor Loss Coeff LE 0p15 = (Pt rel turb le - Pt rel turb te) / \
+                                    max(abs(Pt rel turb le - P turb le), 1 [Pa])
+
+      #### Stator/nozzle total pressure loss (between machine inlet and rotor LE)
+      LOSS Stator Pt Loss Pa INFO = Pt turb in - Pt turb le
+
+      #### Exit kinetic energy loss (residual absolute KE at outlet = wasted work)
+      #### Use mean(V^2), not mean(V)^2, so outlet non-uniformity is not hidden.
+      LOSS Exit KE Loss Jkg INFO = 0.5 * massFlowAve(CSE Velocity Squared INFO)@$regionOutlet
+
+      #### Exit KE loss as fraction of isentropic TS work
+      LOSS Exit KE Fraction LE 0p10 = (LOSS Exit KE Loss Jkg INFO / 1 [m^2 s^-2]) / max(OBJ Hs ts Jkg INFO / 1 [m^2 s^-2], 1e-6)
+
+      #### Entropy-based loss decomposition (frame-independent)
+      LOSS ds stator   = s turb le - s turb in
+      LOSS ds rotor    = s turb te - s turb le
+      LOSS ds total    = s turb out - s turb in
+      LOSS Tds Stator Jkg INFO = T turb le * LOSS ds stator
+      LOSS Tds Rotor Jkg INFO  = T turb te * LOSS ds rotor
+      LOSS Tds Total Jkg INFO  = T turb out * LOSS ds total
+      LOSS Tds Resolved Jkg INFO = LOSS Tds Stator Jkg INFO + LOSS Tds Rotor Jkg INFO
+      LOSS Tds Residual Jkg INFO = LOSS Tds Total Jkg INFO - LOSS Tds Resolved Jkg INFO
+      LOSS Tds Residual Fraction INFO = abs(LOSS Tds Residual Jkg INFO) / \
+                                        max(abs(LOSS Tds Resolved Jkg INFO), 1 [J kg^-1])
+
+      #### Loss fractions
+      LOSS Rotor Loss Fraction INFO  = LOSS Tds Rotor Jkg INFO  / max(abs(LOSS Tds Resolved Jkg INFO), 1 [J kg^-1])
+      LOSS Stator Loss Fraction INFO = LOSS Tds Stator Jkg INFO / max(abs(LOSS Tds Resolved Jkg INFO), 1 [J kg^-1])
+
+      #### ================================================================
+      #### BLOCK 12: CONVERGENCE QUALITY GATES
+      #### ================================================================
+
+      #### Power balance: thermodynamic vs shaft force integral
+      #### Gate: reject if > 0.025
+      GATE Power Error LE 0p025 = abs(OBJ Input Enthalpy Power W - OBJ Shaft Power Turbine MAX W) / \
+                               max(abs(OBJ Shaft Power Turbine MAX W), 1 [W])
+
+      #### Rothalpy conservation across rotor
+      #### Normalized by specific work; reject if > 0.020
+      GATE Rothalpy Error LE 0p020 = abs(I turb le - I turb te) / \
+                                  max(abs(OBJ Specific Work Jkg INFO), 1 [J kg^-1])
+
+      #### Efficiency cross-check: manual vs solver variable
+      #### Investigate if > 0.030
+      GATE Eff Cross Check LE 0p030 = abs(OBJ Effs ts MAX GE 72pct - OBJ Effs solver XCHECK) / \
+                                          max(OBJ Effs ts MAX GE 72pct, 1e-6)
+
+      #### Mesh quality
+      GATE Yplus Ave LE 1 SST = areaAve(Yplus)@$regionWalls
+      GATE Yplus Max LE 2 SST = maxVal(Yplus)@$regionWalls
+
+    END
+  END
+END
+
+
+#### =======================================================================
+#### SECTION 1: OPTIMIZATION QUICK-REFERENCE SUMMARY
+#### Dynamically coloured: green = PASS, amber = WARN, red = FAIL
+#### =======================================================================
+
+COMMENT:Optimization Summary
+  Comment Heading = Optimization Quick-Reference Summary
+  Heading Level = 1
+  Comment Text = \
+  <p>Single-table snapshot of all key metrics with live pass/fail status. \
+  <b>Colour coding:</b> Green (PASS) = within target, \
+  Amber (WARN) = within ~10% of limit, Red (FAIL) = out of range.</p> \
+  <p><b>Turbine-specific note:</b> The primary objective is \
+  total-to-static efficiency (OBJ Effs ts MAX GE 72pct). TS efficiency is the \
+  correct metric for an automotive turbocharger turbine because the \
+  kinetic energy at the exit is exhausted to atmosphere and is not \
+  recovered. A design that maximises TT efficiency at the expense of \
+  high exit KE is not actually better in the real application.</p> \
+  <p><b>Expression naming:</b> All prefixed expressions (OBJ , CON , \
+  SIM , LOSS , GATE , GEO ) can be added as Workbench parameters \
+  manually in the Expressions tab. Filter by prefix to find the \
+  relevant group instantly.</p>
+END
+
+TABLE:Optimization Summary Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Optimization Quick-Reference Summary
+  END
+  TABLE CELLS:
+    A1 = "Metric",            True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    B1 = "Value",             True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    C1 = "Status",            True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    D1 = "Target",            True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+
+! my $r = 2;
+! sectionRow(\$r, "PRIMARY OBJECTIVES  (OBJ *)");
+! optRow(\$r, "TS Isentropic Efficiency [%]",    "OBJ Effs ts MAX GE 72pct",           "%8.3f", 72,   0,    "min",   "OBJ Effs ts MAX GE 72pct         MAXIMIZE  >= 72%  best-in-class > 78%");
+! optRow(\$r, "TT Isentropic Efficiency [%]",    "OBJ Effs tt GE 75pct",           "%8.3f", 0,    0,    "info",  "OBJ Effs tt GE 75pct         monitor - secondary metric");
+! optRow(\$r, "Solver Expansion Efficiency [%]", "OBJ Effs solver XCHECK",       "%8.3f", 72,   0,    "min",   "OBJ Effs solver XCHECK     cross-check vs OBJ Effs ts MAX GE 72pct");
+! optRow(\$r, "Shaft Power [W]",                 "OBJ Shaft Power Turbine MAX W","%8.1f",0,    0,    "info",  "OBJ Shaft Power Turbine MAX W  MAXIMIZE - relative comparator");
+! optRow(\$r, "Expansion Ratio TT [-]",          "OBJ Expansion Ratio TT TARGET","%8.4f",0,    0,    "info",  "OBJ Expansion Ratio TT TARGET  per engine design target");
+! optRow(\$r, "Expansion Ratio TS [-]",          "OBJ Expansion Ratio TS TARGET","%8.4f",0,    0,    "info",  "OBJ Expansion Ratio TS TARGET  typically 1.5-4.0 automotive");
+
+! sectionRow(\$r, "AERODYNAMIC CONSTRAINTS  (CON *)");
+! optRow(\$r, "Velocity Ratio U/C0 [-]",         "CON Velocity Ratio 0p65 to 0p72",     "%8.4f",0.65, 0.72, "range", "CON Velocity Ratio 0p65 to 0p72   0.65-0.72 optimum  <0.60 or >0.78 = significant loss");
+! optRow(\$r, "Blade Loading Coeff psi [-]",      "CON Blade Loading Coeff 0p80 to 1p20","%8.4f",0.80, 1.20, "range", "CON Blade Loading Coeff 0p80 to 1p20  0.80-1.20");
+! optRow(\$r, "Exit Flow Coefficient phi [-]",    "CON Exit Flow Coeff 0p20 to 0p35",    "%8.4f",0.20, 0.35, "range", "CON Exit Flow Coeff 0p20 to 0p35  0.20-0.35  high = exit choke risk");
+! optRow(\$r, "Degree of Reaction [-]",           "CON Reaction Turbine 0p40 to 0p60",   "%8.4f",0.40, 0.60, "range", "CON Reaction Turbine 0p40 to 0p60  0.40-0.60  impulse < 0.40  over-reaction > 0.65");
+! optRow(\$r, "M abs at Rotor LE [-]",            "CON M abs LE LE 0p90",           "%8.4f",0,    0.90, "max",   "CON M abs LE LE 0p90         <= 0.90  above = passage shock at rotor entry");
+! optRow(\$r, "M rel at Rotor TE (mean) [-]",     "CON M rel TE mean 0p40 to 0p70",      "%8.4f",0.40, 0.70, "range", "CON M rel TE mean 0p40 to 0p70    0.40-0.70  high = exducer choke risk");
+! optRow(\$r, "M abs at Exit [-]",                "CON M abs TE LE 0p50",           "%8.4f",0,    0.50, "max",   "CON M abs TE LE 0p50         <= 0.50  high = large exit KE loss");
+! optRow(\$r, "Exit Swirl Proxy |Cu/Cm| [-]",     "CON Exit Swirl Proxy LE 0p18",   "%8.4f",0,    0.18, "max",   "CON Exit Swirl Proxy LE 0p18 <= 0.18  (< 10 deg swirl)  high = wasted KE");
+! optRow(\$r, "LE Incidence Proxy [-]",           "CON Incidence Proxy LE 0p15",    "%8.4f",0,    0.15, "max",   "CON Incidence Proxy LE 0p15  <= 0.15  high = LE separation on rotor");
+! optRow(\$r, "M rel TE Spread (shroud-hub) [-]", "CON M rel TE spread LE 0p40",    "%8.4f",0,    0.40, "max",   "CON M rel TE spread LE 0p40  <= 0.40  high = poor exducer uniformity");
+
+! sectionRow(\$r, "LOSS METRICS  (LOSS *)");
+! optRow(\$r, "Rotor Loss Coefficient [-]",       "LOSS Rotor Loss Coeff LE 0p15","%8.4f",0, 0.15, "max",   "LOSS Rotor Loss Coeff LE 0p15  <= 0.15");
+! optRow(\$r, "Exit KE Loss Fraction [-]",        "LOSS Exit KE Fraction LE 0p10",  "%8.4f",0,    0.10, "max",   "LOSS Exit KE Fraction LE 0p10  <= 0.10  high = design too far from optimal U/C0");
+! optRow(\$r, "Rotor Loss Fraction [-]",          "LOSS Rotor Loss Fraction INFO","%8.3f",0,   0,    "info",  "LOSS Rotor Loss Fraction INFO  vs Stator Loss Fraction - strategic focus");
+! optRow(\$r, "Stator Loss Fraction [-]",         "LOSS Stator Loss Fraction INFO","%8.3f",0,  0,    "info",  "LOSS Stator Loss Fraction INFO  complement of rotor fraction");
+
+! sectionRow(\$r, "SIMILARITY  (SIM *)");
+! optRow(\$r, "Specific Speed Ns [-]",            "SIM Specific Speed Ns 0p50 to 0p90","%8.4f",0.50, 0.90, "range", "SIM Specific Speed Ns 0p50 to 0p90   0.50-0.90 radial turbine optimum");
+! optRow(\$r, "Tip Speed Mach Mtip [-]",          "SIM Mtip Turbine 0p50 to 0p90",       "%8.4f",0.50, 0.90, "range", "SIM Mtip Turbine 0p50 to 0p90  0.50-0.90  > 1.0 = severe thermal/stress concern");
+! optRow(\$r, "Reynolds Number Re [-]",           "SIM Re Turbine GE 1e5",         "%8.3e",1e5,  0,    "min",   "SIM Re Turbine GE 1e5  >= 1e5  below = transitional losses significant");
+! optRow(\$r, "AN2 Stress Proxy [m2 RPM2]",        "SIM AN2 Proxy INFO",            "%8.3e",0,    3.5e10,"max",   "SIM AN2 Proxy INFO  screening limit < 3.5e10 before aero tuning");
+
+! sectionRow(\$r, "OPTIMIZATION STRATEGY INDICES  (OPT TW *)");
+! optRow(\$r, "U/C0 Priority Index [-]",           "OPT TW U C0 Priority Index INFO",        "%8.3f", 0,    1.0,  "max",  "Distance from U/C0 optimum; > 1 means speed/diameter branch first");
+! optRow(\$r, "Nozzle Match Priority Index [-]",   "OPT TW Nozzle Match Priority Index INFO","%8.3f", 0,    1.0,  "max",  "Nozzle/rotor-entry mismatch; > 1 means stator/nozzle branch");
+! optRow(\$r, "Exducer Priority Index [-]",        "OPT TW Exducer Priority Index INFO",     "%8.3f", 0,    1.0,  "max",  "Exit KE/swirl/choke priority; > 1 means exducer branch");
+! optRow(\$r, "Rotor Loss Priority Index [-]",     "OPT TW Rotor Loss Priority Index INFO",  "%8.3f", 0,    1.0,  "max",  "Rotor loss/tip leakage priority; > 1 means rotor passage/clearance branch");
+! optRow(\$r, "Stress Priority Index [-]",         "OPT TW Stress Priority Index INFO",      "%8.3f", 0,    0.0,  "info", "Mechanical constraint pressure; > 0 means relieve stress before aero tuning");
+! optRow(\$r, "Map Fit Risk Index [-]",            "OPT TW Map Fit Risk Index INFO",         "%8.3f", 0,    1.0,  "max",  "Specific-speed/Cordier mismatch; > 1 means resize wheel branch");
+! optRow(\$r, "U/C0 Speed Trim to 0.685 [%]",      "OPT TW U C0 Speed Trim Pct INFO",        "%+8.2f",0,    0,    "info", "Positive = raise speed or diameter; negative = lower speed or diameter");
+! optRow(\$r, "Specific Speed Trim to Ns 0.70 [%]","OPT TW Specific Speed Trim Pct INFO",    "%+8.2f",0,    0,    "info", "Approximate speed/scale trim to map center if flow/head stay fixed");
+
+! sectionRow(\$r, "CONVERGENCE GATES  (GATE *)  -  REJECT run if FAIL");
+! optRow(\$r, "Power Error [-]",                  "GATE Power Error LE 0p025",  "%8.5f",0.025,0,    "gate",  "GATE Power Error LE 0p025      reject if > 0.025");
+! optRow(\$r, "Rothalpy Error Rotor [-]",         "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "GATE Rothalpy Error LE 0p020   reject if > 0.020");
+! optRow(\$r, "Efficiency Cross Check [-]",       "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0,"gate","GATE Eff Cross Check LE 0p030  investigate if > 0.030");
+! optRow(\$r, "Yplus Max [-]",                    "GATE Yplus Max LE 2 SST",    "%8.3f",2.0,  0,    "gate",  "GATE Yplus Max LE 2 SST  SST: reject > 2   Wall Fn: reject > 300");
+! optRow(\$r, "Yplus Ave [-]",                    "GATE Yplus Ave LE 1 SST",    "%8.3f",1.0,  0,    "gate",  "GATE Yplus Ave LE 1 SST  SST: reject > 1   Wall Fn: reject > 150");
+
+  END
+END
+
+
+#### =======================================================================
+#### SECTION 2: OVERALL PERFORMANCE
+#### =======================================================================
+
+COMMENT:Overall Performance
+  Comment Heading = Overall Performance
+  Heading Level = 1
+  Comment Text = \
+  <p>Key thermodynamic and aerodynamic performance metrics at the \
+  turbine inlet and outlet.</p> \
+  <p><b>TS vs TT efficiency:</b> Total-to-static (OBJ Effs ts MAX GE 72pct) is the \
+  correct primary metric for automotive turbines. The exit kinetic energy \
+  is exhausted to atmosphere and is not recovered by any downstream \
+  component. A design with high TT efficiency but large exit swirl or \
+  high exit Mach is wasting that kinetic energy as heat in the exhaust \
+  system. Always report TS efficiency as the primary figure of merit.</p> \
+  <p><b>Spouting velocity C0:</b> C0 = sqrt(2 * Hs_ts) is the \
+  theoretical velocity if all available enthalpy were converted to \
+  kinetic energy. The velocity ratio U/C0 is a dimensionless measure \
+  of how well-matched the blade speed is to the available enthalpy drop. \
+  The optimum is approximately 0.65-0.72 for a radial turbine.</p>
+END
+
+TABLE:Overall Performance Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Overall Performance
+  END
+  TABLE CELLS:
+    A1 = "Parameter",                      True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    B1 = "Value",                          True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    C1 = "Status",                         True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    D1 = "Target / Notes",                 True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+
+! my $r2 = 2;
+! optRow(\$r2, "Mass Flow Rate",                    "mfr",                      "%8.5f", 0,    0,    "info", "Auto-detected from solution");
+! optRow(\$r2, "Expansion Ratio TT",                "OBJ Expansion Ratio TT TARGET",   "%8.4f", 0,    0,    "info", "Pt_in / Pt_out  typical automotive 1.5-4.0");
+! optRow(\$r2, "Expansion Ratio TS",                "OBJ Expansion Ratio TS TARGET",   "%8.4f", 0,    0,    "info", "Pt_in / P_out  larger than TT ratio");
+! optRow(\$r2, "TS Isentropic Efficiency [%]",      "OBJ Effs ts MAX GE 72pct",              "%8.3f", 72,   0,    "min",  "OBJ Effs ts MAX GE 72pct  PRIMARY OBJECTIVE  >= 72%  best > 78%");
+! optRow(\$r2, "TT Isentropic Efficiency [%]",      "OBJ Effs tt GE 75pct",              "%8.3f", 0,    0,    "info", "OBJ Effs tt GE 75pct  secondary reference only");
+! optRow(\$r2, "Solver Expansion Efficiency [%]",   "OBJ Effs solver XCHECK",          "%8.3f", 72,   0,    "min",  "OBJ Effs solver XCHECK  cross-check - should match OBJ Effs ts MAX GE 72pct");
+! optRow(\$r2, "Specific Work Turbine [J/kg]",      "OBJ Specific Work Jkg INFO","%8.1f", 0,    0,    "info", "OBJ Specific Work Jkg INFO  H_in - H_out  positive for turbine");
+! optRow(\$r2, "Shaft Power [W]",                   "OBJ Shaft Power Turbine MAX W",  "%8.1f", 0,    0,    "info", "OBJ Shaft Power Turbine MAX W  from blade force integral  positive output");
+! optRow(\$r2, "Enthalpy Power [W]",                "OBJ Input Enthalpy Power W", "%8.1f", 0,    0,    "info", "abs(mfr) * abs(specific work)  compare vs shaft power for gate check");
+! optRow(\$r2, "Isentropic TS Head [J/kg]",         "OBJ Hs ts Jkg INFO",                "%8.1f", 0,    0,    "info", "OBJ Hs ts Jkg INFO  available TS work  used to compute C0 and Effs ts");
+! optRow(\$r2, "Spouting Velocity C0 [m/s]",        "C0 spouting",              "%8.2f", 0,    0,    "info", "sqrt(2 * Hs_ts)  reference for velocity ratio");
+! optRow(\$r2, "Rotor Inlet Blade Speed U [m/s]",   "U rotor in",               "%8.2f", 0,    0,    "info", "Auto-detected from tip speed at rotor LE");
+! optRow(\$r2, "Velocity Ratio U/C0",               "CON Velocity Ratio 0p65 to 0p72",       "%8.4f", 0.65, 0.72, "range","CON Velocity Ratio 0p65 to 0p72  KEY PARAMETER  0.65-0.72 optimal");
+! optRow(\$r2, "Tip Speed Mach Mtip",               "SIM Mtip Turbine 0p50 to 0p90",         "%8.4f", 0.50, 0.90, "range","SIM Mtip Turbine 0p50 to 0p90  0.50-0.90 automotive range");
+! optRow(\$r2, "Rotor Inlet Diameter [m]",          "GEO D rotor in",           "%8.5f", 0,    0,    "info", "GEO D rotor in  auto from 2*areaAve(Radius)\@LE");
+! optRow(\$r2, "Exducer Diameter [m]",              "GEO D exducer",            "%8.5f", 0,    0,    "info", "GEO D exducer  auto from 2*areaAve(Radius)\@TE");
+! optRow(\$r2, "Specific Speed Ns",                 "SIM Specific Speed Ns 0p50 to 0p90",  "%8.4f", 0.50, 0.90, "range","SIM Specific Speed Ns 0p50 to 0p90  0.50-0.90 radial turbine");
+! optRow(\$r2, "Reynolds Number Re",                "SIM Re Turbine GE 1e5",           "%8.3e", 1e5,  0,    "min",  "SIM Re Turbine GE 1e5  >= 1e5");
+
+  END
+END
+
+
+#### =======================================================================
+#### SECTION 3: LOSS DECOMPOSITION
+#### =======================================================================
+
+COMMENT:Loss Decomposition
+  Comment Heading = Loss Decomposition
+  Heading Level = 1
+  Comment Text = \
+  <p>Loss split between nozzle/stator passage and rotor passage, \
+  plus the exit kinetic energy loss.</p> \
+  <p><b>Exit kinetic energy loss</b> (LOSS Exit KE Fraction LE 0p10) is unique \
+  to TS efficiency machines. It represents the fraction of available \
+  isentropic work that is carried out of the turbine as absolute kinetic \
+  energy at the exit. If the velocity ratio is far from optimal (below \
+  0.60 or above 0.78) this loss increases rapidly. It is controlled \
+  primarily by the velocity ratio - not by blade shape. If Exit KE \
+  Fraction exceeds 0.10, redesign the velocity ratio before optimising \
+  the blade.</p> \
+  <p><b>Rotor vs Stator Loss Fraction:</b> If the rotor dominates \
+  (&gt;0.60), focus on rotor incidence angle, passage shape, and tip \
+  clearance. If the stator dominates (&gt;0.50), the nozzle vane angle \
+  or inlet geometry is the priority. The two fractions should sum to \
+  approximately 1.0; a large discrepancy vs 1.0 indicates some loss is \
+  being attributed to the inlet or exit mixing sections.</p>
+END
+
+TABLE:Loss Decomposition Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Loss Decomposition
+  END
+  TABLE CELLS:
+    A1 = "Loss Metric",  True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    B1 = "Value",        True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    C1 = "Status",       True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    D1 = "Target / Notes",True,False, False, Left,  False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+
+! my $r3 = 2;
+! optRow(\$r3, "Rotor Loss Coefficient",            "LOSS Rotor Loss Coeff LE 0p15","%8.4f", 0,    0.15, "max",   "LOSS Rotor Loss Coeff LE 0p15  <= 0.15");
+! optRow(\$r3, "Rotor Pt Loss (Pt_rel_le - Pt_rel_te)", "LOSS Rotor Pt Loss Pa INFO","%8.1f",0,    0,    "info",  "LOSS Rotor Pt Loss Pa INFO  Pa  relative frame TP drop");
+! optRow(\$r3, "Stator Pt Loss (Pt_in - Pt_le)",   "LOSS Stator Pt Loss Pa INFO",       "%8.1f", 0,    0,    "info",  "LOSS Stator Pt Loss Pa INFO  Pa  nozzle/inlet total pressure loss");
+! optRow(\$r3, "Exit KE Loss [J/kg]",               "LOSS Exit KE Loss Jkg INFO",         "%8.1f", 0,    0,    "info",  "LOSS Exit KE Loss Jkg INFO  0.5*mean(Vout^2)  TS-TT efficiency gap");
+! optRow(\$r3, "Exit KE Loss Fraction [-]",         "LOSS Exit KE Fraction LE 0p10",     "%8.4f", 0,    0.10, "max",   "LOSS Exit KE Fraction LE 0p10  <= 0.10  primary TS loss if U/C0 off");
+! optRow(\$r3, "T*ds Stator [J/kg]",                "LOSS Tds Stator Jkg INFO",          "%8.2f", 0,    0,    "info",  "LOSS Tds Stator Jkg INFO  lost work in nozzle/stator");
+! optRow(\$r3, "T*ds Rotor [J/kg]",                 "LOSS Tds Rotor Jkg INFO",           "%8.2f", 0,    0,    "info",  "LOSS Tds Rotor Jkg INFO  lost work in rotor passage");
+! optRow(\$r3, "T*ds Total [J/kg]",                 "LOSS Tds Total Jkg INFO",           "%8.2f", 0,    0,    "info",  "LOSS Tds Total Jkg INFO  total lost work");
+! optRow(\$r3, "T*ds Resolved [J/kg]",              "LOSS Tds Resolved Jkg INFO",        "%8.2f", 0,    0,    "info",  "Stator + rotor loss denominator used for fractions");
+! optRow(\$r3, "T*ds Residual [J/kg]",              "LOSS Tds Residual Jkg INFO",        "%8.2f", 0,    0,    "info",  "Total minus resolved; large value means outlet/TE loss bucket mismatch");
+! optRow(\$r3, "T*ds Residual Fraction [-]",        "LOSS Tds Residual Fraction INFO",   "%8.3f", 0,    0.25, "max",   "< 0.25 means station loss buckets are consistent");
+! optRow(\$r3, "Rotor Loss Fraction [-]",            "LOSS Rotor Loss Fraction INFO",  "%8.3f", 0,    0,    "info",  "LOSS Rotor Loss Fraction INFO  > 0.60 = rotor dominant");
+! optRow(\$r3, "Stator Loss Fraction [-]",           "LOSS Stator Loss Fraction INFO", "%8.3f", 0,    0,    "info",  "LOSS Stator Loss Fraction INFO  complement of rotor fraction");
+! optRow(\$r3, "Exit Swirl Proxy |Cu/Cm| [-]",       "CON Exit Swirl Proxy LE 0p18",      "%8.4f", 0,    0.18, "max",   "CON Exit Swirl Proxy LE 0p18  <= 0.18  high = residual exit KE wasted");
+! optRow(\$r3, "ds Stator (s_le - s_in)",            "LOSS ds stator",            "%8.4f", 0,    0,    "info",  "Entropy rise through nozzle/stator");
+! optRow(\$r3, "ds Rotor (s_te - s_le)",             "LOSS ds rotor",             "%8.4f", 0,    0,    "info",  "Entropy rise through rotor passage");
+! optRow(\$r3, "ds Total",                            "LOSS ds total",             "%8.4f", 0,    0,    "info",  "Total entropy rise inlet to outlet");
+
+  END
+END
+
+
+#### =======================================================================
+#### SECTION 4: STATION SUMMARY DATA
+#### =======================================================================
+
+COMMENT:Station Summary
+  Comment Heading = Station Summary Data
+  Heading Level = 1
+  Comment Text = \
+  <p>Mass or area averaged solution variables at Inlet, Blade LE Cut, \
+  Blade TE Cut and Outlet. For the turbine, total pressure and \
+  temperature decrease through every station - increasing values \
+  indicate an error in the domain ordering or sign convention.</p>
+END
+
+!summaryDataTable();
+
+
+#### =======================================================================
+#### SECTION 5: MACH NUMBER SUMMARY
+#### =======================================================================
+
+COMMENT:Mach Summary
+  Comment Heading = Mach Number Summary
+  Heading Level = 1
+  Comment Text = \
+  <p>Relative and absolute Mach numbers at key stations.</p> \
+  <p><b>Rotor LE absolute Mach (CON M abs LE LE 0p90):</b> Should be below \
+  0.90. This is the Mach number of the flow entering the rotor passage \
+  in the absolute frame. If the nozzle exit velocity is too high it \
+  drives this above 0.90 and causes a passage shock at the rotor entry. \
+  Reducing the nozzle exit angle or increasing the rotor inlet area are \
+  the primary levers.</p> \
+  <p><b>Rotor TE relative Mach (CON M rel TE mean 0p40 to 0p70):</b> Controls whether \
+  the exducer passage is choked. Above 0.70 means the relative flow at \
+  the exducer is approaching choke. The exducer blade angle and exit \
+  area are the primary design handles. Hub-side (min) should stay above \
+  0.20 to avoid separation at the hub exducer.</p>
+END
+
+TABLE:Mach Summary Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Mach Number Summary
+  END
+  TABLE CELLS:
+    A1 = "Location",     True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    B1 = "M rel",        True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    C1 = "Status",       True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    D1 = "M abs / Notes",True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+
+! my $r4 = 2;
+! optRow(\$r4, "Machine Inlet (mean)",            "M abs turb in",       "%8.4f", 0,    0,    "info", "Inlet Mach - absolute frame");
+! optRow(\$r4, "Rotor LE (mean)",                 "M rel turb le",       "%8.4f", 0,    0,    "info", "Relative frame  M abs LE = CON M abs LE LE 0p90");
+! optRow(\$r4, "Rotor LE Abs Mach  KEY CON",      "CON M abs LE LE 0p90",        "%8.4f", 0,    0.90, "max",  "CON M abs LE LE 0p90  <= 0.90  above = passage shock at rotor entry");
+! optRow(\$r4, "Rotor LE shroud (max rel)",        "M rel le shroud turb","%8.4f", 0,    0,    "info", "Shroud-side relative Mach at LE");
+! optRow(\$r4, "Rotor LE hub (min rel)",           "M rel le hub turb",   "%8.4f", 0,    0,    "info", "Hub-side relative Mach at LE");
+! optRow(\$r4, "Rotor LE incidence angle [deg]",   "CON Incidence Angle Abs LE INFO", "%8.3f", 0, 10, "max", "Companion angle metric if inletangle is available; use with incidence proxy");
+! optRow(\$r4, "Rotor TE (mean rel)",              "CON M rel TE mean 0p40 to 0p70",   "%8.4f", 0.40, 0.70, "range","CON M rel TE mean 0p40 to 0p70  0.40-0.70  high = exducer choke risk");
+! optRow(\$r4, "Rotor TE shroud (max rel)",        "M rel te shroud turb","%8.4f", 0,    0.70, "max",  "Shroud-side exducer Mach  <= 0.70");
+! optRow(\$r4, "Rotor TE hub (min rel)",           "M rel te hub turb",   "%8.4f", 0.20, 0,    "min",  "Hub-side exducer Mach  >= 0.20  below = separation risk");
+! optRow(\$r4, "Rotor TE Spread (shroud-hub)",     "CON M rel TE spread LE 0p40", "%8.4f", 0,    0.40, "max",  "CON M rel TE spread LE 0p40  <= 0.40  large = poor exducer uniformity");
+! optRow(\$r4, "Machine Outlet Abs Mach",          "CON M abs TE LE 0p50",        "%8.4f", 0,    0.50, "max",  "CON M abs TE LE 0p50  <= 0.50  high = large exit KE loss");
+
+  END
+END
+
+
+#### =======================================================================
+#### SECTION 6: STREAMWISE CHARTS
+#### =======================================================================
+
+COMMENT:Streamwise Charts
+  Comment Heading = Streamwise Charts
+  Heading Level = 1
+  Comment Text = \
+  <p>Circumferentially averaged quantities from inlet to outlet. \
+  For a turbine, total pressure and temperature decrease monotonically \
+  through the passage. Any local increase in total pressure through \
+  the rotor passage (in the relative frame) indicates a modelling \
+  error or flow reversal.</p> \
+  <p><b>Entropy streamwise chart</b> is the most diagnostic. For a \
+  well-designed turbine the entropy should remain nearly flat through \
+  the nozzle passage (if included) and increase only gradually through \
+  the rotor. A sharp entropy spike at the rotor LE indicates high \
+  incidence losses. A sharp increase near the TE indicates tip leakage \
+  or trailing edge mixing losses.</p> \
+  <p><b>Relative Mach chart</b> should increase from rotor LE to \
+  approximately mid-chord (acceleration) then decrease towards the \
+  TE (diffusion in the relative frame). A monotonically decreasing \
+  relative Mach from LE to TE indicates a reaction-dominated design. \
+  Compare the relative frame Mach gradient with the blade loading \
+  charts to identify any local separation.</p>
+END
+
+!streamwiseChart( "Streamwise Plot of Pt and P",    15, "Total Pressure in Stn Frame", "Pt", "mass", "Pressure", "P", "area" );
+!streamwiseChart( "Streamwise Plot of Mach",         15, "Mach Number in Stn Frame", "M abs", "area", "Mach Number", "M rel", "area" );
+!streamwiseChart( "Streamwise Plot of Entropy",      15, "Static Entropy", "s", "mass" );
+!streamwiseChart( "Streamwise Plot of Tt and T",     15, "Total Temperature in Stn Frame", "Tt", "mass", "Temperature", "T", "mass" );
+
+
+#### =======================================================================
+#### SECTION 7: SPANWISE CHARTS AT LE AND TE
+#### =======================================================================
+
+COMMENT:Spanwise Charts
+  Comment Heading = Spanwise Charts at LE and TE
+  Heading Level = 1
+  Comment Text = \
+  <p>Hub-to-shroud distributions at rotor leading and trailing edges.</p> \
+  <p><b>Relative Mach at LE:</b> The spanwise distribution of relative \
+  Mach at the rotor LE directly reveals the quality of the nozzle exit \
+  profile entering the rotor. Non-uniformity here is carried through \
+  the rotor and amplified. Ideally the distribution is relatively flat \
+  across span with a slight peak near mid-span.</p> \
+  <p><b>Relative Mach at TE (exducer):</b> The hub-side (low span) \
+  value is the most critical - this is where exducer separation \
+  is most likely to occur in a radial turbine. If M_rel_TE_hub drops \
+  below 0.20 the hub-side flow has effectively separated and the exducer \
+  is contributing negative work locally.</p> \
+  <p><b>Entropy at TE:</b> Peak entropy near the shroud (high span) \
+  typically indicates tip clearance leakage loss. A monotonically \
+  increasing entropy from hub to shroud at the TE is the signature of \
+  tip leakage dominating the rotor loss budget. Reducing tip clearance \
+  or using a shrouded design are the primary countermeasures.</p>
+END
+
+!spanwiseChart( "Spanwise Plot of M rel", "at LE", $locStreamLE, 25, "Mach Number", "M rel", "area" );
+!spanwiseChart( "Spanwise Plot of M rel", "at TE", $locStreamTE, 25, "Mach Number", "M rel", "area" );
+!spanwiseChart( "Spanwise Plot of M abs", "at TE", $locStreamTE, 25, "Mach Number in Stn Frame", "M abs", "area" );
+!spanwiseChart( "Spanwise Plot of Entropy", "at LE", $locStreamLE, 25, "Static Entropy", "s", "mass" );
+!spanwiseChart( "Spanwise Plot of Entropy", "at TE", $locStreamTE, 25, "Static Entropy", "s", "mass" );
+!spanwiseChart( "Spanwise Plot of Pt", "at TE", $locStreamTE, 25, "Total Pressure in Stn Frame", "Pt", "mass" );
+
+
+#### =======================================================================
+#### SECTION 8: BLADE LOADING CHARTS
+#### =======================================================================
+
+COMMENT:Blade Loading
+  Comment Heading = Blade Loading Charts
+  Heading Level = 1
+  Comment Text = \
+  <p>Static pressure distribution on blade pressure and suction surfaces \
+  at 20%, 50% and 80% span.</p> \
+  <p><b>Turbine blade loading interpretation:</b><br/> \
+  Unlike a compressor, the turbine blade pressure surface pressure is \
+  higher than the suction surface pressure - the flow is doing work ON \
+  the blade. The area enclosed between pressure and suction surface \
+  curves is proportional to the local blade loading (Zweifel loading).<br/> \
+  A <b>leading edge pressure spike</b> on the suction surface indicates \
+  high positive incidence (flow is striking the pressure side of the LE). \
+  A spike on the pressure surface indicates negative incidence.<br/> \
+  A <b>suction surface pressure plateau</b> near mid-chord followed by \
+  a pressure rise indicates a separated region - in turbines this is \
+  less common than compressors but can occur on the suction side near \
+  the TE at high reaction.<br/> \
+  <b>Compare 20% vs 80% span:</b> Large differences in loading between \
+  hub and shroud indicate strong spanwise loading gradients that drive \
+  secondary flows and tip leakage vortices.</p>
+END
+
+!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanLow );
+!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanMid );
+!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanHigh );
+
+
+#### =======================================================================
+#### SECTION 9: BLADE-TO-BLADE CONTOUR PLOTS
+#### =======================================================================
+
+COMMENT:Blade to Blade Contours
+  Comment Heading = Blade-to-Blade Contour Plots
+  Heading Level = 1
+  Comment Text = \
+  <p>Contour plots on constant-span surfaces at 20%, 50% and 80% span.</p> \
+  <p><b>Relative Mach contours:</b> Should show a region of \
+  acceleration (increasing M_rel) from LE to approximately mid-chord \
+  followed by deceleration toward the TE. For reaction turbines the \
+  relative Mach increases continuously from LE to TE. Check for \
+  shock structures (sharp M_rel discontinuities) near the leading edge \
+  at high span - this is where the passage shock typically forms in \
+  transonic turbines. The shock position and strength are the primary \
+  aero optimization targets after the velocity ratio.<br/> \
+  <b>Tip leakage vortex:</b> At 80% span entropy contours typically \
+  show a high-entropy region on the suction side of the passage near \
+  the TE. This is the tip leakage vortex. If it extends more than \
+  30% of the passage width, the clearance-to-span ratio is too high \
+  and blade height or clearance should be adjusted.</p> \
+  <p><b>Vector plot at 50% span:</b> Look for flow separation on the \
+  suction surface near LE (vectors turning away from the blade) or \
+  recirculation in the exducer passage near TE hub.</p>
+END
+
+!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanLow,  25 );
+!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanMid,  25 );
+!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanHigh, 25 );
+!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanLow,  25 );
+!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanMid,  25 );
+!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanHigh, 25 );
+!bladetobladeVectorPlot( $locSpanMid );
+
+
+#### =======================================================================
+#### SECTION 10: MERIDIONAL CONTOUR PLOTS
+#### =======================================================================
+
+COMMENT:Meridional Contours
+  Comment Heading = Meridional Contour Plots
+  Heading Level = 1
+  Comment Text = \
+  <p>Meridional (r-z plane) contour plots.</p> \
+  <p><b>Total pressure meridional:</b> Reveals how total pressure \
+  decreases radially and axially through the rotor. Strong total \
+  pressure gradients hub-to-shroud at the exit indicate non-uniform \
+  work extraction across span - a sign of poor velocity triangle \
+  matching at hub vs shroud.</p> \
+  <p><b>Static entropy meridional:</b> The single most diagnostic view \
+  for turbine optimization. High entropy near the shroud throughout \
+  the passage = tip leakage dominated. High entropy near the hub at the \
+  TE = hub separation or secondary flow loss. Uniform low entropy \
+  through mid-passage with sharp rises only near the walls = well-designed \
+  blade with losses confined to thin boundary layers. This is the first \
+  plot to examine after any blade shape change in a DOE.</p>
+END
+
+!meridionalContourPlot( "Pressure",                "P",   25 );
+!meridionalContourPlot( "Total Pressure in Stn Frame", "Pt",  25 );
+!meridionalContourPlot( "Mach Number",             "M rel", 25 );
+!meridionalContourPlot( "Static Entropy",          "s",   25 );
+
+
+#### =======================================================================
+#### SECTION 11: CIRCUMFERENTIAL CONTOUR PLOTS
+#### Unique to turbine post-processing - reveals passage non-uniformity
+#### at rotor LE and TE that drives mixing losses
+#### =======================================================================
+
+COMMENT:Circumferential Contours
+  Comment Heading = Circumferential Contour Plots
+  Heading Level = 1
+  Comment Text = \
+  <p>Circumferential (theta-r plane) contour plots at rotor LE and TE \
+  cut planes. These views reveal passage-to-passage non-uniformity and \
+  the circumferential wake from upstream nozzle vanes.</p> \
+  <p><b>Mach at LE:</b> Circumferential variation here reflects the \
+  nozzle exit wake pattern entering the rotor. Strong Mach variations \
+  at the rotor LE drive unsteady rotor-stator interaction loads and \
+  increase mixing losses. In steady-state CFD this appears as a \
+  circumferential gradient; the amplitude gives an indication of how \
+  severe the mixing losses would be in the real unsteady machine.</p> \
+  <p><b>Entropy at TE:</b> High-entropy regions at the TE circumferential \
+  plane map directly to the mixing loss that will occur as the rotor \
+  wake mixes with the downstream exhaust flow.</p>
+END
+
+!circContourPlot( "Mach Number",    "M rel", $locStreamLE, "Blade LE", 25, -1 );
+!circContourPlot( "Static Entropy", "s",     $locStreamLE, "Blade LE", 25, -1 );
+!circContourPlot( "Mach Number",    "M rel", $locStreamTE, "Blade TE", 25,  1 );
+!circContourPlot( "Static Entropy", "s",     $locStreamTE, "Blade TE", 25,  1 );
+
+
+#### =======================================================================
+#### SECTION 12: 3D GEOMETRY AND MESH VIEW
+#### =======================================================================
+
+COMMENT:Blade Geometry View
+  Comment Heading = 3D Blade Geometry View
+  Heading Level = 1
+  Comment Text = \
+  <p>Isometric 3D view and mid-span mesh of the turbine wheel. \
+  Confirm blade count, back-disk geometry, and shroud clearance \
+  representation. For unshrouded radial turbines verify that the \
+  tip gap is correctly modelled - even a small error in the modelled \
+  clearance has a large effect on efficiency prediction.</p>
+END
+
+!bladeGeometryPlots();
+!bladeMeshPlot( $locSpanMid );
+
+
+#### =======================================================================
+#### END - Reset to isometric view
+#### =======================================================================
+
+
+
+#### =======================================================================
+#### ADVANCED ANALYSIS - AUTO-DIAGNOSIS, DOE METRICS, BENCHMARKS, ACOUSTICS
+#### =======================================================================
+
+#### =======================================================================
+#### ADDITIONAL CEL EXPRESSIONS
+#### =======================================================================
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+
+      #### ================================================================
+      #### SAE J1826 CORRECTED TURBINE MAP COORDINATES
+      #### T_ref = 923.15 K (650 degC - typical turbine inlet)
+      #### P_ref = 101325 Pa
+      #### These are the axes of a standard automotive turbine map
+      #### ================================================================
+
+      T ref SAE Turb = 923.15 [K]
+      P ref SAE Turb = 101325 [Pa]
+
+      Theta turb = Tt turb in / T ref SAE Turb
+      Delta turb = Pt turb in / P ref SAE Turb
+      Theta turb safe INFO = max(Theta turb, 1e-6)
+      Delta turb safe INFO = max(Delta turb, 1e-6)
+
+      #### Corrected mass flow [kg/s] - horizontal axis of turbine map
+      Turb Corrected MFR = abs(mfr) * sqrt(Theta turb safe INFO) / Delta turb safe INFO
+
+      #### Shaft frequency from rotor inlet tip speed
+      Shaft Freq Turb Hz = U rotor in safe INFO / (3.14159265 * GEO D rotor in safe INFO)
+
+      #### Corrected speed [RPM] - vertical axis of turbine map
+      Turb Corrected Speed RPM = Shaft Freq Turb Hz * 60 / sqrt(Theta turb safe INFO)
+
+      #### Reduced speed proxy for same-gas/same-unit map comparisons
+      Turb Reduced Speed = Shaft Freq Turb Hz * GEO D rotor in safe INFO / sqrt(Tt turb in safe INFO)
+
+      #### Reduced mass-flow proxy for same-gas/same-unit map comparisons
+      Turb Reduced MFR = abs(mfr) * sqrt(Tt turb in safe INFO) / Pt turb in safe INFO / GEO D rotor in safe INFO^2
+
+      #### ================================================================
+      #### BAINES EFFICIENCY BENCHMARK
+      #### Predicts peak total-to-static efficiency for a well-designed
+      #### radial turbine at this specific speed.
+      #### Source: Baines, N.C. (1998), Radial and Mixed Flow Turbine
+      #### Design, VKI Lecture Series; adapted from Rohlik (1968) NASA TN D-4384
+      #### Valid range: Ns approx 0.3 to 1.2
+      #### Formula: eta_ts_max approx 0.87 - 1.07*(Ns - 0.55)^2
+      #### (empirical fit to best-practice radial turbines)
+      #### ================================================================
+
+      Eta Baines = (0.87 - 1.07 * (SIM Specific Speed Ns 0p50 to 0p90 - 0.55)^2) * 100
+
+      #### Efficiency gap: positive = exceeds benchmark
+      Turb Efficiency Gap = OBJ Effs ts MAX GE 72pct - Eta Baines
+
+      #### ================================================================
+      #### TURBINE CORDIER LINE
+      #### Turbine Cordier optimal: Ds_opt approx 1.55 * Ns^(-0.5)
+      #### Slightly lower than compressor line (turbines are more compact)
+      #### ================================================================
+
+      Turb Ds Cordier Opt = 1.55 * max(SIM Specific Speed Ns 0p50 to 0p90, 0.01)^(-0.5)
+      Turb Cordier Dev Pct = (SIM Specific Diameter Ds INFO - Turb Ds Cordier Opt) / \
+                              max(Turb Ds Cordier Opt, 0.01) * 100
+
+      #### ================================================================
+      #### BLADE PASSING FREQUENCY - TURBINE
+      #### ================================================================
+
+      Turb Blade Count INFO = numComponents
+      Turb BPF Hz   = Shaft Freq Turb Hz * Turb Blade Count INFO
+      Turb BPF 2 Hz = 2 * Turb BPF Hz
+      Turb BPF 3 Hz = 3 * Turb BPF Hz
+      Turb BPF 4 Hz = 4 * Turb BPF Hz
+
+      #### ================================================================
+      #### TE NON-UNIFORMITY INDICES
+      #### ================================================================
+
+      Turb Pt TE Non Uniformity = (maxVal(Total Pressure in Stn Frame)@Stream Blade TE - \
+                                    minVal(Total Pressure in Stn Frame)@Stream Blade TE) / \
+                                   max(abs(Pt turb te - P turb te), 1 [Pa])
+
+      Turb s TE Non Uniformity = (maxVal(Static Entropy)@Stream Blade TE - \
+                                   minVal(Static Entropy)@Stream Blade TE) / \
+                                  max(abs(LOSS ds rotor), 1e-6 [J kg^-1 K^-1])
+
+      Turb M TE Non Uniformity = CON M rel TE spread LE 0p40
+
+      #### ================================================================
+      #### SWIRL ANGLE AT EXIT  (computed from velocity ratio Cu/Cm)
+      #### ================================================================
+
+      Turb Exit Swirl Deg = atan(CON Exit Swirl Proxy LE 0p18) * 180 / 3.14159265
+
+      #### ================================================================
+      #### OPTIMIZATION STRATEGY INDICES
+      #### Dimensionless priority scores. Values near 0 mean no strong
+      #### signal; values above 1 mean the lever should be considered a
+      #### primary next-iteration branch.
+      #### ================================================================
+
+      OPT TW Velocity Ratio Error INFO = CON Velocity Ratio 0p65 to 0p72 - 0.685
+      OPT TW U C0 Priority Index INFO = abs(OPT TW Velocity Ratio Error INFO) / 0.035
+
+      OPT TW Nozzle Match Priority Index INFO = max((CON M abs LE LE 0p90 - 0.85) / 0.15, 0) + \
+                                                max((LOSS Stator Loss Fraction INFO - 0.35) / 0.35, 0) + \
+                                                max((CON Incidence Proxy LE 0p15 / 0.15) - 1, 0)
+
+      OPT TW Exducer Priority Index INFO = max((CON M rel TE mean 0p40 to 0p70 - 0.70) / 0.20, 0) + \
+                                           max((CON Exit Swirl Proxy LE 0p18 / 0.18) - 1, 0) + \
+                                           max((LOSS Exit KE Fraction LE 0p10 / 0.10) - 1, 0) + \
+                                           max((CON M rel TE spread LE 0p40 / 0.40) - 1, 0)
+
+      OPT TW Rotor Loss Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.55, 0) + \
+                                              max((LOSS Rotor Loss Coeff LE 0p15 / 0.15) - 1, 0) + \
+                                              max((Turb s TE Non Uniformity / 1.50) - 1, 0)
+
+      OPT TW Stress Priority Index INFO = max(((SIM AN2 Proxy INFO / 1 [m^2 s^-2]) / 3.5e10) - 1, 0)
+
+      OPT TW Map Fit Risk Index INFO = max((abs(SIM Specific Speed Ns 0p50 to 0p90 - 0.70) / 0.20) - 1, 0) + \
+                                       max((abs(Turb Cordier Dev Pct) / 15) - 1, 0)
+
+      OPT TW U C0 Speed Trim Pct INFO = (0.685 / max(CON Velocity Ratio 0p65 to 0p72, 1e-6) - 1) * 100
+      OPT TW Specific Speed Trim Pct INFO = (0.70 / max(SIM Specific Speed Ns 0p50 to 0p90, 0.01) - 1) * 100
+
+      OPT TW First Move Severity INFO = max(max(OPT TW U C0 Priority Index INFO, OPT TW Nozzle Match Priority Index INFO), \
+                                       max(max(OPT TW Exducer Priority Index INFO, OPT TW Rotor Loss Priority Index INFO), \
+                                           max(OPT TW Stress Priority Index INFO, OPT TW Map Fit Risk Index INFO)))
+
+    END
+  END
+END
+
+
+#### =======================================================================
+#### PERL COMPUTATIONS
+#### =======================================================================
+
+! no warnings qw(redefine);
+
+#### =======================================================================
+#### ADVANCED SELF-GRADING AND DIAGNOSIS ENGINE  (Turbine Wheel)
+#### =======================================================================
+
+! sub safeEval {
+!   my ($expr) = @_;
+!   return undef unless exprExists($expr);
+!   my ($v, $u);
+!   eval { ($v, $u) = evaluate($expr); };
+!   return $@ ? undef : $v;
+! }
+
+! my @constraints = (
+!   # [label, expr, min, max, wt, pp, lever, cat]
+!   ["TS Isentropic Efficiency",   "OBJ Effs ts MAX GE 72pct",           72,   999,  30, 0,   "velocity ratio, exit swirl, tip clearance",       "E"],
+!   ["TT Isentropic Efficiency",   "OBJ Effs tt GE 75pct",           75,   999,  10, 0,   "blade passage shape, rotor incidence",             "E"],
+!   ["Velocity Ratio U/C0",        "CON Velocity Ratio 0p65 to 0p72",    0.65, 0.72, 20, 4.0, "adjust RPM or rotor inlet diameter to shift U/C0", "L"],
+!   ["Blade Loading Coeff",        "CON Blade Loading Coeff 0p80 to 1p20",0.80,1.20,  8, 2.0, "adjust blade angle at rotor inlet or exit",        "L"],
+!   ["Exit Flow Coefficient",      "CON Exit Flow Coeff 0p20 to 0p35",   0.20, 0.35,  6, 1.5, "adjust exducer exit area or blade exit angle",     "L"],
+!   ["Reaction",                   "CON Reaction Turbine 0p40 to 0p60",  0.40, 0.60,  6, 1.5, "adjust nozzle turning or rotor inlet blade angle", "L"],
+!   ["M abs at Rotor LE",          "CON M abs LE LE 0p90",          0,    0.90,  7, 2.0, "reduce nozzle exit angle or increase rotor area",  "M"],
+!   ["M rel at Rotor TE",          "CON M rel TE mean 0p40 to 0p70",     0.40, 0.70,  6, 1.5, "increase exducer exit area or reduce mass flow",   "M"],
+!   ["M abs at Exit",              "CON M abs TE LE 0p50",          0,    0.50,  6, 2.0, "reduce exit flow coefficient or adjust blade angle","M"],
+!   ["Exit Swirl",                 "CON Exit Swirl Proxy LE 0p18",  0,    0.18,  7, 2.5, "adjust rotor exit blade angle (backsweep at TE)",  "L"],
+!   ["Rotor LE Incidence",         "CON Incidence Proxy LE 0p15",   0,    0.15,  6, 2.0, "adjust rotor inlet blade angle or nozzle exit ang","L"],
+!   ["M rel TE Spread",            "CON M rel TE spread LE 0p40",   0,    0.40,  4, 1.0, "improve spanwise blade angle distribution",        "M"],
+!   ["Rotor Loss Coefficient",     "LOSS Rotor Loss Coeff LE 0p15",0,0.15,  7, 2.5, "blade passage shape, tip clearance, incidence",    "S"],
+!   ["Exit KE Loss Fraction",      "LOSS Exit KE Fraction LE 0p10", 0,    0.10,  8, 3.0, "correct velocity ratio first - U/C0 off target",   "S"],
+!   ["Specific Speed",             "SIM Specific Speed Ns 0p50 to 0p90",0.50,0.90,  5, 0,   "resize wheel: change RPM or rotor inlet diameter", "S"],
+!   ["AN2 Stress Proxy",           "SIM AN2 Proxy INFO",           0,    3.5e10,4, 0,   "reduce RPM or rotor inlet radius before aero tuning","S"],
+!   ["Power Error",                "GATE Power Error LE 0p025", 0,    0.025,20, 0,   "run more solver iterations",                       "G"],
+!   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0,  0.020,15, 0,   "check mesh and rotating interface",                "G"],
+!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",   0,    2.0,  10, 0,   "refine first near-wall cell layer",                "G"],
+! );
+
+! my %val; my %status; my %margin;
+! my @fails; my @warns; my @passes;
+
+! foreach my $c (@constraints) {
+!   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!   my $v = safeEval($expr);
+!   $val{$expr} = $v // 0;
+!   unless (defined $v) { $status{$lbl} = "N/A"; next; }
+!   my ($failed, $marg);
+!   if ($mn > 0 && $v < $mn) { $failed=1; $marg=($mn-$v)/abs($mn)*100; }
+!   elsif ($mx < 999 && $v > $mx) { $failed=1; $marg=($v-$mx)/abs($mx)*100; }
+!   else {
+!     $failed=0;
+!     my $head_lo = ($mn>0) ? ($v-$mn)/abs($mn)*100 : 999;
+!     my $head_hi = ($mx<999) ? ($mx-$v)/abs($mx)*100 : 999;
+!     $marg = -1*($head_lo<$head_hi ? $head_lo : $head_hi);
+!   }
+!   $margin{$lbl} = $marg;
+!   if ($cat eq "G") { $status{$lbl} = $failed ? "GATE_FAIL" : "GATE_OK"; }
+!   elsif ($failed) { $status{$lbl} = "FAIL"; push @fails, $c; }
+!   elsif ($marg > -10) { $status{$lbl} = "WARN"; push @warns, $c; }
+!   else { $status{$lbl} = "PASS"; push @passes, $lbl; }
+! }
+! @fails = sort { $margin{$b->[0]} <=> $margin{$a->[0]} } @fails;
+
+! sub categoryGrade {
+!   my ($cat_filter) = @_;
+!   my $deduct = 0;
+!   foreach my $c (@constraints) {
+!     my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!     next unless $cat eq $cat_filter;
+!     next unless defined $val{$expr};
+!     my $v = $val{$expr};
+!     my $viol = 0;
+!     if ($mn>0 && $v<$mn) { $viol=($mn-$v)/abs($mn); }
+!     elsif ($mx<999 && $v>$mx) { $viol=($v-$mx)/abs($mx); }
+!     $deduct += $wt*(1-exp(-4*$viol)) if $viol>0;
+!   }
+!   my $score=100-$deduct;
+!   $score=$score<0?0:$score>100?100:$score;
+!   return ($score,$score>=90?"A":$score>=80?"B":$score>=70?"C":$score>=60?"D":"F");
+! }
+
+! my ($eff_score,$eff_grade)   = categoryGrade("E");
+! my ($load_score,$load_grade) = categoryGrade("L");
+! my ($mach_score,$mach_grade) = categoryGrade("M");
+! my ($loss_score,$loss_grade) = categoryGrade("S");
+! my ($gate_score,$gate_grade) = categoryGrade("G");
+
+! my $health_score = 0.35*$eff_score + 0.20*$load_score + 0.20*$mach_score + 0.15*$loss_score + 0.10*$gate_score;
+! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
+! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
+! $health_score -= 30 if $gate_v_power > 0.025;
+! $health_score -= 20 if $gate_v_roth  > 0.020;
+! $health_score = $health_score<0?0:$health_score>100?100:$health_score;
+! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
+
+! # Efficiency budget
+! my $effts    = safeEval("OBJ Effs ts MAX GE 72pct")              // 0;
+! my $eta_b    = safeEval("Eta Baines")               // 0;
+! my $total_gap = ($eta_b > 0) ? $eta_b - $effts : 0;
+! my $rlf      = safeEval("LOSS Rotor Loss Fraction INFO")  // 0.5;
+! my $slf      = safeEval("LOSS Stator Loss Fraction INFO") // 0.2;
+! my $ekf      = safeEval("LOSS Exit KE Fraction LE 0p10")     // 0;
+! my %eff_budget;
+! $eff_budget{"Exit kinetic energy (U/C0 mismatch)"} = sprintf("~%.1f pp",$ekf*100*0.8) if $ekf>0.05;
+! $eff_budget{"Rotor passage losses"}                = sprintf("~%.1f pp",$total_gap*$rlf*0.7) if $total_gap>0;
+! $eff_budget{"Stator/nozzle losses"}                = sprintf("~%.1f pp",$total_gap*$slf*0.7) if $total_gap>0;
+! my $swirl = safeEval("CON Exit Swirl Proxy LE 0p18") // 0;
+! $eff_budget{"Exit swirl loss"}  = sprintf("~%.1f pp",($swirl-0.18)*6) if $swirl>0.18;
+! my $inc = safeEval("CON Incidence Proxy LE 0p15") // 0;
+! $eff_budget{"Rotor LE incidence"} = sprintf("~%.1f pp",($inc-0.15)*8) if $inc>0.15;
+! my $rlc = safeEval("LOSS Rotor Loss Coeff LE 0p15") // 0;
+! $eff_budget{"Rotor blade/tip loss"} = sprintf("~%.1f pp",($rlc-0.15)*10) if $rlc>0.15;
+
+! # Turbine root cause pattern matching
+! my @patterns;
+! my $vr      = safeEval("CON Velocity Ratio 0p65 to 0p72")     // 0.68;
+! my $mabs_le = safeEval("CON M abs LE LE 0p90")           // 0;
+! my $mabs_te = safeEval("CON M abs TE LE 0p50")           // 0;
+! my $react   = safeEval("CON Reaction Turbine 0p40 to 0p60")   // 0.5;
+! my $wic     = safeEval("CON Blade Loading Coeff 0p80 to 1p20")// 1.0;
+! my $ds_r    = safeEval("LOSS ds rotor")          // 0;
+! my $ds_s    = safeEval("LOSS ds stator")         // 0;
+! my $mrel_te = safeEval("CON M rel TE mean 0p40 to 0p70")      // 0.5;
+! my $spread  = safeEval("CON M rel TE spread LE 0p40")    // 0;
+! my $er_tt   = safeEval("OBJ Expansion Ratio TT TARGET") // 0;
+! my $er_ts   = safeEval("OBJ Expansion Ratio TS TARGET") // 0;
+! my $specw   = safeEval("OBJ Specific Work Jkg INFO") // 0;
+! my $an2     = safeEval("SIM AN2 Proxy INFO") // 0;
+! my $shaft_hz = safeEval("Shaft Freq Turb Hz") // 0;
+! my $loss_res_frac = safeEval("LOSS Tds Residual Fraction INFO") // 0;
+! my $uc0_idx = safeEval("OPT TW U C0 Priority Index INFO") // 0;
+! my $noz_idx = safeEval("OPT TW Nozzle Match Priority Index INFO") // 0;
+! my $exd_idx = safeEval("OPT TW Exducer Priority Index INFO") // 0;
+! my $rot_idx = safeEval("OPT TW Rotor Loss Priority Index INFO") // 0;
+! my $stress_idx = safeEval("OPT TW Stress Priority Index INFO") // 0;
+! my $map_idx = safeEval("OPT TW Map Fit Risk Index INFO") // 0;
+! my $first_move_idx = safeEval("OPT TW First Move Severity INFO") // 0;
+
+! my @core_exprs = (
+!   "mfr","OBJ Specific Work Jkg INFO","OBJ Shaft Power Turbine MAX W",
+!   "OBJ Expansion Ratio TT TARGET","OBJ Hs ts Jkg INFO",
+!   "CON Velocity Ratio 0p65 to 0p72","CON Exit Swirl Proxy LE 0p18",
+!   "LOSS Rotor Loss Fraction INFO","LOSS Exit KE Fraction LE 0p10"
+! );
+! my @missing_core = grep { !exprExists($_) } @core_exprs;
+! my @self_heal_notes;
+! if (@missing_core) {
+!   push @self_heal_notes, "Missing core expressions: " . join(", ", @missing_core) .
+!     ". Re-load turboReportCommon.cse, confirm turbine inlet/outlet/LE/TE locators, then reload this state.";
+! }
+! if ($er_tt > 0 && $er_tt < 1.05) {
+!   push @self_heal_notes, sprintf("Expansion ratio TT is %.3f, so the case is not expanding like a turbine. Check inlet/outlet assignment and rotating-frame direction.", $er_tt);
+! }
+! if ($specw <= 0) {
+!   push @self_heal_notes, sprintf("Specific work is %.1f J/kg. Turbine work should be positive (H_in - H_out); check sign convention and boundary assignment.", $specw);
+! }
+! if ($ds_r < -0.001 || $ds_s < -0.001) {
+!   push @self_heal_notes, "Negative entropy rise detected in stator or rotor. This usually indicates locator order, frame or reference-pressure inconsistency.";
+! }
+! if ($loss_res_frac > 0.25) {
+!   push @self_heal_notes, sprintf("Resolved stator+rotor T*ds misses the inlet-to-outlet total by %.0f%%. Outlet/TE placement may be mixing downstream loss into the wrong bucket.", $loss_res_frac*100);
+! }
+
+! # Pattern 1: U/C0 off-target (most important turbine failure)
+! if ($vr < 0.60 || $vr > 0.78) {
+!   my $dir = $vr < 0.60 ? "too LOW" : "too HIGH";
+!   my $action = $vr < 0.60
+!     ? "Increase RPM or increase rotor inlet diameter to raise blade speed."
+!     : "Reduce RPM or reduce rotor inlet diameter to lower blade speed.";
+!   push @patterns, {
+!     name => "VELOCITY RATIO OUT OF RANGE ($dir)",
+!     bg => "f8d7da",
+!     desc => sprintf("U/C0 = %.3f (target 0.65-0.72). This is the single most important turbine " .
+!       "design parameter. Exit kinetic energy loss fraction = %.3f. " .
+!       "Correcting U/C0 should be the FIRST action before any blade shape optimization.", $vr, $ekf),
+!     action => $action . " Each 0.01 change in U/C0 shifts efficiency by approximately 0.3-0.5 pp near optimum."
+!   };
+! }
+
+! # Pattern 2: High exit swirl + high exit Mach
+! if ($swirl > 0.25 && $mabs_te > 0.45) {
+!   push @patterns, {
+!     name => "HIGH EXIT SWIRL AND EXIT MACH - LARGE TS EFFICIENCY GAP",
+!     bg => "f8d7da",
+!     desc => sprintf("Exit swirl proxy %.3f and exit Mach %.3f are both elevated. " .
+!       "The exit kinetic energy is being wasted in two forms: swirling KE and axial KE. " .
+!       "This directly widens the TT-TS efficiency gap.", $swirl, $mabs_te),
+!     action => "Reduce rotor exit blade angle (more backsweep toward TE) to reduce Cu_out. " .
+!       "Simultaneously check exit flow coefficient - if above 0.35 the exducer is too narrow."
+!   };
+! }
+
+! # Pattern 3: High rotor LE abs Mach (nozzle over-turning)
+! if ($mabs_le > 0.85 && $ds_s > $ds_r*0.6) {
+!   push @patterns, {
+!     name => "NOZZLE/STATOR OVER-TURNING",
+!     bg => "f8d7da",
+!     desc => sprintf("Rotor entry absolute Mach = %.3f and stator entropy rise is %.0f%% of rotor rise. " .
+!       "The nozzle is generating high velocity that is causing a passage shock at rotor entry " .
+!       "and elevated stator losses.", $mabs_le, $ds_s/($ds_r+0.001)*100),
+!     action => "Reduce nozzle vane exit angle to lower the absolute velocity entering the rotor. " .
+!       "Target M_abs_LE < 0.85. Also check whether rotor inlet area needs to increase."
+!   };
+! }
+
+! # Pattern 4: Tip leakage dominated (entropy concentrated at shroud)
+! my $ste_nu = safeEval("Turb s TE Non Uniformity") // 0;
+! if ($ste_nu > 2.0 && $rlf > 0.60) {
+!   push @patterns, {
+!     name => "TIP LEAKAGE DOMINATED ROTOR LOSS",
+!     bg => "fff3cd",
+!     desc => sprintf("Entropy non-uniformity at TE = %.2f (concentrated at shroud) combined " .
+!       "with high rotor loss fraction (%.0f%%) is the classic signature of tip leakage vortex " .
+!       "dominating rotor losses.", $ste_nu, $rlf*100),
+!     action => "Reduce tip clearance-to-span ratio. Even a 10% reduction in clearance typically " .
+!       "recovers 0.5-1.0 pp efficiency. If clearance is fixed by mechanical constraints, " .
+!       "consider a shrouded design or contoured shroud to reduce leakage mass flow."
+!   };
+! }
+
+! # Pattern 5: Hub separation at exducer
+! my $mrel_te_hub = safeEval("M rel te hub turb") // 0.5;
+! if ($mrel_te_hub < 0.20 && $spread > 0.35) {
+!   push @patterns, {
+!     name => "HUB SEPARATION AT EXDUCER",
+!     bg => "f8d7da",
+!     desc => sprintf("Hub-side exducer relative Mach = %.3f (near zero) with large span spread %.3f. " .
+!       "The hub-side flow has effectively separated at the exducer exit, " .
+!       "generating a large low-energy zone that blocks effective through-flow.", $mrel_te_hub, $spread),
+!     action => "Increase hub exducer exit angle or reduce hub exducer exit area. " .
+!       "Check the meridional entropy plot at the hub near TE. " .
+!       "A hub contour modification (reduce hub slope angle) is often effective."
+!   };
+! }
+
+! # Pattern 6: Low reaction impulse design
+! if ($react < 0.35 && $mabs_le > 0.75) {
+!   push @patterns, {
+!     name => "IMPULSE-LIKE DESIGN WITH HIGH NOZZLE LOADING",
+!     bg => "fff3cd",
+!     desc => sprintf("Reaction = %.3f (impulse-like) with high rotor entry Mach %.3f. " .
+!       "Most of the enthalpy drop is happening in the nozzle rather than the rotor, " .
+!       "generating high absolute velocities at rotor entry.", $react, $mabs_le),
+!     action => "Increase rotor passage area at inlet to shift more expansion into the rotor " .
+!       "(increase reaction). Alternatively reduce nozzle turning angle."
+!   };
+! }
+
+! # Pattern 7: Physical inconsistency - efficiency > Baines but poor metrics
+! if ($effts > $eta_b && $vr < 0.60) {
+!   push @patterns, {
+!     name => "PHYSICAL INCONSISTENCY: EFFICIENCY EXCEEDS BENCHMARK",
+!     bg => "f8d7da",
+!     desc => sprintf("Computed TS efficiency %.1f%% exceeds the Baines benchmark %.1f%% " .
+!       "while U/C0=%.3f is outside optimal range. This is physically unusual.",
+!       $effts, $eta_b, $vr),
+!     action => "Verify that OBJ Hs ts Jkg INFO is computed correctly. " .
+!       "Check that static pressure at outlet is being read from the correct boundary. " .
+!       "Confirm the rotating domain direction is set correctly (turbine not compressor)."
+!   };
+! }
+
+! # Pattern 8: Stress-limited wheel
+! if ($an2 > 3.5e10) {
+!   push @patterns, {
+!     name => "AN2 STRESS-LIMITED DESIGN",
+!     bg => "f8d7da",
+!     desc => sprintf("AN2 proxy %.3e exceeds the nominal automotive screening limit of 3.5e10. Aerodynamic gains may be mechanically unusable.", $an2),
+!     action => "Reduce RPM or rotor inlet radius before fine blade-shape tuning. Recheck U/C0 afterward because stress relief will move the velocity ratio."
+!   };
+! }
+
+! # Pattern 9: Good U/C0 but high exit loss
+! if ($vr >= 0.65 && $vr <= 0.72 && ($ekf > 0.12 || $swirl > 0.22)) {
+!   push @patterns, {
+!     name => "EXIT SYSTEM LOSS DESPITE GOOD U/C0",
+!     bg => "fff3cd",
+!     desc => sprintf("U/C0 %.3f is near optimum, but exit KE fraction %.3f and swirl %.3f remain high. The rotor speed is probably not the primary issue.", $vr, $ekf, $swirl),
+!     action => "Focus on exducer blade exit angle, exit annulus area and downstream volute match rather than changing RPM."
+!   };
+! }
+
+! # Pattern 10: Choked exducer
+! if ($mrel_te > 0.75 && $spread > 0.35) {
+!   push @patterns, {
+!     name => "EXDUCER CHOKE / SPANWISE BLOCKAGE",
+!     bg => "f8d7da",
+!     desc => sprintf("Mean exducer relative Mach %.3f with span spread %.3f suggests local choke or blockage at the exducer.", $mrel_te, $spread),
+!     action => "Increase exducer throat/exit area or reduce local hub/shroud loading. Check TE spanwise Mach and entropy plots before changing nozzle geometry."
+!   };
+! }
+
+! # Pattern 11: Multiple first-order levers active
+! if ($first_move_idx > 1.2 && $uc0_idx > 1.0 && $exd_idx > 1.0) {
+!   push @patterns, {
+!     name => "COUPLED U/C0 AND EXDUCER OPTIMIZATION",
+!     bg => "fff3cd",
+!     desc => sprintf("U/C0 priority %.2f and exducer priority %.2f are both elevated. Speed/diameter changes alone may improve one metric while worsening exit loss.", $uc0_idx, $exd_idx),
+!     action => "Run a coupled branch: one U/C0 perturbation crossed with one exducer-area or exit-angle perturbation. Rank by TS efficiency, exit KE fraction and exit swirl together."
+!   };
+! }
+
+! if ($map_idx > 1.0 && $stress_idx > 0.0) {
+!   push @patterns, {
+!     name => "RESIZE BEFORE AERO SHAPE TUNING",
+!     bg => "f8d7da",
+!     desc => sprintf("Map-fit risk %.2f and stress priority %.2f are elevated. The wheel is likely outside a useful specific-speed/stress window.", $map_idx, $stress_idx),
+!     action => "Resize rotor inlet diameter/RPM first, then retune nozzle and exducer. Fine blade-shape changes are low leverage until similarity and AN2 are acceptable."
+!   };
+! }
+
+! # Next-run DOE recipe
+! my @run_recipe;
+! push @run_recipe, "Velocity-ratio branch: raise U/C0 by increasing RPM or increasing rotor inlet diameter; recheck AN2 after the change." if $vr < 0.60;
+! push @run_recipe, "Velocity-ratio branch: lower U/C0 by reducing RPM or reducing rotor inlet diameter; this often reduces rotor relative velocity loss." if $vr > 0.78;
+! push @run_recipe, "Nozzle branch: reduce nozzle exit angle or increase rotor inlet area; target M_abs_LE below 0.85 with lower stator entropy rise." if $mabs_le > 0.85 || $ds_s > $ds_r*0.6;
+! push @run_recipe, "Exducer branch: increase exit area or alter exit blade angle; judge by M_rel_TE, exit swirl angle and exit KE fraction." if $mrel_te > 0.70 || $swirl > 0.18 || $ekf > 0.10;
+! push @run_recipe, "Clearance branch: reduce tip clearance or test shroud contouring; judge by TE entropy non-uniformity and rotor loss fraction." if $rlf > 0.60 && (safeEval("Turb s TE Non Uniformity") // 0) > 1.5;
+! push @run_recipe, "Stress branch: reduce speed or rotor inlet radius before chasing efficiency; AN2 is above the screening limit." if $an2 > 3.5e10;
+! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run the two highest strategy-index perturbations as a crossed DOE, not independent one-factor sweeps.", $first_move_idx) if $first_move_idx > 1.5;
+! my $acoustic_risk = 0;
+! foreach my $fexpr ("Turb BPF Hz","Turb BPF 2 Hz","Turb BPF 3 Hz","Turb BPF 4 Hz") {
+!   my $f = safeEval($fexpr) // 0;
+!   $acoustic_risk = 1 if (($f >= 200 && $f <= 1000));
+! }
+! if ($acoustic_risk && $shaft_hz > 0 && defined($numComponents) && $numComponents > 2) {
+!   push @run_recipe, sprintf("Acoustic branch: test blade counts %d or %d; first-order BPF would move to about %.0f Hz / %.0f Hz.", $numComponents-1, $numComponents+1, $shaft_hz*($numComponents-1), $shaft_hz*($numComponents+1));
+! }
+! push @run_recipe, "No single dominant lever detected: run a local perturbation on U/C0, exducer area and nozzle angle to estimate sensitivities." unless @run_recipe;
+
+! # Run fingerprint, trust index, and control-knob ranking
+! my @fingerprint;
+! push @fingerprint, "U/C0-low" if $vr < 0.60;
+! push @fingerprint, "U/C0-high" if $vr > 0.78;
+! push @fingerprint, "nozzle-overturned" if $mabs_le > 0.85 || $ds_s > $ds_r*0.6;
+! push @fingerprint, "exit-system-loss" if $ekf > 0.10 || $swirl > 0.18;
+! push @fingerprint, "rotor-loss-dominated" if $rlf > 0.60;
+! push @fingerprint, "stator-loss-dominated" if $slf > 0.45;
+! push @fingerprint, "loss-bucket-mismatch" if $loss_res_frac > 0.25;
+! push @fingerprint, "stress-limited" if $an2 > 3.5e10;
+! push @fingerprint, "setup-suspect" if @self_heal_notes;
+! push @fingerprint, "balanced/near-nominal" unless @fingerprint;
+
+! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
+! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
+! my $trust_score = 100;
+! $trust_score -= 35 if $gate_v_power > 0.025;
+! $trust_score -= 25 if $gate_v_roth  > 0.020;
+! $trust_score -= 20 if $eff_gate     > 0.030;
+! $trust_score -= 15 if $yplus_max    > 2.0;
+! $trust_score -= 12 if @self_heal_notes;
+! $trust_score -= 5 * scalar(@missing_core);
+! $trust_score = 0 if $trust_score < 0;
+! my $trust_grade = $trust_score >= 85 ? "HIGH" : $trust_score >= 65 ? "MEDIUM" : $trust_score >= 40 ? "LOW" : "REJECT";
+! my $trust_bg = $trust_score >= 85 ? "d4edda" : $trust_score >= 65 ? "fff3cd" : "f8d7da";
+
+! my @control_knobs;
+! sub pmax {
+!   my ($a,$b) = @_;
+!   return $a > $b ? $a : $b;
+! }
+! sub addControlKnob {
+!   my ($score,$knob,$why,$watch) = @_;
+!   push @control_knobs, { score=>$score, knob=>$knob, why=>$why, watch=>$watch } if $score > 0;
+! }
+! addControlKnob(120*pmax(0.65-$vr,0) + 120*pmax($vr-0.72,0), "Rotor speed / inlet diameter (U/C0)", "The velocity ratio is the first-order radial turbine efficiency control.", "Watch AN2 and corrected speed.");
+! addControlKnob(80*pmax($mabs_le-0.85,0) + 30*pmax($ds_s-$ds_r*0.6,0), "Nozzle exit angle / rotor inlet area", "Controls rotor-entry absolute Mach and stator entropy generation.", "Watch reaction and incidence proxy.");
+! addControlKnob(90*pmax($ekf-0.10,0) + 60*pmax($swirl-0.18,0) + 50*pmax($mrel_te-0.70,0), "Exducer exit area and blade exit angle", "Reduces residual exit kinetic energy, swirl and exducer choke.", "Watch TS efficiency and outlet Mach.");
+! addControlKnob(60*pmax($rlf-0.60,0) + 30*pmax($ste_nu-1.5,0), "Tip clearance / shroud contour", "Attacks rotor-dominated entropy concentrated near shroud.", "Watch mechanical clearance limits.");
+! addControlKnob(100, "Mechanical stress relief", "AN2 exceeds the screening limit; aero changes may not be usable.", "Reduce speed or inlet radius before chasing efficiency.") if $an2 > 3.5e10;
+! addControlKnob(100, "Solver setup / convergence", "Aerodynamic ranking is unreliable until gates pass.", "Fix power, rothalpy and efficiency cross-checks first.") if $trust_score < 65;
+! @control_knobs = sort { $b->{score} <=> $a->{score} } @control_knobs;
+
+! my @strategy_moves;
+! sub addStrategyMove {
+!   my ($priority,$mode,$change,$watch,$stop) = @_;
+!   push @strategy_moves, { priority=>$priority, mode=>$mode, change=>$change, watch=>$watch, stop=>$stop } if $priority > 0;
+! }
+! addStrategyMove(120, "SETUP FIRST",
+!   "Do not change geometry yet. Fix conservation, efficiency cross-check, Yplus or missing-expression issues and reload the report.",
+!   "Trust index, power error, rothalpy error, efficiency cross-check, Yplus max",
+!   "Resume aero DOE only when trust is MEDIUM or HIGH.") if $trust_score < 65;
+! addStrategyMove(95 + 12*$uc0_idx, "U/C0 DOE",
+!   ($vr < 0.685 ? "Raise U/C0 with higher speed or larger rotor inlet diameter; recheck AN2 immediately." :
+!                  "Lower U/C0 with lower speed or smaller rotor inlet diameter; recheck exit KE and rotor loss."),
+!   "U/C0 priority index, velocity ratio, AN2, exit KE fraction, TS efficiency",
+!   "Stop if U/C0 improves but AN2 or exit KE moves outside limits.") if $uc0_idx > 1.0;
+! addStrategyMove(88 + 10*$exd_idx, "EXDUCER DOE",
+!   "Perturb exducer exit area and exit blade angle together; do not change nozzle first.",
+!   "Exducer priority index, M rel TE, exit swirl, exit KE fraction, M rel TE spread",
+!   "Stop if exit KE falls but rotor loss coefficient rises enough to erase TS efficiency gain.") if $exd_idx > 1.0;
+! addStrategyMove(84 + 10*$noz_idx, "NOZZLE MATCH DOE",
+!   "Perturb nozzle exit angle and rotor inlet area to reduce entry Mach and incidence.",
+!   "Nozzle match priority index, M abs LE, incidence proxy, stator loss fraction, reaction",
+!   "Stop if stator loss falls but reaction or U/C0 leaves the target band.") if $noz_idx > 1.0;
+! addStrategyMove(78 + 10*$rot_idx, "ROTOR LOSS DOE",
+!   "Branch tip clearance/shroud contour and rotor passage loading before resizing the wheel.",
+!   "Rotor loss priority index, rotor loss coefficient, TE entropy non-uniformity, M rel TE spread",
+!   "Stop if rotor T*ds falls but exit KE fraction rises more than the recovered loss.") if $rot_idx > 1.0;
+! addStrategyMove(110 + 8*$stress_idx, "STRESS FIRST",
+!   "Relieve AN2 by reducing speed or inlet radius, then retune U/C0 and nozzle match.",
+!   "Stress priority index, AN2, U/C0, corrected speed, TS efficiency",
+!   "Stop aero shape optimization until AN2 is back inside the screening limit.") if $stress_idx > 0.0;
+! addStrategyMove(72 + 10*$map_idx, "RESIZE DOE",
+!   "Change wheel scale or operating speed to bring specific speed and Cordier deviation back toward the map center.",
+!   "Map fit risk index, specific speed, Cordier deviation, reduced mass flow, reduced speed",
+!   "Stop if map fit improves but stress priority or U/C0 priority becomes dominant.") if $map_idx > 1.0;
+! addStrategyMove(30, "LOCAL SENSITIVITY",
+!   "Run small perturbations on U/C0, exducer area and nozzle exit angle to estimate sensitivities.",
+!   "All OPT TW strategy indices plus TS efficiency and trust index",
+!   "Promote the first lever whose strategy index falls with no gate penalty.") unless @strategy_moves;
+! @strategy_moves = sort { $b->{priority} <=> $a->{priority} } @strategy_moves;
+
+! # Proximity warnings
+! my @proximity_warns;
+! foreach my $c (@constraints) {
+!   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!   next if $cat eq "G";
+!   next unless defined $val{$expr};
+!   my $v = $val{$expr};
+!   my $warn_lo = ($mn>0 && $v<$mn*1.08 && $v>=$mn);
+!   my $warn_hi = ($mx<999 && $v>$mx*0.92 && $v<=$mx);
+!   if ($warn_lo || $warn_hi) {
+!     my $pct = $warn_lo ? ($v-$mn)/abs($mn)*100 : ($mx-$v)/abs($mx)*100;
+!     push @proximity_warns, sprintf("%s = %.4f (%.1f%% headroom to limit)",$lbl,$v,$pct);
+!   }
+! }
+
+! # DOE fitness
+! my $has_inconsistency = grep { $_->{name} =~ /INCONSISTENCY/ } @patterns;
+! my $gate_fail = ($gate_v_power > 0.025 || $gate_v_roth > 0.020);
+! my $doe_fit = (!$gate_fail && $health_score >= 50 && !$has_inconsistency) ? 1 : 0;
+! my $doe_str = $doe_fit ? "YES - Include in DOE response surface" : "NO  - Exclude from RSM fit";
+! my $doe_bg  = $doe_fit ? "d4edda" : "f8d7da";
+
+! # Ranked action plan
+! my @action_items;
+! foreach my $c (@fails) {
+!   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!   next if $cat eq "G";
+!   push @action_items, { label=>$lbl, pp=>$pp, lever=>$lever };
+! }
+! @action_items = sort { $b->{pp} <=> $a->{pp} } @action_items;
+
+! # Build HTML
+! my $nfail=$#fails+1; my $nwarn=$#warns+1; my $npass=$#passes+1; my $ntotal=$nfail+$nwarn+$npass;
+! my $diag_html="";
+! my $status_color = $nfail==0 ? "green" : "red";
+! $diag_html .= "<p style='color:$status_color;font-size:13px;'><b>STATUS: $nfail failures | $nwarn warnings | $npass passing | $ntotal total</b></p>";
+
+! $diag_html .= "<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-family:Arial;font-size:11px;margin-bottom:10px;'>";
+! $diag_html .= "<tr style='background:#1a3a5c;color:white;'><th>Category</th><th>Score</th><th>Grade</th><th>Constraints</th></tr>";
+! sub gradeRow {
+!   my ($cat,$score,$grade,$desc)=@_;
+!   my $bg=$grade eq "A"?"#d4edda":$grade eq "B"?"#e8f4e8":$grade eq "C"?"#fff3cd":$grade eq "D"?"#ffe5b4":"#f8d7da";
+!   return "<tr style='background:$bg;'><td>$cat</td><td>".sprintf("%.1f",$score)."</td><td><b>$grade</b></td><td>$desc</td></tr>";
+! }
+! $diag_html .= gradeRow("Efficiency",  $eff_score,  $eff_grade,  "Effs ts, Effs tt");
+! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "U/C0, Blade Loading, Exit Flow, Reaction, Exit Swirl, Incidence");
+! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_abs_LE, M_rel_TE, M_abs_TE, M_rel_TE spread");
+! $diag_html .= gradeRow("Loss / Sim",  $loss_score, $loss_grade, "Rotor Loss Coeff, Exit KE Fraction, Specific Speed");
+! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Rothalpy Error, Yplus");
+! $diag_html .= "<tr style='background:#1a3a5c;color:white;font-weight:bold;'><td>OVERALL</td><td>".sprintf("%.1f",$health_score)."</td><td>$health_grade</td><td>Weighted composite</td></tr>";
+! $diag_html .= "</table>";
+
+! $diag_html .= "<p><b>DOE FITNESS:</b> <span style='padding:2px 6px;background:#".($doe_fit?"d4edda":"f8d7da")."'>$doe_str</span></p>";
+! $diag_html .= "<p><b>RUN FINGERPRINT:</b> ".join(" | ", @fingerprint)."</p>";
+! $diag_html .= "<p><b>CFD TRUST INDEX:</b> <span style='background:#$trust_bg;padding:2px 6px;'>$trust_score / 100  $trust_grade</span> ";
+! $diag_html .= "Trust is reduced by conservation gates, efficiency cross-check, Yplus, missing core expressions and setup guardrails.</p>";
+
+! if (@self_heal_notes) {
+!   $diag_html .= "<h4 style='color:#7d4e00;'>SETUP GUARDRAILS / SELF-HEAL CHECKS</h4><ul>";
+!   foreach my $n (@self_heal_notes) { $diag_html .= "<li style='color:#7d4e00;'>$n</li>"; }
+!   $diag_html .= "</ul>";
+! }
+
+! if (@control_knobs) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>DOMINANT CONTROL KNOBS</h4>";
+!   $diag_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:11px;'>";
+!   $diag_html .= "<tr style='background:#e8edf5;'><th>Priority</th><th>Knob</th><th>Why it matters</th><th>Watch-out</th></tr>";
+!   my $kidx = 1;
+!   foreach my $k (@control_knobs[0..($#control_knobs < 4 ? $#control_knobs : 4)]) {
+!     $diag_html .= "<tr><td>$kidx</td><td><b>$k->{knob}</b></td><td>$k->{why}</td><td>$k->{watch}</td></tr>";
+!     $kidx++;
+!   }
+!   $diag_html .= "</table>";
+! }
+
+! if (@strategy_moves) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>OPTIMIZATION STRATEGY MATRIX</h4>";
+!   $diag_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:11px;'>";
+!   $diag_html .= "<tr style='background:#e8edf5;'><th>Priority</th><th>Mode</th><th>Next change</th><th>Watch</th><th>Stop condition</th></tr>";
+!   my $sidx = 1;
+!   foreach my $s (@strategy_moves[0..($#strategy_moves < 4 ? $#strategy_moves : 4)]) {
+!     $diag_html .= "<tr><td>$sidx</td><td><b>$s->{mode}</b></td><td>$s->{change}</td><td>$s->{watch}</td><td>$s->{stop}</td></tr>";
+!     $sidx++;
+!   }
+!   $diag_html .= "</table>";
+! }
+
+! if (@patterns) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>ROOT CAUSE PATTERNS DETECTED</h4>";
+!   foreach my $p (@patterns) {
+!     $diag_html .= "<div style='background:#$p->{bg};border-left:4px solid #c00;padding:6px 10px;margin:6px 0;'>";
+!     $diag_html .= "<b>$p->{name}</b><br/>$p->{desc}<br/><i>&#8594; $p->{action}</i></div>";
+!   }
+! } else {
+!   $diag_html .= "<p style='color:green;'><b>No multi-constraint failure patterns detected.</b></p>";
+! }
+
+! if (%eff_budget && $total_gap > 0.5) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>EFFICIENCY BUDGET (gap vs Baines benchmark = ".sprintf("%.1f",$total_gap)." pp)</h4>";
+!   $diag_html .= "<table border='1' cellpadding='3' style='border-collapse:collapse;font-size:11px;'>";
+!   $diag_html .= "<tr style='background:#e8edf5;'><th>Loss Mechanism</th><th>Estimated Recovery</th></tr>";
+!   foreach my $k (sort keys %eff_budget) { $diag_html .= "<tr><td>$k</td><td>$eff_budget{$k}</td></tr>"; }
+!   $diag_html .= "</table><p style='font-size:10px;'>Estimates are indicative. Exit KE recovery requires U/C0 correction first.</p>";
+! }
+
+! if (@action_items) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>RANKED ACTION PLAN (highest efficiency recovery first)</h4><ol>";
+!   foreach my $a (@action_items) {
+!     my $pp_str = $a->{pp}>0 ? sprintf(" &mdash; +%.1f pp potential",$a->{pp}) : "";
+!     $diag_html .= "<li><b>$a->{label}</b>$pp_str<br/><i>$a->{lever}</i></li>";
+!   }
+!   $diag_html .= "</ol>";
+! }
+
+! if (@run_recipe) {
+!   $diag_html .= "<h4 style='color:#1a3a5c;'>NEXT CFD RUN RECIPE</h4><ol>";
+!   foreach my $r (@run_recipe) { $diag_html .= "<li>$r</li>"; }
+!   $diag_html .= "</ol>";
+! }
+
+! if (@proximity_warns) {
+!   $diag_html .= "<h4 style='color:#7d4e00;'>PROXIMITY WARNINGS (passing but approaching limit)</h4><ul>";
+!   foreach my $w (@proximity_warns) { $diag_html .= "<li style='color:#7d4e00;'>$w</li>"; }
+!   $diag_html .= "</ul>";
+! }
+
+! # AI handoff export and optional recommendation import
+! sub aiJsonEscape {
+!   my ($s) = @_;
+!   $s = "" unless defined $s;
+!   $s =~ s/\\/\\\\/g;
+!   $s =~ s/"/\\"/g;
+!   $s =~ s/\r/\\r/g;
+!   $s =~ s/\n/\\n/g;
+!   $s =~ s/\t/\\t/g;
+!   return "\"$s\"";
+! }
+! sub aiJson {
+!   my ($v) = @_;
+!   return "null" unless defined $v;
+!   my $r = ref($v);
+!   if ($r eq "HASH") {
+!     return "{" . join(",", map { aiJsonEscape($_) . ":" . aiJson($v->{$_}) } sort keys %$v) . "}";
+!   }
+!   if ($r eq "ARRAY") {
+!     return "[" . join(",", map { aiJson($_) } @$v) . "]";
+!   }
+!   return $v if "$v" =~ /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+!   return aiJsonEscape($v);
+! }
+! sub aiHtmlEscape {
+!   my ($s) = @_;
+!   $s = "" unless defined $s;
+!   $s =~ s/&/&amp;/g;
+!   $s =~ s/</&lt;/g;
+!   $s =~ s/>/&gt;/g;
+!   $s =~ s/\x22/&quot;/g;
+!   return $s;
+! }
+! sub aiMetric {
+!   my ($name,$expr) = @_;
+!   my $v = safeEval($expr);
+!   return { name=>$name, expression=>$expr, available=>defined($v)?1:0, value=>defined($v)?0+$v:undef };
+! }
+! sub aiConstraintPayload {
+!   my @items;
+!   foreach my $c (@constraints) {
+!     my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
+!     push @items, {
+!       label=>$lbl, expression=>$expr, category=>$cat, min=>$mn, max=>$mx,
+!       status=>$status{$lbl} || "N/A",
+!       available=>(($status{$lbl} || "N/A") eq "N/A") ? 0 : 1,
+!       value=>(($status{$lbl} || "N/A") eq "N/A") ? undef : 0+$val{$expr},
+!       margin_pct=>exists($margin{$lbl}) ? 0+$margin{$lbl} : undef,
+!       recovery_pp=>$pp, lever=>$lever
+!     };
+!   }
+!   return \@items;
+! }
+! my @ai_patterns = map { { name=>$_->{name}, description=>$_->{desc}, action=>$_->{action} } } @patterns;
+! my @ai_controls;
+! for (my $i=0; $i<@control_knobs && $i<5; $i++) {
+!   my $k = $control_knobs[$i];
+!   push @ai_controls, { rank=>$i+1, score=>0+$k->{score}, knob=>$k->{knob}, why=>$k->{why}, watch=>$k->{watch} };
+! }
+! my @ai_actions;
+! for (my $i=0; $i<@action_items && $i<8; $i++) {
+!   my $a = $action_items[$i];
+!   push @ai_actions, { rank=>$i+1, label=>$a->{label}, recovery_pp=>$a->{pp}, lever=>$a->{lever} };
+! }
+! my @ai_strategy_moves;
+! for (my $i=0; $i<@strategy_moves && $i<6; $i++) {
+!   my $s = $strategy_moves[$i];
+!   push @ai_strategy_moves, { rank=>$i+1, priority=>0+$s->{priority}, mode=>$s->{mode}, change=>$s->{change}, watch=>$s->{watch}, stop_condition=>$s->{stop} };
+! }
+! my @ai_metrics = (
+!   aiMetric("mass_flow","mfr"),
+!   aiMetric("cp_turb_jkgk","Cp turb JkgK"),
+!   aiMetric("theta_turb","Theta turb"),
+!   aiMetric("delta_turb","Delta turb"),
+!   aiMetric("corrected_mass_flow","Turb Corrected MFR"),
+!   aiMetric("corrected_speed_rpm","Turb Corrected Speed RPM"),
+!   aiMetric("reduced_mass_flow","Turb Reduced MFR"),
+!   aiMetric("reduced_speed","Turb Reduced Speed"),
+!   aiMetric("strategy_first_move_severity","OPT TW First Move Severity INFO"),
+!   aiMetric("strategy_uc0_priority","OPT TW U C0 Priority Index INFO"),
+!   aiMetric("strategy_nozzle_match_priority","OPT TW Nozzle Match Priority Index INFO"),
+!   aiMetric("strategy_exducer_priority","OPT TW Exducer Priority Index INFO"),
+!   aiMetric("strategy_rotor_loss_priority","OPT TW Rotor Loss Priority Index INFO"),
+!   aiMetric("strategy_stress_priority","OPT TW Stress Priority Index INFO"),
+!   aiMetric("strategy_map_fit_risk","OPT TW Map Fit Risk Index INFO"),
+!   aiMetric("strategy_uc0_speed_trim_pct","OPT TW U C0 Speed Trim Pct INFO"),
+!   aiMetric("strategy_specific_speed_trim_pct","OPT TW Specific Speed Trim Pct INFO"),
+!   aiMetric("expansion_ratio_tt","OBJ Expansion Ratio TT TARGET"),
+!   aiMetric("expansion_ratio_ts","OBJ Expansion Ratio TS TARGET"),
+!   aiMetric("ts_isentropic_efficiency_pct","OBJ Effs ts MAX GE 72pct"),
+!   aiMetric("tt_isentropic_efficiency_pct","OBJ Effs tt GE 75pct"),
+!   aiMetric("shaft_power_w","OBJ Shaft Power Turbine MAX W"),
+!   aiMetric("specific_work_jkg","OBJ Specific Work Jkg INFO"),
+!   aiMetric("velocity_ratio_u_c0","CON Velocity Ratio 0p65 to 0p72"),
+!   aiMetric("blade_loading_coefficient","CON Blade Loading Coeff 0p80 to 1p20"),
+!   aiMetric("exit_flow_coefficient","CON Exit Flow Coeff 0p20 to 0p35"),
+!   aiMetric("reaction","CON Reaction Turbine 0p40 to 0p60"),
+!   aiMetric("rotor_le_abs_mach","CON M abs LE LE 0p90"),
+!   aiMetric("rotor_te_relative_mach","CON M rel TE mean 0p40 to 0p70"),
+!   aiMetric("outlet_abs_mach","CON M abs TE LE 0p50"),
+!   aiMetric("exit_swirl_proxy","CON Exit Swirl Proxy LE 0p18"),
+!   aiMetric("incidence_proxy","CON Incidence Proxy LE 0p15"),
+!   aiMetric("incidence_angle_deg","CON Incidence Angle Abs LE INFO"),
+!   aiMetric("te_relative_mach_spread","CON M rel TE spread LE 0p40"),
+!   aiMetric("rotor_loss_fraction","LOSS Rotor Loss Fraction INFO"),
+!   aiMetric("stator_loss_fraction","LOSS Stator Loss Fraction INFO"),
+!   aiMetric("exit_ke_fraction","LOSS Exit KE Fraction LE 0p10"),
+!   aiMetric("tds_resolved_jkg","LOSS Tds Resolved Jkg INFO"),
+!   aiMetric("tds_residual_jkg","LOSS Tds Residual Jkg INFO"),
+!   aiMetric("tds_residual_fraction","LOSS Tds Residual Fraction INFO"),
+!   aiMetric("specific_speed","SIM Specific Speed Ns 0p50 to 0p90"),
+!   aiMetric("tip_mach","SIM Mtip Turbine 0p50 to 0p90"),
+!   aiMetric("an2_proxy","SIM AN2 Proxy INFO"),
+!   aiMetric("te_pressure_non_uniformity","Turb Pt TE Non Uniformity"),
+!   aiMetric("te_entropy_non_uniformity","Turb s TE Non Uniformity"),
+!   aiMetric("bpf_hz","Turb BPF Hz"),
+!   aiMetric("power_error","GATE Power Error LE 0p025"),
+!   aiMetric("rothalpy_error","GATE Rothalpy Error LE 0p020"),
+!   aiMetric("efficiency_cross_check","GATE Eff Cross Check LE 0p030"),
+!   aiMetric("yplus_max","GATE Yplus Max LE 2 SST")
+! );
+! my @lt = localtime();
+! my $ai_timestamp = sprintf("%04d-%02d-%02dT%02d:%02d:%02d", $lt[5]+1900, $lt[4]+1, $lt[3], $lt[2], $lt[1], $lt[0]);
+! my $ai_json_path = "./TW_7_ai_handoff.json";
+! my $ai_txt_path  = "./TW_7_ai_handoff.txt";
+! my $ai_reco_txt_path  = "./TW_7_ai_recommendation.txt";
+! my $ai_reco_json_path = "./TW_7_ai_recommendation.json";
+! my $ai_payload = {
+!   payload_version=>"1.0",
+!   created_local=>$ai_timestamp,
+!   machine_type=>"automotive_radial_turbine",
+!   source_cse=>"TW_7.cse",
+!   report_path=>"./TW_7_Report.htm",
+!   health=>{ score=>0+$health_score, grade=>$health_grade },
+!   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, total=>$ntotal },
+!   category_scores=>{
+!     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
+!     loading=>{ score=>0+$load_score, grade=>$load_grade },
+!     mach_flow=>{ score=>0+$mach_score, grade=>$mach_grade },
+!     loss_similarity=>{ score=>0+$loss_score, grade=>$loss_grade },
+!     convergence=>{ score=>0+$gate_score, grade=>$gate_grade }
+!   },
+!   doe_fit=>{ include=>$doe_fit, text=>$doe_str },
+!   fingerprint=>\@fingerprint,
+!   self_heal_notes=>\@self_heal_notes,
+!   root_cause_patterns=>\@ai_patterns,
+!   control_knobs=>\@ai_controls,
+!   optimization_strategy=>\@ai_strategy_moves,
+!   ranked_action_plan=>\@ai_actions,
+!   next_run_recipe=>\@run_recipe,
+!   proximity_warnings=>\@proximity_warns,
+!   efficiency_budget=>\%eff_budget,
+!   metrics=>\@ai_metrics,
+!   constraints=>aiConstraintPayload(),
+!   agent_task=>"Analyze this turbine result. First reject or de-rate unreliable CFD using trust, gates, self-heal notes, and missing metrics. Then recommend exactly one next setup or geometry change plus metrics to validate it.",
+!   expected_recommendation_files=>[$ai_reco_txt_path,$ai_reco_json_path],
+!   requested_recommendation_schema=>{
+!     summary=>"one sentence",
+!     confidence=>"low|medium|high",
+!     next_change=>"single concrete setup or geometry change",
+!     rationale=>"short technical reason tied to metrics",
+!     validation_metrics=>"array of metrics to watch",
+!     stop_condition=>"condition that means revert or branch"
+!   }
+! };
+! my $ai_export_status = "not attempted";
+! my $ai_export_error = "";
+! eval {
+!   open(my $jfh, ">", $ai_json_path) or die "cannot write $ai_json_path: $!";
+!   print $jfh aiJson($ai_payload), "\n";
+!   close($jfh);
+!   open(my $tfh, ">", $ai_txt_path) or die "cannot write $ai_txt_path: $!";
+!   print $tfh "AI HANDOFF - AUTOMOTIVE RADIAL TURBINE\n";
+!   print $tfh "Created local: $ai_timestamp\n";
+!   print $tfh "Health: " . sprintf("%.1f",$health_score) . " $health_grade\n";
+!   print $tfh "Trust: $trust_score $trust_grade\n";
+!   print $tfh "DOE fit: $doe_str\n";
+!   print $tfh "Fingerprint: " . join(" | ", @fingerprint) . "\n\n";
+!   print $tfh "AGENT TASK: Analyze the JSON file and recommend exactly one next setup or geometry change. Reject unreliable CFD first.\n\n";
+!   print $tfh "SELF-HEAL NOTES:\n"; foreach my $x (@self_heal_notes) { print $tfh "- $x\n"; }
+!   print $tfh "\nROOT CAUSE PATTERNS:\n"; foreach my $p (@patterns) { print $tfh "- $p->{name}: $p->{action}\n"; }
+!   print $tfh "\nCONTROL KNOBS:\n"; foreach my $k (@ai_controls) { print $tfh "$k->{rank}. $k->{knob}: $k->{why} Watch: $k->{watch}\n"; }
+!   print $tfh "\nOPTIMIZATION STRATEGY:\n"; foreach my $s (@ai_strategy_moves) { print $tfh "$s->{rank}. [$s->{mode}] $s->{change} Watch: $s->{watch} Stop: $s->{stop_condition}\n"; }
+!   print $tfh "\nNEXT CFD RUN RECIPE:\n"; foreach my $r (@run_recipe) { print $tfh "- $r\n"; }
+!   print $tfh "\nWrite recommendation to $ai_reco_txt_path or $ai_reco_json_path for display on next report load.\n";
+!   close($tfh);
+!   $ai_export_status = "wrote $ai_json_path and $ai_txt_path";
+! };
+! if ($@) {
+!   $ai_export_error = "$@";
+!   chomp($ai_export_error);
+!   $ai_export_status = "failed";
+! }
+! my $ai_recommendation_text = "";
+! my $ai_recommendation_path = "";
+! foreach my $rp ($ai_reco_txt_path, $ai_reco_json_path) {
+!   next unless -e $rp;
+!   if (open(my $rfh, "<", $rp)) {
+!     local $/;
+!     $ai_recommendation_text = <$rfh>;
+!     close($rfh);
+!     $ai_recommendation_text = substr($ai_recommendation_text, 0, 12000);
+!     $ai_recommendation_path = $rp;
+!     last;
+!   }
+! }
+! my $ai_handoff_html = "<h4 style='color:#1a3a5c;margin-top:12px;'>AI HANDOFF EXPORT</h4>";
+! $ai_handoff_html .= "<p><b>Status:</b> " . aiHtmlEscape($ai_export_status) . "</p>";
+! $ai_handoff_html .= "<p><b>External-agent files:</b> " . aiHtmlEscape($ai_json_path) . " and " . aiHtmlEscape($ai_txt_path) . "</p>";
+! $ai_handoff_html .= "<p><b>Recommendation import:</b> write " . aiHtmlEscape($ai_reco_txt_path) . " or " . aiHtmlEscape($ai_reco_json_path) . " before reloading this report.</p>";
+! $ai_handoff_html .= "<p style='color:#a00000;'><b>Export error:</b> " . aiHtmlEscape($ai_export_error) . "</p>" if $ai_export_error ne "";
+! if ($ai_recommendation_text ne "") {
+!   $ai_handoff_html .= "<h4 style='color:#1a3a5c;margin-top:12px;'>EXTERNAL AI RECOMMENDATION</h4>";
+!   $ai_handoff_html .= "<p><b>Source:</b> " . aiHtmlEscape($ai_recommendation_path) . "</p>";
+!   $ai_handoff_html .= "<pre style='white-space:pre-wrap;border:1px solid #ccc;padding:8px;background:#f7f7f7;'>" . aiHtmlEscape($ai_recommendation_text) . "</pre>";
+! }
+! $diag_html .= $ai_handoff_html;
+
+
+COMMENT:Auto Diagnosis
+  Comment Heading = Auto-Diagnosis and Design Grade Report
+  Heading Level = 1
+  Comment Text = \
+  <p><i>Generated automatically at load time from the loaded turbine solution.</i></p> \
+  $diag_html
+END
+
+TABLE:Design Health Score Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Design Health Score by Category
+  END
+  TABLE CELLS:
+    A1 = "Category",          True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    B1 = "Score",             True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    C1 = "Grade",             True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    D1 = "Notes",             True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+
+! my $score_bg = $health_score>=90?"d4edda":$health_score>=70?"fff3cd":"f8d7da";
+! my $dr = 2;
+! sub tableGradeRow {
+!   my ($rowRef,$cat,$score,$grade,$notes) = @_;
+!   my $r = $$rowRef;
+!   my $bg=$grade eq "A"?"d4edda":$grade eq "B"?"e8f4e8":$grade eq "C"?"fff3cd":$grade eq "D"?"ffe5b4":"f8d7da";
+    A$r = "$cat",   False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
+    B$r = "$score", False, False, False, Right,  False, 0, Font Name, 1|1, %.1f, False, $bg,    000000, True
+    C$r = "$grade", False, False, False, Center, False, 1, Font Name, 1|1, %s,   True, $bg,    000000, True
+    D$r = "$notes", False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
+!   $$rowRef++;
+! }
+! tableGradeRow(\$dr,"Efficiency (35%)",  $eff_score, $eff_grade, "Effs ts, Effs tt  Target >= 72%");
+! tableGradeRow(\$dr,"Loading (20%)",     $load_score,$load_grade,"U/C0, Blade Loading, Exit Flow, Reaction, Swirl, Incidence");
+! tableGradeRow(\$dr,"Mach / Flow (20%)", $mach_score,$mach_grade,"M_abs_LE, M_rel_TE, M_abs_TE, TE spread");
+! tableGradeRow(\$dr,"Loss / Sim (15%)",  $loss_score,$loss_grade,"Rotor Loss Coeff, Exit KE Fraction, Specific Speed");
+! tableGradeRow(\$dr,"Convergence (10%)", $gate_score,$gate_grade,"Power Error, Rothalpy Error, Yplus");
+
+    A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
+    B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
+    C$dr = "$health_grade",        True, False, False, Center,False, 1, Font Name, 1|1, %s,   True, $score_bg, 000000, True
+    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gates failing: -30/-20 penalty", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
+! $dr++;
+
+    A$dr = "DOE Fitness Flag",     True, False, False, Left,  False, 1, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B$dr = "$doe_str",             True, False, False, Left,  False, 1, Font Name, 1|1, %s, False, $doe_bg, 000000, True
+    C$dr = "",                     True, False, False, Left,  False, 1, Font Name, 1|1, %s, True, $doe_bg, 000000, True
+    D$dr = "NO if: gate fail OR health < 50 OR physical inconsistency", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+! $dr++;
+
+  END
+END
+
+
+
+#### -----------------------------------------------------------------------
+#### FEATURES 3 + 9: CORRECTED MAP COORDINATES AND REDUCED PARAMETERS
+#### -----------------------------------------------------------------------
+
+COMMENT:Turbine Map Coordinates
+  Comment Heading = Corrected Turbine Map Coordinates
+  Heading Level = 1
+  Comment Text = \
+  <p>SAE J1826 corrected mass flow and speed for a turbine. \
+  Reference temperature is 923.15 K (650 degC) representing a typical \
+  automotive turbine inlet temperature. These values allow the CFD \
+  operating point to be plotted on a standard automotive turbine map \
+  without manual conversion.<br/> \
+  <b>Reduced speed</b> and <b>reduced mass flow</b> are reference-free \
+  similarity coordinates. They are not fully nondimensional, so compare \
+  them only with the same gas model and unit convention.</p>
+END
+
+TABLE:Turbine Map Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Corrected Turbine Map Coordinates
+  END
+  TABLE CELLS:
+    A1 = "Parameter",                    True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    B1 = "Value",                        True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    C1 = "Units / Notes",                True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+
+    A2 = "Inlet Total Temperature Tt01", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B2 = "=Tt turb in",                  False, False, False, Right, False, 0, Font Name, 1|1, %8.2f, False, ffffff, 000000, True
+    C2 = "=Tt turb in",                  False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A3 = "Inlet Total Pressure Pt01",    False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B3 = "=Pt turb in",                  False, False, False, Right, False, 0, Font Name, 1|1, %8.1f, False, ffffff, 000000, True
+    C3 = "=Pt turb in",                  False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A4 = "Theta (Tt01/923.15K)",         False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B4 = "=Theta turb",                  False, False, False, Right, False, 0, Font Name, 1|1, %8.5f, False, ffffff, 000000, True
+    C4 = "SAE J1826 T_ref = 923.15 K", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A5 = "Delta (Pt01/101325 Pa)",       False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B5 = "=Delta turb",                  False, False, False, Right, False, 0, Font Name, 1|1, %8.5f, False, ffffff, 000000, True
+    C5 = "SAE J1826 P_ref = 101325 Pa", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A6 = "Corrected Mass Flow (SAE)",    False, False, False, Left,  False, 1, Font Name, 1|1, %s, True, e8f0fe, 000000, True
+    B6 = "=Turb Corrected MFR",          False, False, False, Right, False, 1, Font Name, 1|1, %8.5f, False, e8f0fe, 000000, True
+    C6 = "[kg/s]  MAP X-AXIS",           False, False, False, Left,  False, 1, Font Name, 1|1, %s, True, e8f0fe, 000000, True
+
+    A7 = "Shaft Frequency",              False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B7 = "=Shaft Freq Turb Hz",          False, False, False, Right, False, 0, Font Name, 1|1, %8.2f, False, ffffff, 000000, True
+    C7 = "[Hz]  auto from tip speed",    False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A8 = "Corrected Speed (SAE)",        False, False, False, Left,  False, 1, Font Name, 1|1, %s, True, e8f0fe, 000000, True
+    B8 = "=Turb Corrected Speed RPM",    False, False, False, Right, False, 1, Font Name, 1|1, %8.1f, False, e8f0fe, 000000, True
+    C8 = "[RPM]  MAP Y-AXIS",            False, False, False, Left,  False, 1, Font Name, 1|1, %s, True, e8f0fe, 000000, True
+
+    A9 = "Reduced Speed N*D/sqrt(Tt01)", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B9 = "=Turb Reduced Speed",          False, False, False, Right, False, 0, Font Name, 1|1, %8.4f, False, ffffff, 000000, True
+    C9 = "[m s^-1 K^-0.5]  same gas/units", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A10 = "Reduced MFR m*sqrt(Tt01)/(Pt01*D^2)", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B10 = "=Turb Reduced MFR",            False, False, False, Right, False, 0, Font Name, 1|1, %8.6f, False, ffffff, 000000, True
+    C10 = "[s K^0.5 m^-1]  same gas/units", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A11 = "Expansion Ratio TT",           False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B11 = "=OBJ Expansion Ratio TT TARGET",      False, False, False, Right, False, 0, Font Name, 1|1, %8.4f, False, ffffff, 000000, True
+    C11 = "Turbine map expansion-ratio coordinate", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+
+    A12 = "TS Isentropic Efficiency",     False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B12 = "=OBJ Effs ts MAX GE 72pct",                 False, False, False, Right, False, 0, Font Name, 1|1, %8.3f, False, ffffff, 000000, True
+    C12 = "[%]  TS efficiency at this map point", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+  END
+END
+
+
+#### -----------------------------------------------------------------------
+#### FEATURES 5 + 6: BAINES BENCHMARK AND CORDIER DEVIATION
+#### -----------------------------------------------------------------------
+
+COMMENT:Turbine Benchmarks
+  Comment Heading = Design Benchmarks - Baines and Cordier
+  Heading Level = 1
+  Comment Text = \
+  <p><b>Baines/Rohlik Efficiency Benchmark:</b> Empirical prediction \
+  of maximum achievable total-to-static efficiency for a well-designed \
+  radial turbine at this specific speed. Based on Rohlik (1968) NASA \
+  TN D-4384 and Baines (1998) VKI Lecture Series. If the efficiency \
+  gap is below -3 percentage points, significant aerodynamic recovery \
+  is available. The most common causes of large efficiency gaps are: \
+  (1) velocity ratio far from 0.65-0.72, (2) large exit swirl, \
+  (3) tip clearance losses, (4) high incidence at rotor LE.</p> \
+  <p><b>Turbine Cordier Line:</b> The turbine Cordier locus is slightly \
+  below and left of the compressor line (radial turbines are more \
+  compact). Optimal specific diameter for turbines: Ds approx 1.55 * Ns^(-0.5). \
+  Deviation beyond +-20% indicates the wheel sizing should be revisited \
+  before investing in blade shape optimisation.</p>
+END
+
+TABLE:Turbine Benchmarks Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Design Benchmarks - Baines and Cordier
+  END
+  TABLE CELLS:
+    A1 = "Benchmark Metric",              True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    B1 = "Value",                         True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    C1 = "Status",                        True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    D1 = "Notes",                         True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+
+! my $rb = 2;
+! # Reuse optRow from main report (already defined)
+! optRow(\$rb, "Specific Speed Ns",               "SIM Specific Speed Ns 0p50 to 0p90",  "%8.4f", 0.50, 0.90, "range", "0.50-0.90 radial turbine optimum");
+! optRow(\$rb, "Baines Predicted eta_ts max [%]", "Eta Baines",              "%8.2f", 0,    0,    "info",  "Empirical upper bound at this Ns  Rohlik/Baines correlation");
+! optRow(\$rb, "Actual TS Efficiency [%]",         "OBJ Effs ts MAX GE 72pct",             "%8.3f", 72,   0,    "min",   "Primary objective  >= 72%");
+
+! my $tg = safeEval("Turb Efficiency Gap") // 0;
+! my $tg_bg = $tg >= 0 ? "d4edda" : abs($tg) <= 3 ? "fff3cd" : "f8d7da";
+! my $tg_st = $tg >= 0 ? "PASS"   : abs($tg) <= 3 ? "WARN"   : "FAIL";
+    A$rb = "Efficiency Gap vs Baines [pp]", False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+    B$rb = "=Turb Efficiency Gap",          False, False, False, Right, False, 0, Font Name, 1|1, %+8.2f, False, $tg_bg, 000000, True
+    C$rb = "$tg_st",                        False, False, False, Center,False, 1, Font Name, 1|1, %s,    True, $tg_bg, 000000, True
+    D$rb = "Positive = exceeds prediction  Negative pp = points available on table", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+! $rb++;
+
+! optRow(\$rb, "Specific Diameter Ds (actual)", "SIM Specific Diameter Ds INFO", "%8.4f", 0, 0, "info", "Actual Ds at this Ns");
+! optRow(\$rb, "Cordier Optimal Ds (turbine)",  "Turb Ds Cordier Opt",        "%8.4f", 0, 0, "info", "1.55 * Ns^(-0.5)  turbine Cordier line");
+
+! my $cd2 = safeEval("Turb Cordier Dev Pct") // 0;
+! my $cd_bg = abs($cd2) <= 5  ? "d4edda" : abs($cd2) <= 20 ? "fff3cd" : "f8d7da";
+! my $cd_st = abs($cd2) <= 5  ? "PASS"   : abs($cd2) <= 20 ? "WARN"   : "FAIL";
+    A$rb = "Cordier Deviation [%]", False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+    B$rb = "=Turb Cordier Dev Pct", False, False, False, Right, False, 0, Font Name, 1|1, %+8.1f, False, $cd_bg, 000000, True
+    C$rb = "$cd_st",                False, False, False, Center,False, 1, Font Name, 1|1, %s,    True, $cd_bg, 000000, True
+    D$rb = "Within +-5%: on line  +-20%: warn  >+-20%: resize wheel", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+! $rb++;
+
+  END
+END
+
+
+#### -----------------------------------------------------------------------
+#### FEATURE 7: ACOUSTIC ASSESSMENT
+#### -----------------------------------------------------------------------
+
+COMMENT:Turbine Acoustic Assessment
+  Comment Heading = Acoustic Assessment - Blade Passing Frequency
+  Heading Level = 1
+  Comment Text = \
+  <p>Blade passing frequency and harmonics for acoustic risk assessment. \
+  For automotive turbocharger turbines the critical risk bands are similar \
+  to the compressor side but the turbine typically operates at a fixed \
+  or narrowly varying speed, making the resonance risk more \
+  deterministic than on the compressor side which sweeps a wide speed range.</p> \
+  <p>Automotive exhaust housing resonances typically occur between \
+  500-1000 Hz. Turbine inlet manifold resonances: 200-600 Hz. \
+  If BPF or its harmonics fall in these bands at the design operating \
+  point, asymmetric blade spacing or inlet geometry modifications \
+  should be evaluated.</p>
+END
+
+TABLE:Turbine Acoustic Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Acoustic Assessment
+  END
+  TABLE CELLS:
+    A1 = "Acoustic Metric",   True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    B1 = "Value",             True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    C1 = "Status",            True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    D1 = "Notes",             True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+
+! my $ra = 2;
+! optRow(\$ra, "Shaft Frequency [Hz]", "Shaft Freq Turb Hz", "%8.1f", 0, 0, "info", "U_rotor / (pi * D_rotor)  auto from solution");
+! optRow(\$ra, "Blade Count (numComponents)", "Turb Blade Count INFO", "%8.0f", 0, 0, "info", "Detected from turbo domain");
+
+! sub turbAcousticRow {
+!   my ($rowRef, $label, $expr) = @_;
+!   my $v = safeEval($expr) // 0;
+!   my $r = $$rowRef;
+!   my $risk = ($v >= 200 && $v <= 600) || ($v >= 500 && $v <= 1000);
+!   my $bg = $risk ? "f8d7da" : "d4edda";
+!   my $st = $risk ? "RISK"   : "OK";
+!   my $note = $risk ? sprintf("%.0f Hz in automotive exhaust/manifold resonance band - evaluate blade count change", $v)
+!                    : sprintf("%.0f Hz - no common resonance risk band overlap", $v);
+    A$r = "$label", False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+    B$r = "=$expr", False, False, False, Right, False, 0, Font Name, 1|1, %8.1f, False, $bg,    000000, True
+    C$r = "$st",    False, False, False, Center,False, 1, Font Name, 1|1, %s,    True, $bg,    000000, True
+    D$r = "$note",  False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+!   $$rowRef++;
+! }
+
+! turbAcousticRow(\$ra, "BPF 1st order [Hz]",  "Turb BPF Hz");
+! turbAcousticRow(\$ra, "BPF 2nd harmonic [Hz]","Turb BPF 2 Hz");
+! turbAcousticRow(\$ra, "BPF 3rd harmonic [Hz]","Turb BPF 3 Hz");
+! turbAcousticRow(\$ra, "BPF 4th harmonic [Hz]","Turb BPF 4 Hz");
+
+  END
+END
+
+
+#### -----------------------------------------------------------------------
+#### FEATURE 8: TE NON-UNIFORMITY INDICES
+#### -----------------------------------------------------------------------
+
+COMMENT:Turbine Non Uniformity
+  Comment Heading = Trailing Edge Non-Uniformity Indices
+  Heading Level = 1
+  Comment Text = \
+  <p>Spanwise non-uniformity of total pressure and entropy at the \
+  blade trailing edge. High non-uniformity indicates strong spanwise \
+  gradients in the rotor exit flow that will cause additional mixing \
+  losses in the exhaust manifold downstream of the turbine.</p> \
+  <p><b>Entropy non-uniformity above 1.50</b> indicates that the loss \
+  is highly concentrated at a specific spanwise location rather than \
+  distributed. Values above 2.0 strongly suggest tip leakage vortex \
+  dominance (concentrated near shroud) or hub separation (concentrated \
+  near hub). Check the spanwise entropy chart at TE to confirm.</p>
+END
+
+TABLE:Turbine Non Uniformity Table
+  OBJECT REPORT OPTIONS:
+    Report Caption = Trailing Edge Non-Uniformity Indices
+  END
+  TABLE CELLS:
+    A1 = "Non-Uniformity Metric",    True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    B1 = "Value",                    True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    C1 = "Status",                   True, False, False, Center, False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+    D1 = "Target / Notes",           True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
+
+! my $rn = 2;
+! optRow(\$rn, "Total Pressure Non-Uniformity at TE", "Turb Pt TE Non Uniformity", "%8.4f", 0, 0.08, "max", "Pressure spread / TE dynamic head; < 0.05 good  > 0.10 strong spanwise gradients");
+! optRow(\$rn, "Entropy Non-Uniformity at TE",        "Turb s TE Non Uniformity",  "%8.4f", 0, 1.50, "max", "< 1.0 distributed  > 2.0 highly concentrated - tip leakage or hub sep");
+! optRow(\$rn, "M rel TE Spread (shroud-hub)",        "Turb M TE Non Uniformity",  "%8.4f", 0, 0.40, "max", "< 0.40 good spanwise Mach distribution at exducer exit");
+! optRow(\$rn, "Exit Swirl Angle [deg]",              "Turb Exit Swirl Deg",       "%8.2f", 0, 10.0, "max", "< 10 deg exit swirl  each degree of residual swirl ~0.2% efficiency loss");
+
+  END
+END
+
+
+#### -----------------------------------------------------------------------
+#### DOE METRIC EXTRACTION
+#### -----------------------------------------------------------------------
+
+COMMENT:TW DOE Export
+  Comment Heading = DOE Metric Extraction
+  Heading Level = 1
+  Comment Text = \
+  <p>The report tables expose stable TW metric labels and CEL expression \
+  names for DOE extraction. Export these values through Workbench \
+  parameters or an external post-processing script.</p> \
+  <p><b>Recommended columns:</b> TS and TT efficiencies, expansion ratios, \
+  power, specific work, velocity ratio, blade loading, flow coefficient, \
+  reaction, Mach numbers, loss decomposition, corrected and reduced map \
+  coordinates, Baines benchmark, Cordier deviation, BPF, non-uniformity \
+  indices, health score, and convergence gates.</p>
+END
+
+
+#### =======================================================================
+#### END OF TURBINE ADD-ON FILE
+#### =======================================================================
