@@ -521,7 +521,7 @@ TABLE:Optimization Summary Table
 
 ! sectionRow(\$r, "CONVERGENCE GATES  (tag: CW_Gate_*)  -  REJECT run if FAIL");
 ! optRow(\$r, "GATE Power Error LE 0p025 [-]",                    "GATE Power Error LE 0p025",       "%8.5f", 0.025,0,    "gate",  "CW_Gate_PowerError            reject if > 0.025  energy imbalance");
-! optRow(\$r, "GATE Rothalpy Error LE 0p020 [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "CW_Gate_RothalbyError         reject if > 0.020  non-conservation");
+! optRow(\$r, "GATE Rothalpy Error LE 0p020 [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "CW_Gate_RothalpyError         reject if > 0.020  non-conservation");
 ! optRow(\$r, "GATE Eff Cross Check LE 0p030 [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
 ! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  0,    "gate",  "CW_Gate_YplusMax              SST: reject > 2   Wall Fn: reject > 300");
 ! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", 1.0,  0,    "gate",  "CW_Gate_YplusAve              SST: reject > 1   Wall Fn: reject > 150");
@@ -1362,7 +1362,7 @@ END
 !       "All aerodynamic metrics are potentially unreliable for this run.",
 !       $gate_v_power, $gate_v_roth),
 !     action => "Do not use this run in any DOE response surface. " .
-!       "Increase solver iterations by at least 50%% and re-run. " .
+!       "Increase solver iterations by at least 50% and re-run. " .
 !       "Check residuals and monitor expressions during solve."
 !   };
 ! }
@@ -1512,10 +1512,10 @@ END
 !   my ($priority,$mode,$change,$watch,$stop) = @_;
 !   push @strategy_moves, { priority=>$priority, mode=>$mode, change=>$change, watch=>$watch, stop=>$stop } if $priority > 0;
 ! }
-! addStrategyMove(120, "SETUP FIRST",
+! addStrategyMove(10000 + 100*scalar(@doe_blockers), "SETUP FIRST",
 !   "Do not change geometry yet. Fix conservation, efficiency cross-check, Yplus or missing-expression issues and reload the report.",
 !   "Trust index, power error, rothalpy error, efficiency cross-check, Yplus max",
-!   "Resume aero DOE only when trust is MEDIUM or HIGH.") if $trust_score < 65;
+!   "Resume aero DOE only when hard DOE blockers are gone and trust is MEDIUM or HIGH.") if $hard_gate_fail || $trust_score < 65;
 ! addStrategyMove(90 + 12*$surge_idx, "SURGE-MARGIN DOE",
 !   "Open inducer eye/throat area by 3% and 5%, paired with a 1-2 degree reduction in hub-to-mid LE loading.",
 !   "Surge risk index, inlet flow coefficient, De Haller, Cp diffuser, pressure ratio",

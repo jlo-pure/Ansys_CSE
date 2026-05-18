@@ -9,6 +9,7 @@ This project contains CFD-Post session files and helper scripts for compressor a
 - `tools/check-cse.ps1` - static CSE/embedded Perl sanity checker.
 - `tools/run-remote-cse.ps1` - local AI-PC runner that copies CSE files to the CFD PC, runs CFD-Post, and fetches handoff outputs.
 - `tools/run-cfdpost-both-local.ps1` - CFD-PC-local runner for use inside the remote `cfd` workspace.
+- `tools/analyze-cse-handoff.ps1` - deterministic handoff analyzer that writes `*_ai_recommendation.json/txt` files from CSE JSON output.
 
 ## Working Folders
 
@@ -50,6 +51,12 @@ Run CFD-Post directly inside the CFD host workspace:
 
 ```powershell
 .\tools\run-cfdpost-both-local.ps1 -Mode Both
+```
+
+Generate recommendation files from a handoff JSON:
+
+```powershell
+.\tools\analyze-cse-handoff.ps1 -HandoffJson .\remote_runs\<run_id>\TW_7_ai_handoff.json
 ```
 
 ## Current Known Baseline

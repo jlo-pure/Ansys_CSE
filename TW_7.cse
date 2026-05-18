@@ -1627,10 +1627,10 @@ END
 !   my ($priority,$mode,$change,$watch,$stop) = @_;
 !   push @strategy_moves, { priority=>$priority, mode=>$mode, change=>$change, watch=>$watch, stop=>$stop } if $priority > 0;
 ! }
-! addStrategyMove(120, "SETUP FIRST",
+! addStrategyMove(10000 + 100*scalar(@doe_blockers), "SETUP FIRST",
 !   "Do not change geometry yet. Fix conservation, efficiency cross-check, Yplus or missing-expression issues and reload the report.",
 !   "Trust index, power error, rothalpy error, efficiency cross-check, Yplus max",
-!   "Resume aero DOE only when trust is MEDIUM or HIGH.") if $trust_score < 65;
+!   "Resume aero DOE only when hard DOE blockers are gone and trust is MEDIUM or HIGH.") if $hard_gate_fail || $trust_score < 65;
 ! addStrategyMove(95 + 12*$uc0_idx, "U/C0 DOE",
 !   ($vr < 0.685 ? "Raise U/C0 with higher speed or larger rotor inlet diameter; recheck AN2 immediately." :
 !                  "Lower U/C0 with lower speed or smaller rotor inlet diameter; recheck exit KE and rotor loss."),
