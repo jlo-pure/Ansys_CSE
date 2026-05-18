@@ -56,13 +56,25 @@ Important: `P5` is a proxy for diffuser/exit area influence, not a guaranteed di
 
 Start from the current accepted compressor baseline/candidate design point in the active VTF project.
 
+Resolved current baseline:
+
+| Field | Value |
+|---|---:|
+| Design point | `DP 71` |
+| `P1` PressureRatio | `2.52281` |
+| `P2` MassFlow | `0.17825580955546022 [kg s^-1]` |
+| `P3` Omega | `105166.3476892646 [rev min^-1]` |
+| `P5` D3Hub / diffuser-area proxy | `10.872789061319656 [mm]` |
+| `P6` BetaBlade3ShrUser | `64.00354632608628 [deg]` |
+| `P9` BetaBlade5 | `32.783485371206545 [deg]` |
+
 Create three retained candidate design points:
 
 | Candidate | `P5` multiplier | Purpose |
 |---|---:|---|
-| `CW_DIFF_A0_BASE` | `1.000` | Baseline recheck |
-| `CW_DIFF_A1_OPEN` | `1.050` | Open diffuser/exit area proxy |
-| `CW_DIFF_A2_CLOSE` | `0.950` | Close diffuser/exit area proxy |
+| `CW_DIFF_A0_BASE` | `1.000` (`10.872789061319656 mm`) | Baseline recheck |
+| `CW_DIFF_A1_OPEN` | `1.050` (`11.416428514385638 mm`) | Open diffuser/exit area proxy |
+| `CW_DIFF_A2_CLOSE` | `0.950` (`10.329149608253673 mm`) | Close diffuser/exit area proxy |
 
 Hold `P1`, `P2`, `P3`, `P6`, and `P9` fixed for all three candidates.
 
@@ -117,7 +129,7 @@ Use `P6` and `P9` as the first blade-angle redistribution knobs, because the CSE
 
 ## Execution Order
 
-1. Create Workbench design-point journal from `journals/cw_diffuser_proxy_doe_template.wbjn`.
+1. Review `journals/cw_diffuser_proxy_doe_ready.wbjn`.
 2. Run it with `tools/run-workbench-journal.ps1` in dry-run mode first.
 3. Execute the Workbench journal only after dry-run confirms paths and project key.
 4. Harvest the design-point log with `tools/export-designpoint-log.ps1`.

@@ -1,0 +1,56 @@
+# encoding: utf-8
+# Ready-to-run Workbench journal for IE_CW_VTF.
+# Creates a three-point diffuser-area proxy sweep from the latest selected baseline.
+#
+# Baseline resolved from latest IE_CW_VTF DesignPointLog row:
+#   Design point: DP 71
+#   P1 PressureRatio: 2.52281
+#   P2 MassFlow: 0.17825580955546022 kg/s
+#   P3 Omega: 105166.3476892646 rev/min
+#   P5 D3Hub / diffuser-area proxy: 10.872789061319656 mm
+#   P6 BetaBlade3ShrUser: 64.00354632608628 deg
+#   P9 BetaBlade5: 32.783485371206545 deg
+#
+# This journal modifies the project by duplicating design points. Run once.
+
+SetScriptVersion(Version="25.2.170")
+
+BASE_DESIGN_POINT_NAME = "71"
+
+P1_BASE = "2.52281"
+P2_BASE = "0.17825580955546022 [kg s^-1]"
+P3_BASE = "105166.3476892646 [rev min^-1]"
+P5_BASE_MM = 10.872789061319656
+P6_BASE = "64.00354632608628 [deg]"
+P9_BASE = "32.783485371206545 [deg]"
+
+def make_candidate(note, p5_multiplier):
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    candidate = base_dp.Duplicate()
+    candidate.SetEntityProperties(
+        Properties=Set(Retained=True, Exported=False, UpdateOrder=0, Note=note))
+
+    p1 = Parameters.GetParameter(Name="P1")
+    p2 = Parameters.GetParameter(Name="P2")
+    p3 = Parameters.GetParameter(Name="P3")
+    p5 = Parameters.GetParameter(Name="P5")
+    p6 = Parameters.GetParameter(Name="P6")
+    p9 = Parameters.GetParameter(Name="P9")
+
+    p5_value = P5_BASE_MM * p5_multiplier
+    candidate.SetParameterExpressions(ParameterExpressions={
+        p1: P1_BASE,
+        p2: P2_BASE,
+        p3: P3_BASE,
+        p5: str(p5_value) + " [mm]",
+        p6: P6_BASE,
+        p9: P9_BASE
+    })
+    return candidate
+
+make_candidate("CW_DIFF_A0_BASE: DP71 diffuser proxy baseline recheck", 1.000)
+make_candidate("CW_DIFF_A1_OPEN: DP71 P5 +5 percent diffuser-area proxy", 1.050)
+make_candidate("CW_DIFF_A2_CLOSE: DP71 P5 -5 percent diffuser-area proxy", 0.950)
+
+Parameters.SetDesignPointsOutOfDate()
+Save(Overwrite=True)
