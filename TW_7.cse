@@ -106,6 +106,24 @@ END
 ! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
 > readsession filename=$dataDir/PostReports/turboReportCommon.cse
 
+! sub safeOptionalReportStep {
+!   my ($label, $code) = @_;
+!   if (defined($ENV{CSE_DISABLE_OPTIONAL_VISUALS}) && $ENV{CSE_DISABLE_OPTIONAL_VISUALS} eq "1") {
+!     print "Optional report item skipped: $label: disabled by CSE_DISABLE_OPTIONAL_VISUALS\n";
+!     return;
+!   }
+!   my $ok = eval {
+!     local $SIG{__WARN__} = sub { die @_ };
+!     $code->();
+!     1;
+!   };
+!   if (!$ok) {
+!     my $err = $@ || "unknown error";
+!     $err =~ s/[\r\n]+/ /g;
+!     print "Optional report item skipped: $label: $err\n";
+!   }
+! }
+
 
 #### -----------------------------------------------------------------------
 #### TITLE PAGE
@@ -896,10 +914,10 @@ COMMENT:Streamwise Charts
   charts to identify any local separation.</p>
 END
 
-!streamwiseChart( "Streamwise Plot of Pt and P",    15, "Total Pressure in Stn Frame", "Pt", "mass", "Pressure", "P", "area" );
-!streamwiseChart( "Streamwise Plot of Mach",         15, "Mach Number in Stn Frame", "M abs", "area", "Mach Number", "M rel", "area" );
-!streamwiseChart( "Streamwise Plot of Entropy",      15, "Static Entropy", "s", "mass" );
-!streamwiseChart( "Streamwise Plot of Tt and T",     15, "Total Temperature in Stn Frame", "Tt", "mass", "Temperature", "T", "mass" );
+!safeOptionalReportStep("streamwise Pt/P", sub { streamwiseChart( "Streamwise Plot of Pt and P",    15, "Total Pressure in Stn Frame", "Pt", "mass", "Pressure", "P", "area" ); });
+!safeOptionalReportStep("streamwise Mach", sub { streamwiseChart( "Streamwise Plot of Mach",         15, "Mach Number in Stn Frame", "M abs", "area", "Mach Number", "M rel", "area" ); });
+!safeOptionalReportStep("streamwise Entropy", sub { streamwiseChart( "Streamwise Plot of Entropy",      15, "Static Entropy", "s", "mass" ); });
+!safeOptionalReportStep("streamwise Tt/T", sub { streamwiseChart( "Streamwise Plot of Tt and T",     15, "Total Temperature in Stn Frame", "Tt", "mass", "Temperature", "T", "mass" ); });
 
 
 #### =======================================================================
@@ -928,12 +946,12 @@ COMMENT:Spanwise Charts
   or using a shrouded design are the primary countermeasures.</p>
 END
 
-!spanwiseChart( "Spanwise Plot of M rel", "at LE", $locStreamLE, 25, "Mach Number", "M rel", "area" );
-!spanwiseChart( "Spanwise Plot of M rel", "at TE", $locStreamTE, 25, "Mach Number", "M rel", "area" );
-!spanwiseChart( "Spanwise Plot of M abs", "at TE", $locStreamTE, 25, "Mach Number in Stn Frame", "M abs", "area" );
-!spanwiseChart( "Spanwise Plot of Entropy", "at LE", $locStreamLE, 25, "Static Entropy", "s", "mass" );
-!spanwiseChart( "Spanwise Plot of Entropy", "at TE", $locStreamTE, 25, "Static Entropy", "s", "mass" );
-!spanwiseChart( "Spanwise Plot of Pt", "at TE", $locStreamTE, 25, "Total Pressure in Stn Frame", "Pt", "mass" );
+!safeOptionalReportStep("spanwise M rel LE", sub { spanwiseChart( "Spanwise Plot of M rel", "at LE", $locStreamLE, 25, "Mach Number", "M rel", "area" ); });
+!safeOptionalReportStep("spanwise M rel TE", sub { spanwiseChart( "Spanwise Plot of M rel", "at TE", $locStreamTE, 25, "Mach Number", "M rel", "area" ); });
+!safeOptionalReportStep("spanwise M abs TE", sub { spanwiseChart( "Spanwise Plot of M abs", "at TE", $locStreamTE, 25, "Mach Number in Stn Frame", "M abs", "area" ); });
+!safeOptionalReportStep("spanwise entropy LE", sub { spanwiseChart( "Spanwise Plot of Entropy", "at LE", $locStreamLE, 25, "Static Entropy", "s", "mass" ); });
+!safeOptionalReportStep("spanwise entropy TE", sub { spanwiseChart( "Spanwise Plot of Entropy", "at TE", $locStreamTE, 25, "Static Entropy", "s", "mass" ); });
+!safeOptionalReportStep("spanwise Pt TE", sub { spanwiseChart( "Spanwise Plot of Pt", "at TE", $locStreamTE, 25, "Total Pressure in Stn Frame", "Pt", "mass" ); });
 
 
 #### =======================================================================
@@ -963,9 +981,9 @@ COMMENT:Blade Loading
   secondary flows and tip leakage vortices.</p>
 END
 
-!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanLow );
-!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanMid );
-!bladeLoadingChart( "Blade Loading", "Pressure", $locSpanHigh );
+!safeOptionalReportStep("blade loading low span", sub { bladeLoadingChart( "Blade Loading", "Pressure", $locSpanLow ); });
+!safeOptionalReportStep("blade loading mid span", sub { bladeLoadingChart( "Blade Loading", "Pressure", $locSpanMid ); });
+!safeOptionalReportStep("blade loading high span", sub { bladeLoadingChart( "Blade Loading", "Pressure", $locSpanHigh ); });
 
 
 #### =======================================================================
@@ -995,13 +1013,13 @@ COMMENT:Blade to Blade Contours
   recirculation in the exducer passage near TE hub.</p>
 END
 
-!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanLow,  25 );
-!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanMid,  25 );
-!bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanHigh, 25 );
-!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanLow,  25 );
-!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanMid,  25 );
-!bladetobladeContourPlot( "Static Entropy", "s",     $locSpanHigh, 25 );
-!bladetobladeVectorPlot( $locSpanMid );
+!safeOptionalReportStep("blade-to-blade M rel low span", sub { bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanLow,  25 ); });
+!safeOptionalReportStep("blade-to-blade M rel mid span", sub { bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanMid,  25 ); });
+!safeOptionalReportStep("blade-to-blade M rel high span", sub { bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanHigh, 25 ); });
+!safeOptionalReportStep("blade-to-blade entropy low span", sub { bladetobladeContourPlot( "Static Entropy", "s",     $locSpanLow,  25 ); });
+!safeOptionalReportStep("blade-to-blade entropy mid span", sub { bladetobladeContourPlot( "Static Entropy", "s",     $locSpanMid,  25 ); });
+!safeOptionalReportStep("blade-to-blade entropy high span", sub { bladetobladeContourPlot( "Static Entropy", "s",     $locSpanHigh, 25 ); });
+!safeOptionalReportStep("blade-to-blade vector mid span", sub { bladetobladeVectorPlot( $locSpanMid ); });
 
 
 #### =======================================================================
@@ -1027,10 +1045,10 @@ COMMENT:Meridional Contours
   plot to examine after any blade shape change in a DOE.</p>
 END
 
-!meridionalContourPlot( "Pressure",                "P",   25 );
-!meridionalContourPlot( "Total Pressure in Stn Frame", "Pt",  25 );
-!meridionalContourPlot( "Mach Number",             "M rel", 25 );
-!meridionalContourPlot( "Static Entropy",          "s",   25 );
+!safeOptionalReportStep("meridional pressure", sub { meridionalContourPlot( "Pressure",                "P",   25 ); });
+!safeOptionalReportStep("meridional Pt", sub { meridionalContourPlot( "Total Pressure in Stn Frame", "Pt",  25 ); });
+!safeOptionalReportStep("meridional M rel", sub { meridionalContourPlot( "Mach Number",             "M rel", 25 ); });
+!safeOptionalReportStep("meridional entropy", sub { meridionalContourPlot( "Static Entropy",          "s",   25 ); });
 
 
 #### =======================================================================
@@ -1078,8 +1096,8 @@ COMMENT:Blade Geometry View
   clearance has a large effect on efficiency prediction.</p>
 END
 
-!bladeGeometryPlots();
-!bladeMeshPlot( $locSpanMid );
+!safeOptionalReportStep("blade geometry plots", sub { bladeGeometryPlots(); });
+!safeOptionalReportStep("blade mesh mid span", sub { bladeMeshPlot( $locSpanMid ); });
 
 
 #### =======================================================================

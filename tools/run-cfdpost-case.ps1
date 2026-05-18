@@ -44,6 +44,7 @@ foreach (`$case in @(`$payload.cases)) {
   `$stdout = Join-Path `$caseDir 'cfdpost.stdout.txt'
   `$stderr = Join-Path `$caseDir 'cfdpost.stderr.txt'
   `$info = Join-Path `$caseDir 'run-info.txt'
+  `$disableOptionalVisuals = (`$case.PSObject.Properties.Name -contains 'disableOptionalVisuals') -and [bool]`$case.disableOptionalVisuals
   @(
     "Started: `$(Get-Date -Format o)",
     "Case: `$(`$case.key)",
@@ -53,7 +54,8 @@ foreach (`$case in @(`$payload.cases)) {
     "CFDPost: `$cfdPost",
     "CSE: `$remoteCse",
     "Result: `$(`$case.result)",
-    "Work: `$(`$case.workDir)"
+    "Work: `$(`$case.workDir)",
+    "DisableOptionalVisuals: `$disableOptionalVisuals"
   ) | Set-Content -LiteralPath `$info -Encoding ASCII
   if (-not (Test-Path -LiteralPath `$cfdPost)) { `$exit = 9003 }
   elseif (-not (Test-Path -LiteralPath `$remoteCse)) { `$exit = 9004 }
@@ -62,6 +64,12 @@ foreach (`$case in @(`$payload.cases)) {
     `$sw = [Diagnostics.Stopwatch]::StartNew()
     Push-Location `$case.workDir
     try {
+      if (`$disableOptionalVisuals) {
+        `$env:CSE_DISABLE_OPTIONAL_VISUALS = '1'
+      }
+      else {
+        Remove-Item Env:CSE_DISABLE_OPTIONAL_VISUALS -ErrorAction SilentlyContinue
+      }
       & `$cfdPost -batch `$remoteCse `$case.result > `$stdout 2> `$stderr
       `$exit = `$LASTEXITCODE
     }
@@ -89,6 +97,7 @@ foreach (`$case in @(`$payload.cases)) {
     Work = `$case.workDir
     HandoffJson = Join-Path `$case.workDir `$case.handoffJson
     HandoffTxt = Join-Path `$case.workDir `$case.handoffTxt
+    DisableOptionalVisuals = `$disableOptionalVisuals
   }
 }
 `$summary | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path `$runDir 'summary.json') -Encoding ASCII
@@ -102,6 +111,8 @@ if (-not $NoFetch) {
   Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "summary.json") -LocalPath (Join-Path $localRunDir "summary.json") -Optional
   foreach ($case in $cases) {
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\run-info.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_run-info.txt") -Optional
+    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\cfdpost.stdout.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_cfdpost.stdout.txt") -Optional
+    Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $remoteRunDir "$($case.key)\cfdpost.stderr.txt") -LocalPath (Join-Path $localRunDir "$($case.key)_cfdpost.stderr.txt") -Optional
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $case.workDir $case.handoffJson) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffJson)") -Optional
     Copy-CfdFromRemote -SshHost $config.sshHost -RemotePath (Join-Path $case.workDir $case.handoffTxt) -LocalPath (Join-Path $localRunDir "$($case.key)_$($case.handoffTxt)") -Optional
     if (-not $NoAnalyze) {
