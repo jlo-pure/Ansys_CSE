@@ -16,6 +16,7 @@ This project contains CFD-Post session files and helper scripts for compressor a
 - `tools/run-cfdpost-case.ps1` - config-driven CFD-Post runner for named CSE/result cases.
 - `tools/run-workbench-journal.ps1` - direct Workbench journal runner. Use `-DryRun` first; non-dry runs can modify projects.
 - `tools/invoke-clean-cfd-pipeline.ps1` - wrapper for inventory, harvest, and optional CFD-Post execution.
+- `tools/analyze-vtf-output.ps1` - read-only Vista TF CSV/output analyzer for active compressor meanline projects.
 
 ## Working Folders
 
@@ -63,6 +64,12 @@ Generate recommendation files from a handoff JSON:
 
 ```powershell
 .\tools\analyze-cse-handoff.ps1 -HandoffJson .\remote_runs\<run_id>\TW_7_ai_handoff.json
+```
+
+Analyze copied Vista TF output files:
+
+```powershell
+.\tools\analyze-vtf-output.ps1 -InputDirectory .\harvest\<vtf_copy_dir> -DesignPointLog .\harvest\<vtf_copy_dir>\IE_CW_2_DesignPointLog.csv
 ```
 
 ## Clean CFD Pipeline
