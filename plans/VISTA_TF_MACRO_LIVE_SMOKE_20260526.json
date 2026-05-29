@@ -1,0 +1,25 @@
+{
+    "runDir":  "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710",
+    "dataDir":  "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710\\dp74\\VTF\\VTF",
+    "wrapper":  "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710\\VistaTFCentrifugalCompressorReport_live_smoke.cse",
+    "exitCode":  0,
+    "elapsedSec":  6.56,
+    "stdoutHasError":  false,
+    "stderrHasError":  false,
+    "stdoutErrorLines":  [
+
+                         ],
+    "stderrErrorLines":  [
+
+                         ],
+    "expressionLines":  [
+                            "CODEX_SMOKE_EXPR|VTF de haller ave|0.676203012466431|",
+                            "CODEX_SMOKE_EXPR|VTF de haller min|0.477225989103317|",
+                            "CODEX_SMOKE_EXPR|VTF tip suction mach max|0.888136029243469|",
+                            "CODEX_SMOKE_EXPR|VTF choke margin min|43.805850982666|",
+                            "CODEX_SMOKE_EXPR|VTF row metric live object source|1|",
+                            "CODEX_SMOKE_EXPR|VTF row metric source fresh|1|",
+                            "CODEX_SMOKE_EXPR|VTF row metric source age sec|2488|",
+                            "CODEX_SMOKE_EXPR|VTF macro build id|2236|"
+                        ]
+}

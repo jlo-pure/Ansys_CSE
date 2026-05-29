@@ -1,0 +1,70 @@
+# encoding: utf-8
+# Read-only status probe for RSO/design-point readiness in an open Workbench project.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+OUT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_rso_status_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_rso_status_probe_error.txt")
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+def try_count(fh, label, call):
+    try:
+        value = call()
+        try:
+            items = list(value)
+        except Exception:
+            items = [value]
+        write_line(fh, label + " count: " + str(len(items)))
+        for item in items[:80]:
+            write_line(fh, "  " + label + ": " + str(item))
+        return items
+    except Exception as e:
+        write_line(fh, label + " count NO: " + str(e))
+        return []
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "CODEX_TT_650_67MM_3 RSO status probe")
+
+    systems = try_count(fh, "SYSTEM", GetAllSystems)
+    for system in systems:
+        for cname in ["Blade Design", "Response Surface", "Optimization"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_line(fh, "  COMPONENT OK: " + cname + " in " + str(system) + " -> " + str(component))
+                try:
+                    container = system.GetContainer(ComponentName=cname)
+                    write_line(fh, "    CONTAINER: " + str(container))
+                    if cname in ["Response Surface", "Optimization"]:
+                        model = container.GetModel()
+                        write_line(fh, "    MODEL: " + str(model))
+                        write_line(fh, "    MODEL PROPS: " + str(model.GetProperties()))
+                        try:
+                            write_line(fh, "    MODEL PARAM COUNT: " + str(len(list(model.GetParameters()))))
+                        except Exception as pe:
+                            write_line(fh, "    MODEL PARAM COUNT NO: " + str(pe))
+                except Exception as ce:
+                    write_line(fh, "    CONTAINER NO: " + str(ce))
+            except Exception:
+                pass
+
+    try_count(fh, "PARAMETER", Parameters.GetAllParameters)
+    try_count(fh, "DESIGN_POINT", Parameters.GetAllDesignPoints)
+
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

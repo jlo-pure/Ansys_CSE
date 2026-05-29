@@ -1,0 +1,27 @@
+{
+    "generatedAtLocal":  "2026-05-28T23:40:14",
+    "repoRoot":  "C:\\AI_projects\\Ansys_CSE",
+    "mode":  "dry-run",
+    "acceptedVisualCapture":  "r4bgd11_visual_capture_20260521_201519",
+    "actionCount":  0,
+    "appliedCount":  0,
+    "candidateBytes":  0,
+    "candidateMB":  0,
+    "warningCount":  0,
+    "actions":  [
+
+                ],
+    "kept":  [
+                 {
+                     "path":  "C:\\AI_projects\\Ansys_CSE\\scratch\\remote_visual_captures\\cfd_screen_watch",
+                     "reason":  "bounded CFD screen-watch capture root; pruned by watch-cfd-screen.ps1"
+                 },
+                 {
+                     "path":  "C:\\AI_projects\\Ansys_CSE\\scratch\\remote_visual_captures\\r4bgd11_visual_capture_20260521_201519",
+                     "reason":  "accepted R4BGD11 visual proof"
+                 }
+             ],
+    "warnings":  [
+
+                 ]
+}

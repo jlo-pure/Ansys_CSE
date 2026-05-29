@@ -1,0 +1,95 @@
+# encoding: utf-8
+# Fast no-project probe for Workbench DesignXplorer / RSO template names.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_full_process"
+OUT_PATH = os.path.join(PROJECT_DIR, "rso_template_probe_fast.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "rso_template_probe_fast_error.txt")
+
+SYSTEM_TEMPLATE_CANDIDATES = [
+    "Response Surface Optimization",
+    "Response Surface",
+    "Response Surface System",
+    "Design Exploration",
+    "Direct Optimization",
+    "Optimization",
+    "Goal Driven Optimization",
+    "Goal-Driven Optimization",
+    "Six Sigma Analysis",
+    "Parameters Correlation",
+    "Parameter Correlation",
+    "Parameter Set",
+    "DesignXplorer",
+    "DX",
+    "DOE",
+    "Design of Experiments"
+]
+
+COMPONENT_TEMPLATE_CANDIDATES = [
+    "ResponseSurfaceOptimizationTemplate",
+    "ResponseSurfaceTemplate",
+    "DesignExplorationTemplate",
+    "DirectOptimizationTemplate",
+    "GoalDrivenOptimizationTemplate",
+    "SixSigmaAnalysisTemplate",
+    "ParametersCorrelationTemplate",
+    "ParameterCorrelationTemplate",
+    "ParameterSetTemplate",
+    "DesignXplorerTemplate",
+    "DXTemplate",
+    "DOETemplate"
+]
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "Workbench RSO / DesignXplorer fast no-project template probe")
+    write_line(fh, "Project dir for report only: " + PROJECT_DIR)
+    write_line(fh, "")
+
+    write_line(fh, "GLOBAL SYMBOLS")
+    for symbol in ["GetTemplate", "GetComponentTemplate", "GetAllSystems", "Parameters", "UpdateAllDesignPoints", "Set"]:
+        write_line(fh, "  " + symbol + ": " + str(symbol in globals()))
+    write_line(fh, "")
+
+    write_line(fh, "SYSTEM TEMPLATE CANDIDATES")
+    for template_name in SYSTEM_TEMPLATE_CANDIDATES:
+        try:
+            template = GetTemplate(TemplateName=template_name)
+            write_line(fh, "  TEMPLATE OK: " + template_name + " -> " + str(template))
+        except Exception as e:
+            write_line(fh, "  TEMPLATE NO: " + template_name + " :: " + str(e))
+    write_line(fh, "")
+
+    write_line(fh, "COMPONENT TEMPLATE CANDIDATES")
+    for component_template_name in COMPONENT_TEMPLATE_CANDIDATES:
+        try:
+            component_template = GetComponentTemplate(Name=component_template_name)
+            write_line(fh, "  COMPONENT TEMPLATE OK: " + component_template_name + " -> " + str(component_template))
+        except Exception as e:
+            write_line(fh, "  COMPONENT TEMPLATE NO: " + component_template_name + " :: " + str(e))
+    write_line(fh, "")
+
+    try:
+        systems = list(GetAllSystems())
+        write_line(fh, "OPEN PROJECT SYSTEM COUNT: " + str(len(systems)))
+    except Exception as e:
+        write_line(fh, "OPEN PROJECT SYSTEM COUNT ERROR: " + str(e))
+
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

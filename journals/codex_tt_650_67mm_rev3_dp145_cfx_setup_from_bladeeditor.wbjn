@@ -1,0 +1,284 @@
+# encoding: utf-8
+# Create first CFX setup for DP145 BladeEditor -> TFF mesh.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_bladeeditor_clean"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_CFX_SETUP_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_CFX_SETUP_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 CFX setup from BladeEditor TFF")
+    tff = GetSystem(Name="TFF")
+    turbo_mesh_component = tff.GetComponent(Name="Turbo Mesh")
+    turbo_mesh_component.Refresh()
+    write_status("Turbo Mesh refreshed")
+
+    setup = tff.GetContainer(ComponentName="Setup")
+    setup.Edit()
+    write_status("Setup opened")
+
+    setup.SendCommand(Command=r"""> update
+FLOW: Flow Analysis 1
+  &replace OUTPUT CONTROL:
+    RESULTS:
+      File Compression Level = Default
+      Option = Standard
+    END
+    MONITOR OBJECTS:
+      MONITOR BALANCES:
+        Option = Full
+      END
+      MONITOR FORCES:
+        Option = Full
+      END
+      MONITOR RESIDUALS:
+        Option = Full
+      END
+      MONITOR TOTALS:
+        Option = Full
+      END
+    END
+  END
+  &replace SOLVER CONTROL:
+    Turbulence Numerics = First Order
+    ADVECTION SCHEME:
+      Option = High Resolution
+    END
+    CONVERGENCE CONTROL:
+      Length Scale Option = Conservative
+      Maximum Number of Iterations = 75
+      Minimum Number of Iterations = 1
+      Timescale Control = Auto Timescale
+      Timescale Factor = 1.0
+    END
+    CONVERGENCE CRITERIA:
+      Residual Target = 1.E-4
+      Residual Type = RMS
+    END
+  END
+  &replace ANALYSIS TYPE:
+    Option = Steady State
+  END
+  &replace DOMAIN: R1
+    Coord Frame = Coord 0
+    Domain Type = Fluid
+    Location = Passage Main
+    Number of Passages in 360 = 16
+    Number of Passages in Component = 1
+    DOMAIN MODELS:
+      DOMAIN MOTION:
+        Angular Velocity = 123000 [rev min^-1]
+        Option = Rotating
+        AXIS DEFINITION:
+          Option = Coordinate Axis
+          Rotation Axis = Coord 0.3
+        END
+      END
+      REFERENCE PRESSURE:
+        Reference Pressure = 1 [atm]
+      END
+    END
+    FLUID DEFINITION: Air Ideal Gas
+      Material = Air Ideal Gas
+      Option = Material Library
+    END
+    FLUID MODELS:
+      HEAT TRANSFER MODEL:
+        Include Viscous Work Term = True
+        Option = Total Energy
+      END
+      TURBULENCE MODEL:
+        Option = SST
+      END
+      TURBULENT WALL FUNCTIONS:
+        Option = Automatic
+      END
+    END
+    BOUNDARY: R1 Hub
+      Boundary Type = WALL
+      Frame Type = Rotating
+      Location = HUB Passage, HUB INBlock, HUB OUTBlock
+      BOUNDARY CONDITIONS:
+        HEAT TRANSFER:
+          Option = Adiabatic
+        END
+        MASS AND MOMENTUM:
+          Option = No Slip Wall
+        END
+      END
+    END
+    BOUNDARY: R1 Shroud
+      Boundary Type = WALL
+      Frame Type = Rotating
+      Location = SHROUD Passage, SHROUD INBlock, SHROUD OUTBlock
+      BOUNDARY CONDITIONS:
+        HEAT TRANSFER:
+          Option = Adiabatic
+        END
+        MASS AND MOMENTUM:
+          Option = No Slip Wall
+          WALL VELOCITY:
+            Option = Counter Rotating Wall
+          END
+        END
+      END
+    END
+    BOUNDARY: R1 Blade
+      Boundary Type = WALL
+      Frame Type = Rotating
+      Location = BLD LOW GEO LOW, BLD LOW GEO HIGH, BLD HIGH GEO LOW, BLD HIGH GEO HIGH, BLD TE
+      BOUNDARY CONDITIONS:
+        HEAT TRANSFER:
+          Option = Adiabatic
+        END
+        MASS AND MOMENTUM:
+          Option = No Slip Wall
+        END
+      END
+    END
+    BOUNDARY: R1 Inlet
+      Boundary Type = INLET
+      Frame Type = Stationary
+      Location = INFLOW INBlock
+      BOUNDARY CONDITIONS:
+        FLOW DIRECTION:
+          Option = Normal to Boundary Condition
+        END
+        FLOW REGIME:
+          Option = Subsonic
+        END
+        HEAT TRANSFER:
+          Option = Stationary Frame Total Temperature
+          Stationary Frame Total Temperature = 288.15 [K]
+        END
+        MASS AND MOMENTUM:
+          Option = Stationary Frame Total Pressure
+          Relative Pressure = 0 [Pa]
+        END
+        TURBULENCE:
+          Option = Medium Intensity and Eddy Viscosity Ratio
+        END
+      END
+    END
+    BOUNDARY: R1 Outlet
+      Boundary Type = OUTLET
+      Frame Type = Stationary
+      Location = OUTFLOW OUTBlock
+      BOUNDARY CONDITIONS:
+        FLOW REGIME:
+          Option = Subsonic
+        END
+        MASS AND MOMENTUM:
+          Mass Flow Rate = 0.265 [kg s^-1]
+          Mass Flow Rate Area = As Specified
+          Option = Mass Flow Rate
+        END
+      END
+    END
+  END
+  &replace DOMAIN INTERFACE: R1 Tip
+    Filter Domain List1 = R1
+    Filter Domain List2 = R1
+    Interface Region List1 = SHROUD TIP GGI SIDE 1 Passage
+    Interface Region List2 = SHROUD TIP GGI SIDE 2 Passage
+    Interface Type = Fluid Fluid
+    INTERFACE MODELS:
+      Option = General Connection
+      FRAME CHANGE:
+        Option = None
+      END
+      PITCH CHANGE:
+        Option = None
+      END
+    END
+    MESH CONNECTION:
+      Option = GGI
+    END
+  END
+  &replace DOMAIN INTERFACE: R1 Periodic Passage
+    Filter Domain List1 = R1
+    Filter Domain List2 = R1
+    Interface Region List1 = PER1 Passage
+    Interface Region List2 = PER2 Passage
+    Interface Type = Fluid Fluid
+    INTERFACE MODELS:
+      Option = Rotational Periodicity
+      AXIS DEFINITION:
+        Option = Coordinate Axis
+        Rotation Axis = Coord 0.3
+      END
+    END
+    MESH CONNECTION:
+      Option = Automatic
+    END
+  END
+  &replace DOMAIN INTERFACE: R1 Periodic Inlet
+    Filter Domain List1 = R1
+    Filter Domain List2 = R1
+    Interface Region List1 = PER1 INBlock
+    Interface Region List2 = PER2 INBlock
+    Interface Type = Fluid Fluid
+    INTERFACE MODELS:
+      Option = Rotational Periodicity
+      AXIS DEFINITION:
+        Option = Coordinate Axis
+        Rotation Axis = Coord 0.3
+      END
+    END
+    MESH CONNECTION:
+      Option = Automatic
+    END
+  END
+  &replace DOMAIN INTERFACE: R1 Periodic Outlet
+    Filter Domain List1 = R1
+    Filter Domain List2 = R1
+    Interface Region List1 = PER1 OUTBlock
+    Interface Region List2 = PER2 OUTBlock
+    Interface Type = Fluid Fluid
+    INTERFACE MODELS:
+      Option = Rotational Periodicity
+      AXIS DEFINITION:
+        Option = Coordinate Axis
+        Rotation Axis = Coord 0.3
+      END
+    END
+    MESH CONNECTION:
+      Option = Automatic
+    END
+  END
+END
+
+> physicsupdate""")
+
+    write_status("Physics CCL sent")
+    setup.Exit()
+    write_status("Setup exited")
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

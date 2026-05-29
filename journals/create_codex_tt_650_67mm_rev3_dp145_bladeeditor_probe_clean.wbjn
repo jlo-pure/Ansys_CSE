@@ -1,0 +1,97 @@
+# encoding: utf-8
+# Fresh DP145 BladeEditor probe in a clean folder with proxy env stripped.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_bladeeditor_clean"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_CLEAN.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_CLEAN_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_CLEAN_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(Entity=props, PropertyName=name, IsDirectOutput=is_output, DisplayText=name)
+    except Exception as e:
+        write_status("Parameter skipped: " + name + " :: " + str(e))
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+try:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+        write_status("Proxy environment stripped")
+    except Exception as e:
+        write_status("Proxy cleanup warning: " + str(e))
+
+    write_status("START fresh clean DP145 BladeEditor probe")
+    template = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    ccd = template.CreateSystem()
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+
+    props.PressureRatio = 3.18
+    props.MassFlow = Quantity("0.265 [kg s^-1]")
+    props.Omega = Quantity("123000 [rev min^-1]")
+    props.RelVelRatio = 0.30
+    props.D3ShrUser = Quantity("60 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58 [deg]")
+    props.BetaBlade5 = Quantity("40 [deg]")
+    props.RakeAngle = Quantity("28 [deg]")
+    props.NMain = 16
+    props.NSplit = 0
+
+    for name in ["PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser", "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain"]:
+        add_parameter(props, name, False)
+    for name in ["EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms", "D5", "U5", "MrelLEshr", "ThroatAreaLE"]:
+        add_parameter(props, name, True)
+
+    blade_component = ccd.GetComponent(Name="Blade Design")
+    blade_component.Update(AllDependencies=True)
+    ccd.Update(AllDependencies=True)
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("CCD saved")
+    list_systems("Before CreateBladeDesign:")
+
+    result = blade_design.CreateBladeDesign()
+    write_status("CreateBladeDesign returned: " + str(result))
+    Save(Overwrite=True)
+    list_systems("After CreateBladeDesign:")
+    write_status("SAVED")
+except Exception as e:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

@@ -1,0 +1,91 @@
+# encoding: utf-8
+# Try neutral geometry/mesh exports from R4R2_011 DesignModeler and Workbench Mesh containers.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4r2_011_bladegen"
+FILES_ROOT = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4R2_011_BLADEGEN_files", "user_files")
+EXPORT_DIR = os.path.join(FILES_ROOT, "r4r2_011_geometry_exports")
+STATUS_PATH = os.path.join(PROJECT_DIR, "R4R2_011_GEOMETRY_EXPORT_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "R4R2_011_GEOMETRY_EXPORT_error.txt")
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def ensure_dir(path):
+    if not os.path.isdir(path):
+        os.makedirs(path)
+
+
+def try_export(label, path, fn):
+    write_status("TRY " + label + " -> " + path)
+    try:
+        result = fn(path)
+        exists = os.path.isfile(path)
+        size = os.path.getsize(path) if exists else 0
+        write_status("OK " + label + " result=" + str(result) + " exists=" + str(exists) + " size=" + str(size))
+        return exists and size > 0
+    except Exception as e:
+        write_status("FAIL " + label + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+
+def list_exports():
+    write_status("Export directory listing: " + EXPORT_DIR)
+    if not os.path.isdir(EXPORT_DIR):
+        write_status("  MISSING")
+        return
+    for name in sorted(os.listdir(EXPORT_DIR)):
+        path = os.path.join(EXPORT_DIR, name)
+        if os.path.isfile(path):
+            write_status("  FILE " + name + " size=" + str(os.path.getsize(path)))
+
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+    ensure_dir(EXPORT_DIR)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START R4R2_011 geometry export probe")
+    geom = GetSystem(Name="Geometry").GetComponent(Name="Geometry").GetContainer()
+    mesh_system = GetSystem(Name="Mesh")
+    mesh_geom = mesh_system.GetComponent(Name="Geometry").GetContainer()
+    mesh = mesh_system.GetComponent(Name="Mesh").GetContainer()
+
+    try_export("Geometry.Export step", os.path.join(EXPORT_DIR, "r4r2_011_geometry.step"), lambda path: geom.Export(FilePath=path))
+    try_export("Geometry.Export x_t", os.path.join(EXPORT_DIR, "r4r2_011_geometry.x_t"), lambda path: geom.Export(FilePath=path))
+    try_export("Geometry.Export iges", os.path.join(EXPORT_DIR, "r4r2_011_geometry.iges"), lambda path: geom.Export(FilePath=path))
+    try_export("Geometry.WriteNDFFile", os.path.join(EXPORT_DIR, "r4r2_011_geometry.ndf"), lambda path: geom.WriteNDFFile(FilePath=path))
+
+    try_export("MeshGeometry.Export step", os.path.join(EXPORT_DIR, "r4r2_011_mesh_geometry.step"), lambda path: mesh_geom.Export(FilePath=path))
+    try_export("MeshGeometry.Export x_t", os.path.join(EXPORT_DIR, "r4r2_011_mesh_geometry.x_t"), lambda path: mesh_geom.Export(FilePath=path))
+    try_export("Mesh.ExportGeometry step", os.path.join(EXPORT_DIR, "r4r2_011_mesh_export_geometry.step"), lambda path: mesh.ExportGeometry(FilePath=path))
+    try_export("Mesh.ExportMesh msh", os.path.join(EXPORT_DIR, "r4r2_011_mesh_export.msh"), lambda path: mesh.ExportMesh(FilePath=path))
+    try_export("Mesh.Export cdb", os.path.join(EXPORT_DIR, "r4r2_011_mesh_export.cdb"), lambda path: mesh.Export(FilePath=path))
+    try_export("Mesh.ExportASMJournal", os.path.join(EXPORT_DIR, "r4r2_011_mesh_export_asm.py"), lambda path: mesh.ExportASMJournal(FilePath=path))
+
+    list_exports()
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

@@ -1,0 +1,20 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage5_edge_polish",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage4_boundary_recovery",
+  "seed_design_point": "DP 43",
+  "stage5_goal": "Polish the strict-Mach edge around PR 3.15-3.25 and 0.240-0.250 kg/s to find the highest passing PR/flow point.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.25 hard max for tip-speed Mach",
+    "MrelLEshr": "<= 1.10 hard max for LE shroud"
+  },
+  "candidate_count": 16,
+  "candidate_strategy": [
+    "Use small speed reductions from 115 krpm to 108-112 krpm.",
+    "Probe PR 3.15 to 3.25 and flow 0.240 to 0.250 kg/s.",
+    "Retain only candidates passing both Mach gates.",
+    "If PR 3.20 or higher can pass at 0.240-0.250 kg/s, prefer it over lower-PR points even if score is similar."
+  ]
+}

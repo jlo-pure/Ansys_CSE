@@ -1,0 +1,74 @@
+# encoding: utf-8
+# Probe Workbench component-template names for non-modal downstream-system creation.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff"
+OUT_PATH = os.path.join(PROJECT_DIR, "component_template_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "component_template_probe_error.txt")
+
+def write_line(f, text):
+    f.write(str(text) + "\n")
+
+try:
+    if os.path.isfile(OUT_PATH):
+        os.remove(OUT_PATH)
+    if os.path.isfile(ERR_PATH):
+        os.remove(ERR_PATH)
+
+    f = open(OUT_PATH, "w")
+    write_line(f, "Component template probe")
+
+    for template_name in [
+        "Geometry",
+        "BladeGen",
+        "Vista TF",
+        "TurboFluidFlow",
+        "TurboGrid",
+        "CFX",
+        "Fluid Flow (CFX)"
+    ]:
+        try:
+            template = GetTemplate(TemplateName=template_name)
+            write_line(f, "TEMPLATE OK: " + template_name + " -> " + str(template))
+        except Exception as e:
+            write_line(f, "TEMPLATE NO: " + template_name + " :: " + str(e))
+
+    for component_template_name in [
+        "GeometryTemplate",
+        "DMGeometryTemplate",
+        "BladeGenGeometryTemplate",
+        "BladeGenTemplate",
+        "TSMeshTemplate",
+        "TurboMeshTemplate",
+        "SetupTemplate",
+        "CFXSetupTemplate",
+        "SolutionTemplate",
+        "ResultsTemplate",
+        "CFXResultsTemplate"
+    ]:
+        try:
+            component_template = GetComponentTemplate(Name=component_template_name)
+            write_line(f, "COMPONENT TEMPLATE OK: " + component_template_name + " -> " + str(component_template))
+        except Exception as e:
+            write_line(f, "COMPONENT TEMPLATE NO: " + component_template_name + " :: " + str(e))
+
+    for system in GetAllSystems():
+        write_line(f, "SYSTEM: " + str(system))
+        for cname in ["Blade Design", "Performance Map", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_line(f, "  COMPONENT OK: " + cname + " -> " + str(component))
+            except Exception as e:
+                write_line(f, "  COMPONENT NO: " + cname + " :: " + str(e))
+
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

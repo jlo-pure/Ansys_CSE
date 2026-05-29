@@ -1,0 +1,147 @@
+{
+    "generatedAtLocal":  "2026-05-29T01:27:59",
+    "sshHost":  "cfd",
+    "baselinePath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_PROCESS_BASELINE.json",
+    "baselineUpdated":  false,
+    "targetNames":  [
+                        "cfx5solve.exe",
+                        "cfxtg.exe",
+                        "cfdpost.exe",
+                        "cfx5pre.exe",
+                        "RunWB2.exe",
+                        "AnsysFWW.exe"
+                    ],
+    "processCount":  5,
+    "baselineProcessCount":  7,
+    "unexpectedCount":  0,
+    "warningCount":  5,
+    "hasUnexpectedActiveCfdProcess":  false,
+    "summary":  "No unexpected Codex-owned CFD process found, but external solver/post or GUI ANSYS process exists.",
+    "unexpected":  [
+
+                   ],
+    "warnings":  [
+                     {
+                         "Name":  "AnsysFWW.exe",
+                         "ProcessId":  18232,
+                         "ParentProcessId":  14112,
+                         "CreationDate":  "",
+                         "IsBaseline":  false,
+                         "IsCodexOwnedCommandLine":  false,
+                         "Severity":  "warn",
+                         "Status":  "new_external_or_gui",
+                         "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                         "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                     },
+                     {
+                         "Name":  "AnsysFWW.exe",
+                         "ProcessId":  24196,
+                         "ParentProcessId":  27180,
+                         "CreationDate":  "",
+                         "IsBaseline":  false,
+                         "IsCodexOwnedCommandLine":  false,
+                         "Severity":  "warn",
+                         "Status":  "new_external_or_gui",
+                         "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                         "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                     },
+                     {
+                         "Name":  "cfxtg.exe",
+                         "ProcessId":  18552,
+                         "ParentProcessId":  24196,
+                         "CreationDate":  "",
+                         "IsBaseline":  false,
+                         "IsCodexOwnedCommandLine":  false,
+                         "Severity":  "warn",
+                         "Status":  "active_external_solver_or_post",
+                         "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe",
+                         "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe\" -control-port 64041 -nogui"
+                     },
+                     {
+                         "Name":  "RunWB2.exe",
+                         "ProcessId":  14112,
+                         "ParentProcessId":  11396,
+                         "CreationDate":  "",
+                         "IsBaseline":  false,
+                         "IsCodexOwnedCommandLine":  false,
+                         "Severity":  "warn",
+                         "Status":  "new_external_or_gui",
+                         "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                         "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                     },
+                     {
+                         "Name":  "RunWB2.exe",
+                         "ProcessId":  27180,
+                         "ParentProcessId":  11396,
+                         "CreationDate":  "",
+                         "IsBaseline":  false,
+                         "IsCodexOwnedCommandLine":  false,
+                         "Severity":  "warn",
+                         "Status":  "new_external_or_gui",
+                         "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                         "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                     }
+                 ],
+    "processes":  [
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  18232,
+                          "ParentProcessId":  14112,
+                          "CreationDate":  "",
+                          "IsBaseline":  false,
+                          "IsCodexOwnedCommandLine":  false,
+                          "Severity":  "warn",
+                          "Status":  "new_external_or_gui",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  24196,
+                          "ParentProcessId":  27180,
+                          "CreationDate":  "",
+                          "IsBaseline":  false,
+                          "IsCodexOwnedCommandLine":  false,
+                          "Severity":  "warn",
+                          "Status":  "new_external_or_gui",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "cfxtg.exe",
+                          "ProcessId":  18552,
+                          "ParentProcessId":  24196,
+                          "CreationDate":  "",
+                          "IsBaseline":  false,
+                          "IsCodexOwnedCommandLine":  false,
+                          "Severity":  "warn",
+                          "Status":  "active_external_solver_or_post",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe\" -control-port 64041 -nogui"
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  14112,
+                          "ParentProcessId":  11396,
+                          "CreationDate":  "",
+                          "IsBaseline":  false,
+                          "IsCodexOwnedCommandLine":  false,
+                          "Severity":  "warn",
+                          "Status":  "new_external_or_gui",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  27180,
+                          "ParentProcessId":  11396,
+                          "CreationDate":  "",
+                          "IsBaseline":  false,
+                          "IsCodexOwnedCommandLine":  false,
+                          "Severity":  "warn",
+                          "Status":  "new_external_or_gui",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      }
+                  ]
+}

@@ -1,0 +1,146 @@
+# encoding: utf-8
+# Inspect Vista CCD metadata and setter behavior for properties that may drive B5.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+OUT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_b5_control_inspect"
+OUT_PATH = os.path.join(OUT_DIR, "vista_ccd_b5_control_metadata.txt")
+ERR_PATH = os.path.join(OUT_DIR, "vista_ccd_b5_control_metadata_error.txt")
+
+TARGETS = [
+    "B5", "S5", "D5", "ImpellerLength", "ImpellerLengthOption",
+    "ImpellerLengthUserOpt", "GeometryStyle", "ShroudDiameterOption",
+    "Diffuser", "Impeller", "Loading", "MerVelGrad", "SzrFlowCoeff",
+    "VmRatioLE", "VwRatioUser", "VwRatioLE", "IncidenceOption",
+    "EfficiencyOption", "ImpellerEfficiencyOption", "ChokeUser",
+    "ChokeRatio", "ChkRatio", "AnChkRatio", "ClearanceOption",
+    "CorrelationOption", "StackingOption", "LEInclinationUser",
+    "NormalToHubLE", "ShrLELoc"
+]
+
+SET_TESTS = [
+    ("ImpellerLengthOption", "User Defined"),
+    ("ImpellerLengthOption", "User"),
+    ("ImpellerLengthOption", "Specified"),
+    ("ImpellerLengthOption", "Automatic"),
+    ("ImpellerLengthUserOpt", True),
+    ("ImpellerLengthUserOpt", False),
+    ("ImpellerLength", 0.28),
+    ("ImpellerLength", 0.32),
+    ("GeometryStyle", "Axial"),
+    ("GeometryStyle", "Radial"),
+    ("ShroudDiameterOption", "User Defined"),
+    ("ShroudDiameterOption", "Automatic"),
+    ("MerVelGrad", 0.0),
+    ("MerVelGrad", 0.5),
+    ("VmRatioLE", 0.8),
+    ("VmRatioLE", 1.2),
+    ("VwRatioUser", 0.0),
+    ("VwRatioUser", 0.2),
+    ("ShrLELoc", 0.0),
+    ("ShrLELoc", 0.5),
+    ("NormalToHubLE", True),
+    ("NormalToHubLE", False),
+]
+
+
+def write(fh, msg):
+    fh.write(str(msg) + "\n")
+
+
+def stringify(value):
+    return str(value).replace("\n", " ").replace("\r", " ")
+
+
+def read_prop(props, name):
+    try:
+        return getattr(props, name)
+    except Exception as e:
+        return "READ_FAIL: " + str(e)
+
+
+def reset_base(props):
+    props.PressureRatio = 3.24
+    props.MassFlow = Quantity("0.2550 [kg s^-1]")
+    props.Omega = Quantity("122000 [rev min^-1]")
+    props.RelVelRatio = 0.280
+    props.D3ShrUser = Quantity("60.0 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58.0 [deg]")
+    props.BetaBlade5 = Quantity("40.0 [deg]")
+    props.RakeAngle = Quantity("28.0 [deg]")
+    props.NMain = 6
+    props.NSplit = 6
+
+
+try:
+    if not os.path.isdir(OUT_DIR):
+        os.makedirs(OUT_DIR)
+    if os.path.isfile(OUT_PATH):
+        os.remove(OUT_PATH)
+    if os.path.isfile(ERR_PATH):
+        os.remove(ERR_PATH)
+
+    system = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+    blade = system.GetContainer(ComponentName="Blade Design")
+    props = blade.GetVistaCCDBladeDesignProperties()
+    reset_base(props)
+    system.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+
+    fh = open(OUT_PATH, "w")
+    write(fh, "BASELINE")
+    for name in TARGETS:
+        write(fh, "  " + name + " = " + stringify(read_prop(props, name)))
+
+    write(fh, "")
+    write(fh, "DIR TARGET PRESENCE")
+    for name in TARGETS:
+        write(fh, "  " + name + " in dir = " + str(name in dir(props)))
+
+    write(fh, "")
+    write(fh, "GETPROPERTIES")
+    for call_name in ["GetProperties", "GetEntityProperties"]:
+        try:
+            write(fh, call_name + ": " + stringify(getattr(props, call_name)()))
+        except Exception as e:
+            write(fh, call_name + " FAIL: " + str(e))
+
+    write(fh, "")
+    write(fh, "GETPROPERTY TARGETS")
+    for name in TARGETS:
+        for method_name in ["GetProperty", "GetEntityProperty", "GetExpression"]:
+            try:
+                write(fh, "  " + method_name + "(" + name + ") = " + stringify(getattr(props, method_name)(name)))
+            except Exception as e:
+                write(fh, "  " + method_name + "(" + name + ") FAIL: " + str(e))
+
+    write(fh, "")
+    write(fh, "SET TESTS")
+    for name, value in SET_TESTS:
+        reset_base(props)
+        try:
+            setattr(props, name, value)
+            set_status = "SET_OK"
+        except Exception as e:
+            set_status = "SET_FAIL: " + stringify(e)
+        try:
+            system.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+            update_status = "UPDATE_OK"
+        except Exception as e:
+            update_status = "UPDATE_FAIL: " + stringify(e)
+        write(fh, "TEST " + name + "=" + stringify(value) + " :: " + set_status + " :: " + update_status)
+        for read_name in ["B5", "D5", "MachU5", "MrelLEshr", name]:
+            write(fh, "    " + read_name + " = " + stringify(read_prop(props, read_name)))
+
+    fh.close()
+except Exception as e:
+    if not os.path.isdir(OUT_DIR):
+        os.makedirs(OUT_DIR)
+    fh = open(ERR_PATH, "w")
+    fh.write(str(e) + "\n")
+    fh.write(traceback.format_exc())
+    fh.close()
+    raise

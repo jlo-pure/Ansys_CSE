@@ -1,0 +1,125 @@
+# encoding: utf-8
+# Update the Codex DP145 full-process branch through BladeGen, Vista TF/Throughflow, and TFF readiness.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_full_process"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_DP145_FULL_PROCESS_update_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_DP145_FULL_PROCESS_update_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def get_system_or_none(name):
+    try:
+        return GetSystem(Name=name)
+    except Exception:
+        return None
+
+def update_component(system_name, component_name):
+    system = get_system_or_none(system_name)
+    if system is None:
+        write_status("SKIP missing system " + system_name)
+        return False
+    try:
+        component = system.GetComponent(Name=component_name)
+    except Exception as e:
+        write_status("SKIP missing component " + system_name + " / " + component_name + " :: " + str(e))
+        return False
+    try:
+        try:
+            component.Refresh()
+        except Exception as e:
+            write_status("Refresh warning " + system_name + " / " + component_name + " :: " + str(e))
+        component.Update(AllDependencies=True)
+        write_status("OK update component " + system_name + " / " + component_name)
+        return True
+    except Exception as e:
+        write_status("FAIL update component " + system_name + " / " + component_name + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+def update_system(system_name):
+    system = get_system_or_none(system_name)
+    if system is None:
+        write_status("SKIP missing system " + system_name)
+        return False
+    try:
+        system.Update(AllDependencies=True)
+        write_status("OK update system " + system_name)
+        return True
+    except Exception as e:
+        write_status("FAIL update system " + system_name + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Vista TF", "Throughflow", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 full-process update")
+    list_systems("Initial systems:")
+
+    update_component("Blade", "Blade Design")
+    blade_system = get_system_or_none("Blade")
+    if blade_system is not None and get_system_or_none("Vista TF") is None and get_system_or_none("Throughflow") is None:
+        try:
+            blade_design = blade_system.GetContainer(ComponentName="Blade Design")
+            try:
+                result = blade_design.CreateThroughflow()
+                write_status("CreateThroughflow returned: " + str(result))
+            except Exception as e:
+                write_status("CreateThroughflow warning: " + str(e))
+            try:
+                result = blade_design.CreateTurboSetup()
+                write_status("CreateTurboSetup returned: " + str(result))
+            except Exception as e:
+                write_status("CreateTurboSetup warning: " + str(e))
+        except Exception as e:
+            write_status("Blade Design container downstream warning: " + str(e))
+
+    for sys_name in ["Vista TF", "Throughflow"]:
+        update_component(sys_name, "Setup")
+        update_component(sys_name, "Solution")
+        update_component(sys_name, "Results")
+        update_system(sys_name)
+
+    update_component("TFF", "Turbo Mesh")
+    update_component("TFF", "Setup")
+    Save(Overwrite=True)
+    list_systems("Final systems:")
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

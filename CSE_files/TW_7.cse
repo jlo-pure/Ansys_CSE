@@ -102,7 +102,7 @@ END
 #### LOAD COMMON TURBO SUBROUTINES
 #### -----------------------------------------------------------------------
 
-! no warnings qw(redefine);
+! no warnings qw(redefine uninitialized numeric);
 ! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
 > readsession filename=$dataDir/PostReports/turboReportCommon.cse
 
@@ -222,9 +222,9 @@ END
 #### For a turbine: isRotor = 1, flowType = Compressible
 #### getDomainInfo auto-detects all locators from the solution
 ! $isRotor  = 1;
-! $flowType = "Compressible";
 
 !getDomainInfo();
+! $flowType = "Compressible";
 !setDomainTransform();
 !commonCEL();
 
@@ -343,6 +343,13 @@ LIBRARY:
       rho turb te  = areaAve(Density)@$regionStreamTE
       rho turb in safe INFO = max(rho turb in, 1e-9 [kg m^-3])
 
+      #### Explicit inlet/outlet mass-balance gate. commonCEL provides mfr,
+      #### but this keeps DOE handoff independent of sign convention.
+      CSE mfr inlet abs INFO = abs(massFlow()@$regionInlet) * numComponents
+      CSE mfr outlet abs INFO = abs(massFlow()@$regionOutlet) * numComponents
+      CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
+      GATE Mass Flow Imbalance LE 0p010 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / max(CSE mfr robust INFO, 1e-12 [kg s^-1])
+
       #### ================================================================
       #### BLOCK 5: ENTHALPY AND ENTROPY
       #### ================================================================
@@ -422,10 +429,18 @@ LIBRARY:
       #### Strip units, compute dimensionless, reapply [m^2 s^-2] at end
       #### Hs_tt = Cp * Tt_in * (1 - (Pt_out/Pt_in)^((gamma-1)/gamma))
       #### Hs_ts = Cp * Tt_in * (1 - (P_out /Pt_in)^((gamma-1)/gamma))
-      #### Cp turb JkgK and gamma are explicit knobs. Defaults preserve air-test
-      #### behavior; use exhaust-gas values if the material model is not dry air.
-      Cp turb JkgK = 1004.5 [J kg^-1 K^-1]
-      gamma = 1.4
+      #### Cp turb JkgK and gamma are explicit knobs. THESE MUST MATCH THE CFD
+      #### MATERIAL MODEL of the run being post-processed, or ideal head,
+      #### TS/TT efficiency, C0, velocity ratio, and similarity metrics will be biased.
+      ####   - Hot exhaust (in-service turbine):  Cp ~ 1150 J/kgK, gamma ~ 1.33
+      ####   - Dry-air cold-flow test rig:         Cp ~ 1004.5 J/kgK, gamma ~ 1.40
+      #### Default below is hot exhaust. For air-test validation, comment the two
+      #### hot-gas lines and uncomment the two air-test lines.
+      Cp turb JkgK = 1150.0 [J kg^-1 K^-1]
+      gamma = 1.33
+      #### Air-test validation alternative (uncomment to compare against cold-flow rig):
+      #### Cp turb JkgK = 1004.5 [J kg^-1 K^-1]
+      #### gamma = 1.4
 
       OBJ Hs tt Jkg INFO = max((Cp turb JkgK / 1 [J kg^-1 K^-1]) * (Tt turb in / 1 [K]) * \
                   (1 - (Pt turb out / Pt turb in safe INFO)^((gamma-1)/gamma)) * \
@@ -507,10 +522,20 @@ LIBRARY:
       CON Incidence Proxy LE 0p15 = abs(areaAve(Velocity Circumferential)@$regionStreamLE - \
                                 U rotor in safe INFO) / U rotor in safe INFO
 
-      #### Angle-based incidence companion metric when inletangle is available
-      #### from turboReportCommon. It is not used alone as the hard gate because
-      #### blade-metal angle conventions can differ between models.
-      CON Incidence Angle Abs LE INFO = abs(Beta le - inletangle)
+      #### Angle-based incidence companion metrics. CFD-Post Velocity Flow Angle
+      #### is signed over -180 to +180 deg, so the old 90 deg - angle convention
+      #### can report false 80-100 deg incidence. Keep raw/corrected beta visible.
+      TW Beta LE Raw Avg deg INFO = areaAve(Velocity Flow Angle)@$regionStreamLE / 1 [degree]
+      TW Beta Corrected Local deg INFO = (180 [degree] - Velocity Flow Angle) / 1 [degree]
+      TW Beta LE Corrected Avg deg INFO = areaAve(TW Beta Corrected Local deg INFO)@$regionStreamLE
+      TW Incidence Signed Local deg INFO = TW Beta Corrected Local deg INFO - inletangle / 1 [degree]
+      TW Incidence Abs Local deg INFO = abs(TW Incidence Signed Local deg INFO)
+      TW Incidence Squared Local INFO = TW Incidence Signed Local deg INFO^2
+      TW Incidence Signed Avg deg INFO = areaAve(TW Incidence Signed Local deg INFO)@$regionStreamLE
+      CON Incidence Abs Avg LE 6deg = areaAve(TW Incidence Abs Local deg INFO)@$regionStreamLE
+      CON Incidence Abs Max LE 10deg = maxVal(TW Incidence Abs Local deg INFO)@$regionStreamLE
+      CON Incidence RMS LE 10deg = sqrt(areaAve(TW Incidence Squared Local INFO)@$regionStreamLE)
+      CON Incidence Angle Abs LE INFO = CON Incidence Abs Avg LE 6deg
 
       #### Exducer relative Mach spread (hub to shroud)
       #### Large spread = non-uniform exit flow = mixing losses downstream
@@ -611,6 +636,8 @@ LIBRARY:
       #### Mesh quality
       GATE Yplus Ave LE 1 SST = areaAve(Yplus)@$regionWalls
       GATE Yplus Max LE 2 SST = maxVal(Yplus)@$regionWalls
+      GATE Yplus Ave kE 30 to 150 = areaAve(Yplus)@$regionWalls
+      GATE Yplus Max kE LE 300 = maxVal(Yplus)@$regionWalls
 
     END
   END
@@ -1239,6 +1266,55 @@ LIBRARY:
                                        max(max(OPT TW Exducer Priority Index INFO, OPT TW Rotor Loss Priority Index INFO), \
                                            max(OPT TW Stress Priority Index INFO, OPT TW Map Fit Risk Index INFO)))
 
+      #### ================================================================
+      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
+      #### ================================================================
+
+      B00 TW OBJ Effs ts pct MAX = OBJ Effs ts MAX GE 72pct
+      B01 TW CON Power Error LE 0p025 = GATE Power Error LE 0p025
+      B02 TW CON Mass Imbalance LE 0p010 = GATE Mass Flow Imbalance LE 0p010
+      B03 TW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
+      B04 TW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
+      B05 TW CON Velocity Ratio 0p65 to 0p72 = CON Velocity Ratio 0p65 to 0p72
+      B06 TW CON Blade Loading 0p80 to 1p20 = CON Blade Loading Coeff 0p80 to 1p20
+      B07 TW CON Reaction 0p40 to 0p60 = CON Reaction Turbine 0p40 to 0p60
+      B08 TW CON Exit Flow Coeff 0p20 to 0p35 = CON Exit Flow Coeff 0p20 to 0p35
+      B09 TW CON Exit Swirl Proxy LE 0p18 = CON Exit Swirl Proxy LE 0p18
+      B10 TW CON Exit KE Fraction LE 0p10 = LOSS Exit KE Fraction LE 0p10
+      B11 TW CON Rotor Loss Coeff LE 0p15 = LOSS Rotor Loss Coeff LE 0p15
+      B12 TW CON M abs LE LE 0p90 = CON M abs LE LE 0p90
+      B13 TW CON M rel LE Max LE 1p10 = M rel le shroud turb
+      B14 TW CON M rel TE Mean 0p40 to 0p70 = CON M rel TE mean 0p40 to 0p70
+      B15 TW CON M rel TE Spread LE 0p40 = CON M rel TE spread LE 0p40
+      B16 TW CON Incidence Abs Avg LE 6deg = CON Incidence Abs Avg LE 6deg
+      B17 TW CON Incidence RMS LE 10deg = CON Incidence RMS LE 10deg
+      B18 TW INFO Incidence Signed Avg deg = TW Incidence Signed Avg deg INFO
+      B19 TW INFO Beta LE Corrected Avg deg = TW Beta LE Corrected Avg deg INFO
+      B20 TW INFO Beta LE Raw Avg deg = TW Beta LE Raw Avg deg INFO
+      B21 TW CON Tip Speed Mach LE 0p90 = SIM Mtip Turbine 0p50 to 0p90
+      B22 TW CON Re Turbine GE 1e5 = SIM Re Turbine GE 1e5
+      B23 TW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
+      B24 TW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
+      B25 TW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
+      B26 TW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      B30 TW INFO Expansion Ratio TS = OBJ Expansion Ratio TS TARGET
+      B31 TW INFO Expansion Ratio TT = OBJ Expansion Ratio TT TARGET
+      B32 TW INFO Corrected MFR = Turb Corrected MFR
+      B33 TW INFO Corrected Speed RPM = Turb Corrected Speed RPM
+      B34 TW INFO Specific Speed Ns = SIM Specific Speed Ns 0p50 to 0p90
+      B35 TW INFO Specific Diameter Ds = SIM Specific Diameter Ds INFO
+      B36 TW INFO Cordier Dev Pct = Turb Cordier Dev Pct
+      B37 TW INFO Shaft Power W = OBJ Shaft Power Turbine MAX W
+      B38 TW INFO Exit Swirl Deg = Turb Exit Swirl Deg
+      B39 TW INFO AN2 Proxy = SIM AN2 Proxy INFO
+      B40 TW INFO BPF Hz = Turb BPF Hz
+      B41 TW INFO Efficiency Gap vs Baines pct = Turb Efficiency Gap
+      B42 TW INFO Reduced MFR = Turb Reduced MFR
+      B43 TW INFO Reduced Speed = Turb Reduced Speed
+      B44 TW INFO U C0 Speed Trim Pct = OPT TW U C0 Speed Trim Pct INFO
+      B45 TW INFO Specific Speed Trim Pct = OPT TW Specific Speed Trim Pct INFO
+      B46 TW INFO First Move Severity = OPT TW First Move Severity INFO
+
     END
   END
 END
@@ -1248,7 +1324,7 @@ END
 #### PERL COMPUTATIONS
 #### =======================================================================
 
-! no warnings qw(redefine);
+! no warnings qw(redefine uninitialized numeric);
 
 #### =======================================================================
 #### ADVANCED SELF-GRADING AND DIAGNOSIS ENGINE  (Turbine Wheel)
@@ -1949,7 +2025,7 @@ END
 !   payload_version=>"1.0",
 !   created_local=>$ai_timestamp,
 !   machine_type=>"automotive_radial_turbine",
-!   source_cse=>"TW_7.cse",
+!   source_cse=>"CSE_files/TW_7.cse",
 !   report_path=>"./TW_7_Report.htm",
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },

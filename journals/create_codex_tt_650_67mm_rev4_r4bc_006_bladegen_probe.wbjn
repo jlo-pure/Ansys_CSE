@@ -1,0 +1,140 @@
+# encoding: utf-8
+# Create a BladeGen/BladeEditor probe for the Rev4 blade-count-screen 6+6 candidate.
+# Candidate: R4BC_006_PR324_F255_RV280_N1220_6P6.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4bc_006_6p6_bladegen"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BC_006_6P6_BLADEGEN.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BC_006_6P6_BLADEGEN_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BC_006_6P6_BLADEGEN_error.txt")
+
+INPUTS = {
+    "PressureRatio": 3.24,
+    "MassFlow": Quantity("0.2550 [kg s^-1]"),
+    "Omega": Quantity("122000 [rev min^-1]"),
+    "RelVelRatio": 0.280,
+    "D3ShrUser": Quantity("60.0 [mm]"),
+    "D3Hub": Quantity("10.0 [mm]"),
+    "BetaBlade3ShrUser": Quantity("58.0 [deg]"),
+    "BetaBlade5": Quantity("40.0 [deg]"),
+    "RakeAngle": Quantity("28.0 [deg]"),
+    "NMain": 6,
+    "NSplit": 6,
+}
+
+OUTPUT_NAMES = [
+    "EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms",
+    "D5", "U5", "M5rms", "MrelLEshr", "MrelLErms", "ThroatAreaLE",
+    "IncLEhub", "IncLEshr", "BetaBladeLEhub", "BetaBladeLEshr", "Beta5rms", "W5rms"
+]
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(Entity=props, PropertyName=name, IsDirectOutput=is_output, DisplayText=name)
+        write_status("PARAMETER OK: " + name + " output=" + str(is_output))
+    except Exception as e:
+        write_status("PARAMETER SKIP: " + name + " :: " + str(e))
+
+
+def set_input(props, name, value):
+    setattr(props, name, value)
+    write_status("INPUT " + name + " = " + str(value))
+
+
+def read_property(props, name):
+    try:
+        return getattr(props, name)
+    except Exception as e:
+        return "UNREADABLE: " + str(e)
+
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+
+try:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START CODEX_TT_650_67MM_4_R4BC_006_6P6_BLADEGEN")
+    write_status("Candidate: R4BC_006_PR324_F255_RV280_N1220_6P6")
+
+    ccd = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+
+    for name in INPUTS:
+        set_input(props, name, INPUTS[name])
+
+    for name in INPUTS:
+        add_parameter(props, name, False)
+    for name in OUTPUT_NAMES:
+        add_parameter(props, name, True)
+
+    ccd.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+    ccd.Update(AllDependencies=True)
+    write_status("CCD updated")
+
+    for name in OUTPUT_NAMES:
+        write_status("OUTPUT " + name + " = " + str(read_property(props, name)))
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("CCD saved: " + PROJECT_PATH)
+    list_systems("Before CreateBladeDesign:")
+
+    result = blade_design.CreateBladeDesign()
+    write_status("CreateBladeDesign returned: " + str(result))
+    Save(Overwrite=True)
+    list_systems("After CreateBladeDesign:")
+
+    bg_dir = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BC_006_6P6_BLADEGEN_files", "dp0", "BG", "TS")
+    write_status("Expected BG dir: " + bg_dir)
+    if os.path.isdir(bg_dir):
+        for name in ["BG.inf", "BG_hub.curve", "BG_shroud.curve", "BG_profile.curve", "Blade.bgd"]:
+            path = os.path.join(bg_dir, name)
+            write_status("BG FILE " + name + " exists=" + str(os.path.isfile(path)) + " size=" + str(os.path.getsize(path) if os.path.isfile(path) else 0))
+    else:
+        write_status("BG DIR MISSING")
+
+    write_status("SAVED")
+except Exception as e:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

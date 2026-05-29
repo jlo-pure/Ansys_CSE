@@ -73,7 +73,7 @@ catch {
 } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path `$runDir 'summary.json') -Encoding ASCII
 "@
 
-Invoke-CfdRemotePowerShellFile -SshHost $config.sshHost -Script $remoteScript -RemoteDirectory $remoteRunDir | Out-Null
+Invoke-CfdRemotePowerShell -SshHost $config.sshHost -Script $remoteScript | Out-Null
 
 if (-not $NoFetch) {
   New-Item -ItemType Directory -Force -Path $localRunDir | Out-Null

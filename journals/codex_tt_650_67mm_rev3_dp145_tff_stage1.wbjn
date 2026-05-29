@@ -1,0 +1,117 @@
+# encoding: utf-8
+# Builds the first DP145 Vista TF / CFX promotion path.
+# This stage creates/refreshes the downstream TFF system and updates mesh/setup readiness.
+# It deliberately does not launch a full CFX solve.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_dp145_tff_stage1_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_dp145_tff_stage1_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def find_system(name):
+    try:
+        return GetSystem(Name=name)
+    except Exception:
+        return None
+
+def list_systems(label):
+    write_status(label)
+    try:
+        systems = GetAllSystems()
+        for system in systems:
+            try:
+                write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+            except Exception:
+                write_status("  SYSTEM " + str(system))
+    except Exception as e:
+        write_status("  SYSTEM LIST ERROR: " + str(e))
+
+def try_refresh_update(system, component_name, do_update):
+    try:
+        component = system.GetComponent(Name=component_name)
+        write_status("Refreshing component: " + component_name)
+        try:
+            component.Refresh()
+        except Exception as e:
+            write_status("Refresh warning for " + component_name + ": " + str(e))
+        if do_update:
+            write_status("Updating component: " + component_name)
+            component.Update(AllDependencies=True)
+        write_status("Component ready: " + component_name)
+        return True
+    except Exception as e:
+        write_status("Component unavailable: " + component_name + " :: " + str(e))
+        return False
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START DP145 TFF stage1")
+    list_systems("Systems before promotion:")
+
+    dp145 = Parameters.GetDesignPoint(Name="145")
+    dp145.SetEntityProperties(Properties=Set(Retained=True, Exported=True, Note="DP145 selected as Rev3 cleaner CAD/CFD seed."))
+    Parameters.SetBaseDesignPoint(DesignPoint=dp145)
+    write_status("Base design point set to DP145")
+
+    ccdm = GetSystem(Name="CCDM")
+    blade_design_container = ccdm.GetContainer(ComponentName="Blade Design")
+    blade_design_component = ccdm.GetComponent(Name="Blade Design")
+    write_status("Updating CCDM Blade Design for DP145")
+    blade_design_component.Update(AllDependencies=True)
+    ccdm.Update(AllDependencies=True)
+    Save(Overwrite=True)
+    write_status("CCDM saved after DP145 update")
+
+    tff = find_system("TFF")
+    if tff is None:
+        write_status("Creating TFF from Blade Design")
+        blade_design_container.CreateTurboflow()
+        Save(Overwrite=True)
+        tff = find_system("TFF")
+    else:
+        write_status("TFF already exists; reusing existing TFF system")
+
+    if tff is None:
+        raise Exception("TFF system was not created or found")
+
+    list_systems("Systems after TFF promotion:")
+
+    # Refresh/update only the upstream preparation pieces. Do not run a full solver here.
+    try_refresh_update(tff, "Turbo Mesh", True)
+    try_refresh_update(tff, "Setup", False)
+    try_refresh_update(tff, "Solution", False)
+    try_refresh_update(tff, "Results", False)
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+
+    files_dir = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_files")
+    for rel in [
+        r"dp145\TFF",
+        r"dp145\TFF\TS",
+        r"dp145\TFF\CFX",
+        r"dp145\TS",
+        r"dp145\CFX"
+    ]:
+        path = os.path.join(files_dir, rel)
+        write_status("PATH " + rel + " exists=" + str(os.path.isdir(path)))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

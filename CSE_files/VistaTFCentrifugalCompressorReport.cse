@@ -1,0 +1,1898 @@
+# Vista TF Centrifugal Compressor Report
+
+COMMAND FILE:
+  CFX Post Version = 12.0
+END
+
+!  use PlotToolsExt;
+!  use VistaTFChartExt;
+
+#### Codex maintainer notes
+#
+# Keep only CreateVistaTFReport as a named !sub.  The plotting modules still
+# need a runCCL helper, but it is installed as an anonymous coderef at the end
+# of this file so the CFX-Post Macro Calculator does not expose it as a second
+# user-selectable function.
+
+### This is the defined interface for the Vista TF Reports
+#
+# $uniqueName   = unique name string for identifying report objects from different solutions
+# $userLabel    = user specified name for the Vista TF results; may not be unique
+# $resultsName  = prefix or postfix name for the solution files
+# $path         = directory path to the results (assumes all files are in the same directory)
+# $numBladeRows = number of bladerows for loading the auxiliary data files
+
+!sub CreateVistaTFReport
+!{
+!  my ($uniqueName, $userLabel, $resultsName, $path, $numBladeRows) = @_;
+!  my $uniqueNameSupplied = defined($uniqueName) && $uniqueName ne '';
+!  my $userLabelSupplied = defined($userLabel) && $userLabel ne '';
+!  my $resultsNameSupplied = defined($resultsName) && $resultsName ne '';
+!  my $numBladeRowsSupplied = defined($numBladeRows) && $numBladeRows =~ m/^\d+$/ && $numBladeRows > 0;
+!  my $pathSupplied = defined($path) && $path ne '';
+!  $path         = '.' unless defined($path) && $path ne '';
+!  $path         =~ s/[\\\/]+$//;
+!  if ( !$resultsNameSupplied ) {
+!    my @globalCandidates = sort { (stat($b))[9] <=> (stat($a))[9] } glob($path . '/global_*.csv');
+!    if ( @globalCandidates && $globalCandidates[0] =~ m/global_(.+)\.csv$/ ) {
+!      $resultsName = $1;
+!    }
+!  }
+!  if ( !$resultsNameSupplied && (!defined($resultsName) || $resultsName eq '') ) {
+!    foreach my $candidate ('VTF', 'VistaTF') {
+!      if ( objectExists("$candidate Surface") ) {
+!        $resultsName = $candidate;
+!        last;
+!      }
+!    }
+!  }
+!  $resultsName  = 'VTF' unless defined($resultsName) && $resultsName ne '';
+
+#### Locate the Vista TF export folder.
+####
+#### In GUI use, CFX-Post often runs the macro outside the Vista TF export
+#### folder.  Global expressions can already exist in the session, which makes
+#### the first handoff rows appear while file-derived guards such as rake, De
+#### Haller, tip suction Mach, and choke are skipped.  These helpers recover the
+#### export folder from imported object file paths or from the current Workbench
+#### project tree only; do not scan arbitrary project roots for "newest" CSVs.
+
+!  my $normalizeFilePath = sub {
+!    my ($candidate) = @_;
+!    return '' unless defined($candidate) && $candidate ne '';
+!    $candidate =~ s/\\/\//g;
+!    $candidate =~ s/[\/]+$//;
+!    return $candidate;
+!  };
+!  my $dirnameFromFile = sub {
+!    my ($candidate) = @_;
+!    $candidate = $normalizeFilePath->($candidate);
+!    return '' unless $candidate ne '' && $candidate =~ m/[\/]/;
+!    $candidate =~ s/[\/][^\/]+$//;
+!    return $candidate;
+!  };
+!  my $pathHasVistaTfData = sub {
+!    my ($candidate) = @_;
+!    $candidate = $normalizeFilePath->($candidate);
+!    return 0 unless $candidate ne '';
+!    return 1 if -f $candidate . '/global_' . $resultsName . '.csv';
+!    return 1 if -f $candidate . '/' . $resultsName . '.geo';
+!    my @rowFiles = glob($candidate . '/row_*_loading_' . $resultsName . '.csv');
+!    return scalar(@rowFiles) > 0;
+!  };
+!  my @candidateDataPaths = ($path);
+!  foreach my $objectName (
+!    "$resultsName Surface",
+!    "$resultsName Row 1 Loading",
+!    "$resultsName Row 1 Tip",
+!    "/USER SURFACE:$resultsName Surface"
+!  ) {
+!    next unless objectExists($objectName);
+!    my $inputFile = getValue($objectName, 'Input File');
+!    my $candidateDir = $dirnameFromFile->($inputFile);
+!    push @candidateDataPaths, $candidateDir if $candidateDir ne '';
+!  }
+!  my %seenDataPath = ();
+!  foreach my $candidatePath (@candidateDataPaths) {
+!    $candidatePath = $normalizeFilePath->($candidatePath);
+!    next if $candidatePath eq '' || $seenDataPath{$candidatePath}++;
+!    if ( $pathHasVistaTfData->($candidatePath) ) {
+!      $path = $candidatePath;
+!      last;
+!    }
+!  }
+!  if ( !$pathSupplied && !$pathHasVistaTfData->($path) ) {
+!    my %discoveredPathMtime = ();
+!    eval {
+!      require Cwd;
+!      require File::Find;
+!      my $cwd = $normalizeFilePath->(Cwd::abs_path($path));
+!      my @searchRoots = ();
+!      my %seenSearchRoot = ();
+!      my $probe = $cwd;
+!      while ( defined($probe) && $probe ne '' ) {
+!        if ( -d $probe && ( $probe =~ m/_files$/i || $probe =~ m/(?:^|\/)dp\d+(?:\/|$)/i ) ) {
+!          push @searchRoots, $probe unless $seenSearchRoot{$probe}++;
+!          last if $probe =~ m/_files$/i;
+!        }
+!        last unless $probe =~ s/\/[^\/]+$//;
+!      }
+!      foreach my $searchRoot (@searchRoots) {
+!        File::Find::find({
+!          no_chdir => 1,
+!          wanted => sub {
+!            my $name = $File::Find::name;
+!            return unless defined($name);
+!            $name =~ s/\\/\//g;
+!            return unless $name =~ m/(?:^|\/)(?:global_\Q$resultsName\E\.csv|\Q$resultsName\E\.geo|row_\d+_(?:loading|tip)_\Q$resultsName\E\.csv)$/;
+!            my $candidateDir = $dirnameFromFile->($name);
+!            return unless $pathHasVistaTfData->($candidateDir);
+!            my $mtime = (stat($name))[9] || 0;
+!            $discoveredPathMtime{$candidateDir} = $mtime if !exists($discoveredPathMtime{$candidateDir}) || $mtime > $discoveredPathMtime{$candidateDir};
+!          }
+!        }, $searchRoot);
+!      }
+!    };
+!    if ( scalar(keys %discoveredPathMtime) > 0 ) {
+!      my @rankedPaths = sort { $discoveredPathMtime{$b} <=> $discoveredPathMtime{$a} } keys %discoveredPathMtime;
+!      $path = $rankedPaths[0];
+!    }
+!  }
+!  eval {
+!    require Cwd;
+!    my $absPath = Cwd::abs_path($path);
+!    $path = $normalizeFilePath->($absPath) if defined($absPath) && $absPath ne '';
+!  };
+!  $uniqueName   = $resultsName unless $uniqueNameSupplied;
+!  $userLabel    = $uniqueName unless $userLabelSupplied;
+!  if ( !$numBladeRowsSupplied ) {
+!    my @hubRows = glob($path . '/row_*_hub_' . $resultsName . '.csv');
+!    $numBladeRows = scalar(@hubRows) if @hubRows;
+!    if ( !defined($numBladeRows) || $numBladeRows < 1 ) {
+!      for (my $rowProbe = 1; $rowProbe <= 20; $rowProbe++) {
+!        last unless objectExists("$uniqueName Row $rowProbe Hub");
+!        $numBladeRows = $rowProbe;
+!      }
+!    }
+!  }
+!  $numBladeRows = 1 unless defined($numBladeRows) && $numBladeRows =~ m/^\d+$/ && $numBladeRows > 0;
+!  my $reportBaseName = $uniqueName;
+!  $reportBaseName =~ s/[^A-Za-z0-9_.-]+/_/g;
+!  my $reportPath = $path . '/' . $reportBaseName . '_CompressorReport.htm';
+!  my $postObjectPrefix = $uniqueName;
+!  if ( $path =~ m/(?:^|[\/\\])dp(\d+)(?:[\/\\]|$)/i ) {
+!    $postObjectPrefix = "$uniqueName DP$1";
+!  }
+!  my $TFSurface = "$postObjectPrefix Surface";
+!  my $surfaceData = $path . '/' . $resultsName . '.csv';
+!  my $varExists = sub {
+!    my ($varName, $locationName) = @_;
+!    return 0 unless defined($varName) && defined($locationName) && $varName ne '' && $locationName ne '';
+!    return objectExists("$varName on $locationName");
+!  };
+!  my $addLineIfVarExists = sub {
+!    my ($chart, $locationName, $varName, $label) = @_;
+!    return 0 unless $varExists->($varName, $locationName);
+!    if ( defined($label) && $label ne '' ) {
+!      $chart->AddLine($locationName, $varName, $label);
+!    }
+!    else {
+!      $chart->AddLine($locationName, $varName);
+!    }
+!    return 1;
+!  };
+!  my $safeCelAliasName = sub {
+!    my ($name) = @_;
+!    $name =~ s/-/ NEG/g;
+!    $name =~ s/[^A-Za-z0-9_ ]+/ /g;
+!    $name =~ s/\s+/ /g;
+!    $name =~ s/^\s+|\s+$//g;
+!    return $name;
+!  };
+!  my $macroBuildId = '2236';
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName macro build id = $macroBuildId
+    END
+  END
+END
+
+#### Report Description
+
+REPORT:
+  FILE INFORMATION OPTIONS:
+    Include In Report = false
+#    This Exists = true
+  END
+  MESH STATISTICS OPTIONS:
+    Include In Report = false
+#    This Exists = true
+  END
+  PHYSICS SUMMARY OPTIONS:
+    Include In Report = false
+#    This Exists = true
+  END
+  SOLUTION SUMMARY OPTIONS:
+    Include In Report = false
+#    This Exists = true
+  END
+  PREVIEW:
+    This Exists = true
+    OUTPUT SETTINGS:
+      Chart Image Type = png
+      Chart Size = Custom
+      Custom Chart Size Height = 384
+      Custom Chart Size Width = 480
+      Custom Figure Size Height = 576
+      Custom Figure Size Width = 720
+      Figure Image Type = png
+      Figure Size = Custom
+      Fit Views = Off
+      This Exists = false
+    END
+  END
+  PUBLISH:
+    Report Format = HTML
+    Save Images In Separate Folder = true
+    This Exists = true
+    OUTPUT SETTINGS:
+      Chart Image Type = png
+      Chart Size = Custom
+      Custom Chart Size Height = 384
+      Custom Chart Size Width = 480
+      Custom Figure Size Height = 576
+      Custom Figure Size Width = 720
+      Figure Image Type = png
+      Figure Size = Custom
+      Fit Views = Off
+      This Exists = false
+    END
+  END
+END
+TITLE PAGE:
+  Include ANSYS Logo = On
+  Include Custom Logo = Off
+  Include Date = On
+  Include TOC = On
+  Show Captions in TOC = true
+  Title Page Exists = true
+END
+
+REPORT:
+  REPORT PROPERTIES:
+    Report Template Name = Vista TF Centrifugal Compressor Report
+    Keywords = turbo, centrifugal, compressor, impeller, rotor
+    Report Template Description = A report for a centrifugal compressor through flow analysis using Vista TF.
+  END
+  PUBLISH:
+    Default Report Name = Vista TF Centrifugal Compressor Report
+    Report Path = $reportPath
+  END
+END
+TITLE PAGE:
+  Report Title = A Vista TF Results Analysis for a Centrifugal Compressor
+END
+
+#### Dummy variable to work around Post bug
+
+USER SCALAR VARIABLE:Dummy
+  Boundary Values = Conservative
+  Calculate Global Range = Off
+  Expression = 1
+  Recipe = Expression
+END
+
+#### Computed performance results
+
+COMMENT: $uniqueName Tabular Data
+  Comment Exists = True
+  Comment Heading = $userLabel: Summary of Quantitative Data
+  Comment Text =
+  Heading Level = 1
+END
+
+COMMENT: $uniqueName Automotive CW Guide
+  Comment Exists = True
+  Comment Heading = $userLabel: Automotive Compressor Wheel Guide
+  Comment Text = The optimization handoff is intentionally compact and priority-sorted: 00 is the primary efficiency objective, 01-10 are the compressor-wheel constraints, and 20+ are map/context info values. Detailed Vista TF surface and row variables remain as plots; do not send every derived margin to the optimizer.
+  Heading Level = 1
+END
+
+# Load the global parameters
+
+!  my $globalFile = $path . '/global_' . $resultsName . '.csv';
+!  my $globalLoaded = 0;
+!  if (open(FH, $globalFile)) {
+!  $globalLoaded = 1;
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+!  my $line;
+!  while ( $line = <FH> ) {
+#    Strip blank lines and comment lines and add $uniqueName identifier to each expression
+!    if ( $line !~ m/^\s*?#|^\s*$/ ) {
+!      my $newline = $uniqueName . ' ' . $line;
+$newline
+!    }
+!  }
+!  close(FH);
+    END
+  END
+END
+!  }
+!  else {
+!    # Global CSV is optional when the session already contains Vista TF expressions.
+!  }
+
+# Convert efficiencies to %
+
+!  foreach my $expr ("$uniqueName etas tt", "$uniqueName etas ts", "$uniqueName etap tt", "$uniqueName etap ts") {
+!    if ( exprExists($expr) ) {
+!      my $newExpr = $expr . ' pct';
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $newExpr = $expr * 100
+    END
+  END
+END
+!    }
+!  }
+
+#### Automotive compressor derived metrics
+
+!  if ( exprExists("$uniqueName ref mass in") && exprExists("$uniqueName tt inbc") && exprExists("$uniqueName pt inbc") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName corrected mass flow 288K 101kPa = ($uniqueName ref mass in) * sqrt(($uniqueName tt inbc) / (288.15 [K])) / max(($uniqueName pt inbc) / (101325 [Pa]), 1e-12)
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName ref rpm") && exprExists("$uniqueName tt inbc") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName corrected speed 288K = ($uniqueName ref rpm) / sqrt(($uniqueName tt inbc) / (288.15 [K]))
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName power") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName shaft power hp = ($uniqueName power) / (745.699872 [W])
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName power") && exprExists("$uniqueName ref mass in") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName specific work = ($uniqueName power) / max(($uniqueName ref mass in), 1e-12 [kg s^-1])
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName corrected mass flow 288K 101kPa") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName corrected mass flow lbm min = (($uniqueName corrected mass flow 288K 101kPa) / (1 [kg s^-1])) * 132.277357
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName pr tt") && exprExists("$uniqueName pt inbc") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName estimated outlet total pressure = ($uniqueName pt inbc) * ($uniqueName pr tt)
+      $uniqueName estimated boost gauge psi = (($uniqueName estimated outlet total pressure) - 101325 [Pa]) / (6894.757293 [Pa])
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName ref mass in") && exprExists("$uniqueName ref rhot") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName inlet volume flow = ($uniqueName ref mass in) / max(($uniqueName ref rhot), 1e-12 [kg m^-3])
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName ref rpm") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName shaft speed rad s = 2 * 3.14159265358979 * (($uniqueName ref rpm) / (1 [rev min^-1])) / 60
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName shaft speed rad s") && exprExists("$uniqueName inlet volume flow") && exprExists("$uniqueName specific work") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName specific speed Ns = ($uniqueName shaft speed rad s) * sqrt(max(($uniqueName inlet volume flow) / (1 [m^3 s^-1]), 1e-12)) / (max(($uniqueName specific work) / (1 [m^2 s^-2]), 1e-12)^0.75)
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName ref d") && exprExists("$uniqueName inlet volume flow") && exprExists("$uniqueName specific work") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName specific diameter Ds = (($uniqueName ref d) / (1 [m])) * (max(($uniqueName specific work) / (1 [m^2 s^-2]), 1e-12)^0.25) / sqrt(max(($uniqueName inlet volume flow) / (1 [m^3 s^-1]), 1e-12))
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName corrected speed 288K") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName corrected speed 288K krpm = ($uniqueName corrected speed 288K) / (1000 [rev min^-1])
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName pr tt") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName boost gauge psi from prtt std atmosphere = (($uniqueName pr tt) - 1) * 14.6959488
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName specific work") && exprExists("$uniqueName cp gas") && exprExists("$uniqueName tt inbc") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName estimated tt out from power = ($uniqueName tt inbc) + (($uniqueName specific work) / max(($uniqueName cp gas), 1e-12 [J kg^-1 K^-1]))
+      $uniqueName estimated discharge temp C = (($uniqueName estimated tt out from power) / (1 [K])) - 273.15
+    END
+  END
+END
+!  }
+
+!  if ( exprExists("$uniqueName specific speed Ns") && exprExists("$uniqueName specific diameter Ds") ) {
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName cordier ds opt = 2.0 * max(($uniqueName specific speed Ns), 0.01)^(-0.5)
+      $uniqueName cordier deviation pct = (($uniqueName specific diameter Ds) - ($uniqueName cordier ds opt)) / max(($uniqueName cordier ds opt), 0.01) * 100
+      $uniqueName cordier deviation abs pct = abs($uniqueName cordier deviation pct)
+    END
+  END
+END
+!  }
+
+#### Locate live Workbench design-point data.
+####
+#### The Vista TF row and geometry export files can lag the Workbench design
+#### point during DOE/RSO sweeps.  When designPoint.wbdp is available, prefer
+#### its live Blade Design source for scalar geometry/design values.  Keep row
+#### files only for row-only throughflow quantities, and guard them by mtime.
+
+!  my $designPointFile = '';
+!  my $designPointMtime = 0;
+!  my $designPointSourceDp = -1;
+!  my $designPointText = '';
+!  my $probeDesignPointDir = $path;
+!  while ( defined($probeDesignPointDir) && $probeDesignPointDir ne '' ) {
+!    my $candidateDesignPoint = $probeDesignPointDir . '/designPoint.wbdp';
+!    if ( -f $candidateDesignPoint ) {
+!      $designPointFile = $candidateDesignPoint;
+!      $designPointMtime = (stat($designPointFile))[9] || 0;
+!      if ( $designPointFile =~ m/(?:^|[\/\\])dp(\d+)(?:[\/\\]|$)/i ) {
+!        $designPointSourceDp = $1 + 0;
+!      }
+!      if ( open(WBDP, $designPointFile) ) {
+!        local $/;
+!        $designPointText = <WBDP>;
+!        close(WBDP);
+!      }
+!      last;
+!    }
+!    last unless $probeDesignPointDir =~ s/[\/][^\/]+$//;
+!  }
+!  my $designPointNumberValue = sub {
+!    my ($keyName) = @_;
+!    return undef unless defined($designPointText) && $designPointText ne '' && defined($keyName) && $keyName ne '';
+!    if ( $designPointText =~ m/\x22\Q$keyName\E\x22\s*:\s*(?:\x22)?\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[Ee][-+]?\d+)?)/ ) {
+!      return $1 + 0.0;
+!    }
+!    return undef;
+!  };
+!  my $designPointSourceDpText = sprintf('%d', $designPointSourceDp);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName designpoint source dp = $designPointSourceDpText
+    END
+  END
+END
+!  my $ccdRakeAngleDeg = $designPointNumberValue->('RakeAngle');
+!  my $ccdRakeComputed = defined($ccdRakeAngleDeg) ? 1 : 0;
+!  my $ccdLeShroudRelMach = $designPointNumberValue->('MrelLEshr');
+!  my $ccdLeShroudRelMachComputed = defined($ccdLeShroudRelMach) ? 1 : 0;
+!  my $ccdRelVelRatioMod = $designPointNumberValue->('RelVelRatioMod');
+!  my $ccdRelVelRatioComputed = defined($ccdRelVelRatioMod) ? 1 : 0;
+!  if ( $ccdRakeComputed || $ccdLeShroudRelMachComputed || $ccdRelVelRatioComputed ) {
+!    my $ccdRakeText = sprintf('%.6f', $ccdRakeComputed ? $ccdRakeAngleDeg : 0.0);
+!    my $ccdRakeReverseText = sprintf('%.6f', ($ccdRakeComputed && $ccdRakeAngleDeg < 0.0) ? abs($ccdRakeAngleDeg) : 0.0);
+!    my $ccdLeShroudRelMachText = sprintf('%.6f', $ccdLeShroudRelMachComputed ? $ccdLeShroudRelMach : 0.0);
+!    my $ccdRelVelRatioText = sprintf('%.6f', $ccdRelVelRatioComputed ? $ccdRelVelRatioMod : 0.0);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+!    if ( $ccdRakeComputed ) {
+      $uniqueName ccd rake fwd deg = $ccdRakeText
+      $uniqueName ccd rake reverse mag deg = $ccdRakeReverseText
+!    }
+!    if ( $ccdLeShroudRelMachComputed ) {
+      $uniqueName le shroud relative mach = $ccdLeShroudRelMachText
+!    }
+!    if ( $ccdRelVelRatioComputed ) {
+      $uniqueName ccd rel velocity ratio mod info = $ccdRelVelRatioText
+!    }
+    END
+  END
+END
+!  }
+
+#### Parse Vista TF geometry for trailing-edge blade rake
+####
+#### VTF row CSV files do not carry usable blade coordinates; the .geo file does.
+#### Positive rake here means the shroud/tip trailing edge has greater theta_qo
+#### than the hub trailing edge at the last blade-containing q-o station.
+
+!  my $geometryFile = $path . '/' . $resultsName . '.geo';
+!  my $geometrySourceDp = -1;
+!  if ( $geometryFile =~ m/(?:^|[\/\\])dp(\d+)(?:[\/\\]|$)/i ) {
+!    $geometrySourceDp = $1 + 0;
+!  }
+!  my $geometrySourceDpText = sprintf('%d', $geometrySourceDp);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName geometry source dp = $geometrySourceDpText
+    END
+  END
+END
+!  my $teRakeComputed = 0;
+!  my $teRakeSignedDeg = 0.0;
+!  my $teRakeAbsDeg = 0.0;
+!  my $teRakeStation = 0;
+!  if ( $ccdRakeComputed ) {
+!    $teRakeSignedDeg = $ccdRakeAngleDeg;
+!    $teRakeAbsDeg = abs($teRakeSignedDeg);
+!    $teRakeStation = 0;
+!    $teRakeComputed = 1;
+!  }
+!  elsif ( open(GEO, $geometryFile) ) {
+!    my $geoSection = '';
+!    my $lastBladeStation = 0;
+!    my %geoByStation = ();
+!    while ( my $geoLine = <GEO> ) {
+!      chomp($geoLine);
+!      if ( $geoLine =~ m/^Line 3:/ ) {
+!        $geoSection = 'line3';
+!        next;
+!      }
+!      if ( $geoLine =~ m/^Line 4:/ ) {
+!        $geoSection = 'line4';
+!        next;
+!      }
+!      last if $geoLine =~ m/^Line 5:/;
+!      next unless $geoLine =~ m/^\s*\d+\s+/;
+!      my $geoDataLine = $geoLine;
+!      $geoDataLine =~ s/^\s+|\s+$//g;
+!      my @field = split(/\s+/, $geoDataLine);
+!      if ( $geoSection eq 'line3' && scalar(@field) >= 10 ) {
+!        my $station = int($field[0]);
+!        my $nBlade = $field[5] + 0;
+!        $lastBladeStation = $station if $nBlade > 0 && $station > $lastBladeStation;
+!      }
+!      elsif ( $geoSection eq 'line4' && scalar(@field) >= 8 ) {
+!        my $station = int($field[0]);
+!        push @{$geoByStation{$station}}, {
+!          j => int($field[1]),
+!          r => $field[2] + 0.0,
+!          theta => $field[3] + 0.0,
+!          z => $field[4] + 0.0
+!        };
+!      }
+!    }
+!    close(GEO);
+!    if ( $lastBladeStation > 0 && exists($geoByStation{$lastBladeStation}) ) {
+!      my @teGeo = sort { $a->{j} <=> $b->{j} } @{$geoByStation{$lastBladeStation}};
+!      if ( scalar(@teGeo) >= 2 ) {
+!        my $hubGeo = $teGeo[0];
+!        my $shroudGeo = $teGeo[-1];
+!        $teRakeSignedDeg = $shroudGeo->{theta} - $hubGeo->{theta};
+!        $teRakeAbsDeg = abs($teRakeSignedDeg);
+!        $teRakeStation = $lastBladeStation;
+!        $teRakeComputed = 1;
+!      }
+!    }
+!  }
+!  else {
+!    # Geometry file is optional; trailing-edge rake expressions are skipped if absent.
+!  }
+!  if ( $teRakeComputed ) {
+!    my $teRakeSignedText = sprintf('%.6f', $teRakeSignedDeg);
+!    my $teRakeAbsText = sprintf('%.6f', $teRakeAbsDeg);
+!    my $teRakeReverseText = sprintf('%.6f', ($teRakeSignedDeg < 0.0) ? abs($teRakeSignedDeg) : 0.0);
+!    my $teRakeStationText = sprintf('%d', $teRakeStation);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName trailing edge rake fwd angle = $teRakeSignedText [degree]
+      $uniqueName trailing edge rake fwd deg = $teRakeSignedText
+      $uniqueName trailing edge rake abs deg = $teRakeAbsText
+      $uniqueName trailing edge reverse rake mag deg = $teRakeReverseText
+      $uniqueName trailing edge rake qo station info = $teRakeStationText
+    END
+  END
+END
+!  }
+
+#### Compact row-object guards.
+####
+#### CFX-Post charts can use the imported Vista TF row objects, but aggregate
+#### CEL reductions on those user polylines are not reliable in report/parameter
+#### mode.  The compact scalar row guards are therefore emitted from the current
+#### row files after DP-scoped row objects are loaded below.
+
+!  my $fallbackLoadingLoc = "$postObjectPrefix Row 1 Loading";
+!  my $fallbackTipLoc = "$postObjectPrefix Row 1 Tip";
+
+#### Compact objective/constraint/info aliases for Workbench parameter pickoff
+####
+#### Keep this list short.  Optimizers should receive independent raw signals
+#### and apply bounds there, not multiple redundant margin transforms.
+
+!  my @globalAliasSpecs = (
+!    ["$uniqueName 00 OBJ Etap tt pct MAX", "$uniqueName etap tt pct"],
+!    ["$uniqueName 01 CON PRtt 2p00 to 4p00", "$uniqueName pr tt"],
+!    ["$uniqueName 02 CON Tip Mach LE 1p25", "$uniqueName ref mach"],
+!    ["$uniqueName 03 CON Flow Coeff 0p04 to 0p16", "$uniqueName ref phi"],
+!    ["$uniqueName 04 CON Discharge Temp C LE 210", "$uniqueName estimated discharge temp C"],
+!    ["$uniqueName 05 CON Cordier Dev pct ABS LE 15", "$uniqueName cordier deviation abs pct"],
+!    ["$uniqueName 06 CON TE Rake Fwd 20to30deg", "$uniqueName trailing edge rake fwd deg"],
+!    ["$uniqueName 07 CON TE Reverse Rake Mag LE 0deg", "$uniqueName trailing edge reverse rake mag deg"],
+!    ["$uniqueName 08 CON De Haller Ave GE 0p72", "$uniqueName de haller ave"],
+!    ["$uniqueName 09 CON Tip Suction Mach Max LE 1p10", "$uniqueName tip suction mach max"],
+!    ["$uniqueName 10 CON Choke Margin Min GE 0", "$uniqueName choke margin min"],
+!    ["$uniqueName 11 CON Row Source Fresh EQ 1", "$uniqueName row metric source fresh"],
+!    ["$uniqueName 12 CON LE Shroud Rel Mach LE 1p10", "$uniqueName le shroud relative mach"],
+!    ["$uniqueName 20 INFO Corrected Mass Flow lbm min", "$uniqueName corrected mass flow lbm min"],
+!    ["$uniqueName 21 INFO Corrected Speed krpm", "$uniqueName corrected speed 288K krpm"],
+!    ["$uniqueName 22 INFO Shaft Power hp", "$uniqueName shaft power hp"],
+!    ["$uniqueName 94 INFO Row Live Object Source", "$uniqueName row metric live object source"],
+!    ["$uniqueName 95 INFO Row Source Age sec", "$uniqueName row metric source age sec"],
+!    ["$uniqueName 96 INFO DesignPoint Source DP", "$uniqueName designpoint source dp"],
+!    ["$uniqueName 97 INFO Geo Source DP", "$uniqueName geometry source dp"],
+!    ["$uniqueName 98 INFO Row Source DP", "$uniqueName row metric source dp"],
+!    ["$uniqueName 99 INFO Macro Build 20260526p2236", "$uniqueName macro build id"]
+!  );
+!  my @handoffSpecs = (
+!    ['00 OBJ Etap tt pct MAX', "$uniqueName etap tt pct", '%7.4f'],
+!    ['01 CON PRtt 2p00 to 4p00', "$uniqueName pr tt", '%7.4f'],
+!    ['02 CON Tip Mach LE 1p25', "$uniqueName ref mach", '%7.4f'],
+!    ['03 CON Flow Coeff 0p04 to 0p16', "$uniqueName ref phi", '%7.4f'],
+!    ['04 CON Discharge Temp C LE 210', "$uniqueName estimated discharge temp C", '%7.4f'],
+!    ['05 CON Cordier Dev pct ABS LE 15', "$uniqueName cordier deviation abs pct", '%7.4f'],
+!    ['06 CON TE Rake Fwd 20to30deg', "$uniqueName trailing edge rake fwd deg", '%7.4f'],
+!    ['07 CON TE Reverse Rake Mag LE 0deg', "$uniqueName trailing edge reverse rake mag deg", '%7.4f'],
+!    ['08 CON De Haller Ave GE 0p72', "$uniqueName de haller ave", '%7.4f'],
+!    ['09 CON Tip Suction Mach Max LE 1p10', "$uniqueName tip suction mach max", '%7.4f'],
+!    ['10 CON Choke Margin Min GE 0', "$uniqueName choke margin min", '%7.4f'],
+!    ['11 CON Row Source Fresh EQ 1', "$uniqueName row metric source fresh", '%7.0f'],
+!    ['12 CON LE Shroud Rel Mach LE 1p10', "$uniqueName le shroud relative mach", '%7.4f'],
+!    ['20 INFO Corrected Mass Flow lbm min', "$uniqueName corrected mass flow lbm min", '%7.4f'],
+!    ['21 INFO Corrected Speed krpm', "$uniqueName corrected speed 288K krpm", '%7.4f'],
+!    ['22 INFO Shaft Power hp', "$uniqueName shaft power hp", '%7.4f'],
+!    ['94 INFO Row Live Object Source', "$uniqueName row metric live object source", '%7.0f'],
+!    ['95 INFO Row Source Age sec', "$uniqueName row metric source age sec", '%7.0f'],
+!    ['96 INFO DesignPoint Source DP', "$uniqueName designpoint source dp", '%7.0f'],
+!    ['97 INFO Geo Source DP', "$uniqueName geometry source dp", '%7.0f'],
+!    ['98 INFO Row Source DP', "$uniqueName row metric source dp", '%7.0f'],
+!    ['99 INFO Macro Build 20260526p2236', "$uniqueName macro build id", '%7.0f']
+!  );
+
+!  my $tableName = "Table 1 $uniqueName Summary Table";
+!  my $tableCaption = "$userLabel: Compact Optimization Handoff";
+#### The compact table and Workbench aliases are emitted after live/fallback row
+#### metric scalarization below. Emitting them here can create a partial table
+#### before De Haller, choke margin, and tip suction Mach are finalized.
+
+#### Load the 2D Surface Data and Plot the 2D Mesh
+
+# DP-scoped object names avoid stale Input File reuse across Workbench design points.
+
+!  if ( -f $surfaceData ) {
+!  if ( objectExists( $TFSurface ) ) {
+> forceupdate /USER SURFACE:$TFSurface
+!  }
+!  else {
+USER SURFACE:$TFSurface
+  Option = From File
+  Input File = $surfaceData
+  Colour = 0.8, 0.8, 0.8
+  Colour Mode = Constant
+  Draw Faces = Off
+  Draw Lines = On
+  Lighting = Off
+  Line Colour = 0, 0, 0
+  Line Colour Mode = Default
+  Line Width = 1
+  Render Edge Angle = 0 [degree]
+  Transparency = 0.0
+  OBJECT VIEW TRANSFORM:
+    Apply Reflection = Off
+    Apply Rotation = Off
+    Apply Scale = Off
+    Apply Translation = Off
+  END
+END
+!  }
+!  }
+!  elsif ( objectExists( $TFSurface ) ) {
+> forceupdate /USER SURFACE:$TFSurface
+!  }
+!  else {
+!    warn "Vista TF report: no existing '$TFSurface' object and no surface CSV '$surfaceData'. Load Vista TF output objects first or run from the Vista TF CSV export folder.\n";
+!    return;
+!  }
+!  my $edgeContour = "$TFSurface Edge Contour";
+!  my $edgePolyline1 = "$TFSurface Edge Polyline 1";
+!  my $edgePolyline2 = "$TFSurface Edge Polyline 2";
+!  if ( !objectExists( $edgeContour ) ) {
+CONTOUR:$edgeContour
+  Apply Instancing Transform = Off
+  Clip Contour = Off
+  Colour Map = Default Colour Map
+  Colour Scale = Linear
+  Colour Variable = q_o on $TFSurface
+  Colour Variable Boundary Values = Conservative
+  Constant Contour Colour = Off
+  Contour Range = User Specified
+  Culling Mode = No Culling
+  Draw Contours = Off
+  Font = Sans Serif
+  Fringe Fill = On
+  Instancing Transform = /DEFAULT INSTANCE TRANSFORM:Default Transform
+  Lighting = Off
+  Line Colour = 0, 0, 0
+  Line Colour Mode = Default
+  Line Width = 1
+  Location List = /USER SURFACE:$TFSurface
+  Max =  2 [kg kg^-1]
+  Min = -2 [kg kg^-1]
+  Number of Contours = 5
+  Show Numbers = Off
+  Specular Lighting = Off
+  Surface Drawing = Smooth Shading
+  Text Colour = 0, 0, 0
+  Text Colour Mode = Default
+  Text Height = 0.024
+  Transparency = 0.0
+  Value List = 0 [kg kg^-1],1 [kg kg^-1]
+  Visibility = Off
+END
+POLYLINE:$edgePolyline1
+  Apply Instancing Transform = Off
+  Colour = 0, 0, 0
+  Colour Mode = Constant
+  Contour Level = 2
+  Contour Name = /CONTOUR:$edgeContour
+  Line Width = 3
+  Option = From Contour
+  Range = Local
+  Visibility = On
+END
+POLYLINE:$edgePolyline2
+  Apply Instancing Transform = Off
+  Colour = 0, 0, 0
+  Colour Mode = Constant
+  Contour Level = 4
+  Contour Name = /CONTOUR:$edgeContour
+  Line Width = 3
+  Option = From Contour
+  Range = Local
+  Visibility = On
+END
+!  }
+
+#### Create surface-level compressor diagnostics
+
+!  my $surfaceTableName = "Table 2 $uniqueName Surface Diagnostic Table";
+!  if ( objectExists($surfaceTableName) ) {
+>delete /TABLE:$surfaceTableName
+!  }
+COMMENT:$uniqueName Surface Diagnostic Note
+  Comment Exists = True
+  Comment Heading = $userLabel: Surface Diagnostic Note
+  Comment Text = Vista TF imported surface and streamline variables are kept as plots in this report. CFX-Post does not reliably evaluate aggregate CEL functions such as minVal and maxVal on these imported Vista TF user objects, so aggregate surface and row diagnostic value tables are disabled to avoid misleading ERROR cells.
+  Heading Level = 2
+END
+
+!  if (0) {
+!  my @surfaceExprList = ();
+!  if ( $varExists->('choke', $TFSurface) ) {
+!    my $surfMinChoke = "$uniqueName minimum choke ratio";
+!    my $surfChokeMargin = "$uniqueName choke margin to 1p00";
+!    my $surfMinChokeAlias = "$uniqueName Surface Choke Ratio Min GE 1p00 con";
+!    my $surfChokeMarginAlias = "$uniqueName Surface Choke Margin GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMinChoke = minVal(choke)@$TFSurface
+      $surfChokeMargin = minVal(choke)@$TFSurface - 1.00
+      $surfMinChokeAlias = $surfMinChoke
+      $surfChokeMarginAlias = $surfChokeMargin
+    END
+  END
+END
+!    push @surfaceExprList, ('Minimum Choke Ratio GE 1p00 con', $surfMinChoke, '%7.4f');
+!    push @surfaceExprList, ('Choke Margin to 1p00 GE 0 con', $surfChokeMargin, '%7.4f');
+!  }
+!  if ( $varExists->('error', $TFSurface) ) {
+!    my $surfMaxError = "$uniqueName maximum solution error";
+!    my $surfMaxErrorAlias = "$uniqueName Surface Error LE 0p02 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxError = maxVal(abs(error))@$TFSurface
+      $surfMaxErrorAlias = $surfMaxError
+    END
+  END
+END
+!    push @surfaceExprList, ('Maximum Solution Error LE 0p02 con', $surfMaxError, '%7.4f');
+!  }
+!  if ( $varExists->('M_abs', $TFSurface) ) {
+!    my $surfMaxAbsMach = "$uniqueName maximum surface abs mach";
+!    my $surfAbsMach110Margin = "$uniqueName surface abs mach margin to 1p10";
+!    my $surfAbsMach125Margin = "$uniqueName surface abs mach margin to 1p25";
+!    my $surfMaxAbsMachAlias = "$uniqueName Surface Abs Mach Max LE 1p25 con";
+!    my $surfAbsMach110Alias = "$uniqueName Surface Abs Mach Margin to 1p10 GE 0 con";
+!    my $surfAbsMach125Alias = "$uniqueName Surface Abs Mach Margin to 1p25 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxAbsMach = maxVal(M_abs)@$TFSurface
+      $surfAbsMach110Margin = 1.10 - maxVal(M_abs)@$TFSurface
+      $surfAbsMach125Margin = 1.25 - maxVal(M_abs)@$TFSurface
+      $surfMaxAbsMachAlias = $surfMaxAbsMach
+      $surfAbsMach110Alias = $surfAbsMach110Margin
+      $surfAbsMach125Alias = $surfAbsMach125Margin
+    END
+  END
+END
+!    push @surfaceExprList, ('Maximum Surface Abs Mach LE 1p25 con', $surfMaxAbsMach, '%7.4f');
+!    push @surfaceExprList, ('Surface Abs Mach Margin to 1p10 GE 0 con', $surfAbsMach110Margin, '%7.4f');
+!    push @surfaceExprList, ('Surface Abs Mach Margin to 1p25 GE 0 con', $surfAbsMach125Margin, '%7.4f');
+!  }
+!  if ( $varExists->('M_rel', $TFSurface) ) {
+!    my $surfMaxRelMach = "$uniqueName maximum surface rel mach";
+!    my $surfRelMach110Margin = "$uniqueName surface rel mach margin to 1p10";
+!    my $surfMaxRelMachAlias = "$uniqueName Surface Rel Mach Max LE 1p10 con";
+!    my $surfRelMach110Alias = "$uniqueName Surface Rel Mach Margin to 1p10 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxRelMach = maxVal(M_rel)@$TFSurface
+      $surfRelMach110Margin = 1.10 - maxVal(M_rel)@$TFSurface
+      $surfMaxRelMachAlias = $surfMaxRelMach
+      $surfRelMach110Alias = $surfRelMach110Margin
+    END
+  END
+END
+!    push @surfaceExprList, ('Maximum Surface Rel Mach LE 1p10 con', $surfMaxRelMach, '%7.4f');
+!    push @surfaceExprList, ('Surface Rel Mach Margin to 1p10 GE 0 con', $surfRelMach110Margin, '%7.4f');
+!  }
+!  if ( $varExists->('Cu', $TFSurface) && $varExists->('Cm', $TFSurface) ) {
+!    my $surfMaxSwirlRatio = "$uniqueName maximum abs swirl ratio";
+!    my $surfMaxSwirlAlias = "$uniqueName Surface Abs CuCm Max LE 1p0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxSwirlRatio = maxVal(abs(Cu) / max(abs(Cm), 1e-12 [m s^-1]))@$TFSurface
+      $surfMaxSwirlAlias = $surfMaxSwirlRatio
+    END
+  END
+END
+!    push @surfaceExprList, ('Maximum Abs CuCm LE 1p0 con', $surfMaxSwirlRatio, '%7.4f');
+!  }
+!  if ( $varExists->('pt', $TFSurface) && $varExists->('p', $TFSurface) ) {
+!    my $surfMaxPtStaticGap = "$uniqueName maximum pt minus p surface";
+!    my $surfPtSpread = "$uniqueName surface total pressure spread";
+!    my $surfPtSpreadAlias = "$uniqueName Surface Pt Spread MIN obj";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxPtStaticGap = maxVal(pt - p)@$TFSurface
+      $surfPtSpread = maxVal(pt)@$TFSurface - minVal(pt)@$TFSurface
+      $surfPtSpreadAlias = $surfPtSpread
+    END
+  END
+END
+!    push @surfaceExprList, ('Max Surface Pt P info', $surfMaxPtStaticGap, '%7.4f');
+!    push @surfaceExprList, ('Surface Pt Spread MIN obj', $surfPtSpread, '%7.4f');
+!  }
+!  if ( $varExists->('tt', $TFSurface) && $varExists->('t', $TFSurface) ) {
+!    my $surfMaxTtStaticGap = "$uniqueName maximum tt minus t surface";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxTtStaticGap = maxVal(tt - t)@$TFSurface
+    END
+  END
+END
+!    push @surfaceExprList, ('Max Surface Tt T info', $surfMaxTtStaticGap, '%7.4f');
+!  }
+!  if ( $varExists->('alpha_flow', $TFSurface) ) {
+!    my $surfMaxAbsAlphaFlow = "$uniqueName maximum abs alpha flow surface";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxAbsAlphaFlow = maxVal(abs(alpha_flow))@$TFSurface
+    END
+  END
+END
+!    push @surfaceExprList, ('Max Abs Surface Alpha Flow info', $surfMaxAbsAlphaFlow, '%7.4f');
+!  }
+!  if ( $varExists->('beta_flow', $TFSurface) ) {
+!    my $surfMaxAbsBetaFlow = "$uniqueName maximum abs beta flow surface";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfMaxAbsBetaFlow = maxVal(abs(beta_flow))@$TFSurface
+    END
+  END
+END
+!    push @surfaceExprList, ('Max Abs Surface Beta Flow info', $surfMaxAbsBetaFlow, '%7.4f');
+!  }
+!  if ( $varExists->('s', $TFSurface) ) {
+!    my $surfEntropySpread = "$uniqueName surface entropy spread";
+!    my $surfEntropySpreadAlias = "$uniqueName Surface Entropy Spread MIN obj";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $surfEntropySpread = maxVal(s)@$TFSurface - minVal(s)@$TFSurface
+      $surfEntropySpreadAlias = $surfEntropySpread
+    END
+  END
+END
+!    push @surfaceExprList, ('Surface Entropy Spread MIN obj', $surfEntropySpread, '%7.4f');
+!  }
+!  if ( @surfaceExprList ) {
+!    my $surfaceTableName = "Table 2 $uniqueName Surface Diagnostic Table";
+!    my $surfaceTableCaption = "$userLabel: Surface Diagnostics and Early-Design Guards";
+!    PlotToolsExt::CreateResultsTable( $surfaceTableName, $surfaceTableCaption, @surfaceExprList );
+!  }
+!  }
+
+>delete /COMMENT:User Data
+
+#### Create 2D Meridional Plots
+
+COMMENT:$uniqueName Meridional Plots
+  Comment Exists = True
+  Comment Heading = $userLabel: Meridional Plots
+  Comment Text =
+  Heading Level = 1
+END
+
+!  my $firstTime = 1;
+!  my @vars   = ( "Cm", "Cr", "Cz", "Cu", "M_abs", "M_rel", "p", "pt", "t", "tt", "h", "s", "choke", "alpha_flow", "beta_flow", "Beta", "error" );
+!  my @labels = ( "Cm", "Cr", "Cz", "Cu", "Absolute Mach Number", "Relative Mach Number", "Static Pressure", "Total Pressure", "Static Temperature", "Total Temperature", "Static Enthalpy", "Entropy", "Choke Ratio", "Alpha Flow Angle", "Beta Flow Angle", "Beta", "Solution Error" );
+!  for (my $i = 0; $i < @vars; $i++ ) {
+!    my $varName = $vars[$i];
+!    my $varLabel = $labels[$i];
+!    my $num = $i + 1;
+!    if ( getValue("$varName on $TFSurface", "User Level") ne "" ) {
+!      my $contourName = "Plot $num $uniqueName Contour of $varLabel";
+!      my $caption = "$userLabel: Contour of $varLabel";
+!      if ( objectExists( $contourName ) ) {
+!        $firstTime = 0;
+!      }
+!      PlotToolsExt::CreateTFContourPlot( $contourName, $caption, $varName, $varLabel, $TFSurface, 20 );
+>show /USER SURFACE:$TFSurface, view=/VIEW:$contourName View
+>show /POLYLINE:$edgePolyline1, view=/VIEW:$contourName View
+>show /POLYLINE:$edgePolyline2, view=/VIEW:$contourName View
+!    }
+!  }
+!  if ( $firstTime ) {
+!    my $firstPlot = "Plot 1 $uniqueName Contour of Cm View";
+!    if ( objectExists( $firstPlot ) ) {
+>setViewportView cmd=set, view=$firstPlot, viewport=1
+>centerview 1
+!    }
+!  }
+
+#### Create 1D Plots for each Bladerow
+
+COMMENT: $uniqueName Blade Row Charts
+  Comment Exists = True
+  Comment Heading = $userLabel: Blade Row Charts
+  Comment Text =
+  Heading Level = 1
+END
+
+!  my @list = ( "Hub", "Mean", "Tip", "Loading" );
+
+!  for (my $i = 1; $i <= $numBladeRows; $i++) {
+
+#### Load 1D Data
+
+!    my $fileNum = ( $i < 10 ) ? '0' . $i : $i;
+!    my %rowReady = ();
+
+!    foreach my $name ( @list ) {
+!      my $polyLine = $postObjectPrefix . ' Row ' . $i . ' ' . $name;
+!      my $fileName = $path . '/' . 'row_' . $fileNum . '_' . lc($name) . '_' . $resultsName . '.csv';
+#!      print "Loading polyline data for $polyLine\n";
+!      if ( -f $fileName ) {
+!        if ( objectExists( $polyLine ) ) {
+> forceupdate /POLYLINE:$polyLine
+!        }
+!        else {
+POLYLINE:$polyLine
+  Option = From File
+  Input File = $fileName
+END
+> forceupdate /POLYLINE:$polyLine
+!        }
+!        $rowReady{$name} = 1;
+!      }
+!      elsif ( objectExists( $polyLine ) ) {
+> forceupdate /POLYLINE:$polyLine
+!        $rowReady{$name} = 1;
+!      }
+!      else {
+!        $rowReady{$name} = 0;
+!        # Row CSV is optional when the matching Vista TF object is already loaded.
+!      }
+!    }
+
+#### Create Charts
+
+COMMENT:$uniqueName Row $i
+  Comment Exists = True
+  Comment Heading = Charts for Row $i
+  Comment Text = #
+  Heading Level = 2
+END
+
+!    my @rowExprList = ();
+!    my $tipLoc = "$postObjectPrefix Row $i Tip";
+!    my $meanLoc = "$postObjectPrefix Row $i Mean";
+!    my $hubLoc = "$postObjectPrefix Row $i Hub";
+!    my $loadLoc = "$postObjectPrefix Row $i Loading";
+!    my $rowTableName = "Table 3 $uniqueName Row $i Automotive Diagnostic Table";
+!    if ( objectExists($rowTableName) ) {
+>delete /TABLE:$rowTableName
+!    }
+!    if (0) {
+!    if ( $rowReady{'Tip'} && $varExists->('M', $tipLoc) ) {
+!      my $rowMaxTipM = "$uniqueName row $i max tip M";
+!      my $rowTipM110Margin = "$uniqueName row $i tip M margin to 1p10";
+!      my $rowTipM125Margin = "$uniqueName row $i tip M margin to 1p25";
+!      my $rowMaxTipMAlias = "$uniqueName Row $i Tip Mach LE 1p25 con";
+!      my $rowTipM110MarginAlias = "$uniqueName Row $i Tip Mach Margin to 1p10 GE 0 con";
+!      my $rowTipM125MarginAlias = "$uniqueName Row $i Tip Mach Margin to 1p25 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipM = maxVal(M)@$tipLoc
+      $rowTipM110Margin = 1.10 - maxVal(M)@$tipLoc
+      $rowTipM125Margin = 1.25 - maxVal(M)@$tipLoc
+      $rowMaxTipMAlias = $rowMaxTipM
+      $rowTipM110MarginAlias = $rowTipM110Margin
+      $rowTipM125MarginAlias = $rowTipM125Margin
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Mach LE 1p25 con', $rowMaxTipM, '%7.4f');
+!      push @rowExprList, ('Tip Mach Margin to 1p10 GE 0 con', $rowTipM110Margin, '%7.4f');
+!      push @rowExprList, ('Tip Mach Margin to 1p25 GE 0 con', $rowTipM125Margin, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('M_s', $tipLoc) ) {
+!      my $rowMaxTipMs = "$uniqueName row $i max tip suction M";
+!      my $rowTipMs110Margin = "$uniqueName row $i tip suction M margin to 1p10";
+!      my $rowMaxTipMsAlias = "$uniqueName Row $i Tip Suction Mach LE 1p10 con";
+!      my $rowTipMs110MarginAlias = "$uniqueName Row $i Tip Suction Mach Margin to 1p10 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipMs = maxVal(M_s)@$tipLoc
+      $rowTipMs110Margin = 1.10 - maxVal(M_s)@$tipLoc
+      $rowMaxTipMsAlias = $rowMaxTipMs
+      $rowTipMs110MarginAlias = $rowTipMs110Margin
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Suction Side Mach LE 1p10 con', $rowMaxTipMs, '%7.4f');
+!      push @rowExprList, ('Tip Suction Mach Margin to 1p10 GE 0 con', $rowTipMs110Margin, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('M_p', $tipLoc) ) {
+!      my $rowMaxTipMp = "$uniqueName row $i max tip pressure M";
+!      my $rowMaxTipMpAlias = "$uniqueName Row $i Tip Pressure Mach LE 1p10 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipMp = maxVal(M_p)@$tipLoc
+      $rowMaxTipMpAlias = $rowMaxTipMp
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Pressure Side Mach LE 1p10 con', $rowMaxTipMp, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('M_s', $tipLoc) && $varExists->('M_p', $tipLoc) ) {
+!      my $rowMaxTipMachSplit = "$uniqueName row $i max abs tip suction pressure M split";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipMachSplit = maxVal(abs(M_s - M_p))@$tipLoc
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Suction Pressure Mach Split MIN obj', $rowMaxTipMachSplit, '%7.4f');
+!    }
+!    if ( $rowReady{'Mean'} && $varExists->('M', $meanLoc) ) {
+!      my $rowMaxMeanM = "$uniqueName row $i max mean M";
+!      my $rowMaxMeanMAlias = "$uniqueName Row $i Mean Mach LE 1p10 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxMeanM = maxVal(M)@$meanLoc
+      $rowMaxMeanMAlias = $rowMaxMeanM
+    END
+  END
+END
+!      push @rowExprList, ('Max Mean Mach LE 1p10 con', $rowMaxMeanM, '%7.4f');
+!    }
+!    if ( $rowReady{'Hub'} && $varExists->('M', $hubLoc) ) {
+!      my $rowMaxHubM = "$uniqueName row $i max hub M";
+!      my $rowMaxHubMAlias = "$uniqueName Row $i Hub Mach LE 1p10 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxHubM = maxVal(M)@$hubLoc
+      $rowMaxHubMAlias = $rowMaxHubM
+    END
+  END
+END
+!      push @rowExprList, ('Max Hub Mach LE 1p10 con', $rowMaxHubM, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('df_lieblein', $loadLoc) ) {
+!      my $rowMaxDf = "$uniqueName row $i max lieblein diffusion factor";
+!      my $rowDfMargin = "$uniqueName row $i lieblein diffusion margin to 0p60";
+!      my $rowMaxDfAlias = "$uniqueName Row $i Lieblein DF LE 0p60 con";
+!      my $rowDfMarginAlias = "$uniqueName Row $i Lieblein DF Margin to 0p60 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxDf = maxVal(df_lieblein)@$loadLoc
+      $rowDfMargin = 0.60 - maxVal(df_lieblein)@$loadLoc
+      $rowMaxDfAlias = $rowMaxDf
+      $rowDfMarginAlias = $rowDfMargin
+    END
+  END
+END
+!      push @rowExprList, ('Max Lieblein Diffusion Factor LE 0p60 con', $rowMaxDf, '%7.4f');
+!      push @rowExprList, ('Diffusion Factor Margin to 0p60 GE 0 con', $rowDfMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('de_haller', $loadLoc) ) {
+!      my $rowAveDeHaller = "$uniqueName row $i ave de haller";
+!      my $rowMinDeHaller = "$uniqueName row $i min de haller";
+!      my $rowDeHallerMargin = "$uniqueName row $i ave de haller margin above 0p72";
+!      my $rowAveDeHallerAlias = "$uniqueName Row $i De Haller Ave GE 0p72 con";
+!      my $rowMinDeHallerAlias = "$uniqueName Row $i De Haller Local Min info";
+!      my $rowDeHallerMarginAlias = "$uniqueName Row $i De Haller Ave Margin Above 0p72 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowAveDeHaller = lengthAve(de_haller)@$loadLoc
+      $rowMinDeHaller = minVal(de_haller)@$loadLoc
+      $rowDeHallerMargin = lengthAve(de_haller)@$loadLoc - 0.72
+      $rowAveDeHallerAlias = $rowAveDeHaller
+      $rowMinDeHallerAlias = $rowMinDeHaller
+      $rowDeHallerMarginAlias = $rowDeHallerMargin
+    END
+  END
+END
+!      push @rowExprList, ('Ave De Haller GE 0p72 con', $rowAveDeHaller, '%7.4f');
+!      push @rowExprList, ('Local Min De Haller info', $rowMinDeHaller, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('choke_margin', $loadLoc) ) {
+!      my $rowMinChokeMargin = "$uniqueName row $i min choke margin";
+!      my $rowMinChokeMarginAlias = "$uniqueName Row $i Choke Margin Min GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMinChokeMargin = minVal(choke_margin)@$loadLoc
+      $rowMinChokeMarginAlias = $rowMinChokeMargin
+    END
+  END
+END
+!      push @rowExprList, ('Minimum Choke Margin GE 0 con', $rowMinChokeMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('incidence', $loadLoc) ) {
+!      my $rowMaxIncidence = "$uniqueName row $i max abs incidence";
+!      my $rowIncidenceMargin = "$uniqueName row $i incidence margin to 5deg";
+!      my $rowMaxIncidenceAlias = "$uniqueName Row $i Incidence Abs LE 5deg con";
+!      my $rowIncidenceMarginAlias = "$uniqueName Row $i Incidence Margin to 5deg GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxIncidence = maxVal(abs(incidence))@$loadLoc
+      $rowIncidenceMargin = 5 [degree] - maxVal(abs(incidence))@$loadLoc
+      $rowMaxIncidenceAlias = $rowMaxIncidence
+      $rowIncidenceMarginAlias = $rowIncidenceMargin
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Incidence LE 5deg con', $rowMaxIncidence, '%7.4f');
+!      push @rowExprList, ('Incidence Margin to 5deg GE 0 con', $rowIncidenceMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('deviation', $loadLoc) ) {
+!      my $rowMaxDeviation = "$uniqueName row $i max abs deviation";
+!      my $rowDeviationMargin = "$uniqueName row $i deviation margin to 10deg";
+!      my $rowMaxDeviationAlias = "$uniqueName Row $i Deviation Abs LE 10deg con";
+!      my $rowDeviationMarginAlias = "$uniqueName Row $i Deviation Margin to 10deg GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxDeviation = maxVal(abs(deviation))@$loadLoc
+      $rowDeviationMargin = 10 [degree] - maxVal(abs(deviation))@$loadLoc
+      $rowMaxDeviationAlias = $rowMaxDeviation
+      $rowDeviationMarginAlias = $rowDeviationMargin
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Deviation LE 10deg con', $rowMaxDeviation, '%7.4f');
+!      push @rowExprList, ('Deviation Margin to 10deg GE 0 con', $rowDeviationMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('dep_angle', $tipLoc) ) {
+!      my $rowMaxDepAngle = "$uniqueName row $i max abs departure angle";
+!      my $rowMaxDepAngleAlias = "$uniqueName Row $i Departure Angle Abs LE 10deg con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxDepAngle = maxVal(abs(dep_angle))@$tipLoc
+      $rowMaxDepAngleAlias = $rowMaxDepAngle
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Departure Angle LE 10deg con', $rowMaxDepAngle, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('Lambda', $loadLoc) && $varExists->('Lambda_ref', $loadLoc) ) {
+!      my $rowMaxLambdaDelta = "$uniqueName row $i max abs lambda delta";
+!      my $rowLambdaDeltaMargin = "$uniqueName row $i lambda delta margin to 0p10";
+!      my $rowMaxLambdaDeltaAlias = "$uniqueName Row $i Lambda Delta LE 0p10 con";
+!      my $rowLambdaDeltaMarginAlias = "$uniqueName Row $i Lambda Delta Margin to 0p10 GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxLambdaDelta = maxVal(abs(Lambda - Lambda_ref))@$loadLoc
+      $rowLambdaDeltaMargin = 0.10 - maxVal(abs(Lambda - Lambda_ref))@$loadLoc
+      $rowMaxLambdaDeltaAlias = $rowMaxLambdaDelta
+      $rowLambdaDeltaMarginAlias = $rowLambdaDeltaMargin
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Lambda Lambda_ref LE 0p10 con', $rowMaxLambdaDelta, '%7.4f');
+!      push @rowExprList, ('Lambda Tracking Margin to 0p10 GE 0 con', $rowLambdaDeltaMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('zweifel', $loadLoc) ) {
+!      my $rowMaxZweifel = "$uniqueName row $i max zweifel";
+!      my $rowMinZweifel = "$uniqueName row $i min zweifel";
+!      my $rowMaxZweifelAlias = "$uniqueName Row $i Zweifel Max info";
+!      my $rowMinZweifelAlias = "$uniqueName Row $i Zweifel Min info";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxZweifel = maxVal(zweifel)@$loadLoc
+      $rowMinZweifel = minVal(zweifel)@$loadLoc
+      $rowMaxZweifelAlias = $rowMaxZweifel
+      $rowMinZweifelAlias = $rowMinZweifel
+    END
+  END
+END
+!      push @rowExprList, ('Max Zweifel info', $rowMaxZweifel, '%7.4f');
+!      push @rowExprList, ('Min Zweifel info', $rowMinZweifel, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('c_zw', $loadLoc) ) {
+!      my $rowMaxCzw = "$uniqueName row $i max abs c zw";
+!      my $rowMaxCzwAlias = "$uniqueName Row $i c zw Abs Max info";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxCzw = maxVal(abs(c_zw))@$loadLoc
+      $rowMaxCzwAlias = $rowMaxCzw
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs c_zw info', $rowMaxCzw, '%7.4f');
+!    }
+!    if ( $rowReady{'Loading'} && $varExists->('c_lift', $loadLoc) ) {
+!      my $rowMaxCLift = "$uniqueName row $i max abs c lift";
+!      my $rowMaxCLiftAlias = "$uniqueName Row $i c lift Abs Max info";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxCLift = maxVal(abs(c_lift))@$loadLoc
+      $rowMaxCLiftAlias = $rowMaxCLift
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs c_lift info', $rowMaxCLift, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('c_btob', $tipLoc) ) {
+!      my $rowMaxTipBtob = "$uniqueName row $i max abs tip blade loading";
+!      my $rowMaxTipBtobAlias = "$uniqueName Row $i Tip Blade Loading Abs MIN obj";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipBtob = maxVal(abs(c_btob))@$tipLoc
+      $rowMaxTipBtobAlias = $rowMaxTipBtob
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Tip Blade to Blade Loading MIN obj', $rowMaxTipBtob, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('beta_fl', $tipLoc) && $varExists->('beta_bl', $tipLoc) ) {
+!      my $rowMaxTipBetaMismatch = "$uniqueName row $i max abs tip beta mismatch";
+!      my $rowTipBetaMismatchMargin = "$uniqueName row $i tip beta mismatch margin to 5deg";
+!      my $rowMaxTipBetaMismatchAlias = "$uniqueName Row $i Tip Beta Mismatch LE 5deg con";
+!      my $rowTipBetaMismatchMarginAlias = "$uniqueName Row $i Tip Beta Mismatch Margin to 5deg GE 0 con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipBetaMismatch = maxVal(abs(beta_fl - beta_bl))@$tipLoc
+      $rowTipBetaMismatchMargin = 5 [degree] - maxVal(abs(beta_fl - beta_bl))@$tipLoc
+      $rowMaxTipBetaMismatchAlias = $rowMaxTipBetaMismatch
+      $rowTipBetaMismatchMarginAlias = $rowTipBetaMismatchMargin
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Tip Beta Flow Blade Mismatch LE 5deg con', $rowMaxTipBetaMismatch, '%7.4f');
+!      push @rowExprList, ('Tip Beta Mismatch Margin to 5deg GE 0 con', $rowTipBetaMismatchMargin, '%7.4f');
+!    }
+!    if ( $rowReady{'Mean'} && $varExists->('beta_fl', $meanLoc) && $varExists->('beta_bl', $meanLoc) ) {
+!      my $rowMaxMeanBetaMismatch = "$uniqueName row $i max abs mean beta mismatch";
+!      my $rowMaxMeanBetaMismatchAlias = "$uniqueName Row $i Mean Beta Mismatch LE 5deg con";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxMeanBetaMismatch = maxVal(abs(beta_fl - beta_bl))@$meanLoc
+      $rowMaxMeanBetaMismatchAlias = $rowMaxMeanBetaMismatch
+    END
+  END
+END
+!      push @rowExprList, ('Max Abs Mean Beta Flow Blade Mismatch LE 5deg con', $rowMaxMeanBetaMismatch, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('p_s', $tipLoc) && $varExists->('p_p', $tipLoc) && $varExists->('p', $tipLoc) ) {
+!      my $rowMaxTipPressureLoading = "$uniqueName row $i max tip normalized pressure loading";
+!      my $rowMaxTipPressureLoadingAlias = "$uniqueName Row $i Tip Normalized Pressure Loading info";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipPressureLoading = maxVal(abs(p_p - p_s) / max(abs(p), 1 [Pa]))@$tipLoc
+      $rowMaxTipPressureLoadingAlias = $rowMaxTipPressureLoading
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Normalized Pressure Loading info', $rowMaxTipPressureLoading, '%7.4f');
+!    }
+!    if ( $rowReady{'Tip'} && $varExists->('w_s', $tipLoc) && $varExists->('w_p', $tipLoc) && $varExists->('w', $tipLoc) ) {
+!      my $rowMaxTipWSplit = "$uniqueName row $i max tip normalized w split";
+!      my $rowMaxTipWSplitAlias = "$uniqueName Row $i Tip Normalized W Split MIN obj";
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $rowMaxTipWSplit = maxVal(abs(w_s - w_p) / max(abs(w), 1 [m s^-1]))@$tipLoc
+      $rowMaxTipWSplitAlias = $rowMaxTipWSplit
+    END
+  END
+END
+!      push @rowExprList, ('Max Tip Normalized W Split MIN obj', $rowMaxTipWSplit, '%7.4f');
+!    }
+!    if ( @rowExprList ) {
+!      my $rowTableName = "Table 3 $uniqueName Row $i Automotive Diagnostic Table";
+!      my $rowTableCaption = "$userLabel: Row $i Mach, Diffusion, and Incidence Diagnostics";
+!      PlotToolsExt::CreateResultsTable( $rowTableName, $rowTableCaption, @rowExprList );
+!    }
+!    }
+
+!    my $chartname = "Chart 1 $uniqueName Row $i Tip M";
+!    if ( $rowReady{'Tip'} && $varExists->('f_bl', $tipLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    my $title = "Mach Number on Tip Streamline";
+!    my $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'Mach Number' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'M', 'mid-passage' );
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'M_s', 'suction side' );
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'M_p', 'pressure side' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 2 $uniqueName Row $i Mean M";
+!    if ( $rowReady{'Mean'} && $varExists->('f_bl', $meanLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Mach Number on Mean Streamline";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'Mach Number' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'M', 'mid-passage' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'M_s', 'suction side' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'M_p', 'pressure side' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 3 $uniqueName Row $i Hub M";
+!    if ( $rowReady{'Hub'} && $varExists->('f_bl', $hubLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Mach Number on Hub Streamline";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'Mach Number' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'M', 'mid-passage' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'M_s', 'suction side' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'M_p', 'pressure side' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 4 $uniqueName Row $i c_btob";
+!    if ( $rowReady{'Tip'} && $rowReady{'Mean'} && $rowReady{'Hub'} && $varExists->('f_bl', $tipLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Meridional Variation in Blade to Blade Loading Parameter";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'c_btob' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'c_btob', 'tip' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'c_btob', 'mean' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'c_btob', 'hub' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 5 $uniqueName Row $i Beta";
+!    if ( $rowReady{'Tip'} && $rowReady{'Mean'} && $rowReady{'Hub'} && $varExists->('f_bl', $tipLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Meridional Variation in Beta (Blade and Flow Angles)";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'Beta <units>' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'beta_bl', 'beta_bl tip' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'beta_bl', 'beta_bl mean' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'beta_bl', 'beta_bl hub' );
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'beta_fl', 'beta_fl tip' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'beta_fl', 'beta_fl mean' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'beta_fl', 'beta_fl hub' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 6 $uniqueName Row $i P";
+!    if ( $rowReady{'Tip'} && $rowReady{'Mean'} && $rowReady{'Hub'} && $varExists->('f_bl', $tipLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Meridional Variation in Static Pressure";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_bl', 'Static Pressure <units>' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $tipLoc, 'p', 'tip' );
+!    $lineCount += $addLineIfVarExists->( $chart, $meanLoc, 'p', 'mean' );
+!    $lineCount += $addLineIfVarExists->( $chart, $hubLoc, 'p', 'hub' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 7 $uniqueName Row $i Loading Parameters";
+!    if ( $rowReady{'Loading'} && $varExists->('f_qo', $loadLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Spanwise Variation in Loading Parameters";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_qo', 'Loading Parameter' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'de_haller', 'De Haller' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'Lambda' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'Lambda_ref' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'cp_ideal' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'df_lieblein', 'Lieblein Diffusion Factor' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'zweifel' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'choke_margin' );
+!    $chart->Plot() if $lineCount;
+!    }
+
+!    $chartname = "Chart 8 $uniqueName Row $i Angles";
+!    if ( $rowReady{'Loading'} && $varExists->('f_qo', $loadLoc) ) {
+!    if ( objectExists($chartname) ) {
+>delete /CHART:$chartname
+!    }
+!    $title = "Spanwise Variation in Incidence and Deviation Angles";
+!    $chart = new VistaTFChartExt( $chartname, $title, 'f_qo', 'Angle <units>' );
+!    $chart->Caption( "$userLabel: $title" );
+!    my $lineCount = 0;
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'incidence' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'deviation' );
+!    $lineCount += $addLineIfVarExists->( $chart, $loadLoc, 'alpha_flow_te' );
+!    $chart->Plot() if $lineCount;
+!    }
+!  }
+
+#### Final compact handoff refresh after row objects are loaded.
+####
+#### This second pass is intentional.  If a fresh CFX-Post session did not
+#### already contain the VTF row objects during the early summary section, the
+#### row-loading code above has now created or force-updated them.  Prefer the
+#### original Vista TF row objects for live row variables because DP-scoped
+#### cloned/imported row objects can appear to contain a variable object while
+#### still failing CEL reductions such as de_haller on "VTF DP74 Row 1 Loading".
+#### CFX-Post can plot row variables that fail direct aggregate CEL reductions.
+#### Use hidden temporary chart exports for live row data, parse those exported
+#### chart points inside the macro, then write numeric scalar aliases for the
+#### optimizer table.
+
+!  my $numberPattern = qr/^\s*[-+]?(?:\d+\.?\d*|\.\d+)(?:[Ee][-+]?\d+)?\s*$/;
+!  my $csvColumnKey = sub {
+!    my ($columnName) = @_;
+!    $columnName = lc($columnName);
+!    $columnName =~ s/\[[^\]]*\]//g;
+!    $columnName =~ s/[^a-z0-9_]+//g;
+!    return $columnName;
+!  };
+!  my $activeInputFile = sub {
+!    my ($locationName, $fallbackFile) = @_;
+!    my $candidate = $normalizeFilePath->($fallbackFile);
+!    if ( $candidate eq '' || ! -f $candidate ) {
+!      if ( objectExists($locationName) ) {
+!        $candidate = $normalizeFilePath->(getValue($locationName, 'Input File'));
+!      }
+!    }
+!    return (-f $candidate) ? $candidate : '';
+!  };
+!  my $firstLocationWithVariable = sub {
+!    my ($varName, @locationCandidates) = @_;
+!    foreach my $candidateLoc (@locationCandidates) {
+!      next unless defined($candidateLoc) && $candidateLoc ne '';
+!      next unless objectExists($candidateLoc);
+!      return $candidateLoc if $varExists->($varName, $candidateLoc);
+!    }
+!    return '';
+!  };
+!  my $plainUniqueName = $uniqueName;
+!  $plainUniqueName =~ s/\s+DP\d+\s*$//i;
+!  my @baseLoadingCandidates = (
+!    "$resultsName Row 1 Loading",
+!    "$plainUniqueName Row 1 Loading",
+!    "VTF Row 1 Loading",
+!    "VistaTF Row 1 Loading"
+!  );
+!  my @baseTipCandidates = (
+!    "$resultsName Row 1 Tip",
+!    "$plainUniqueName Row 1 Tip",
+!    "VTF Row 1 Tip",
+!    "VistaTF Row 1 Tip"
+!  );
+!  my %seenLiveCandidate = ();
+!  @baseLoadingCandidates = grep { !$seenLiveCandidate{$_}++ } @baseLoadingCandidates;
+!  %seenLiveCandidate = ();
+!  @baseTipCandidates = grep { !$seenLiveCandidate{$_}++ } @baseTipCandidates;
+!  my $liveDeHallerLoc = $firstLocationWithVariable->('de_haller', @baseLoadingCandidates);
+!  my $liveChokeLoc = $firstLocationWithVariable->('choke_margin', @baseLoadingCandidates);
+!  my $liveTipSuctionMachLoc = $firstLocationWithVariable->('M_s', @baseTipCandidates);
+!  my $chartMetricScratchDir = $ENV{'TEMP'} || $ENV{'TMP'} || $path;
+!  $chartMetricScratchDir = $normalizeFilePath->($chartMetricScratchDir);
+!  my $chartExportCounter = 0;
+!  my $exportChartSeriesValues = sub {
+!    my ($locationName, $xVarName, $yVarName, $labelStem) = @_;
+!    return () unless defined($locationName) && $locationName ne '' && objectExists($locationName);
+!    return () unless $varExists->($xVarName, $locationName) && $varExists->($yVarName, $locationName);
+!    $chartExportCounter++;
+!    my $safeStem = defined($labelStem) ? $labelStem : 'row_metric';
+!    $safeStem =~ s/[^A-Za-z0-9_]+/_/g;
+!    my $chartName = "__Codex VTF Row Metric $reportBaseName $safeStem $chartExportCounter";
+!    $chartName =~ s/[^A-Za-z0-9_ .-]+/_/g;
+!    my $exportFile = $chartMetricScratchDir . '/' . $reportBaseName . '_' . $safeStem . '_' . $chartExportCounter . '.csv';
+!    $exportFile = $normalizeFilePath->($exportFile);
+!    my $xFullName = "$xVarName on $locationName";
+!    my $yFullName = "$yVarName on $locationName";
+!    if ( objectExists($chartName) && defined(&CUEPost::runCommand) ) {
+!      CUEPost::runCommand(">delete /CHART:$chartName");
+!    }
+!    my $chartCcl =
+!      "CHART:$chartName\n" .
+!      "  Default Chart X Variable = $xFullName\n" .
+!      "  Default Chart Y Variable = $yFullName\n" .
+!      "  CHART SERIES:$safeStem\n" .
+!      "    Chart Line Custom Data Selection = On\n" .
+!      "    Chart Series Type = Regular\n" .
+!      "    Chart X Variable = $xFullName\n" .
+!      "    Chart Y Variable = $yFullName\n" .
+!      "    Location = $locationName\n" .
+!      "    Series Name = $safeStem\n" .
+!      "  END\n" .
+!      "END\n";
+!    CUEPost::runCCL($chartCcl) if defined(&CUEPost::runCCL);
+!    my $exportCcl =
+!      "EXPORT:\n" .
+!      "  Export File = $exportFile\n" .
+!      "  Export Chart Name = $chartName\n" .
+!      "  Overwrite = On\n" .
+!      "END\n" .
+!      "> export chart\n";
+!    CUEPost::runCCL($exportCcl) if defined(&CUEPost::runCCL);
+!    my @values = ();
+!    if ( open(CHARTCSV, $exportFile) ) {
+!      my $inData = 0;
+!      my $headerSeen = 0;
+!      while ( my $chartLine = <CHARTCSV> ) {
+!        chomp($chartLine);
+!        $chartLine =~ s/^\s+|\s+$//g;
+!        if ( $chartLine =~ m/^\[Data\]/ ) {
+!          $inData = 1;
+!          $headerSeen = 0;
+!          next;
+!        }
+!        next unless $inData;
+!        next if $chartLine eq '' || $chartLine =~ m/^\[/;
+!        if ( !$headerSeen ) {
+!          $headerSeen = 1;
+!          next;
+!        }
+!        my @field = split(/\s*,\s*/, $chartLine);
+!        next unless scalar(@field) >= 2;
+!        my $seriesValue = $field[1];
+!        if ( $seriesValue =~ $numberPattern ) {
+!          push @values, $seriesValue + 0.0;
+!        }
+!      }
+!      close(CHARTCSV);
+!    }
+!    unlink($exportFile) if -f $exportFile;
+!    if ( objectExists($chartName) && defined(&CUEPost::runCommand) ) {
+!      CUEPost::runCommand(">delete /CHART:$chartName");
+!    }
+!    return @values;
+!  };
+!  my @liveDeHallerValues = $exportChartSeriesValues->($liveDeHallerLoc, 'f_qo', 'de_haller', 'de_haller');
+!  my @liveChokeMarginValues = $exportChartSeriesValues->($liveChokeLoc, 'f_qo', 'choke_margin', 'choke_margin');
+!  my @liveTipSuctionMachValues = $exportChartSeriesValues->($liveTipSuctionMachLoc, 'f_bl', 'M_s', 'tip_suction_mach');
+!  my $liveDeHallerAve;
+!  my $liveDeHallerMin;
+!  if ( @liveDeHallerValues ) {
+!    my $sum = 0.0;
+!    foreach my $value (@liveDeHallerValues) {
+!      $sum += $value;
+!      $liveDeHallerMin = $value if !defined($liveDeHallerMin) || $value < $liveDeHallerMin;
+!    }
+!    $liveDeHallerAve = $sum / scalar(@liveDeHallerValues);
+!  }
+!  my $liveChokeMarginMin;
+!  foreach my $value (@liveChokeMarginValues) {
+!    $liveChokeMarginMin = $value if !defined($liveChokeMarginMin) || $value < $liveChokeMarginMin;
+!  }
+!  my $liveTipSuctionMachMax;
+!  foreach my $value (@liveTipSuctionMachValues) {
+!    $liveTipSuctionMachMax = $value if !defined($liveTipSuctionMachMax) || $value > $liveTipSuctionMachMax;
+!  }
+!  my $rowMetricLiveObjectSource = (defined($liveDeHallerAve) && defined($liveChokeMarginMin) && defined($liveTipSuctionMachMax)) ? 1 : 0;
+!  my $rowMetricNeedsFileFallback = ($rowMetricLiveObjectSource) ? 0 : 1;
+!  my $loadingMetricFile = $activeInputFile->($fallbackLoadingLoc, $path . '/row_01_loading_' . $resultsName . '.csv');
+!  my $tipMetricFile = $activeInputFile->($fallbackTipLoc, $path . '/row_01_tip_' . $resultsName . '.csv');
+!  my $rowMetricSourceFile = ($loadingMetricFile ne '') ? $loadingMetricFile : $tipMetricFile;
+!  my $rowMetricSourceDp = -1;
+!  if ( $rowMetricSourceFile =~ m/(?:^|[\/\\])dp(\d+)(?:[\/\\]|$)/i ) {
+!    $rowMetricSourceDp = $1 + 0;
+!  }
+!  my $rowMetricSourceMtime = 0;
+!  foreach my $rowMtimeFile ($loadingMetricFile, $tipMetricFile) {
+!    next unless defined($rowMtimeFile) && $rowMtimeFile ne '' && -f $rowMtimeFile;
+!    my $candidateMtime = (stat($rowMtimeFile))[9] || 0;
+!    $rowMetricSourceMtime = $candidateMtime if $candidateMtime > $rowMetricSourceMtime;
+!  }
+!  my $rowMetricSourceAgeSec = -1;
+!  if ( $designPointMtime > 0 && $rowMetricSourceMtime > 0 ) {
+!    $rowMetricSourceAgeSec = $designPointMtime - $rowMetricSourceMtime;
+!  }
+!  my $rowMetricSourceFresh = 0;
+!  if ( $rowMetricSourceMtime > 0 ) {
+!    $rowMetricSourceFresh = ( $designPointMtime <= 0 || $rowMetricSourceMtime + 120 >= $designPointMtime ) ? 1 : 0;
+!  }
+!  my $deHallerComputed = 0;
+!  my $deHallerMin = 0.0;
+!  my $deHallerSum = 0.0;
+!  my $deHallerCount = 0;
+!  my $chokeMarginComputed = 0;
+!  my $chokeMarginMin = 0.0;
+!  if ( $loadingMetricFile ne '' && open(LOADCSV, $loadingMetricFile) ) {
+!    my $deHallerColumn = -1;
+!    my $chokeMarginColumn = -1;
+!    while ( my $loadingLine = <LOADCSV> ) {
+!      chomp($loadingLine);
+!      my $trimmedLoadingLine = $loadingLine;
+!      $trimmedLoadingLine =~ s/^\s+|\s+$//g;
+!      next if $trimmedLoadingLine eq '' || $trimmedLoadingLine =~ m/^#/ || $trimmedLoadingLine =~ m/^\[/;
+!      my @field = split(/\s*,\s*/, $trimmedLoadingLine);
+!      if ( $deHallerColumn < 0 || $chokeMarginColumn < 0 ) {
+!        my $foundHeaderColumn = 0;
+!        for (my $idx = 0; $idx < scalar(@field); $idx++) {
+!          my $columnName = $csvColumnKey->($field[$idx]);
+!          if ( $columnName eq 'de_haller' || $columnName eq 'd_haller' || $columnName eq 'dhaller' ) {
+!            $deHallerColumn = $idx;
+!            $foundHeaderColumn = 1;
+!          }
+!          elsif ( $columnName eq 'choke_margin' || $columnName eq 'chokemargin' ) {
+!            $chokeMarginColumn = $idx;
+!            $foundHeaderColumn = 1;
+!          }
+!        }
+!        next if $foundHeaderColumn || ($deHallerColumn < 0 && $chokeMarginColumn < 0);
+!      }
+!      if ( $deHallerColumn >= 0 && $deHallerColumn < scalar(@field) ) {
+!        my $deHallerValue = $field[$deHallerColumn];
+!        if ( $deHallerValue =~ $numberPattern ) {
+!          $deHallerValue += 0.0;
+!          $deHallerSum += $deHallerValue;
+!          $deHallerCount++;
+!          if ( !$deHallerComputed || $deHallerValue < $deHallerMin ) {
+!            $deHallerMin = $deHallerValue;
+!          }
+!          $deHallerComputed = 1;
+!        }
+!      }
+!      if ( $chokeMarginColumn >= 0 && $chokeMarginColumn < scalar(@field) ) {
+!        my $chokeMarginValue = $field[$chokeMarginColumn];
+!        if ( $chokeMarginValue =~ $numberPattern ) {
+!          $chokeMarginValue += 0.0;
+!          if ( !$chokeMarginComputed || $chokeMarginValue < $chokeMarginMin ) {
+!            $chokeMarginMin = $chokeMarginValue;
+!            $chokeMarginComputed = 1;
+!          }
+!        }
+!      }
+!    }
+!    close(LOADCSV);
+!  }
+!  my $tipSuctionMachComputed = 0;
+!  my $tipSuctionMachMax = 0.0;
+!  if ( $tipMetricFile ne '' && open(TIPCSV, $tipMetricFile) ) {
+!    my $tipSuctionMachColumn = -1;
+!    while ( my $tipLine = <TIPCSV> ) {
+!      chomp($tipLine);
+!      my $trimmedTipLine = $tipLine;
+!      $trimmedTipLine =~ s/^\s+|\s+$//g;
+!      next if $trimmedTipLine eq '' || $trimmedTipLine =~ m/^#/ || $trimmedTipLine =~ m/^\[/;
+!      my @field = split(/\s*,\s*/, $trimmedTipLine);
+!      if ( $tipSuctionMachColumn < 0 ) {
+!        for (my $idx = 0; $idx < scalar(@field); $idx++) {
+!          my $columnName = $csvColumnKey->($field[$idx]);
+!          if ( $columnName eq 'm_s' || $columnName eq 'ms' ) {
+!            $tipSuctionMachColumn = $idx;
+!            last;
+!          }
+!        }
+!        next;
+!      }
+!      next if $tipSuctionMachColumn >= scalar(@field);
+!      my $tipSuctionMachValue = $field[$tipSuctionMachColumn];
+!      next unless $tipSuctionMachValue =~ $numberPattern;
+!      $tipSuctionMachValue += 0.0;
+!      if ( !$tipSuctionMachComputed || $tipSuctionMachValue > $tipSuctionMachMax ) {
+!        $tipSuctionMachMax = $tipSuctionMachValue;
+!        $tipSuctionMachComputed = 1;
+!      }
+!    }
+!    close(TIPCSV);
+!  }
+!  my $deHallerAveValid = defined($liveDeHallerAve) || ($rowMetricSourceFresh && $deHallerComputed && $deHallerCount > 0);
+!  my $deHallerMinValid = defined($liveDeHallerMin) || ($rowMetricSourceFresh && $deHallerComputed);
+!  my $chokeMarginValid = defined($liveChokeMarginMin) || ($rowMetricSourceFresh && $chokeMarginComputed);
+!  my $tipSuctionMachValid = defined($liveTipSuctionMachMax) || ($rowMetricSourceFresh && $tipSuctionMachComputed);
+!  my $rowMetricSourceFreshOut = ($deHallerAveValid && $chokeMarginValid && $tipSuctionMachValid) ? 1 : 0;
+!  my $deHallerAveOut = defined($liveDeHallerAve) ? $liveDeHallerAve : (($rowMetricSourceFresh && $deHallerComputed && $deHallerCount > 0) ? ($deHallerSum / $deHallerCount) : -999.0);
+!  my $deHallerMinOut = defined($liveDeHallerMin) ? $liveDeHallerMin : (($rowMetricSourceFresh && $deHallerComputed) ? $deHallerMin : -999.0);
+!  my $chokeMarginMinOut = defined($liveChokeMarginMin) ? $liveChokeMarginMin : (($rowMetricSourceFresh && $chokeMarginComputed) ? $chokeMarginMin : -999.0);
+!  my $tipSuctionMachMaxOut = defined($liveTipSuctionMachMax) ? $liveTipSuctionMachMax : (($rowMetricSourceFresh && $tipSuctionMachComputed) ? $tipSuctionMachMax : 999.0);
+!  my $rowMetricSourceDpText = sprintf('%d', $rowMetricSourceDp);
+!  my $rowMetricSourceFreshText = sprintf('%d', $rowMetricSourceFreshOut);
+!  my $rowMetricSourceAgeText = sprintf('%d', $rowMetricSourceAgeSec);
+!  my $rowMetricLiveObjectSourceText = sprintf('%d', $rowMetricLiveObjectSource);
+!  my $deHallerMinText = sprintf('%.6f', $deHallerMinOut);
+!  my $deHallerAveText = sprintf('%.6f', $deHallerAveOut);
+!  my $chokeMarginMinText = sprintf('%.6f', $chokeMarginMinOut);
+!  my $tipSuctionMachMaxText = sprintf('%.6f', $tipSuctionMachMaxOut);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $uniqueName row metric source dp = $rowMetricSourceDpText
+      $uniqueName row metric source fresh = $rowMetricSourceFreshText
+      $uniqueName row metric source age sec = $rowMetricSourceAgeText
+      $uniqueName row metric live object source = $rowMetricLiveObjectSourceText
+      $uniqueName de haller ave = $deHallerAveText
+      $uniqueName de haller min = $deHallerMinText
+      $uniqueName choke margin min = $chokeMarginMinText
+      $uniqueName tip suction mach max = $tipSuctionMachMaxText
+    END
+  END
+END
+!  foreach my $aliasSpec (@globalAliasSpecs) {
+!    my ($aliasName, $sourceExpr) = @{$aliasSpec};
+!    next unless exprExists($sourceExpr);
+!    $aliasName = $safeCelAliasName->($aliasName);
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      $aliasName = $sourceExpr
+    END
+  END
+END
+!  }
+!  my @finalExprList = ();
+!  foreach my $handoffSpec (@handoffSpecs) {
+!    my ($label, $expr, $format) = @{$handoffSpec};
+!    push @finalExprList, ($label, $expr, $format) if exprExists($expr);
+!  }
+!  if ( @finalExprList ) {
+!    if ( objectExists($tableName) ) {
+>delete /TABLE:$tableName
+!    }
+!    PlotToolsExt::CreateResultsTable( $tableName, $tableCaption, @finalExprList );
+!  }
+!}
+
+#### Internal CCL executor for the included Perl modules
+
+!  *runCCL = sub {
+!    my ($ccl) = @_;
+!    my @list = split('\n', $ccl);
+!    my $line;
+!    foreach $line (@list) {
+# For debugging, uncomment the following line:
+#!     print "runCCL:", $line,"\n";
+$line
+!    }
+!  };
+
+#### Auto-run when this file is loaded as a CFX-Post session/command file.
+#### The same file still exposes only CreateVistaTFReport as a Macro Calculator
+#### function because this is not a named !sub.
+
+!CreateVistaTFReport();

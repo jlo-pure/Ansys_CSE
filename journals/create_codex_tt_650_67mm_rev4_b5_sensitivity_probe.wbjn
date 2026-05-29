@@ -1,0 +1,227 @@
+# encoding: utf-8
+# Rev4 B5 sensitivity probe.
+# Purpose: identify which Vista CCD inputs actually move B5 / exducer axial span
+# before spending more effort in BladeEditor, TurboGrid, or CFX.
+
+SetScriptVersion(Version="25.2.170")
+
+import csv
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_b5_sensitivity_probe4"
+RESULTS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_REV4_b5_sensitivity_probe4.csv")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_REV4_b5_sensitivity_probe4_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_REV4_b5_sensitivity_probe4_error.txt")
+
+INPUT_FIELDS = [
+    "PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser",
+    "D3Hub", "BetaBlade3HubUser", "BetaBlade3ShrUser", "BetaBlade5",
+    "RakeAngle", "NMain", "NSplit"
+]
+
+OUTPUT_FIELDS = [
+    "EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "D5", "B5", "S5",
+    "DLEhub", "DLEshr", "DLErms", "MrelLEhub", "MrelLEshr", "MrelLErms",
+    "ThroatAreaLE", "IncLEhub", "IncLEshr", "BetaBladeLEhub",
+    "BetaBladeLEshr", "Beta5rms", "W5rms", "M5rms", "Loading",
+    "SzrFlowCoeff", "VmRatioLE", "ChkRatio", "AnChkRatio", "ChokeUser",
+    "IncShrUser", "ThkShr", "ThkHub"
+]
+
+BASE_6P6 = {
+    "PressureRatio": 3.24,
+    "MassFlow": "0.2550 [kg s^-1]",
+    "Omega": "122000 [rev min^-1]",
+    "RelVelRatio": 0.280,
+    "D3ShrUser": "60.0 [mm]",
+    "D3Hub": "10.0 [mm]",
+    "BetaBlade3HubUser": "35.0 [deg]",
+    "BetaBlade3ShrUser": "58.0 [deg]",
+    "BetaBlade5": "40.0 [deg]",
+    "RakeAngle": "28.0 [deg]",
+    "NMain": 6,
+    "NSplit": 6,
+}
+
+
+def ensure_dir(path):
+    if not os.path.isdir(path):
+        os.makedirs(path)
+
+
+def stringify(value):
+    return str(value).replace("\n", " ").replace("\r", " ")
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def set_named_prop(props, name, value):
+    if name in [
+        "MassFlow", "Omega", "D3ShrUser", "D3Hub", "BetaBlade3HubUser",
+        "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle"
+    ]:
+        setattr(props, name, Quantity(value))
+    else:
+        setattr(props, name, value)
+
+
+def set_extra_prop(props, name, value, kind):
+    if kind == "quantity":
+        setattr(props, name, Quantity(value))
+    elif kind == "float":
+        setattr(props, name, float(value))
+    elif kind == "int":
+        setattr(props, name, int(value))
+    else:
+        setattr(props, name, value)
+
+
+def read_prop(props, name):
+    try:
+        return stringify(getattr(props, name))
+    except Exception as e:
+        return "UNREADABLE: " + stringify(e)
+
+
+def merged_values(overrides):
+    values = {}
+    for key in BASE_6P6:
+        values[key] = overrides.get(key, BASE_6P6[key])
+    return values
+
+
+def candidate(label, note, values=None, extra=None):
+    return {
+        "label": label,
+        "note": note,
+        "values": values or {},
+        "extra": extra or [],
+    }
+
+
+CANDIDATES = [
+    candidate("R4B5S4_000_BASE_6P6", "baseline current 6+6"),
+    candidate("R4B5S4_001_BASE_7P7", "baseline current 7+7",
+              {"PressureRatio": 3.25, "Omega": "122500 [rev min^-1]", "NMain": 7, "NSplit": 7}),
+    candidate("R4B5S4_002_D3H12_6P6", "larger inlet hub 12 mm", {"D3Hub": "12.0 [mm]"}),
+    candidate("R4B5S4_003_D3H14_6P6", "larger inlet hub 14 mm", {"D3Hub": "14.0 [mm]"}),
+    candidate("R4B5S4_004_D3H16_6P6", "larger inlet hub 16 mm", {"D3Hub": "16.0 [mm]"}),
+    candidate("R4B5S4_005_D3S56_6P6", "smaller inducer shroud 56 mm", {"D3ShrUser": "56.0 [mm]"}),
+    candidate("R4B5S4_006_D3S58_6P6", "smaller inducer shroud 58 mm", {"D3ShrUser": "58.0 [mm]"}),
+    candidate("R4B5S4_007_D3S62_6P6", "larger inducer shroud 62 mm", {"D3ShrUser": "62.0 [mm]"}),
+    candidate("R4B5S4_008_RV024_6P6", "lower rel velocity ratio 0.24", {"RelVelRatio": 0.240}),
+    candidate("R4B5S4_009_RV026_6P6", "lower rel velocity ratio 0.26", {"RelVelRatio": 0.260}),
+    candidate("R4B5S4_010_RV030_6P6", "higher rel velocity ratio 0.30", {"RelVelRatio": 0.300}),
+    candidate("R4B5S4_011_RV032_6P6", "higher rel velocity ratio 0.32", {"RelVelRatio": 0.320}),
+    candidate("R4B5S4_012_RV034_6P6", "higher rel velocity ratio 0.34", {"RelVelRatio": 0.340}),
+    candidate("R4B5S4_013_B5_34_6P6", "flatter exit blade angle 34 deg", {"BetaBlade5": "34.0 [deg]"}),
+    candidate("R4B5S4_014_B5_36_6P6", "flatter exit blade angle 36 deg", {"BetaBlade5": "36.0 [deg]"}),
+    candidate("R4B5S4_015_B5_44_6P6", "steeper exit blade angle 44 deg", {"BetaBlade5": "44.0 [deg]"}),
+    candidate("R4B5S4_016_B5_48_6P6", "steeper exit blade angle 48 deg", {"BetaBlade5": "48.0 [deg]"}),
+    candidate("R4B5S4_017_B3S54_6P6", "lower shroud inlet blade angle 54 deg", {"BetaBlade3ShrUser": "54.0 [deg]"}),
+    candidate("R4B5S4_018_B3S62_6P6", "higher shroud inlet blade angle 62 deg", {"BetaBlade3ShrUser": "62.0 [deg]"}),
+    candidate("R4B5S4_019_B3H30_6P6", "lower hub inlet blade angle 30 deg", {"BetaBlade3HubUser": "30.0 [deg]"}),
+    candidate("R4B5S4_020_B3H45_6P6", "higher hub inlet blade angle 45 deg", {"BetaBlade3HubUser": "45.0 [deg]"}),
+    candidate("R4B5S4_021_RAKE20_6P6", "lower rake angle 20 deg", {"RakeAngle": "20.0 [deg]"}),
+    candidate("R4B5S4_022_RAKE34_6P6", "higher rake angle 34 deg", {"RakeAngle": "34.0 [deg]"}),
+    candidate("R4B5S4_023_INC0_6P6", "zero shroud incidence user",
+              {}, [("IncShrUser", "0.0 [deg]", "quantity")]),
+    candidate("R4B5S4_024_INC3_6P6", "higher shroud incidence user",
+              {}, [("IncShrUser", "3.0 [deg]", "quantity")]),
+    candidate("R4B5S4_025_CHOKE075_6P6", "lower user choke",
+              {}, [("ChokeUser", 0.75, "float")]),
+    candidate("R4B5S4_026_CHOKE105_6P6", "higher user choke",
+              {}, [("ChokeUser", 1.05, "float")]),
+    candidate("R4B5S4_027_TSHR03_6P6", "thin shroud thickness",
+              {}, [("ThkShr", "0.3 [mm]", "quantity")]),
+    candidate("R4B5S4_028_TSHR10_6P6", "thick shroud thickness",
+              {}, [("ThkShr", "1.0 [mm]", "quantity")]),
+    candidate("R4B5S4_029_PR320_N120_6P6", "relaxed PR/speed 6+6",
+              {"PressureRatio": 3.20, "Omega": "120000 [rev min^-1]"}),
+    candidate("R4B5S4_030_PR320_N120_7P7", "relaxed PR/speed 7+7",
+              {"PressureRatio": 3.20, "Omega": "120000 [rev min^-1]", "NMain": 7, "NSplit": 7}),
+    candidate("R4B5S4_031_PR318_F250_N119_6P6", "lower PR/flow/speed 6+6",
+              {"PressureRatio": 3.18, "MassFlow": "0.2500 [kg s^-1]", "Omega": "119000 [rev min^-1]"}),
+    candidate("R4B5S4_032_PR318_F250_N119_7P7", "lower PR/flow/speed 7+7",
+              {"PressureRatio": 3.18, "MassFlow": "0.2500 [kg s^-1]", "Omega": "119000 [rev min^-1]", "NMain": 7, "NSplit": 7}),
+    candidate("R4B5S4_033_N8P8_REF", "8+8 blade-count reference",
+              {"PressureRatio": 3.20, "Omega": "120000 [rev min^-1]", "NMain": 8, "NSplit": 8}),
+    candidate("R4B5S4_034_N9P9_REF", "9+9 blade-count reference",
+              {"PressureRatio": 3.20, "Omega": "120000 [rev min^-1]", "NMain": 9, "NSplit": 9}),
+]
+
+
+try:
+    ensure_dir(PROJECT_DIR)
+    for path in [RESULTS_PATH, STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START CODEX_TT_650_67MM_REV4_B5_SENSITIVITY_PROBE4")
+    write_status("Results path: " + RESULTS_PATH)
+
+    headers = ["label", "note"] + INPUT_FIELDS + ["extra_set_status"] + OUTPUT_FIELDS + ["status"]
+    rows = []
+
+    for item in CANDIDATES:
+        label = item["label"]
+        values = merged_values(item["values"])
+        row = {"label": label, "note": item["note"], "status": "OK", "extra_set_status": ""}
+        write_status("CANDIDATE START: " + label)
+        try:
+            ccd = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+            blade_design = ccd.GetContainer(ComponentName="Blade Design")
+            props = blade_design.GetVistaCCDBladeDesignProperties()
+
+            for field in INPUT_FIELDS:
+                set_named_prop(props, field, values[field])
+                row[field] = stringify(values[field])
+
+            extra_status = []
+            for name, value, kind in item["extra"]:
+                try:
+                    set_extra_prop(props, name, value, kind)
+                    extra_status.append(name + "=" + stringify(value) + ":OK")
+                except Exception as e:
+                    extra_status.append(name + "=" + stringify(value) + ":FAIL:" + stringify(e))
+            row["extra_set_status"] = "; ".join(extra_status)
+
+            ccd.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+            ccd.Update(AllDependencies=True)
+
+            for field in OUTPUT_FIELDS:
+                row[field] = read_prop(props, field)
+            write_status("CANDIDATE OK: " + label + " B5=" + row.get("B5", ""))
+        except Exception as e:
+            row["status"] = "FAIL: " + stringify(e)
+            write_status("CANDIDATE FAIL: " + label + " :: " + stringify(e))
+            write_status(traceback.format_exc())
+        rows.append(row)
+
+        with open(RESULTS_PATH, "w") as handle:
+            writer = csv.DictWriter(handle, fieldnames=headers, lineterminator="\n")
+            writer.writeheader()
+            for out_row in rows:
+                writer.writerow(out_row)
+
+    write_status("DONE")
+except Exception as e:
+    ensure_dir(PROJECT_DIR)
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

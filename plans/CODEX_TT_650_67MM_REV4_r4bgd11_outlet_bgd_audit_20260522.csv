@@ -1,0 +1,2 @@
+curve_sets,exists,failure_reasons,file,hub_axial_span_mm,hub_points,label,le_axial_span_mm,le_points,le_radius_max_mm,le_radius_min_mm,max_flowpath_radius_gate_mm,max_flowpath_radius_mm,max_te_span_gate_mm,pass_bgd_gate,shroud_axial_span_mm,shroud_points,te_axial_span_mm,te_points,te_radius_max_mm,te_radius_min_mm
+13,True,[],harvest\r4bgd11_active_bg_ts_20260522_0928\Blade.bgd,45.1616,7,Blade,0.0,2,27.0,5.0,45.0,42.5968,10.0,True,37.6739,7,9.50888,2,33.088,33.088

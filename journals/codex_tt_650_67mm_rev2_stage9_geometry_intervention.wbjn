@@ -1,0 +1,121 @@
+# encoding: utf-8
+# Stage 9 geometry intervention for the 67 mm twin-turbo target.
+# Intended project key: CODEX_TT_650_67MM_2
+# Hard limits: MachU5 <= 1.25 and MrelLEshr <= 1.10.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev2"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_2_stage9_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_2_stage9_error.txt")
+BASE_DESIGN_POINT_NAME = "94"
+RUN_TAG = "CODXTT67R2_STAGE9_GEOM"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.30",
+    "P2": "0.260 [kg s^-1]",
+    "P3": "94000 [rev min^-1]",
+    "P4": "0.34",
+    "P5": "67 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "62 [deg]",
+    "P8": "44 [deg]",
+    "P9": "28 [deg]",
+    "P10": "10"
+}
+
+CANDIDATES = [
+    {"label": "S9_01_PR335_F250_N092_HUB11", "note": "larger hub at PR 3.35", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P6": "11.0 [mm]"}},
+    {"label": "S9_02_PR335_F250_N092_HUB12", "note": "larger hub repair at PR 3.35", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_03_PR335_F255_N090_HUB11", "note": "larger hub at PR 3.35 and higher flow", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P6": "11.0 [mm]"}},
+    {"label": "S9_04_PR335_F255_N090_HUB12", "note": "larger hub repair at PR 3.35 and higher flow", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_05_PR335_F250_N092_B3_66_B5_48", "note": "higher blade angles at PR 3.35", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P7": "66 [deg]", "P8": "48 [deg]"}},
+    {"label": "S9_06_PR335_F255_N090_B3_66_B5_48", "note": "higher blade angles at PR 3.35 high flow", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P7": "66 [deg]", "P8": "48 [deg]"}},
+    {"label": "S9_07_PR335_F250_N092_B3_70_B5_50", "note": "stronger blade angle intervention", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P7": "70 [deg]", "P8": "50 [deg]"}},
+    {"label": "S9_08_PR335_F255_N090_B3_70_B5_50", "note": "stronger blade angle high-flow intervention", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P7": "70 [deg]", "P8": "50 [deg]"}},
+    {"label": "S9_09_PR335_F250_N092_NMAIN12", "note": "higher blade count at PR 3.35", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P10": "12"}},
+    {"label": "S9_10_PR335_F255_N090_NMAIN12", "note": "higher blade count high-flow probe", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P10": "12"}},
+    {"label": "S9_11_PR335_F250_N092_RAKE30", "note": "rake increase at PR 3.35", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P9": "30 [deg]"}},
+    {"label": "S9_12_PR335_F255_N090_RAKE30", "note": "rake increase high-flow probe", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P9": "30 [deg]"}},
+    {"label": "S9_13_PR335_F250_N092_RVR038", "note": "relative-velocity-ratio high repair", "values": {"P1": "3.35", "P2": "0.250 [kg s^-1]", "P3": "92000 [rev min^-1]", "P4": "0.38"}},
+    {"label": "S9_14_PR335_F255_N090_RVR038", "note": "relative-velocity-ratio high repair at high flow", "values": {"P1": "3.35", "P2": "0.255 [kg s^-1]", "P3": "90000 [rev min^-1]", "P4": "0.38"}},
+    {"label": "S9_15_PR340_F225_N096_HUB12", "note": "larger hub target for PR 3.40 repair", "values": {"P1": "3.40", "P2": "0.225 [kg s^-1]", "P3": "96000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_16_PR340_F230_N096_HUB12", "note": "larger hub PR 3.40 repair", "values": {"P1": "3.40", "P2": "0.230 [kg s^-1]", "P3": "96000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_17_PR340_F235_N094_HUB12", "note": "larger hub PR 3.40 moderate flow", "values": {"P1": "3.40", "P2": "0.235 [kg s^-1]", "P3": "94000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_18_PR340_F230_N096_B3_66_B5_48", "note": "higher blade angles for PR 3.40", "values": {"P1": "3.40", "P2": "0.230 [kg s^-1]", "P3": "96000 [rev min^-1]", "P7": "66 [deg]", "P8": "48 [deg]"}},
+    {"label": "S9_19_PR340_F235_N094_B3_66_B5_48", "note": "higher blade angles PR 3.40 moderate flow", "values": {"P1": "3.40", "P2": "0.235 [kg s^-1]", "P3": "94000 [rev min^-1]", "P7": "66 [deg]", "P8": "48 [deg]"}},
+    {"label": "S9_20_PR340_F230_N096_NMAIN12", "note": "blade-count repair for PR 3.40", "values": {"P1": "3.40", "P2": "0.230 [kg s^-1]", "P3": "96000 [rev min^-1]", "P10": "12"}},
+    {"label": "S9_21_PR340_F235_N094_NMAIN12", "note": "blade-count repair for PR 3.40 moderate flow", "values": {"P1": "3.40", "P2": "0.235 [kg s^-1]", "P3": "94000 [rev min^-1]", "P10": "12"}},
+    {"label": "S9_22_PR340_F230_N096_RVR038", "note": "relative-velocity-ratio repair for PR 3.40", "values": {"P1": "3.40", "P2": "0.230 [kg s^-1]", "P3": "96000 [rev min^-1]", "P4": "0.38"}},
+    {"label": "S9_23_PR345_F215_N098_HUB12", "note": "target PR low-flow larger-hub repair", "values": {"P1": "3.45", "P2": "0.215 [kg s^-1]", "P3": "98000 [rev min^-1]", "P6": "12.0 [mm]"}},
+    {"label": "S9_24_PR345_F215_N098_B3_66_B5_48", "note": "target PR low-flow blade-angle repair", "values": {"P1": "3.45", "P2": "0.215 [kg s^-1]", "P3": "98000 [rev min^-1]", "P7": "66 [deg]", "P8": "48 [deg]"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

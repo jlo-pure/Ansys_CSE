@@ -1,0 +1,32 @@
+{
+  "plan_name": "CODEX_VISTA_CCD_1_stage4_power_recovery",
+  "project_key": "CODEX_VISTA_CCD_1",
+  "project_path": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1.wbpj",
+  "source_stage": "CODEX_VISTA_CCD_1_stage3_edge_search",
+  "source_anchor": {
+    "design_point": "DP 42",
+    "label": "S3_16_EDGE_BLEND",
+    "PressureRatio": 2.85,
+    "MassFlow": 0.224,
+    "OmegaRPM": 114000,
+    "RelVelRatio": 0.34,
+    "MachU5": 1.188287,
+    "MrelLEshr": 0.9364824,
+    "EtaIsen": 0.8045971,
+    "PowerKW": 28.1142265625
+  },
+  "stage4_goal": "Recover power from the DP 42 low-Mach point while keeping MachU5 below 1.20.",
+  "candidate_count": 18,
+  "strategy": [
+    "Raise pressure ratio from 2.85 toward 3.0 at the DP 42 speed, flow, and RelVelRatio.",
+    "Raise speed from 114k toward 116k at pressure ratios 2.85 and 2.9.",
+    "Restore mass flow toward 0.230 kg/s in small steps.",
+    "Relax RelVelRatio from 0.34 toward 0.36 to test whether the low-Mach benefit remains while power recovers."
+  ],
+  "selection_priority": [
+    "MachU5 must remain below 1.20.",
+    "MrelLEshr should remain below 1.0.",
+    "Maximize PowerKW among candidates passing the Mach and Mrel gates.",
+    "Use EtaIsen as the tie-breaker."
+  ]
+}

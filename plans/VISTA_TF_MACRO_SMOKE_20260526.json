@@ -1,0 +1,23 @@
+{
+    "runDir":  "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_smoke_20260526_091350",
+    "dataDir":  "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_smoke_20260526_091350\\dp74\\VTF\\VTF",
+    "exitCode":  0,
+    "elapsedSec":  7.11,
+    "stdoutHasError":  [
+
+                       ],
+    "stderrHasError":  [
+
+                       ],
+    "stdoutErrorLines":  [
+
+                         ],
+    "stderrErrorLines":  [
+
+                         ],
+    "reportPath":  null,
+    "reportHasCellError":  null,
+    "reportBuildLine":  {
+
+                        }
+}

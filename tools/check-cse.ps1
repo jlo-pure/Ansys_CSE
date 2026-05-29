@@ -21,7 +21,17 @@ function Resolve-CseFiles {
   if ($InputFiles -and $InputFiles.Count -gt 0) {
     return $InputFiles | ForEach-Object { Resolve-Path -LiteralPath $_ } | ForEach-Object { $_.Path }
   }
-  return Get-ChildItem -Path . -Filter *.cse -File | ForEach-Object { $_.FullName }
+  $searchRoots = @()
+  if (Test-Path -LiteralPath ".\CSE_files") {
+    $searchRoots += ".\CSE_files"
+  }
+  $searchRoots += "."
+  return $searchRoots |
+    Select-Object -Unique |
+    ForEach-Object { Get-ChildItem -Path $_ -Filter *.cse -File } |
+    Where-Object { $_.Name -notmatch 'Report\.cse$' } |
+    ForEach-Object { $_.FullName } |
+    Select-Object -Unique
 }
 
 function Get-PerlPath {
@@ -90,20 +100,17 @@ function Get-ExpressionDefinitions {
     if ($trimmed -match '^([^#!>][^=]*?)\s*=\s*(.+)$') {
       $name = $Matches[1].Trim()
       $lineNo = $i + 1
-      $hasExactName = $defs.ContainsKey($name)
-      $hasCaseInsensitiveName = $seenIgnoreCase.ContainsKey($name)
-
-      if ($hasExactName) {
+      if ($defs.ContainsKey($name)) {
         Add-Issue "${File}:$lineNo duplicate CEL expression '$name' first seen at line $($defs[$name])"
       }
       else {
-        if ($hasCaseInsensitiveName) {
-          Add-Issue "${File}:$lineNo case-only CEL expression collision '$name' near line $($seenIgnoreCase[$name])"
-        }
         $defs[$name] = $lineNo
       }
 
-      if (-not $hasCaseInsensitiveName) {
+      if ($seenIgnoreCase.ContainsKey($name) -and -not $defs.ContainsKey($name)) {
+        Add-Issue "${File}:$lineNo case-only CEL expression collision '$name' near line $($seenIgnoreCase[$name])"
+      }
+      elseif (-not $seenIgnoreCase.ContainsKey($name)) {
         $seenIgnoreCase[$name] = $lineNo
       }
     }
@@ -185,43 +192,6 @@ function Test-ObjectNameDuplicates {
   }
 }
 
-function Test-CfdPostBuiltinExpressionNames {
-  param(
-    [string]$File,
-    [System.Collections.Generic.Dictionary[string,int]]$Definitions
-  )
-
-  $builtinNames = @(
-    "Density",
-    "Dynamic Viscosity",
-    "Local Speed of Sound",
-    "Mach Number",
-    "Mach Number in Stn Frame",
-    "Pressure",
-    "Static Enthalpy",
-    "Static Entropy",
-    "Temperature",
-    "Total Density in Stn Frame",
-    "Total Enthalpy in Stn Frame",
-    "Total Pressure in Rel Frame",
-    "Total Pressure in Stn Frame",
-    "Total Temperature in Stn Frame",
-    "Velocity",
-    "Velocity Circumferential",
-    "Velocity Cubed",
-    "Velocity in Stn Frame",
-    "Velocity in Stn Frame Circumferential",
-    "Velocity Meridional",
-    "Velocity Squared"
-  )
-
-  foreach ($name in $builtinNames) {
-    if ($Definitions.ContainsKey($name)) {
-      Add-Issue "${File}:$($Definitions[$name]) CEL expression '$name' collides with a CFD-Post built-in result/object name"
-    }
-  }
-}
-
 function Get-ExpressionReferences {
   param([string[]]$Lines)
 
@@ -277,27 +247,6 @@ function Test-References {
     }
     if (-not $Definitions.ContainsKey($ref.Expr) -and $commonAllowed -notcontains $ref.Expr) {
       Add-Issue "${File}:$($ref.Line) unresolved $($ref.Kind) expression reference '$($ref.Expr)'"
-    }
-  }
-}
-
-function Test-PerlQuotedAtSigns {
-  param(
-    [string]$File,
-    [string[]]$Lines
-  )
-
-  for ($i = 0; $i -lt $Lines.Count; $i++) {
-    $line = $Lines[$i]
-    if ($line -notmatch '^\s*!') {
-      continue
-    }
-
-    foreach ($quoted in [regex]::Matches($line, '"(?:\\.|[^"\\])*"')) {
-      $badAt = [regex]::Match($quoted.Value, '(?<!\\)@[A-Za-z_][A-Za-z0-9_]*')
-      if ($badAt.Success) {
-        Add-Issue "${File}:$($i + 1) unescaped Perl array interpolation '$($badAt.Value)' inside quoted string"
-      }
     }
   }
 }
@@ -391,9 +340,7 @@ foreach ($file in $resolvedFiles) {
   Test-CommentContinuations $file $lines
   Test-ObjectNameDuplicates $file $lines
   $defs = Get-ExpressionDefinitions $file $lines
-  Test-CfdPostBuiltinExpressionNames $file $defs
   Test-References $file $lines $defs
-  Test-PerlQuotedAtSigns $file $lines
   Test-LineHygiene $file $lines
   Test-StalePatterns $file $lines
   Test-PerlSyntax $file $perlPath

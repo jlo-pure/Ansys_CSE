@@ -1,0 +1,75 @@
+# encoding: utf-8
+# Run/update the non-modal DP145 Throughflow and Vista TF systems created from Blade Design.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_THROUGHFLOW_RUN_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_THROUGHFLOW_RUN_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def update_system(name):
+    write_status("TRY update system " + name)
+    try:
+        system = GetSystem(Name=name)
+        system.Update(AllDependencies=True)
+        write_status("OK update system " + name)
+        return True
+    except Exception as e:
+        write_status("FAIL update system " + name + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+def update_component(system_name, component_name):
+    write_status("TRY update component " + system_name + " / " + component_name)
+    try:
+        system = GetSystem(Name=system_name)
+        component = system.GetComponent(Name=component_name)
+        try:
+            component.Refresh()
+        except Exception as e:
+            write_status("Refresh warning " + system_name + " / " + component_name + " :: " + str(e))
+        component.Update(AllDependencies=True)
+        write_status("OK update component " + system_name + " / " + component_name)
+        return True
+    except Exception as e:
+        write_status("FAIL update component " + system_name + " / " + component_name + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        System.Environment.SetEnvironmentVariable("no_proxy", None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 Throughflow/Vista TF run")
+    update_component("Vista TF", "Setup")
+    update_component("Vista TF", "Solution")
+    update_component("Vista TF", "Results")
+    update_system("Vista TF")
+    update_component("Throughflow", "Setup")
+    update_component("Throughflow", "Solution")
+    update_component("Throughflow", "Results")
+    update_system("Throughflow")
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

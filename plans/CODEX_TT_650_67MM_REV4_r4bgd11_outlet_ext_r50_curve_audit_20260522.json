@@ -1,0 +1,23 @@
+[
+  {
+    "path": "harvest\\r4bgd11_outlet_ext_r50_20260522_0935",
+    "exists": true,
+    "pass_geometry_gate": true,
+    "failure_reasons": [],
+    "point_count_hub": 121,
+    "point_count_shroud": 121,
+    "blade_exit_index": 90,
+    "inlet_radial_span_mm": 22.0,
+    "exit_radius_mm": 33.08799999323243,
+    "hub_exit_radius_mm": 33.08800003379733,
+    "exit_radius_mismatch_mm": 4.0564898995398835e-08,
+    "exit_axial_width_mm": 9.50888,
+    "outlet_axial_width_mm": 7.4877,
+    "max_shroud_turn_index": 90,
+    "max_shroud_turn_deg": 5.079052216164192,
+    "max_hub_turn_index": 62,
+    "max_hub_turn_deg": 1.8557256989424935,
+    "shroud_tail_reverse_steps": 0,
+    "worst_shroud_tail_dz_mm": 0.0
+  }
+]

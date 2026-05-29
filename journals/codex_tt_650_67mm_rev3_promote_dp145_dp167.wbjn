@@ -1,0 +1,42 @@
+# encoding: utf-8
+# Promote Rev3 DP145 and DP167 for blade/CAD inspection.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_promote_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_promote_error.txt")
+PROMOTED = [
+    ("145", "PROMOTED_REV3_DP145_CLEAN_SEED: PR 3.18, 35.05 lb/min/turbo, D5 65.98 mm, MachU5 1.2487, NMain 16."),
+    ("167", "PROMOTED_REV3_DP167_HIGHER_PR_SEED: PR 3.20, 35.05 lb/min/turbo, D5 66.03 mm, MachU5 1.2497, NMain 18.")
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START promote DP145/DP167")
+    for name, note in PROMOTED:
+        dp = Parameters.GetDesignPoint(Name=name)
+        dp.SetEntityProperties(Properties=Set(Retained=True, Exported=True, Note=note))
+        write_status("PROMOTED DP " + name + ": " + note)
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

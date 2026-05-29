@@ -1,0 +1,65 @@
+# encoding: utf-8
+# Read-only inspection of whichever Workbench project this journal is run against.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+OUT_PATH = r"C:\ansys_projects\active_project_structure.txt"
+ERR_PATH = r"C:\ansys_projects\active_project_structure_error.txt"
+
+def write_line(f, text):
+    f.write(str(text) + "\n")
+
+try:
+    if os.path.isfile(OUT_PATH):
+        os.remove(OUT_PATH)
+    if os.path.isfile(ERR_PATH):
+        os.remove(ERR_PATH)
+
+    f = open(OUT_PATH, "w")
+    systems = GetAllSystems()
+    write_line(f, "System count: " + str(len(systems)))
+    for idx, system in enumerate(systems):
+        write_line(f, "")
+        write_line(f, "SYSTEM " + str(idx) + ": " + str(system))
+        for attr in ["Name", "DisplayText", "Solver"]:
+            try:
+                write_line(f, "  attr " + attr + ": " + str(getattr(system, attr)))
+            except Exception as e:
+                write_line(f, "  attr " + attr + ": ERROR " + str(e))
+        for cname in [
+            "Blade Design",
+            "Performance Map",
+            "Throughflow",
+            "Vista TF",
+            "VistaTF",
+            "BladeGen",
+            "Geometry",
+            "Turbo Mesh",
+            "Mesh",
+            "Setup",
+            "Solution",
+            "Results",
+            "CFX",
+            "CFX-Pre"
+        ]:
+            try:
+                container = system.GetContainer(ComponentName=cname)
+                write_line(f, "  container " + cname + ": " + str(container))
+                for method in ["Refresh", "Update", "Edit", "TransferData"]:
+                    try:
+                        getattr(container, method)
+                        write_line(f, "    method " + method + ": YES")
+                    except Exception:
+                        pass
+            except Exception as e:
+                write_line(f, "  container " + cname + ": ERROR " + str(e))
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

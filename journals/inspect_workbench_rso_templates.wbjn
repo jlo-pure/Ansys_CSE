@@ -1,0 +1,190 @@
+# encoding: utf-8
+# Read-only probe for Workbench DesignXplorer / RSO template names and parameter APIs.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_full_process"
+OUT_PATH = os.path.join(PROJECT_DIR, "rso_template_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "rso_template_probe_error.txt")
+
+SYSTEM_TEMPLATE_CANDIDATES = [
+    "Response Surface Optimization",
+    "Response Surface",
+    "Response Surface System",
+    "Design Exploration",
+    "Direct Optimization",
+    "Optimization",
+    "Goal Driven Optimization",
+    "Goal-Driven Optimization",
+    "Six Sigma Analysis",
+    "Parameters Correlation",
+    "Parameter Correlation",
+    "Parameter Set",
+    "DesignXplorer",
+    "DX",
+    "DOE",
+    "Design of Experiments"
+]
+
+COMPONENT_TEMPLATE_CANDIDATES = [
+    "ResponseSurfaceOptimizationTemplate",
+    "ResponseSurfaceTemplate",
+    "DesignExplorationTemplate",
+    "DirectOptimizationTemplate",
+    "GoalDrivenOptimizationTemplate",
+    "SixSigmaAnalysisTemplate",
+    "ParametersCorrelationTemplate",
+    "ParameterCorrelationTemplate",
+    "ParameterSetTemplate",
+    "DesignXplorerTemplate",
+    "DXTemplate",
+    "DOETemplate"
+]
+
+GLOBAL_SYMBOLS = [
+    "GetTemplate",
+    "GetComponentTemplate",
+    "GetAllSystems",
+    "GetSystem",
+    "CreateSystem",
+    "Parameters",
+    "UpdateAllDesignPoints",
+    "Save",
+    "Set",
+    "TransferData"
+]
+
+SYSTEM_COMPONENT_NAMES = [
+    "Parameter Set",
+    "Parameters",
+    "Design Exploration",
+    "Response Surface",
+    "Optimization",
+    "Blade Design",
+    "Performance Map",
+    "Geometry",
+    "Turbo Mesh",
+    "Setup",
+    "Solution",
+    "Results"
+]
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+def safe_dir(obj):
+    try:
+        return sorted([str(x) for x in dir(obj)])
+    except Exception as e:
+        return ["DIR_ERROR: " + str(e)]
+
+def safe_call_noargs(obj, method_name):
+    try:
+        method = getattr(obj, method_name)
+    except Exception as e:
+        return ("NO_METHOD", str(e), None)
+    try:
+        value = method()
+        return ("OK", "", value)
+    except Exception as e:
+        return ("CALL_ERROR", str(e), None)
+
+def describe_parameter(fh, param, prefix):
+    write_line(fh, prefix + "PARAM: " + str(param))
+    for attr in ["Name", "DisplayText", "Expression", "Value", "Unit", "Key", "QuantityName"]:
+        try:
+            write_line(fh, prefix + "  " + attr + ": " + str(getattr(param, attr)))
+        except Exception:
+            pass
+
+def describe_design_point(fh, design_point, prefix):
+    write_line(fh, prefix + "DESIGN POINT: " + str(design_point))
+    for attr in ["Name", "DisplayText", "Retained", "Exported", "UpdateOrder", "Note"]:
+        try:
+            write_line(fh, prefix + "  " + attr + ": " + str(getattr(design_point, attr)))
+        except Exception:
+            pass
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "Workbench RSO / DesignXplorer read-only template probe")
+    write_line(fh, "Project dir: " + PROJECT_DIR)
+    write_line(fh, "")
+
+    write_line(fh, "GLOBAL SYMBOLS")
+    for symbol in GLOBAL_SYMBOLS:
+        write_line(fh, "  " + symbol + ": " + str(symbol in globals()))
+    write_line(fh, "")
+
+    write_line(fh, "SYSTEM TEMPLATE CANDIDATES")
+    for template_name in SYSTEM_TEMPLATE_CANDIDATES:
+        try:
+            template = GetTemplate(TemplateName=template_name)
+            write_line(fh, "  TEMPLATE OK: " + template_name + " -> " + str(template))
+        except Exception as e:
+            write_line(fh, "  TEMPLATE NO: " + template_name + " :: " + str(e))
+    write_line(fh, "")
+
+    write_line(fh, "COMPONENT TEMPLATE CANDIDATES")
+    for component_template_name in COMPONENT_TEMPLATE_CANDIDATES:
+        try:
+            component_template = GetComponentTemplate(Name=component_template_name)
+            write_line(fh, "  COMPONENT TEMPLATE OK: " + component_template_name + " -> " + str(component_template))
+        except Exception as e:
+            write_line(fh, "  COMPONENT TEMPLATE NO: " + component_template_name + " :: " + str(e))
+    write_line(fh, "")
+
+    write_line(fh, "PARAMETERS OBJECT")
+    if "Parameters" in globals():
+        write_line(fh, "  Parameters: " + str(Parameters))
+        write_line(fh, "  Parameters dir sample:")
+        for item in safe_dir(Parameters)[:160]:
+            write_line(fh, "    " + item)
+
+        for method_name in ["GetAllParameters", "GetAllDesignPoints", "GetDesignPoints", "GetAllInputParameters", "GetAllOutputParameters"]:
+            status, error, value = safe_call_noargs(Parameters, method_name)
+            write_line(fh, "  CALL " + method_name + ": " + status + (" :: " + error if error else ""))
+            if status == "OK":
+                try:
+                    items = list(value)
+                except Exception:
+                    items = [value]
+                write_line(fh, "    COUNT_OR_SINGLE: " + str(len(items)))
+                for item in items[:80]:
+                    if "Parameter" in method_name:
+                        describe_parameter(fh, item, "    ")
+                    else:
+                        describe_design_point(fh, item, "    ")
+    else:
+        write_line(fh, "  Parameters symbol not available")
+    write_line(fh, "")
+
+    write_line(fh, "PROJECT SYSTEMS")
+    try:
+        systems = list(GetAllSystems())
+        write_line(fh, "  System count: " + str(len(systems)))
+        for system in systems:
+            write_line(fh, "  SYSTEM: " + str(system))
+            for cname in SYSTEM_COMPONENT_NAMES:
+                try:
+                    component = system.GetComponent(Name=cname)
+                    write_line(fh, "    COMPONENT OK: " + cname + " -> " + str(component))
+                except Exception as e:
+                    write_line(fh, "    COMPONENT NO: " + cname + " :: " + str(e))
+    except Exception as e:
+        write_line(fh, "  GetAllSystems failed: " + str(e))
+
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

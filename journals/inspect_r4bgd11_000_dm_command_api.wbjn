@@ -1,0 +1,115 @@
+# encoding: utf-8
+# Probe R4BGD11_000 DesignModeler command execution signatures with marker
+# files only. No geometry edits, no meshing, no solver launch.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen"
+FILES_ROOT = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files", "user_files")
+OUT_DIR = os.path.join(FILES_ROOT, "r4bgd11_000_dm_command_probe")
+STATUS_PATH = os.path.join(PROJECT_DIR, "R4BGD11_000_DM_COMMAND_API_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "R4BGD11_000_DM_COMMAND_API_error.txt")
+SCRIPT_PATH = os.path.join(OUT_DIR, "marker_script.js")
+
+
+def ensure_dir(path):
+    if not os.path.isdir(path):
+        os.makedirs(path)
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def js_string(path):
+    return path.replace("\\", "\\\\")
+
+
+def write_marker_script(marker_path, label):
+    script = r'''
+try {
+  var fso = CreateActiveXObject("Scripting.FileSystemObject");
+  var f = fso.OpenTextFile("__MARKER__", 8, true);
+  f.WriteLine("__LABEL__ marker " + String(new Date()));
+  f.Close();
+} catch (e) {
+}
+'''.replace("__MARKER__", js_string(marker_path)).replace("__LABEL__", label)
+    handle = open(SCRIPT_PATH, "w")
+    handle.write(script)
+    handle.close()
+
+
+def marker_result(label, marker_path):
+    exists = os.path.isfile(marker_path)
+    size = os.path.getsize(marker_path) if exists else 0
+    write_status("MARKER " + label + " exists=" + str(exists) + " size=" + str(size))
+    return exists and size > 0
+
+
+def try_call(label, marker_name, script_writer, fn):
+    marker_path = os.path.join(OUT_DIR, marker_name)
+    if os.path.isfile(marker_path):
+        os.remove(marker_path)
+    script_writer(marker_path, label)
+    write_status("TRY " + label)
+    try:
+        result = fn()
+        write_status("OK " + label + " result=" + str(result))
+    except Exception as e:
+        write_status("FAIL " + label + " :: " + str(e))
+        write_status(traceback.format_exc())
+    marker_result(label, marker_path)
+
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+    ensure_dir(OUT_DIR)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START R4BGD11_000 DesignModeler command API probe")
+    geom = GetSystem(Name="Geometry").GetComponent(Name="Geometry").GetContainer()
+
+    def write_script_file(marker_path, label):
+        write_marker_script(marker_path, label)
+
+    def inline_js(marker_path, label):
+        return (
+            'var fso = CreateActiveXObject("Scripting.FileSystemObject");\n'
+            'var f = fso.OpenTextFile("' + js_string(marker_path) + '", 8, true);\n'
+            'f.WriteLine("' + label + ' inline marker " + String(new Date()));\n'
+            'f.Close();\n'
+        )
+
+    try_call("RunScript positional", "run_script_positional.txt", write_script_file, lambda: geom.RunScript(SCRIPT_PATH))
+    try_call("RunScript FilePath", "run_script_filepath.txt", write_script_file, lambda: geom.RunScript(FilePath=SCRIPT_PATH))
+    try_call("RunScript ScriptFile", "run_script_scriptfile.txt", write_script_file, lambda: geom.RunScript(ScriptFile=SCRIPT_PATH))
+    try_call("SendCommand inline", "sendcommand_inline.txt", lambda path, label: None, lambda: geom.SendCommand(Command=inline_js(os.path.join(OUT_DIR, "sendcommand_inline.txt"), "SendCommand inline")))
+    try_call("SendCommand language js", "sendcommand_language_js.txt", lambda path, label: None, lambda: geom.SendCommand(Language="JScript", Command=inline_js(os.path.join(OUT_DIR, "sendcommand_language_js.txt"), "SendCommand language js")))
+
+    write_status("OUT_DIR " + OUT_DIR)
+    for name in sorted(os.listdir(OUT_DIR)):
+        path = os.path.join(OUT_DIR, name)
+        if os.path.isfile(path):
+            write_status("FILE " + name + " size=" + str(os.path.getsize(path)))
+    write_status("DONE")
+except Exception as e:
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

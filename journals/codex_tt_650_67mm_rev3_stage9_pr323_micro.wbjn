@@ -1,0 +1,107 @@
+# encoding: utf-8
+# Rev3 Stage 9: PR 3.23 micro-search near the strict 35 lb/min edge.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage9_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage9_error.txt")
+BASE_DESIGN_POINT_NAME = "204"
+RUN_TAG = "CODXTT67R3_STAGE9_PR323"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.22",
+    "P2": "0.265 [kg s^-1]",
+    "P3": "123000 [rev min^-1]",
+    "P4": "0.30",
+    "P5": "60 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58 [deg]",
+    "P8": "40 [deg]",
+    "P9": "28 [deg]",
+    "P10": "22"
+}
+
+CANDIDATES = [
+    {"label": "S9_01_PR3225_F2650_N122500_N22", "note": "PR 3.225 lower speed", "values": {"P1": "3.225", "P2": "0.265 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_02_PR3230_F2648_N122500_N22", "note": "PR 3.23 near target flow lower speed", "values": {"P1": "3.23", "P2": "0.2648 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_03_PR3230_F2647_N122500_N22", "note": "PR 3.23 35 lb/min edge lower speed", "values": {"P1": "3.23", "P2": "0.2647 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_04_PR3230_F2648_N122000_N22", "note": "PR 3.23 slower", "values": {"P1": "3.23", "P2": "0.2648 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_05_PR3230_F2647_N122000_N22", "note": "PR 3.23 slower 35 edge", "values": {"P1": "3.23", "P2": "0.2647 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_06_PR3235_F2645_N122500_N22", "note": "PR 3.235 just below flow target", "values": {"P1": "3.235", "P2": "0.2645 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_07_PR3240_F2640_N122500_N22", "note": "PR 3.24 flow-relief edge", "values": {"P1": "3.24", "P2": "0.2640 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_08_PR3250_F2620_N122500_N22", "note": "PR 3.25 flow-relief", "values": {"P1": "3.25", "P2": "0.2620 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "22"}},
+    {"label": "S9_09_PR3230_F2648_N122500_N24", "note": "N24 feasibility only", "values": {"P1": "3.23", "P2": "0.2648 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "24"}},
+    {"label": "S9_10_PR3240_F2645_N122500_N24", "note": "N24 PR 3.24 feasibility", "values": {"P1": "3.24", "P2": "0.2645 [kg s^-1]", "P3": "122500 [rev min^-1]", "P10": "24"}},
+    {"label": "S9_11_PR3230_F2648_N122500_N22_B56_B38", "note": "angle relief", "values": {"P1": "3.23", "P2": "0.2648 [kg s^-1]", "P3": "122500 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "22"}},
+    {"label": "S9_12_PR3230_F2648_N122500_N22_DH12", "note": "hub support", "values": {"P1": "3.23", "P2": "0.2648 [kg s^-1]", "P3": "122500 [rev min^-1]", "P6": "12 [mm]", "P10": "22"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

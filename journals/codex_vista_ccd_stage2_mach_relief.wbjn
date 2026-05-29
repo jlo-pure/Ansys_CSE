@@ -1,0 +1,186 @@
+# encoding: utf-8
+# Stage 2 Vista CCD DOE for the Codex-owned scratch compressor project.
+# Intended project key: CODEX_VISTA_CCD_1
+# Focus: stronger Mach relief around Stage 1 winners DP 3 and DP 12.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_vista_ccd"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_VISTA_CCD_1_stage2_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_VISTA_CCD_1_stage2_error.txt")
+BASE_DESIGN_POINT_NAME = "0"
+RUN_TAG = "CODXCCD_STAGE2"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.3",
+    "P2": "0.230 [kg s^-1]",
+    "P3": "138000 [rev min^-1]",
+    "P4": "0.38",
+    "P5": "11.5 [mm]",
+    "P6": "60 [deg]",
+    "P7": "46 [deg]",
+    "P8": "28 [deg]",
+    "P9": "9"
+}
+
+CANDIDATES = [
+    {
+        "label": "S2_01_DP3_PR31",
+        "note": "DP3 speed with reduced pressure ratio 3.1",
+        "values": {"P1": "3.1", "P3": "126960 [rev min^-1]"}
+    },
+    {
+        "label": "S2_02_DP3_PR30",
+        "note": "DP3 speed with reduced pressure ratio 3.0",
+        "values": {"P1": "3.0", "P3": "126960 [rev min^-1]"}
+    },
+    {
+        "label": "S2_03_DP3_PR29",
+        "note": "DP3 speed with reduced pressure ratio 2.9",
+        "values": {"P1": "2.9", "P3": "126960 [rev min^-1]"}
+    },
+    {
+        "label": "S2_04_SPEED_M12",
+        "note": "stronger speed relief at original pressure ratio",
+        "values": {"P3": "121440 [rev min^-1]"}
+    },
+    {
+        "label": "S2_05_PR31_SPEED_M12",
+        "note": "stronger speed relief with pressure ratio 3.1",
+        "values": {"P1": "3.1", "P3": "121440 [rev min^-1]"}
+    },
+    {
+        "label": "S2_06_PR30_SPEED_120K",
+        "note": "near 120k rpm with pressure ratio 3.0",
+        "values": {"P1": "3.0", "P3": "120000 [rev min^-1]"}
+    },
+    {
+        "label": "S2_07_DP12_SPEED_DP3",
+        "note": "DP12 geometry at DP3 speed",
+        "values": {
+            "P1": "3.1",
+            "P2": "0.235 [kg s^-1]",
+            "P3": "126960 [rev min^-1]",
+            "P4": "0.40",
+            "P5": "11.8 [mm]",
+            "P6": "62 [deg]",
+            "P7": "44 [deg]",
+            "P8": "30 [deg]"
+        }
+    },
+    {
+        "label": "S2_08_DP12_PR30_SPEED124",
+        "note": "DP12 geometry with extra pressure and speed relief",
+        "values": {
+            "P1": "3.0",
+            "P2": "0.235 [kg s^-1]",
+            "P3": "124000 [rev min^-1]",
+            "P4": "0.40",
+            "P5": "11.8 [mm]",
+            "P6": "62 [deg]",
+            "P7": "44 [deg]",
+            "P8": "30 [deg]"
+        }
+    },
+    {
+        "label": "S2_09_LOW_RELVEL",
+        "note": "test opposite direction from Stage 1 relative-velocity increase",
+        "values": {"P3": "126960 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S2_10_D3HUB_DOWN",
+        "note": "test opposite direction from Stage 1 D3Hub increase",
+        "values": {"P3": "126960 [rev min^-1]", "P5": "10.9 [mm]"}
+    },
+    {
+        "label": "S2_11_NMAIN11_SPEED",
+        "note": "combine blade-count relief with DP3 speed",
+        "values": {"P3": "126960 [rev min^-1]", "P9": "11"}
+    },
+    {
+        "label": "S2_12_LOW_FLOW_SPEED",
+        "note": "opposite of Stage 1 high-flow candidate",
+        "values": {"P2": "0.218 [kg s^-1]", "P3": "126960 [rev min^-1]"}
+    },
+    {
+        "label": "S2_13_DP3_BETA5_44",
+        "note": "small exit backsweep adjustment at DP3 speed",
+        "values": {"P3": "126960 [rev min^-1]", "P7": "44 [deg]"}
+    },
+    {
+        "label": "S2_14_PR305_SPEED123K",
+        "note": "midpoint candidate between pressure-ratio and speed-relief branches",
+        "values": {"P1": "3.05", "P2": "0.232 [kg s^-1]", "P3": "123000 [rev min^-1]"}
+    }
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(
+            Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(
+            ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

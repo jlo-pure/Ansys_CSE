@@ -1,0 +1,26 @@
+{
+  "plan_name": "CODEX_VISTA_CCD_1_stage3_edge_search",
+  "project_key": "CODEX_VISTA_CCD_1",
+  "project_path": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1.wbpj",
+  "source_stage": "CODEX_VISTA_CCD_1_stage2_mach_relief",
+  "source_winner": {
+    "design_point": "DP 18",
+    "label": "S2_06_PR30_SPEED_120K",
+    "MachU5": 1.245954,
+    "MrelLEshr": 0.9820892,
+    "EtaIsen": 0.799526,
+    "PowerKW": 30.70874609375
+  },
+  "stage3_goal": "Cross MachU5 below 1.20 or bracket the nearest feasible edge while monitoring efficiency and power loss.",
+  "candidate_count": 16,
+  "strategy": [
+    "Primary edge sweep: speed 112k to 118k rpm and pressure ratio 2.75 to 3.0.",
+    "Counterchecks at the Stage 2 winner: lower relative velocity ratio, lower D3Hub, and lower mass flow.",
+    "One blended edge candidate combines pressure relief, speed relief, low relative velocity ratio, and modest low flow."
+  ],
+  "promotion_guidance": [
+    "Best CFD promotion candidate should have MachU5 below 1.20 if available.",
+    "If no point crosses 1.20, promote the lowest-Mach point with MrelLEshr below 1 and acceptable EtaIsen.",
+    "Treat power drop as an explicit design tradeoff, not an error."
+  ]
+}

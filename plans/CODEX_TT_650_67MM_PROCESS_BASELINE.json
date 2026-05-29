@@ -1,0 +1,63 @@
+{
+    "generatedAtLocal":  "2026-05-21T21:29:16",
+    "sshHost":  "cfd",
+    "note":  "Known pre-existing ANSYS/CFX processes on the CFD host. Do not kill these from automation unless the user explicitly asks.",
+    "processes":  [
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  4424,
+                          "ParentProcessId":  36044,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  12776,
+                          "ParentProcessId":  30396,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "cfx5pre.exe",
+                          "ProcessId":  16272,
+                          "ParentProcessId":  2616,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe\"  -line -session \"C:\\ansys_jobs\\cfx_direct\\physics_session.pre\" -cfx \"C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX.cfx\""
+                      },
+                      {
+                          "Name":  "cfx5pre.exe",
+                          "ProcessId":  16784,
+                          "ParentProcessId":  29220,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe\"  -line -cfx \"C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX.cfx\" "
+                      },
+                      {
+                          "Name":  "cfx5pre.exe",
+                          "ProcessId":  21372,
+                          "ParentProcessId":  13068,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe\"  -line -port 15432 -cfx \"C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX.cfx\" "
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  30396,
+                          "ParentProcessId":  18024,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  36044,
+                          "ParentProcessId":  18024,
+                          "CreationDate":  "",
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      }
+                  ]
+}

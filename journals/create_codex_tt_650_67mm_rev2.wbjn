@@ -1,0 +1,119 @@
+# encoding: utf-8
+# Creates the corrected Codex-owned Vista CCD compressor project for the manual twin-turbo target.
+# Revision 2 explicitly parameterizes D3ShrUser as the 67 mm wheel/shroud diameter gate.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev2"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_2.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_2_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_2_error.txt")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(
+            Entity=props,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        write_status("Parameter added: " + name)
+    except Exception as e:
+        write_status("Parameter skipped: " + name + " :: " + str(e))
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START")
+    write_status("Creating corrected twin-turbo target VistaCCD project: " + PROJECT_PATH)
+
+    template1 = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    write_status("Template acquired")
+
+    system1 = template1.CreateSystem()
+    write_status("System created")
+
+    bladeDesign1 = system1.GetContainer(ComponentName="Blade Design")
+    props = bladeDesign1.GetVistaCCDBladeDesignProperties()
+    write_status("VistaCCD properties acquired")
+
+    props.PressureRatio = 3.45
+    props.MassFlow = Quantity("0.265 [kg s^-1]")
+    props.Omega = Quantity("145000 [rev min^-1]")
+    props.RelVelRatio = 0.34
+    props.D3ShrUser = Quantity("67 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("62 [deg]")
+    props.BetaBlade5 = Quantity("44 [deg]")
+    props.RakeAngle = Quantity("28 [deg]")
+    props.NMain = 10
+    props.NSplit = 0
+    write_status("Starter values assigned")
+
+    input_names = [
+        "PressureRatio",
+        "MassFlow",
+        "Omega",
+        "RelVelRatio",
+        "D3ShrUser",
+        "D3Hub",
+        "BetaBlade3ShrUser",
+        "BetaBlade5",
+        "RakeAngle",
+        "NMain"
+    ]
+    output_names = [
+        "EtaIsen",
+        "EtaPoly",
+        "PIF",
+        "Power",
+        "MachU5",
+        "DLEshr",
+        "DLErms",
+        "D5",
+        "U5",
+        "M5rms",
+        "MrelLEshr",
+        "MrelLErms",
+        "ThroatAreaLE",
+        "IncLEhub",
+        "IncLEshr",
+        "BetaBladeLEhub",
+        "BetaBladeLEshr",
+        "Beta5rms",
+        "W5rms"
+    ]
+    for name in input_names:
+        add_parameter(props, name, False)
+    for name in output_names:
+        add_parameter(props, name, True)
+
+    bladeDesignComponent1 = system1.GetComponent(Name="Blade Design")
+    bladeDesignComponent1.Update(AllDependencies=True)
+    write_status("Blade Design updated")
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED: " + PROJECT_PATH)
+except Exception as e:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

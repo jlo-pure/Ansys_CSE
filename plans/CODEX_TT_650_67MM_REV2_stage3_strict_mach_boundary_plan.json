@@ -1,0 +1,27 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage3_strict_mach_boundary",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage2_aero_relief",
+  "seed_design_point": "DP 2",
+  "stage3_goal": "Find the feasibility boundary for the corrected 1.10 max Mach limit on a 67 mm wheel. This stage may sacrifice PR and flow to discover what the current Vista CCD family can support.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.10 hard max",
+    "MrelLEshr": "<= 1.10 hard max"
+  },
+  "automotive_target_context": {
+    "preferred_pressure_ratio": "3.45 to 3.55",
+    "preferred_corrected_flow_lb_min_per_turbo": "37 to 40",
+    "preferred_tip_speed_m_s": "<= 560",
+    "note": "If the strict Mach cap cannot be approached near preferred PR/flow, report the achievable boundary rather than promoting a high-Mach point."
+  },
+  "candidate_count": 12,
+  "candidate_strategy": [
+    "Lower speed and flow to find a strict-Mach feasibility floor.",
+    "Hold D3ShrUser at 67 mm.",
+    "Probe whether PR around 3.3 to 3.45 is still possible under the 1.10 cap.",
+    "Use lower blade angles and smaller hub variants only as boundary probes.",
+    "Do not promote to CFD unless both MachU5 and MrelLEshr are <= 1.10."
+  ]
+}

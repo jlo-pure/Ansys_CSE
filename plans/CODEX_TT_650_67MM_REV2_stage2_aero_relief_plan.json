@@ -1,0 +1,36 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage2_aero_relief",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage1_exducer_probe",
+  "seed_design_point": "DP 2",
+  "stage2_goal": "Reduce MachU5 and MrelLEshr while preserving the 67 mm wheel limit, automotive airflow support, and high-boost pressure ratio.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "PressureRatio": "3.45 to 3.55 preferred",
+    "MassFlow_kg_s": "0.280 to 0.300 preferred",
+    "CorrectedFlow_lb_min_per_turbo": "37 to 40 preferred",
+    "TipSpeed_D3_m_s": "<= 560 preferred",
+    "CorrectedSpeed_krpm": "<= 160 preferred for this 67 mm rev"
+  },
+  "promotion_gates": {
+    "EtaIsen": ">= 0.72 minimum, >= 0.75 preferred",
+    "MachU5": "<= 1.35 first pass, <= 1.30 preferred before CFD promotion",
+    "MrelLEshr": "<= 1.15 first pass, <= 1.05 preferred before CFD promotion",
+    "OutletTemperature_C_at_25C_inlet": "<= 190 preferred, <= 210 maximum first-pass tolerance"
+  },
+  "sweep_inputs": {
+    "RelVelRatio": [0.36, 0.38, 0.40, 0.42, 0.44],
+    "D3Hub_mm": [9.5, 10.0, 10.5, 11.0],
+    "BetaBlade3ShrUser_deg": [58, 60, 62, 64, 66],
+    "BetaBlade5_deg": [40, 42, 44, 46, 48],
+    "RakeAngle_deg": [24, 28, 32, 34],
+    "NMain": [9, 10, 11]
+  },
+  "candidate_count": 12,
+  "notes": [
+    "Avoid using speed alone to recover flow because Stage 1 showed tip speed and relative Mach degrade quickly above 160 krpm.",
+    "Do not promote a point based only on power or flow. Automotive presentation must show corrected flow, PR, efficiency, tip speed, outlet temperature, MachU5, and MrelLEshr.",
+    "Surge margin, choke margin, speed-line margin, turbine match, EMAP/IMAP, and intercooler pressure loss remain pending until broader map/system data exists."
+  ]
+}

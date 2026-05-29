@@ -1,0 +1,2 @@
+blade_exit_index,exists,exit_axial_width_mm,exit_radius_mismatch_mm,exit_radius_mm,failure_reasons,hub_exit_radius_mm,inlet_radial_span_mm,max_hub_turn_deg,max_hub_turn_index,max_shroud_turn_deg,max_shroud_turn_index,outlet_axial_width_mm,pass_geometry_gate,path,point_count_hub,point_count_shroud,shroud_tail_reverse_steps,worst_shroud_tail_dz_mm
+90,True,9.50888,4.0564898995398835e-08,33.08799999323243,[],33.08800003379733,22.0,1.8557256989424935,62,5.079052216164192,90,7.4877,True,harvest\r4bgd11_outlet_ext_r50_20260522_0935,121,121,0,0.0

@@ -1,0 +1,89 @@
+# encoding: utf-8
+# Read-only inspection of DP145 Turbo Mesh/TurboGrid API surface.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+OUT_PATH = r"C:\ansys_projects\dp145_turbomesh_api.txt"
+ERR_PATH = r"C:\ansys_projects\dp145_turbomesh_api_error.txt"
+
+def write_line(f, text):
+    f.write(str(text) + "\n")
+
+def safe_call(f, label, obj, method_name, *args, **kwargs):
+    try:
+        method = getattr(obj, method_name)
+        value = method(*args, **kwargs)
+        write_line(f, "  " + label + "." + method_name + " => " + repr(value))
+        return value
+    except Exception as e:
+        write_line(f, "  " + label + "." + method_name + " ERROR => " + str(e))
+        return None
+
+def dump_object(f, label, obj):
+    write_line(f, "")
+    write_line(f, "OBJECT " + label + ": " + repr(obj))
+    try:
+        names = [n for n in dir(obj) if not n.startswith("_")]
+        write_line(f, "  public_names_count=" + str(len(names)))
+        for n in names:
+            write_line(f, "    name " + n)
+    except Exception as e:
+        write_line(f, "  dir ERROR => " + str(e))
+
+    for method_name in [
+        "GetProperties",
+        "GetPropertyNames",
+        "GetState",
+        "GetDataReference",
+        "GetInputFiles",
+        "GetOutputFiles",
+        "GetParameters",
+        "GetParameterNames",
+        "GetMeshControls",
+        "GetCommands",
+        "GetChildren",
+    ]:
+        safe_call(f, label, obj, method_name)
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    f = open(OUT_PATH, "w")
+    write_line(f, "DP145 Turbo Mesh API inspection")
+    systems = GetAllSystems()
+    write_line(f, "System count: " + str(len(systems)))
+
+    for sidx, system in enumerate(systems):
+        write_line(f, "")
+        write_line(f, "SYSTEM " + str(sidx) + ": " + repr(system))
+        for attr in ["Name", "DisplayText", "Solver"]:
+            try:
+                write_line(f, "  attr " + attr + ": " + str(getattr(system, attr)))
+            except Exception as e:
+                write_line(f, "  attr " + attr + " ERROR => " + str(e))
+
+        for cname in ["Turbo Mesh", "Mesh", "Setup", "Solution"]:
+            try:
+                comp = system.GetComponent(Name=cname)
+                dump_object(f, "component:" + cname, comp)
+            except Exception as e:
+                write_line(f, "  component " + cname + " ERROR => " + str(e))
+
+            try:
+                cont = system.GetContainer(ComponentName=cname)
+                dump_object(f, "container:" + cname, cont)
+            except Exception as e:
+                write_line(f, "  container " + cname + " ERROR => " + str(e))
+
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

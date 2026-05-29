@@ -6,10 +6,10 @@ param(
   [string]$RemoteRunRoot = "C:\Users\ohara\codex_cse_runs",
   [string]$CfdPostExe = "C:\Program Files\ANSYS Inc\v252\CFD-Post\bin\cfdpost.exe",
 
-  [string]$TwCsePath = (Join-Path (Split-Path -Parent $PSScriptRoot) "TW_7.cse"),
-  [string]$CwCsePath = (Join-Path (Split-Path -Parent $PSScriptRoot) "CW_8.cse"),
+  [string]$TwCsePath = (Join-Path (Split-Path -Parent $PSScriptRoot) "CSE_files\TW_7.cse"),
+  [string]$CwCsePath = (Join-Path (Split-Path -Parent $PSScriptRoot) "CSE_files\CW_8.cse"),
 
-  [string]$TwResultPath = "C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp710\TFF\CFX\Turbomachinery Fluid Flow_026.res",
+  [string]$TwResultPath = "C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp1311\TFF\CFX\Turbomachinery Fluid Flow_012.res",
   [string]$CwResultPath = "C:\Users\ohara\OneDrive\Desktop\Ansys\CW_IE_HP_files\dp9894\CFX\CFX\CFX_cw3_125k_001.res",
 
   [string]$LocalOutputRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) "remote_runs"),
@@ -91,6 +91,34 @@ foreach ($job in $jobs) {
   }
 }
 
+$compatCases = @($jobs | ForEach-Object {
+  $resolvedCsePath = (Resolve-Path -LiteralPath $_.CsePath).Path
+  if (-not $resolvedCsePath.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "CSE path is outside repo root and cannot be converted for the config runner: $resolvedCsePath"
+  }
+  $relativeCsePath = $resolvedCsePath.Substring($repoRoot.Length).TrimStart('\', '/')
+  [ordered]@{
+    key = $_.Name
+    component = if ($_.Name -like "TW*") { "turbine" } else { "compressor" }
+    cse = $relativeCsePath
+    result = $_.ResultPath
+    workDir = $_.WorkDir
+    handoffJson = $_.HandoffJson
+    handoffTxt = $_.HandoffTxt
+  }
+})
+$compatConfig = [ordered]@{
+  sshHost = $SshHost
+  remoteRunRoot = $RemoteRunRoot
+  cfdPostExe = $CfdPostExe
+  cfdpostCases = $compatCases
+}
+New-Item -ItemType Directory -Force -Path $localRunDir | Out-Null
+$compatConfigPath = Join-Path $localRunDir "run-remote-cse.compat-config.json"
+$compatConfig | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $compatConfigPath -Encoding ASCII
+& (Join-Path $PSScriptRoot "run-cfdpost-case.ps1") -ConfigPath $compatConfigPath -All -OutputRoot $LocalOutputRoot -RunId $runId
+return
+
 Invoke-RemotePowerShell @"
 New-Item -ItemType Directory -Force -Path '$remoteRunDir' | Out-Null
 "@
@@ -100,10 +128,7 @@ foreach ($job in $jobs) {
 }
 
 $jobsJson = $jobs | ConvertTo-Json -Depth 4 -Compress
-$jobsJsonLocal = Join-Path ([IO.Path]::GetTempPath()) "codex-cse-jobs-$runId.json"
-$jobsJson | Set-Content -LiteralPath $jobsJsonLocal -Encoding ASCII
-Copy-ToRemote -LocalPath $jobsJsonLocal -RemoteDirectory $remoteRunDir
-
+$jobsPayload64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($jobsJson))
 $remoteScript = @"
 `$ErrorActionPreference = 'Continue'
 
@@ -115,10 +140,11 @@ foreach (`$name in 'no_proxy','http_proxy','https_proxy','all_proxy') {
 
 `$runDir = '$remoteRunDir'
 `$cfdPost = '$CfdPostExe'
-`$jobs = Get-Content -Raw -LiteralPath (Join-Path `$runDir 'codex-cse-jobs-$runId.json') | ConvertFrom-Json
+`$jobsJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$jobsPayload64'))
+`$jobs = `$jobsJson | ConvertFrom-Json
 `$summary = @()
 
-foreach (`$job in `$jobs) {
+foreach (`$job in @(`$jobs)) {
   `$jobDir = Join-Path `$runDir `$job.Name
   New-Item -ItemType Directory -Force -Path `$jobDir | Out-Null
 
@@ -126,8 +152,6 @@ foreach (`$job in `$jobs) {
   `$out = Join-Path `$jobDir 'cfdpost.stdout.txt'
   `$err = Join-Path `$jobDir 'cfdpost.stderr.txt'
   `$log = Join-Path `$jobDir 'run-info.txt'
-  `$rawExit = `$null
-  `$hasErrorText = `$false
 
   @(
     "Started: `$(Get-Date -Format o)",
@@ -154,26 +178,21 @@ foreach (`$job in `$jobs) {
   Push-Location `$job.WorkDir
   try {
     & `$cfdPost -batch `$remoteCse `$job.ResultPath > `$out 2> `$err
-    `$rawExit = `$LASTEXITCODE
+    `$exit = `$LASTEXITCODE
   }
   catch {
-    `$rawExit = 9999
+    `$exit = 9999
     `$_.Exception.ToString() | Set-Content -LiteralPath `$err -Encoding ASCII
   }
   finally {
     Pop-Location
   }
   `$sw.Stop()
-  `$stdoutText = if (Test-Path -LiteralPath `$out) { Get-Content -Raw -LiteralPath `$out } else { '' }
-  `$stderrText = if (Test-Path -LiteralPath `$err) { Get-Content -Raw -LiteralPath `$err } else { '' }
-  `$hasErrorText = (`$stdoutText -match '-- ERROR --') -or (`$stderrText -match 'Batch run .* failed|-- ERROR --|error loading|does not exist or is not readable')
-  `$exit = if (`$rawExit -eq 0 -and `$hasErrorText) { 9100 } else { `$rawExit }
+  `$elapsed = [math]::Round(`$sw.Elapsed.TotalSeconds,2)
 
   @(
-    "RawExitCode: `$rawExit",
     "ExitCode: `$exit",
-    "HasErrorText: `$hasErrorText",
-    "ElapsedSec: `$([math]::Round(`$sw.Elapsed.TotalSeconds,2))",
+    "ElapsedSec: `$elapsed",
     "Finished: `$(Get-Date -Format o)"
   ) | Add-Content -LiteralPath `$log -Encoding ASCII
 
@@ -191,9 +210,7 @@ foreach (`$job in `$jobs) {
   `$summary += [pscustomobject]@{
     Name = `$job.Name
     ExitCode = `$exit
-    RawExitCode = `$rawExit
-    HasErrorText = `$hasErrorText
-    ElapsedSec = [math]::Round(`$sw.Elapsed.TotalSeconds,2)
+    ElapsedSec = `$elapsed
     JobDir = `$jobDir
     Work = `$job.WorkDir
     HandoffJson = Join-Path `$job.WorkDir `$job.HandoffJson

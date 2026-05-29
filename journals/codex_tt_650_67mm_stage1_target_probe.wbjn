@@ -1,0 +1,157 @@
+# encoding: utf-8
+# Stage 1 feasibility probe for the twin-turbo 650 whp / 35 psi / 67 mm target.
+# Intended project key: CODEX_TT_650_67MM_1
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_1_stage1_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_1_stage1_error.txt")
+BASE_DESIGN_POINT_NAME = "0"
+RUN_TAG = "CODXTT67_STAGE1"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.55",
+    "P2": "0.285 [kg s^-1]",
+    "P3": "160000 [rev min^-1]",
+    "P4": "0.34",
+    "P5": "10.5 [mm]",
+    "P6": "62 [deg]",
+    "P7": "44 [deg]",
+    "P8": "28 [deg]",
+    "P9": "10"
+}
+
+CANDIDATES = [
+    {
+        "label": "TT67_01_PR345_F265_N150_R034",
+        "note": "low-flow practical point near manifold PR",
+        "values": {"P1": "3.45", "P2": "0.265 [kg s^-1]", "P3": "150000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_02_PR345_F280_N155_R034",
+        "note": "practical flow with moderate speed",
+        "values": {"P1": "3.45", "P2": "0.280 [kg s^-1]", "P3": "155000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_03_PR350_F280_N160_R034",
+        "note": "target PR with speed for diameter control",
+        "values": {"P1": "3.50", "P2": "0.280 [kg s^-1]", "P3": "160000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_04_PR355_F285_N160_R034",
+        "note": "starter target repeated as tracked design point",
+        "values": {"P1": "3.55", "P2": "0.285 [kg s^-1]", "P3": "160000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_05_PR355_F290_N170_R034",
+        "note": "higher speed to pull D5 down at practical flow",
+        "values": {"P1": "3.55", "P2": "0.290 [kg s^-1]", "P3": "170000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_06_PR360_F290_N175_R034",
+        "note": "higher PR, practical flow, high speed",
+        "values": {"P1": "3.60", "P2": "0.290 [kg s^-1]", "P3": "175000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "TT67_07_PR345_F300_N170_R032",
+        "note": "higher practical flow with lower relative velocity ratio",
+        "values": {"P1": "3.45", "P2": "0.300 [kg s^-1]", "P3": "170000 [rev min^-1]", "P4": "0.32"}
+    },
+    {
+        "label": "TT67_08_PR355_F300_N180_R032",
+        "note": "mid target flow and PR with diameter-control speed",
+        "values": {"P1": "3.55", "P2": "0.300 [kg s^-1]", "P3": "180000 [rev min^-1]", "P4": "0.32"}
+    },
+    {
+        "label": "TT67_09_PR365_F300_N185_R032",
+        "note": "upper PR practical-flow point",
+        "values": {"P1": "3.65", "P2": "0.300 [kg s^-1]", "P3": "185000 [rev min^-1]", "P4": "0.32"}
+    },
+    {
+        "label": "TT67_10_PR375_F280_N185_R032",
+        "note": "high PR lower-flow feasibility point",
+        "values": {"P1": "3.75", "P2": "0.280 [kg s^-1]", "P3": "185000 [rev min^-1]", "P4": "0.32"}
+    },
+    {
+        "label": "TT67_11_PR365_F320_N190_R032",
+        "note": "stretch flow feasibility point",
+        "values": {"P1": "3.65", "P2": "0.320 [kg s^-1]", "P3": "190000 [rev min^-1]", "P4": "0.32"}
+    },
+    {
+        "label": "TT67_12_PR345_F320_N185_R030",
+        "note": "stretch flow, lower PR, aggressive diameter control",
+        "values": {"P1": "3.45", "P2": "0.320 [kg s^-1]", "P3": "185000 [rev min^-1]", "P4": "0.30"}
+    }
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(
+            Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(
+            ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

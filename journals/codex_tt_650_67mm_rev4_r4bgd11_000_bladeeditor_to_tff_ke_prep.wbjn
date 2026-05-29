@@ -1,0 +1,136 @@
+# encoding: utf-8
+# Create/refresh R4BGD11_000 TurboFluidFlow from BladeGen as the first guarded
+# k-epsilon diagnostic preparation step. This does not launch CFX Solver.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen"
+STATUS_PATH = os.path.join(PROJECT_DIR, "R4BGD11_000_TFF_KE_PREP_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "R4BGD11_000_TFF_KE_PREP_error.txt")
+FILES_ROOT = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files", "dp0")
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+
+def list_relevant_files(root):
+    write_status("Relevant files under: " + root)
+    if not os.path.isdir(root):
+        write_status("  MISSING")
+        return
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        filenames.sort()
+        for name in filenames:
+            low = name.lower()
+            if low.endswith((".bgd", ".inf", ".curve", ".tin", ".agdb", ".gtm", ".def", ".cfx", ".mshdb", ".out", ".res")) or "tff" in low or "mesh" in low:
+                path = os.path.join(dirpath, name)
+                rel = path.replace(root, "").lstrip("\\/")
+                try:
+                    write_status("  FILE " + rel + " size=" + str(os.path.getsize(path)))
+                except Exception as e:
+                    write_status("  FILE " + rel + " ERROR " + str(e))
+
+
+def try_get_system(name):
+    try:
+        return GetSystem(Name=name)
+    except Exception:
+        return None
+
+
+def create_tff_from_component(from_component):
+    tff_template = GetTemplate(TemplateName="TurboFluidFlow")
+    tsm_template = GetComponentTemplate(Name="TSMeshTemplate")
+    return tff_template.CreateSystem(
+        DataTransferFrom=[Set(FromComponent=from_component, TransferName=None, ToComponentTemplate=tsm_template)])
+
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START R4BGD11_000 TFF k-epsilon diagnostic preparation")
+    list_systems("Initial systems:")
+
+    blade_system = GetSystem(Name="Blade")
+    blade_component = blade_system.GetComponent(Name="Blade Design")
+    try:
+        blade_component.Refresh()
+        write_status("Blade Design refreshed")
+    except Exception as e:
+        write_status("Blade Design refresh warning: " + str(e))
+
+    try:
+        blade_component.Update(AllDependencies=True)
+        write_status("Blade Design updated")
+    except Exception as e:
+        write_status("Blade Design update warning: " + str(e))
+
+    tff = try_get_system("TFF")
+    if tff is None:
+        tff = create_tff_from_component(blade_component)
+        write_status("Created TFF: " + str(tff))
+    else:
+        write_status("Reusing existing TFF: " + str(tff))
+    Save(Overwrite=True)
+    list_systems("After TFF create/reuse:")
+
+    turbo_mesh_component = tff.GetComponent(Name="Turbo Mesh")
+    try:
+        turbo_mesh_component.Refresh()
+        write_status("Turbo Mesh refreshed")
+    except Exception as e:
+        write_status("Turbo Mesh refresh warning: " + str(e))
+
+    try:
+        turbo_mesh_component.Update(AllDependencies=True)
+        write_status("Turbo Mesh updated")
+    except Exception as e:
+        write_status("Turbo Mesh update warning: " + str(e))
+
+    try:
+        setup_component = tff.GetComponent(Name="Setup")
+        setup_component.Refresh()
+        write_status("Setup refreshed")
+    except Exception as e:
+        write_status("Setup refresh warning: " + str(e))
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+    list_relevant_files(FILES_ROOT)
+except Exception as e:
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

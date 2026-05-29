@@ -8,15 +8,15 @@
 
 SetScriptVersion(Version="25.2.170")
 
-BASE_DESIGN_POINT_NAME = "71"
+BASE_DESIGN_POINT_NAME = "70"
 
 # Fill these from the accepted baseline/candidate before running.
-P1_BASE = "2.52281"
-P2_BASE = "0.17825580955546022 [kg s^-1]"
-P3_BASE = "105166.3476892646 [rev min^-1]"
-P5_BASE_MM = 10.872789061319656
-P6_BASE = "64.00354632608628 [deg]"
-P9_BASE = "32.783485371206545 [deg]"
+P1_BASE = "2.5095473453063035"
+P2_BASE = "0.14204189721813068 [kg s^-1]"
+P3_BASE = "115269.70046025932 [rev min^-1]"
+P5_BASE_MM = 11.359740411195745
+P6_BASE = "62.874293483679885 [deg]"
+P9_BASE = "28.249684260330827 [deg]"
 
 def make_candidate(note, p5_multiplier):
     base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)

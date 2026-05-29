@@ -1,0 +1,218 @@
+# encoding: utf-8
+# Rev4 blade-count screen for the 650 whp / 67 mm compressor target.
+# Purpose: replace 16-full-blade visuals with realistic 6+6 / 7+7 / 10-11 full-blade candidates.
+
+SetScriptVersion(Version="25.2.170")
+
+import csv
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_bladecount_screen"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BLADECOUNT_SCREEN.wbpj")
+FILES_ROOT = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BLADECOUNT_SCREEN_files", "user_files")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BLADECOUNT_SCREEN_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BLADECOUNT_SCREEN_error.txt")
+RESULTS_PATH = os.path.join(FILES_ROOT, "CODEX_TT_650_67MM_REV4_bladecount_screen.csv")
+
+INPUT_FIELDS = [
+    "PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser",
+    "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain", "NSplit"
+]
+
+OUTPUT_FIELDS = [
+    "EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms",
+    "D5", "U5", "M5rms", "MrelLEshr", "MrelLErms", "ThroatAreaLE",
+    "IncLEhub", "IncLEshr", "BetaBladeLEhub", "BetaBladeLEshr", "Beta5rms", "W5rms"
+]
+
+BASE = {
+    "PressureRatio": 3.24,
+    "MassFlow": "0.2550 [kg s^-1]",
+    "Omega": "122500 [rev min^-1]",
+    "RelVelRatio": 0.285,
+    "D3ShrUser": "60.0 [mm]",
+    "D3Hub": "10.0 [mm]",
+    "BetaBlade3ShrUser": "58.0 [deg]",
+    "BetaBlade5": "40.0 [deg]",
+    "RakeAngle": "28.0 [deg]",
+    "NMain": 7,
+    "NSplit": 7,
+}
+
+CANDIDATES = [
+    {
+        "label": "R4BC_000_REF_PR325_F255_RV280_N1225_7P7",
+        "note": "current best 7+7 reference",
+        "values": {"PressureRatio": 3.25, "RelVelRatio": 0.280, "NMain": 7, "NSplit": 7},
+    },
+    {
+        "label": "R4BC_001_PR324_F255_RV285_N1225_6P6",
+        "note": "existing 6+6 near-miss reference",
+        "values": {"NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_002_PR324_F255_RV285_N1220_6P6",
+        "note": "6+6 small speed relief",
+        "values": {"Omega": "122000 [rev min^-1]", "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_003_PR324_F255_RV285_N1215_6P6",
+        "note": "6+6 moderate speed relief",
+        "values": {"Omega": "121500 [rev min^-1]", "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_004_PR324_F255_RV285_N1210_6P6",
+        "note": "6+6 stronger speed relief",
+        "values": {"Omega": "121000 [rev min^-1]", "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_005_PR324_F255_RV280_N1225_6P6",
+        "note": "6+6 lower relative-velocity ratio",
+        "values": {"RelVelRatio": 0.280, "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_006_PR324_F255_RV280_N1220_6P6",
+        "note": "6+6 lower relative-velocity ratio plus speed relief",
+        "values": {"Omega": "122000 [rev min^-1]", "RelVelRatio": 0.280, "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_007_PR323_F260_RV285_N1220_6P6",
+        "note": "6+6 flow recovery with speed relief",
+        "values": {"PressureRatio": 3.23, "MassFlow": "0.2600 [kg s^-1]", "Omega": "122000 [rev min^-1]", "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_008_PR323_F260_RV280_N1220_6P6",
+        "note": "6+6 flow recovery lower RV with speed relief",
+        "values": {"PressureRatio": 3.23, "MassFlow": "0.2600 [kg s^-1]", "Omega": "122000 [rev min^-1]", "RelVelRatio": 0.280, "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_009_PR325_F255_RV280_N1220_6P6",
+        "note": "6+6 upper pressure with lower RV and speed relief",
+        "values": {"PressureRatio": 3.25, "Omega": "122000 [rev min^-1]", "RelVelRatio": 0.280, "NMain": 6, "NSplit": 6},
+    },
+    {
+        "label": "R4BC_010_PR324_F255_RV285_N1225_10FULL",
+        "note": "10 full-blade control",
+        "values": {"NMain": 10, "NSplit": 0},
+    },
+    {
+        "label": "R4BC_011_PR324_F255_RV285_N1215_10FULL",
+        "note": "10 full-blade speed relief",
+        "values": {"Omega": "121500 [rev min^-1]", "NMain": 10, "NSplit": 0},
+    },
+    {
+        "label": "R4BC_012_PR320_F260_RV285_N1220_10FULL",
+        "note": "10 full-blade lower PR flow control",
+        "values": {"PressureRatio": 3.20, "MassFlow": "0.2600 [kg s^-1]", "Omega": "122000 [rev min^-1]", "NMain": 10, "NSplit": 0},
+    },
+    {
+        "label": "R4BC_013_PR324_F255_RV285_N1215_11FULL",
+        "note": "11 full-blade speed relief control",
+        "values": {"Omega": "121500 [rev min^-1]", "NMain": 11, "NSplit": 0},
+    },
+    {
+        "label": "R4BC_014_PR315_F2645_RV300_N1225_11FULL",
+        "note": "known strict meanline 11-full low-PR control",
+        "values": {"PressureRatio": 3.15, "MassFlow": "0.2645 [kg s^-1]", "RelVelRatio": 0.300, "NMain": 11, "NSplit": 0},
+    },
+]
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def ensure_dir(path):
+    if not os.path.isdir(path):
+        os.makedirs(path)
+
+
+def merged_values(overrides):
+    values = {}
+    for key in BASE:
+        values[key] = overrides.get(key, BASE[key])
+    return values
+
+
+def set_prop(props, name, value):
+    if name in ["MassFlow", "Omega", "D3ShrUser", "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle"]:
+        setattr(props, name, Quantity(value))
+    else:
+        setattr(props, name, value)
+
+
+def read_prop(props, name):
+    try:
+        return getattr(props, name)
+    except Exception as e:
+        return "UNREADABLE: " + str(e)
+
+
+def stringify(value):
+    return str(value).replace("\n", " ").replace("\r", " ")
+
+
+try:
+    ensure_dir(PROJECT_DIR)
+    ensure_dir(FILES_ROOT)
+    for path in [STATUS_PATH, ERROR_PATH, RESULTS_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START CODEX_TT_650_67MM_4_BLADECOUNT_SCREEN")
+    write_status("Project path: " + PROJECT_PATH)
+    write_status("Results path: " + RESULTS_PATH)
+
+    ccd = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+    blade_design = ccd.GetComponent(Name="Blade Design")
+    props = ccd.GetContainer(ComponentName="Blade Design").GetVistaCCDBladeDesignProperties()
+
+    headers = ["label", "note"] + INPUT_FIELDS + OUTPUT_FIELDS + ["status"]
+    rows = []
+
+    for candidate in CANDIDATES:
+        label = candidate["label"]
+        values = merged_values(candidate["values"])
+        row = {"label": label, "note": candidate["note"], "status": "OK"}
+        write_status("CANDIDATE START: " + label)
+        try:
+            for field in INPUT_FIELDS:
+                set_prop(props, field, values[field])
+                row[field] = stringify(values[field])
+            blade_design.Update(AllDependencies=True)
+            ccd.Update(AllDependencies=True)
+            for field in OUTPUT_FIELDS:
+                row[field] = stringify(read_prop(props, field))
+            write_status("CANDIDATE OK: " + label)
+        except Exception as e:
+            row["status"] = "FAIL: " + stringify(e)
+            write_status("CANDIDATE FAIL: " + label + " :: " + stringify(e))
+            write_status(traceback.format_exc())
+        rows.append(row)
+
+        with open(RESULTS_PATH, "w") as handle:
+            writer = csv.DictWriter(handle, fieldnames=headers, lineterminator="\n")
+            writer.writeheader()
+            for out_row in rows:
+                writer.writerow(out_row)
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    ensure_dir(PROJECT_DIR)
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

@@ -1,0 +1,102 @@
+# encoding: utf-8
+# Inspect the R4R2_011 DesignModeler/Geometry API surface.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4r2_011_bladegen"
+OUT_PATH = os.path.join(PROJECT_DIR, "R4R2_011_GEOMETRY_API_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "R4R2_011_GEOMETRY_API_probe_error.txt")
+
+
+def write_line(handle, text):
+    handle.write(str(text) + "\n")
+
+
+def dump_all_dir(handle, label, obj):
+    write_line(handle, "")
+    write_line(handle, "## " + label + " :: " + str(obj))
+    write_line(handle, "TYPE " + str(type(obj)))
+    try:
+        names = [name for name in dir(obj) if not name.startswith("_")]
+    except Exception as e:
+        write_line(handle, "DIR ERROR " + str(e))
+        return
+    for name in sorted(names):
+        try:
+            attr = getattr(obj, name)
+            write_line(handle, name + " -> " + str(attr))
+        except Exception as e:
+            write_line(handle, name + " -> ERROR " + str(e))
+
+
+def try_call(handle, label, fn):
+    write_line(handle, "")
+    write_line(handle, "CALL " + label)
+    try:
+        value = fn()
+        write_line(handle, "OK " + str(value))
+        try:
+            write_line(handle, "VALUE TYPE " + str(type(value)))
+        except Exception:
+            pass
+        try:
+            write_line(handle, "VALUE LEN " + str(len(value)))
+        except Exception:
+            pass
+        try:
+            for idx, item in enumerate(value):
+                if idx >= 50:
+                    write_line(handle, "  ...")
+                    break
+                write_line(handle, "  [" + str(idx) + "] " + str(item))
+        except Exception:
+            pass
+        return value
+    except Exception as e:
+        write_line(handle, "FAIL " + str(e))
+        write_line(handle, traceback.format_exc())
+        return None
+
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    handle = open(OUT_PATH, "w")
+    write_line(handle, "R4R2_011 Geometry API probe")
+    for system in GetAllSystems():
+        try:
+            write_line(handle, "SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText) + " :: " + str(system))
+        except Exception:
+            write_line(handle, "SYSTEM " + str(system))
+
+    for system_name in ["Geometry", "Mesh"]:
+        try:
+            system = GetSystem(Name=system_name)
+        except Exception as e:
+            write_line(handle, "NO SYSTEM " + system_name + " :: " + str(e))
+            continue
+        dump_all_dir(handle, system_name + " system", system)
+        for component_name in ["Geometry", "Mesh"]:
+            component = try_call(handle, system_name + ".GetComponent(" + component_name + ")", lambda system=system, component_name=component_name: system.GetComponent(Name=component_name))
+            if component is not None:
+                dump_all_dir(handle, system_name + " " + component_name + " component", component)
+                try_call(handle, system_name + " " + component_name + " component.GetProperties()", lambda component=component: component.GetProperties())
+                try_call(handle, system_name + " " + component_name + " component.GetEntityProperties()", lambda component=component: component.GetEntityProperties())
+                container = try_call(handle, system_name + " " + component_name + " component.GetContainer()", lambda component=component: component.GetContainer())
+                if container is not None:
+                    dump_all_dir(handle, system_name + " " + component_name + " container", container)
+                    for method_name in ["GetFiles", "GetGeometryProperties", "GetTurboGeometryProperties", "GetAllParameters"]:
+                        try_call(handle, system_name + " " + component_name + " container." + method_name + "()", lambda container=container, method_name=method_name: getattr(container, method_name)())
+
+    handle.close()
+except Exception as e:
+    handle = open(ERR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    raise

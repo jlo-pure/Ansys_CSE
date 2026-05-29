@@ -1,0 +1,62 @@
+# encoding: utf-8
+# Try the Blade Design -> BladeEditor/BladeGen route for DP145.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        System.Environment.SetEnvironmentVariable("no_proxy", None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 BladeEditor route")
+    ccd = GetSystem(Name="CCDM")
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    blade_component = ccd.GetComponent(Name="Blade Design")
+    blade_component.Update(AllDependencies=True)
+    Save(Overwrite=True)
+    list_systems("Before CreateBladeDesign:")
+
+    result = blade_design.CreateBladeDesign()
+    write_status("CreateBladeDesign returned: " + str(result))
+    Save(Overwrite=True)
+    list_systems("After CreateBladeDesign:")
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

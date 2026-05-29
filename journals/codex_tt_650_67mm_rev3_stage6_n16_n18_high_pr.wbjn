@@ -1,0 +1,117 @@
+# encoding: utf-8
+# Rev3 Stage 6: NMain=16/18 high-PR feasibility.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage6_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage6_error.txt")
+BASE_DESIGN_POINT_NAME = "145"
+RUN_TAG = "CODXTT67R3_STAGE6_N16N18"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.18",
+    "P2": "0.265 [kg s^-1]",
+    "P3": "123000 [rev min^-1]",
+    "P4": "0.30",
+    "P5": "60 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58 [deg]",
+    "P8": "40 [deg]",
+    "P9": "28 [deg]",
+    "P10": "16"
+}
+
+CANDIDATES = [
+    {"label": "S6_01_PR319_F265_N123_N16", "note": "small PR lift from DP145", "values": {"P1": "3.19", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_02_PR320_F265_N123_N16", "note": "PR 3.20 target flow", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_03_PR322_F260_N123_N16", "note": "PR 3.22 flow relief", "values": {"P1": "3.22", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_04_PR325_F255_N123_N16", "note": "PR 3.25 flow relief", "values": {"P1": "3.25", "P2": "0.255 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_05_PR320_F270_N123_N16", "note": "PR 3.20 high flow", "values": {"P1": "3.20", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_06_PR318_F270_N123_N16", "note": "PR 3.18 high flow", "values": {"P1": "3.18", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_07_PR319_F265_N122_N16", "note": "slower small PR lift", "values": {"P1": "3.19", "P2": "0.265 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_08_PR320_F265_N122_N16", "note": "slower PR 3.20 target flow", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_09_PR320_F260_N122_N16", "note": "slower PR 3.20 flow relief", "values": {"P1": "3.20", "P2": "0.260 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_10_PR322_F255_N122_N16", "note": "slower PR 3.22 lower flow", "values": {"P1": "3.22", "P2": "0.255 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_11_PR319_F265_N124_N16", "note": "faster small PR lift", "values": {"P1": "3.19", "P2": "0.265 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_12_PR320_F265_N124_N16", "note": "faster PR 3.20 target flow", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_13_PR320_F270_N124_N16", "note": "faster PR 3.20 high flow", "values": {"P1": "3.20", "P2": "0.270 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "16"}},
+    {"label": "S6_14_PR319_F265_N123_N18", "note": "N18 small PR lift", "values": {"P1": "3.19", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "18"}},
+    {"label": "S6_15_PR320_F265_N123_N18", "note": "N18 PR 3.20 target flow", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "18"}},
+    {"label": "S6_16_PR322_F260_N123_N18", "note": "N18 PR 3.22 flow relief", "values": {"P1": "3.22", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "18"}},
+    {"label": "S6_17_PR325_F255_N123_N18", "note": "N18 PR 3.25 flow relief", "values": {"P1": "3.25", "P2": "0.255 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "18"}},
+    {"label": "S6_18_PR320_F270_N123_N18", "note": "N18 PR 3.20 high flow", "values": {"P1": "3.20", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "18"}},
+    {"label": "S6_19_PR320_F265_N123_N16_B56_B38", "note": "N16 angle relief PR 3.20", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "16"}},
+    {"label": "S6_20_PR322_F260_N123_N16_B56_B38", "note": "N16 angle relief PR 3.22", "values": {"P1": "3.22", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "16"}},
+    {"label": "S6_21_PR320_F265_N123_N16_DH12", "note": "N16 hub support PR 3.20", "values": {"P1": "3.20", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]", "P10": "16"}},
+    {"label": "S6_22_PR322_F260_N123_N16_DH12", "note": "N16 hub support PR 3.22", "values": {"P1": "3.22", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]", "P10": "16"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

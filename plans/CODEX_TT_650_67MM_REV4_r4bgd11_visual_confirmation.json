@@ -1,0 +1,19 @@
+{
+    "projectKey":  "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN",
+    "candidate":  "R4BGD11_000_D54_RV032_B28_PR314",
+    "status":  "pass",
+    "confirmed":  true,
+    "rejected":  false,
+    "inspector":  "Codex",
+    "notes":  "Embedded BladeEditor geometry view captured from R4BGD11 Workbench; BGD preview confirms intended 7+7 layout, compact TE span 9.509 mm, and no obvious gross shroud/exducer cusp in the visible BladeEditor views. This is a guarded pre-CFX visual pass for k-epsilon diagnostic only, not final CAD/SST validation.",
+    "checklistPath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+    "projectPath":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN.wbpj",
+    "visualItems":  [
+                        "7 main + 7 splitter layout is visible and credible",
+                        "shroud/exducer has no hook, cusp, reversed tail, or nonphysical tall wall",
+                        "hub and shroud are continuous through inlet, blade passage, exducer, and outlet",
+                        "splitters are staggered and do not collapse into main blades or casing",
+                        "LE throat, TE, tip, and exducer regions are meshable before CFX"
+                    ],
+    "recordedAtLocal":  "2026-05-21T20:21:45"
+}

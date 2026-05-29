@@ -11,6 +11,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$cseRoot = Join-Path $projectRoot "CSE_files"
 $runId = Get-Date -Format "yyyyMMdd_HHmmss"
 $runDir = Join-Path $OutputRoot $runId
 New-Item -ItemType Directory -Force -Path $runDir | Out-Null
@@ -19,7 +20,7 @@ $jobs = New-Object System.Collections.Generic.List[object]
 if ($Mode -in @("Both", "TW")) {
   [void]$jobs.Add([pscustomobject]@{
     Name = "TW_7"
-    CsePath = Join-Path $projectRoot "TW_7.cse"
+    CsePath = Join-Path $cseRoot "TW_7.cse"
     ResultPath = $TwResultPath
     WorkDir = Split-Path -Parent $TwResultPath
     HandoffJson = "TW_7_ai_handoff.json"
@@ -29,7 +30,7 @@ if ($Mode -in @("Both", "TW")) {
 if ($Mode -in @("Both", "CW")) {
   [void]$jobs.Add([pscustomobject]@{
     Name = "CW_8"
-    CsePath = Join-Path $projectRoot "CW_8.cse"
+    CsePath = Join-Path $cseRoot "CW_8.cse"
     ResultPath = $CwResultPath
     WorkDir = Split-Path -Parent $CwResultPath
     HandoffJson = "CW_8_ai_handoff.json"

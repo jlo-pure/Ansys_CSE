@@ -1,0 +1,342 @@
+{
+    "generatedAtLocal":  "2026-05-26T10:13:05",
+    "status":  "fail",
+    "hardFailureCount":  4,
+    "warningCount":  3,
+    "hardFailures":  [
+                         "DOE CSV is older than deployed macro; rerun Workbench/Vista TF after loading the fixed macro.",
+                         "Frozen DOE metric: VTF 08 CON De Haller Ave GE 0p72 (P97) uniqueCount=1.",
+                         "Frozen DOE metric: VTF 09 CON Tip Suction Mach Max LE 1p10 (P98) uniqueCount=1.",
+                         "Frozen DOE metric: VTF 10 CON Choke Margin Min GE 0 (P99) uniqueCount=1."
+                     ],
+    "warnings":  [
+                     "Only 1 DP folder(s) contain both VTF row loading and tip CSV exports. DOE columns can still prove movement, but row-file fallback coverage is limited.",
+                     "Project lock file exists; this tool did not start Workbench or modify the project.",
+                     "Active Workbench processes detected; this tool stayed read-only."
+                 ],
+    "projectKey":  "IE_CW_VTF",
+    "remote":  {
+                   "generatedAtRemote":  "2026-05-26T10:13:07",
+                   "computer":  "CFD_DESKTOP",
+                   "user":  "WORKGROUP\\cfd_user",
+                   "projectKey":  "IE_CW_VTF",
+                   "projectRoot":  "C:\\ansys_projects\\IE_CW_VTF_files",
+                   "doeCsv":  {
+                                  "path":  "C:\\ansys_projects\\codex_cse_macros\\doe.csv",
+                                  "exists":  true,
+                                  "length":  4351,
+                                  "mtime":  "2026-05-25T21:27:36",
+                                  "hash":  "400FBF75A0E9C83AA71C869981B72C8137618F903AEFF5E203734E3278ADFFDC"
+                              },
+                   "macro":  {
+                                 "path":  "C:\\ansys_projects\\codex_cse_macros\\VistaTFCentrifugalCompressorReport.cse",
+                                 "exists":  true,
+                                 "length":  75670,
+                                 "mtime":  "2026-05-26T09:27:00",
+                                 "hash":  "EB7136B8BF284CFB9ACB98905F8AD15F96AFB475DAFFB386E385ECBB341CB5F0"
+                             },
+                   "macroBuildId":  2236,
+                   "macroLabelIds":  [
+                                         2236
+                                     ],
+                   "projectLock":  {
+                                       "path":  "C:\\ansys_projects\\IE_CW_VTF_files\\.lock",
+                                       "exists":  true,
+                                       "length":  26,
+                                       "mtime":  "2026-05-25T20:59:22",
+                                       "hash":  "01689D00A4FC8D7C0C08FEA1ED7355D94D0513AA9B86D98D9B755CB497DCC825"
+                                   },
+                   "dpDataAvailability":  [
+                                              {
+                                                  "dp":  "dp0",
+                                                  "hasVtf":  false,
+                                                  "hasGlobal":  false,
+                                                  "hasLoading":  false,
+                                                  "hasTip":  false,
+                                                  "designPointMtime":  "2026-05-10T17:07:00",
+                                                  "loadingMtime":  null,
+                                                  "tipMtime":  null
+                                              },
+                                              {
+                                                  "dp":  "dp1",
+                                                  "hasVtf":  false,
+                                                  "hasGlobal":  false,
+                                                  "hasLoading":  false,
+                                                  "hasTip":  false,
+                                                  "designPointMtime":  "2026-05-10T22:02:38",
+                                                  "loadingMtime":  null,
+                                                  "tipMtime":  null
+                                              },
+                                              {
+                                                  "dp":  "dp70",
+                                                  "hasVtf":  false,
+                                                  "hasGlobal":  false,
+                                                  "hasLoading":  false,
+                                                  "hasTip":  false,
+                                                  "designPointMtime":  "2026-05-17T21:41:05",
+                                                  "loadingMtime":  null,
+                                                  "tipMtime":  null
+                                              },
+                                              {
+                                                  "dp":  "dp72",
+                                                  "hasVtf":  false,
+                                                  "hasGlobal":  false,
+                                                  "hasLoading":  false,
+                                                  "hasTip":  false,
+                                                  "designPointMtime":  "2026-05-25T12:14:12",
+                                                  "loadingMtime":  null,
+                                                  "tipMtime":  null
+                                              },
+                                              {
+                                                  "dp":  "dp73",
+                                                  "hasVtf":  false,
+                                                  "hasGlobal":  false,
+                                                  "hasLoading":  false,
+                                                  "hasTip":  false,
+                                                  "designPointMtime":  "2026-05-25T16:33:58",
+                                                  "loadingMtime":  null,
+                                                  "tipMtime":  null
+                                              },
+                                              {
+                                                  "dp":  "dp74",
+                                                  "hasVtf":  true,
+                                                  "hasGlobal":  true,
+                                                  "hasLoading":  true,
+                                                  "hasTip":  true,
+                                                  "designPointMtime":  "2026-05-25T21:22:38",
+                                                  "loadingMtime":  "2026-05-25T20:41:10",
+                                                  "tipMtime":  "2026-05-25T20:41:10"
+                                              }
+                                          ],
+                   "workbenchProcesses":  [
+                                              {
+                                                  "ProcessName":  "AnsysFWW",
+                                                  "Id":  17232,
+                                                  "StartTime":  "\/Date(1779597597833)\/",
+                                                  "MainWindowTitle":  ""
+                                              },
+                                              {
+                                                  "ProcessName":  "AnsysFWW",
+                                                  "Id":  26416,
+                                                  "StartTime":  "\/Date(1779745684733)\/",
+                                                  "MainWindowTitle":  ""
+                                              },
+                                              {
+                                                  "ProcessName":  "RunWB2",
+                                                  "Id":  17868,
+                                                  "StartTime":  "\/Date(1779597597794)\/",
+                                                  "MainWindowTitle":  ""
+                                              },
+                                              {
+                                                  "ProcessName":  "RunWB2",
+                                                  "Id":  21168,
+                                                  "StartTime":  "\/Date(1779745684677)\/",
+                                                  "MainWindowTitle":  ""
+                                              }
+                                          ]
+               },
+    "localScratch":  null,
+    "doeRowCount":  12,
+    "keyMetricStats":  [
+                           {
+                               "parameter":  "P97",
+                               "label":  "VTF 08 CON De Haller Ave GE 0p72",
+                               "stats":  {
+                                             "count":  12,
+                                             "uniqueCount":  1,
+                                             "min":  0.676203,
+                                             "max":  0.676203,
+                                             "range":  0,
+                                             "average":  0.676203
+                                         }
+                           },
+                           {
+                               "parameter":  "P98",
+                               "label":  "VTF 09 CON Tip Suction Mach Max LE 1p10",
+                               "stats":  {
+                                             "count":  12,
+                                             "uniqueCount":  1,
+                                             "min":  0.888136,
+                                             "max":  0.888136,
+                                             "range":  0,
+                                             "average":  0.88813599999999993
+                                         }
+                           },
+                           {
+                               "parameter":  "P99",
+                               "label":  "VTF 10 CON Choke Margin Min GE 0",
+                               "stats":  {
+                                             "count":  12,
+                                             "uniqueCount":  1,
+                                             "min":  43.8059,
+                                             "max":  43.8059,
+                                             "range":  0,
+                                             "average":  43.8059
+                                         }
+                           }
+                       ],
+    "contextMetricStats":  [
+                               {
+                                   "parameter":  "P96",
+                                   "label":  "VTF 06 CON TE Rake Fwd 20to30deg",
+                                   "stats":  {
+                                                 "count":  12,
+                                                 "uniqueCount":  1,
+                                                 "min":  -0.95099,
+                                                 "max":  -0.95099,
+                                                 "range":  0,
+                                                 "average":  -0.95099000000000034
+                                             }
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 11 CON Row Source Fresh EQ 1",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 12 CON LE Shroud Rel Mach LE 1p10",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 94 INFO Row Live Object Source",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 95 INFO Row Source Age sec",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 96 INFO DesignPoint Source DP",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 97 INFO Geo Source DP",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 98 INFO Row Source DP",
+                                   "stats":  null
+                               },
+                               {
+                                   "parameter":  null,
+                                   "label":  "VTF 99 INFO Macro Build 20260526p2236",
+                                   "stats":  null
+                               }
+                           ],
+    "referenceMetricStats":  [
+                                 {
+                                     "parameter":  "P90",
+                                     "label":  "VTF 00 OBJ Etap tt pct MAX",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  11,
+                                                   "min":  85.97,
+                                                   "max":  86.8,
+                                                   "range":  0.82999999999999829,
+                                                   "average":  86.574999999999989
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P91",
+                                     "label":  "VTF 01 CON PRtt 2p00 to 4p00",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  2.3479,
+                                                   "max":  3.2366,
+                                                   "range":  0.8887,
+                                                   "average":  2.8168416666666669
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P92",
+                                     "label":  "VTF 02 CON Tip Mach LE 1p25",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  1.0584,
+                                                   "max":  1.2497,
+                                                   "range":  0.19130000000000003,
+                                                   "average":  1.168525
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P93",
+                                     "label":  "VTF 03 CON Flow Coeff 0p04 to 0p16",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  0.0606,
+                                                   "max":  0.0767,
+                                                   "range":  0.016100000000000003,
+                                                   "average":  0.068266666666666656
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P94",
+                                     "label":  "VTF 04 CON Discharge Temp C LE 210",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  118.16,
+                                                   "max":  161.404,
+                                                   "range":  43.244,
+                                                   "average":  141.81408333333334
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P95",
+                                     "label":  "VTF 05 CON Cordier Dev pct ABS LE 15",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  39.8967,
+                                                   "max":  47.8688,
+                                                   "range":  7.9720999999999975,
+                                                   "average":  43.81655833333334
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P100",
+                                     "label":  "VTF 20 INFO Corrected Mass Flow lbm min",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  18.0481,
+                                                   "max":  20.9614,
+                                                   "range":  2.9132999999999996,
+                                                   "average":  19.498816666666666
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P101",
+                                     "label":  "VTF 21 INFO Corrected Speed krpm",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  103.183,
+                                                   "max":  121.83,
+                                                   "range":  18.646999999999991,
+                                                   "average":  113.92250000000001
+                                               }
+                                 },
+                                 {
+                                     "parameter":  "P102",
+                                     "label":  "VTF 22 INFO Shaft Power hp",
+                                     "stats":  {
+                                                   "count":  12,
+                                                   "uniqueCount":  12,
+                                                   "min":  19.2592,
+                                                   "max":  28.1428,
+                                                   "range":  8.8836000000000013,
+                                                   "average":  23.507475000000003
+                                               }
+                                 }
+                             ]
+}

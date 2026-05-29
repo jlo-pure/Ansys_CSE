@@ -1,0 +1,383 @@
+# encoding: utf-8
+# Rev4 geometry-gated BladeGen probe.
+# Purpose: test whether Vista CCD native controls, especially B5, can reduce the
+# BGD exducer/tip-height presentation before any TurboGrid/CFX promotion.
+
+SetScriptVersion(Version="25.2.170")
+
+import csv
+import os
+import shutil
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_bgd_geometry_gate_probe"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE.wbpj")
+FILES_ROOT = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE_files", "user_files")
+BGD_OUT_DIR = os.path.join(FILES_ROOT, "bgd")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE_error.txt")
+RESULTS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_REV4_bgd_geometry_gate_probe.csv")
+
+INPUT_FIELDS = [
+    "PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser",
+    "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain", "NSplit"
+]
+
+OUTPUT_FIELDS = [
+    "EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms",
+    "D5", "U5", "M5rms", "MrelLEshr", "MrelLErms", "ThroatAreaLE",
+    "IncLEhub", "IncLEshr", "BetaBladeLEhub", "BetaBladeLEshr", "Beta5rms",
+    "W5rms", "B5", "S5", "ImpellerLength", "ImpellerLengthOption",
+    "ImpellerLengthUserOpt", "GeometryStyle", "ShroudDiameterOption"
+]
+
+BASE_6P6 = {
+    "PressureRatio": 3.24,
+    "MassFlow": "0.2550 [kg s^-1]",
+    "Omega": "122000 [rev min^-1]",
+    "RelVelRatio": 0.280,
+    "D3ShrUser": "60.0 [mm]",
+    "D3Hub": "10.0 [mm]",
+    "BetaBlade3ShrUser": "58.0 [deg]",
+    "BetaBlade5": "40.0 [deg]",
+    "RakeAngle": "28.0 [deg]",
+    "NMain": 6,
+    "NSplit": 6,
+}
+
+CANDIDATES = [
+    {
+        "label": "R4BGG_000_BASE_6P6",
+        "note": "baseline 6+6 from R4BC_006",
+        "values": {},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_001_B5_08_6P6",
+        "note": "native B5 exit-width target 8 mm",
+        "values": {},
+        "extra": [("B5", "8.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_002_B5_10_6P6",
+        "note": "native B5 exit-width target 10 mm",
+        "values": {},
+        "extra": [("B5", "10.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_003_B5_12_6P6",
+        "note": "native B5 exit-width target 12 mm",
+        "values": {},
+        "extra": [("B5", "12.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_004_B5_14_6P6",
+        "note": "native B5 exit-width target 14 mm",
+        "values": {},
+        "extra": [("B5", "14.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_005_D3SHR56_6P6",
+        "note": "smaller inducer shroud diameter, no B5 override",
+        "values": {"D3ShrUser": "56.0 [mm]"},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_006_D3SHR58_6P6",
+        "note": "smaller inducer shroud diameter, no B5 override",
+        "values": {"D3ShrUser": "58.0 [mm]"},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_007_D3HUB14_6P6",
+        "note": "larger inducer hub diameter, no B5 override",
+        "values": {"D3Hub": "14.0 [mm]"},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_008_RAKE18_6P6",
+        "note": "lower rake angle, no B5 override",
+        "values": {"RakeAngle": "18.0 [deg]"},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_009_RAKE38_6P6",
+        "note": "higher rake angle, no B5 override",
+        "values": {"RakeAngle": "38.0 [deg]"},
+        "extra": [],
+    },
+    {
+        "label": "R4BGG_010_B5_08_7P7",
+        "note": "7+7 reference with B5 8 mm",
+        "values": {"PressureRatio": 3.25, "Omega": "122500 [rev min^-1]", "NMain": 7, "NSplit": 7},
+        "extra": [("B5", "8.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_011_B5_10_7P7",
+        "note": "7+7 reference with B5 10 mm",
+        "values": {"PressureRatio": 3.25, "Omega": "122500 [rev min^-1]", "NMain": 7, "NSplit": 7},
+        "extra": [("B5", "10.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_012_B5_12_7P7",
+        "note": "7+7 reference with B5 12 mm",
+        "values": {"PressureRatio": 3.25, "Omega": "122500 [rev min^-1]", "NMain": 7, "NSplit": 7},
+        "extra": [("B5", "12.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_013_IMPLEN28_6P6",
+        "note": "shorter impeller length attempt",
+        "values": {},
+        "extra": [("ImpellerLengthUserOpt", "28.0 [mm]", "quantity")],
+    },
+    {
+        "label": "R4BGG_014_IMPLEN32_6P6",
+        "note": "moderately shorter impeller length attempt",
+        "values": {},
+        "extra": [("ImpellerLengthUserOpt", "32.0 [mm]", "quantity")],
+    },
+]
+
+
+def ensure_dir(path):
+    if not os.path.isdir(path):
+        os.makedirs(path)
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def stringify(value):
+    return str(value).replace("\n", " ").replace("\r", " ")
+
+
+def merged_values(overrides):
+    values = {}
+    for key in BASE_6P6:
+        values[key] = overrides.get(key, BASE_6P6[key])
+    return values
+
+
+def set_named_prop(props, name, value):
+    if name in ["MassFlow", "Omega", "D3ShrUser", "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle"]:
+        setattr(props, name, Quantity(value))
+    else:
+        setattr(props, name, value)
+
+
+def set_extra_prop(props, name, value, kind):
+    if kind == "quantity":
+        setattr(props, name, Quantity(value))
+    elif kind == "float":
+        setattr(props, name, float(value))
+    elif kind == "int":
+        setattr(props, name, int(value))
+    else:
+        setattr(props, name, value)
+
+
+def read_prop(props, name):
+    try:
+        return getattr(props, name)
+    except Exception as e:
+        return "UNREADABLE: " + str(e)
+
+
+def floats_from_line(line):
+    values = []
+    for item in line.split():
+        try:
+            values.append(float(item.strip('"')))
+        except Exception:
+            pass
+    return values
+
+
+def read_curve_sets(path):
+    lines = open(path, "r").read().splitlines()
+    sets = []
+    i = 0
+    while i < len(lines):
+        parts = lines[i].split()
+        if len(parts) == 2:
+            try:
+                float(parts[0])
+                nseg = int(float(parts[1]))
+            except Exception:
+                i += 1
+                continue
+            i += 1
+            curve_set = []
+            ok = True
+            for _seg in range(nseg):
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+                if i >= len(lines) or not lines[i].lstrip().startswith("v"):
+                    ok = False
+                    break
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+                if i >= len(lines):
+                    ok = False
+                    break
+                try:
+                    npts = int(float(lines[i].strip().split()[0]))
+                except Exception:
+                    ok = False
+                    break
+                i += 1
+                pts = []
+                for _pt in range(npts):
+                    if i >= len(lines):
+                        ok = False
+                        break
+                    nums = floats_from_line(lines[i])
+                    if len(nums) >= 2:
+                        pts.append((nums[0], nums[1]))
+                    i += 1
+                curve_set.append(pts)
+            if ok and curve_set:
+                sets.append(curve_set)
+            continue
+        i += 1
+    return sets
+
+
+def flatten(curve_set):
+    pts = []
+    for segment in curve_set:
+        if pts and segment and pts[-1] == segment[0]:
+            pts.extend(segment[1:])
+        else:
+            pts.extend(segment)
+    return pts
+
+
+def audit_bgd(path):
+    result = {
+        "bgd_curve_sets": "",
+        "bgd_te_axial_span_mm": "",
+        "bgd_te_radius_min_mm": "",
+        "bgd_te_radius_max_mm": "",
+        "bgd_max_flowpath_radius_mm": "",
+        "bgd_gate_ok": "",
+    }
+    try:
+        curve_sets = read_curve_sets(path)
+        hub = flatten(curve_sets[0])
+        shroud = flatten(curve_sets[1])
+        te = flatten(curve_sets[3])
+        te_z = [p[0] for p in te]
+        te_r = [p[1] for p in te]
+        max_r = max([p[1] for p in hub + shroud])
+        te_span = max(te_z) - min(te_z)
+        result["bgd_curve_sets"] = len(curve_sets)
+        result["bgd_te_axial_span_mm"] = te_span
+        result["bgd_te_radius_min_mm"] = min(te_r)
+        result["bgd_te_radius_max_mm"] = max(te_r)
+        result["bgd_max_flowpath_radius_mm"] = max_r
+        result["bgd_gate_ok"] = (te_span <= 10.0)
+    except Exception as e:
+        result["bgd_gate_ok"] = "AUDIT_FAIL: " + str(e)
+    return result
+
+
+try:
+    ensure_dir(PROJECT_DIR)
+    ensure_dir(FILES_ROOT)
+    ensure_dir(BGD_OUT_DIR)
+    for path in [STATUS_PATH, ERROR_PATH, RESULTS_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE")
+    write_status("Project path: " + PROJECT_PATH)
+    write_status("Results path: " + RESULTS_PATH)
+
+    ccd = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+
+    headers = ["label", "note"] + INPUT_FIELDS + ["extra_set_status"] + OUTPUT_FIELDS + [
+        "bgd_path", "bgd_curve_sets", "bgd_te_axial_span_mm", "bgd_te_radius_min_mm",
+        "bgd_te_radius_max_mm", "bgd_max_flowpath_radius_mm", "bgd_gate_ok", "status"
+    ]
+    rows = []
+
+    for candidate in CANDIDATES:
+        label = candidate["label"]
+        values = merged_values(candidate["values"])
+        row = {"label": label, "note": candidate["note"], "status": "OK", "extra_set_status": ""}
+        write_status("CANDIDATE START: " + label)
+        try:
+            for field in INPUT_FIELDS:
+                set_named_prop(props, field, values[field])
+                row[field] = stringify(values[field])
+
+            extra_status = []
+            for name, value, kind in candidate["extra"]:
+                try:
+                    set_extra_prop(props, name, value, kind)
+                    extra_status.append(name + "=" + value + ":OK")
+                except Exception as e:
+                    extra_status.append(name + "=" + value + ":FAIL:" + stringify(e))
+            row["extra_set_status"] = "; ".join(extra_status)
+
+            ccd.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+            ccd.Update(AllDependencies=True)
+
+            for field in OUTPUT_FIELDS:
+                row[field] = stringify(read_prop(props, field))
+
+            try:
+                result = blade_design.CreateBladeDesign()
+                write_status("CreateBladeDesign " + label + " -> " + stringify(result))
+            except Exception as e:
+                write_status("CreateBladeDesign FAIL " + label + " :: " + stringify(e))
+
+            Save(FilePath=PROJECT_PATH, Overwrite=True)
+
+            source_bgd = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_BGD_GEOMETRY_GATE_PROBE_files", "dp0", "BG", "TS", "Blade.bgd")
+            dest_bgd = os.path.join(BGD_OUT_DIR, label + ".bgd")
+            if os.path.isfile(source_bgd):
+                shutil.copyfile(source_bgd, dest_bgd)
+                row["bgd_path"] = dest_bgd
+                row.update(audit_bgd(dest_bgd))
+            else:
+                row["bgd_path"] = "MISSING: " + source_bgd
+                row["bgd_gate_ok"] = "NO_BGD"
+
+            write_status("CANDIDATE OK: " + label + " BGD_GATE=" + stringify(row.get("bgd_gate_ok", "")))
+        except Exception as e:
+            row["status"] = "FAIL: " + stringify(e)
+            write_status("CANDIDATE FAIL: " + label + " :: " + stringify(e))
+            write_status(traceback.format_exc())
+        rows.append(row)
+
+        with open(RESULTS_PATH, "w") as handle:
+            writer = csv.DictWriter(handle, fieldnames=headers, lineterminator="\n")
+            writer.writeheader()
+            for out_row in rows:
+                writer.writerow(out_row)
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    ensure_dir(PROJECT_DIR)
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

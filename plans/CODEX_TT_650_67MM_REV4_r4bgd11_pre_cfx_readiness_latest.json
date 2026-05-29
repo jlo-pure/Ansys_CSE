@@ -1,0 +1,147 @@
+{
+    "ProjectKey":  "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN",
+    "LocalBgd":  "C:\\AI_projects\\Ansys_CSE\\visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_Blade.bgd",
+    "BgdGatePassed":  true,
+    "RequiredArtifactsPresent":  true,
+    "ReadyForVisualInspection":  true,
+    "VisualConfirmed":  true,
+    "VisualConfirmedBySwitch":  false,
+    "VisualConfirmedByRecord":  true,
+    "VisualConfirmationPath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_REV4_r4bgd11_visual_confirmation.json",
+    "VisualConfirmation":  {
+                               "projectKey":  "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN",
+                               "candidate":  "R4BGD11_000_D54_RV032_B28_PR314",
+                               "status":  "pass",
+                               "confirmed":  true,
+                               "rejected":  false,
+                               "inspector":  "Codex",
+                               "notes":  "Embedded BladeEditor geometry view captured from R4BGD11 Workbench; BGD preview confirms intended 7+7 layout, compact TE span 9.509 mm, and no obvious gross shroud/exducer cusp in the visible BladeEditor views. This is a guarded pre-CFX visual pass for k-epsilon diagnostic only, not final CAD/SST validation.",
+                               "checklistPath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+                               "projectPath":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN.wbpj",
+                               "visualItems":  [
+                                                   "7 main + 7 splitter layout is visible and credible",
+                                                   "shroud/exducer has no hook, cusp, reversed tail, or nonphysical tall wall",
+                                                   "hub and shroud are continuous through inlet, blade passage, exducer, and outlet",
+                                                   "splitters are staggered and do not collapse into main blades or casing",
+                                                   "LE throat, TE, tip, and exducer regions are meshable before CFX"
+                                               ],
+                               "recordedAtLocal":  "2026-05-21T20:21:45"
+                           },
+    "ReadyForCfxKeDiagnostic":  true,
+    "ElementCount":  324000,
+    "ElementsPerCore":  60000,
+    "MinCores":  1,
+    "MaxCores":  12,
+    "RecommendedCores":  5,
+    "KEpsilonYPlusPreferred":  "50-100",
+    "KEpsilonYPlusScreening":  "30-150",
+    "Reason":  "Visual confirmation supplied; ready to prepare a guarded k-epsilon diagnostic setup, not a production validation.",
+    "BgdGate":  {
+                    "file":  "C:\\AI_projects\\Ansys_CSE\\visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_Blade.bgd",
+                    "label":  "R4BGD11_000_Blade",
+                    "exists":  true,
+                    "pass_bgd_gate":  true,
+                    "failure_reasons":  [
+
+                                        ],
+                    "curve_sets":  13,
+                    "hub_points":  7,
+                    "shroud_points":  7,
+                    "le_points":  2,
+                    "te_points":  2,
+                    "hub_axial_span_mm":  45.1616,
+                    "shroud_axial_span_mm":  37.6739,
+                    "le_axial_span_mm":  0.0,
+                    "te_axial_span_mm":  9.50888,
+                    "le_radius_min_mm":  5.0,
+                    "le_radius_max_mm":  27.0,
+                    "te_radius_min_mm":  33.088,
+                    "te_radius_max_mm":  33.088,
+                    "max_flowpath_radius_mm":  42.5968,
+                    "max_te_span_gate_mm":  10.0,
+                    "max_flowpath_radius_gate_mm":  45.0
+                },
+    "RemoteArtifacts":  [
+                            {
+                                "Name":  "project_wbpj",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN.wbpj",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  8.52,
+                                "LastWriteTime":  "\/Date(1779280362775)\/"
+                            },
+                            {
+                                "Name":  "files_root",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "directory",
+                                "SizeMB":  null,
+                                "LastWriteTime":  "\/Date(1779417914904)\/"
+                            },
+                            {
+                                "Name":  "blade_bgd",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\dp0\\BG\\TS\\Blade.bgd",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  0.002,
+                                "LastWriteTime":  "\/Date(1779269670027)\/"
+                            },
+                            {
+                                "Name":  "geometry_agdb",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\dp0\\Geom\\DM\\Geom.agdb",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  2.272,
+                                "LastWriteTime":  "\/Date(1779269818006)\/"
+                            },
+                            {
+                                "Name":  "mesh_geometry_agdb",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\dp0\\SYS\\DM\\SYS.agdb",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  3.022,
+                                "LastWriteTime":  "\/Date(1779270117598)\/"
+                            },
+                            {
+                                "Name":  "mesh_database",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\dp0\\global\\MECH\\SYS.mshdb",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  40.821,
+                                "LastWriteTime":  "\/Date(1779270168947)\/"
+                            },
+                            {
+                                "Name":  "mesh_export_pmdb",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\user_files\\r4bgd11_000_mesh_export_probe\\mechDat.pmdb",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  0.756,
+                                "LastWriteTime":  "\/Date(1779270225268)\/"
+                            },
+                            {
+                                "Name":  "mesh_export_acmo",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\user_files\\r4bgd11_000_mesh_export_probe\\mechDat.acmo",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  34.268,
+                                "LastWriteTime":  "\/Date(1779270226387)\/"
+                            },
+                            {
+                                "Name":  "mesh_export_asm",
+                                "Path":  "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files\\user_files\\r4bgd11_000_mesh_export_probe\\r4bgd11_000_mesh_export_asm.py",
+                                "Required":  true,
+                                "Exists":  true,
+                                "Type":  "file",
+                                "SizeMB":  0,
+                                "LastWriteTime":  "\/Date(1779270225254)\/"
+                            }
+                        ]
+}

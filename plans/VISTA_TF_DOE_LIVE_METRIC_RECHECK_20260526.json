@@ -1,0 +1,285 @@
+{
+  "generatedAtLocal": "2026-05-26T09:40:12",
+  "source": {
+    "projectRoot": "C:\\ansys_projects\\IE_CW_VTF_files",
+    "doeCsv": {
+      "path": "C:\\ansys_projects\\codex_cse_macros\\doe.csv",
+      "exists": true,
+      "length": 4351,
+      "mtime": "2026-05-25T21:27:36"
+    },
+    "macro": {
+      "path": "C:\\ansys_projects\\codex_cse_macros\\VistaTFCentrifugalCompressorReport.cse",
+      "exists": true,
+      "length": 75670,
+      "mtime": "2026-05-26T09:27:00"
+    },
+    "projectLock": {
+      "path": "C:\\ansys_projects\\IE_CW_VTF_files\\.lock",
+      "exists": true,
+      "length": 26,
+      "mtime": "2026-05-25T20:59:22"
+    }
+  },
+  "workbenchProcesses": [
+    {
+      "ProcessName": "AnsysFWW",
+      "Id": 17232,
+      "StartTime": "/Date(1779597597833)/",
+      "MainWindowTitle": ""
+    },
+    {
+      "ProcessName": "AnsysFWW",
+      "Id": 26416,
+      "StartTime": "/Date(1779745684733)/",
+      "MainWindowTitle": ""
+    },
+    {
+      "ProcessName": "RunWB2",
+      "Id": 17868,
+      "StartTime": "/Date(1779597597794)/",
+      "MainWindowTitle": ""
+    },
+    {
+      "ProcessName": "RunWB2",
+      "Id": 21168,
+      "StartTime": "/Date(1779745684677)/",
+      "MainWindowTitle": ""
+    }
+  ],
+  "dpDataAvailability": [
+    {
+      "dp": "dp0",
+      "hasVtf": false,
+      "hasLoading": false,
+      "hasTip": false
+    },
+    {
+      "dp": "dp1",
+      "hasVtf": false,
+      "hasLoading": false,
+      "hasTip": false
+    },
+    {
+      "dp": "dp70",
+      "hasVtf": false,
+      "hasLoading": false,
+      "hasTip": false
+    },
+    {
+      "dp": "dp72",
+      "hasVtf": false,
+      "hasLoading": false,
+      "hasTip": false
+    },
+    {
+      "dp": "dp73",
+      "hasVtf": false,
+      "hasLoading": false,
+      "hasTip": false
+    },
+    {
+      "dp": "dp74",
+      "hasVtf": true,
+      "hasLoading": true,
+      "hasTip": true
+    }
+  ],
+  "existingDoeRowCount": 12,
+  "existingDoeMetricStats": [
+    {
+      "key": "de_haller_ave",
+      "label": "VTF 08 CON De Haller Ave GE 0p72",
+      "parameter": "P97",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 1,
+        "min": 0.676203,
+        "max": 0.676203,
+        "range": 0.0,
+        "average": 0.676203
+      }
+    },
+    {
+      "key": "tip_suction_mach_max",
+      "label": "VTF 09 CON Tip Suction Mach Max LE 1p10",
+      "parameter": "P98",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 1,
+        "min": 0.888136,
+        "max": 0.888136,
+        "range": 0.0,
+        "average": 0.8881359999999999
+      }
+    },
+    {
+      "key": "choke_margin_min",
+      "label": "VTF 10 CON Choke Margin Min GE 0",
+      "parameter": "P99",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 1,
+        "min": 43.8059,
+        "max": 43.8059,
+        "range": 0.0,
+        "average": 43.8059
+      }
+    },
+    {
+      "key": "te_rake_fwd",
+      "label": "VTF 06 CON TE Rake Fwd 20to30deg",
+      "parameter": "P96",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 1,
+        "min": -0.95099,
+        "max": -0.95099,
+        "range": 0.0,
+        "average": -0.95099
+      }
+    }
+  ],
+  "movingReferenceStats": [
+    {
+      "label": "VTF 00 OBJ Etap tt pct MAX",
+      "parameter": "P90",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 11,
+        "min": 85.97,
+        "max": 86.8,
+        "range": 0.8299999999999983,
+        "average": 86.575
+      }
+    },
+    {
+      "label": "VTF 01 CON PRtt 2p00 to 4p00",
+      "parameter": "P91",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 2.3479,
+        "max": 3.2366,
+        "range": 0.8887,
+        "average": 2.816841666666667
+      }
+    },
+    {
+      "label": "VTF 02 CON Tip Mach LE 1p25",
+      "parameter": "P92",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 1.0584,
+        "max": 1.2497,
+        "range": 0.19130000000000003,
+        "average": 1.168525
+      }
+    },
+    {
+      "label": "VTF 03 CON Flow Coeff 0p04 to 0p16",
+      "parameter": "P93",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 0.0606,
+        "max": 0.0767,
+        "range": 0.016100000000000003,
+        "average": 0.06826666666666667
+      }
+    },
+    {
+      "label": "VTF 04 CON Discharge Temp C LE 210",
+      "parameter": "P94",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 118.16,
+        "max": 161.404,
+        "range": 43.244,
+        "average": 141.81408333333334
+      }
+    },
+    {
+      "label": "VTF 05 CON Cordier Dev pct ABS LE 15",
+      "parameter": "P95",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 39.8967,
+        "max": 47.8688,
+        "range": 7.9720999999999975,
+        "average": 43.816558333333326
+      }
+    },
+    {
+      "label": "VTF 20 INFO Corrected Mass Flow lbm min",
+      "parameter": "P100",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 18.0481,
+        "max": 20.9614,
+        "range": 2.9132999999999996,
+        "average": 19.498816666666666
+      }
+    },
+    {
+      "label": "VTF 21 INFO Corrected Speed krpm",
+      "parameter": "P101",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 103.183,
+        "max": 121.83,
+        "range": 18.64699999999999,
+        "average": 113.9225
+      }
+    },
+    {
+      "label": "VTF 22 INFO Shaft Power hp",
+      "parameter": "P102",
+      "stats": {
+        "count": 12,
+        "uniqueCount": 12,
+        "min": 19.2592,
+        "max": 28.1428,
+        "range": 8.883600000000001,
+        "average": 23.507475
+      }
+    }
+  ],
+  "currentDp74RowFileMetrics": {
+    "deHallerAve": 0.6762031611111111,
+    "deHallerMin": 0.47722587,
+    "chokeMarginMin": 43.805851,
+    "tipSuctionMachMax": 0.88813621
+  },
+  "latestLiveSmoke": {
+    "runDir": "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710",
+    "dataDir": "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710\\dp74\\VTF\\VTF",
+    "wrapper": "C:\\Users\\ohara\\codex_cse_runs\\vista_tf_macro_live_smoke_20260526_092710\\VistaTFCentrifugalCompressorReport_live_smoke.cse",
+    "exitCode": 0,
+    "elapsedSec": 6.56,
+    "stdoutHasError": false,
+    "stderrHasError": false,
+    "stdoutErrorLines": [],
+    "stderrErrorLines": [],
+    "expressionLines": [
+      "CODEX_SMOKE_EXPR|VTF de haller ave|0.676203012466431|",
+      "CODEX_SMOKE_EXPR|VTF de haller min|0.477225989103317|",
+      "CODEX_SMOKE_EXPR|VTF tip suction mach max|0.888136029243469|",
+      "CODEX_SMOKE_EXPR|VTF choke margin min|43.805850982666|",
+      "CODEX_SMOKE_EXPR|VTF row metric live object source|1|",
+      "CODEX_SMOKE_EXPR|VTF row metric source fresh|1|",
+      "CODEX_SMOKE_EXPR|VTF row metric source age sec|2488|",
+      "CODEX_SMOKE_EXPR|VTF macro build id|2236|"
+    ]
+  },
+  "decision": {
+    "launchedWorkbenchUpdate": false,
+    "reason": "IE_CW_VTF appears open/locked and only dp74 has VTF row export files; launching a second RunWB2 update could collide with the user GUI session and would not prove multi-DP movement unless Vista TF regenerates row objects/files for each DOE point.",
+    "currentEvidence": "Existing doe.csv predates build 2236 and has frozen P97/P98/P99/P96, while current live macro smoke returns numeric row metrics without CFX-Post errors."
+  }
+}

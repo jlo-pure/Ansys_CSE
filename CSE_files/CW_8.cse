@@ -93,7 +93,7 @@ END
 #### LOAD COMMON TURBO SUBROUTINES
 #### -----------------------------------------------------------------------
 
-! no warnings qw(redefine);
+! no warnings qw(redefine uninitialized numeric);
 ! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
 > readsession filename=$dataDir/PostReports/turboReportCommon.cse
 
@@ -261,9 +261,9 @@ END
 !initTurbo();
 
 ! $isRotor  = 1;
-! $flowType = "Compressible";
 
 !getDomainInfo();
+! $flowType = "Compressible";
 !setDomainTransform();
 !commonCEL();
 ! $regionRotorPowerWalls = createCalcLocator('CSE Rotor Power Wall Region', "$regionBlade, $regionHub");
@@ -290,7 +290,7 @@ LIBRARY:
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
       #### Tip Mach number
-      SIM Mtip GE 1p10 LE 1p55 = abs(U te) / max(ain, 1e-6 [m s^-1])
+      SIM Mtip LE 1p25 = abs(U te) / max(ain, 1e-6 [m s^-1])
 
       #### Local guardrails. These keep the report/AI handoff alive if a
       #### locator is empty, a run is partially initialized, or a radius/speed
@@ -301,10 +301,11 @@ LIBRARY:
       P in safe INFO = max(P in, 1 [Pa])
       Tt in safe INFO = max(Tt in, 1 [K])
       rho in safe INFO = max(rho in, 1e-9 [kg m^-3])
-
-      #### Efficiencies using auto-detected outlet region
-      OBJ Effp out MAX GE 76pct = 100 * massFlowAve(Polytropic Compression Efficiency)@$regionOutlet
-      OBJ Effs out GE 74pct = 100 * massFlowAve(Isentropic Compression Efficiency)@$regionOutlet
+      CSE mfr inlet abs INFO = abs(massFlow()@$regionInlet) * numComponents
+      CSE mfr outlet abs INFO = abs(massFlow()@$regionOutlet) * numComponents
+      CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
+      GATE Mass Flow Imbalance LE 0p030 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / \
+                                          max(CSE mfr robust INFO, 1e-12 [kg s^-1])
 
       #### Isentropic and polytropic head - fully unit-stripped to avoid CEL dimension errors
       #### CEL treats [J/kg] and [m^2/s^2] as different unit families even though equal
@@ -333,10 +334,15 @@ LIBRARY:
       Total Temperature Ratio = Tt out / Tt in safe INFO
       Static Pressure Ratio   = P out  / P in safe INFO
 
-      #### Manual efficiency cross-check (independent of solver efficiency variable)
-      #### Large discrepancy vs OBJ Effs out GE 74pct flags reference pressure or frame mismatch
+      #### Manual TT efficiencies. Some CFX result files do not contain solver-side
+      #### Polytropic/Isentropic Compression Efficiency variables, so the report uses
+      #### ideal-gas TT formulas rather than optional scalar variables.
       Eta TT Manual = ((OBJ Total Pressure Ratio TARGET^((gamma-1)/gamma)) - 1) / \
                        max((Total Temperature Ratio - 1), 1e-6)
+      OBJ Effs out GE 74pct = 100 * Eta TT Manual
+      OBJ Effp out MAX GE 76pct = 100 * ((gamma-1)/gamma) * \
+                       ln(max(OBJ Total Pressure Ratio TARGET, 1e-6)) / \
+                       max(ln(max(Total Temperature Ratio, 1e-6)), 1e-6)
 
       #### Work and power
       OBJ Input Power MIN W       = abs(mfr) * abs(Specific Work CFD)
@@ -390,8 +396,20 @@ LIBRARY:
       LOSS Diffuser Loss Fraction INFO = LOSS Tds Diffuser Jkg INFO / max(abs(LOSS Tds Resolved Jkg INFO), 1 [J kg^-1])
 
       #### Diffusion and De Haller
-      CON DeHaller Ave GE 0p68        = W te / max(W le, 1e-6 [m s^-1])
-      CON Rel Diffusion Ratio LE 1p45 = W le / max(W te, 1e-6 [m s^-1])
+      #### This CFX scalar uses commonCEL LE/TE velocities, so treat it as a
+      #### meanline/row check.  Use Vista TF loading CSVs for true spanwise min.
+      CON DeHaller Meanline GE 0p75   = W te / max(W le, 1e-6 [m s^-1])
+      CON Rel Diffusion Ratio LE 1p33 = W le / max(W te, 1e-6 [m s^-1])
+      #### Legacy aliases retained for older scripts that still parse these names.
+      CON DeHaller Ave GE 0p68        = CON DeHaller Meanline GE 0p75
+      CON Rel Diffusion Ratio LE 1p45 = CON Rel Diffusion Ratio LE 1p33
+      #### Two-tier De Haller: hard floor ~0.71 (below = separation/fail),
+      #### 0.75 is the preferred target. Signed margin to the preferred target
+      #### (>=0 good, <0 below preferred but possibly still above hard floor)
+      #### lets the optimizer treat 0.75 as a soft goal while 0.71 stays the
+      #### hard constraint applied in Workbench.
+      CON DeHaller Hard Floor GE 0p71 INFO = CON DeHaller Meanline GE 0p75
+      CON DeHaller Margin To 0p75 INFO     = CON DeHaller Meanline GE 0p75 - 0.75
 
       #### Degree of reaction
       CON Reaction 0p50 to 0p65 = (h te - h in) / max(abs(Specific Work CFD), 1 [J kg^-1])
@@ -455,6 +473,16 @@ LIBRARY:
       #### Mesh quality (auto-detected wall region from getDomainInfo)
       GATE Yplus Ave LE 1 SST = areaAve(Yplus)@$regionWalls
       GATE Yplus Max LE 2 SST = maxVal(Yplus)@$regionWalls
+      GATE Yplus Ave kE 30 to 150 = areaAve(Yplus)@$regionWalls
+      GATE Yplus Max kE LE 300 = maxVal(Yplus)@$regionWalls
+      GATE Yplus Ave Hub INFO = areaAve(Yplus)@$regionHub
+      GATE Yplus Max Hub INFO = maxVal(Yplus)@$regionHub
+      GATE Yplus Ave Shroud INFO = areaAve(Yplus)@$regionShroud
+      GATE Yplus Max Shroud INFO = maxVal(Yplus)@$regionShroud
+      GATE Yplus Ave Blade INFO = areaAve(Yplus)@$regionBlade
+      GATE Yplus Max Blade INFO = maxVal(Yplus)@$regionBlade
+      GATE Yplus Ave BladeHub INFO = areaAve(Yplus)@$regionRotorPowerWalls
+      GATE Yplus Max BladeHub INFO = maxVal(Yplus)@$regionRotorPowerWalls
 
     END
   END
@@ -517,8 +545,8 @@ TABLE:Optimization Summary Table
 ! my $r = 2;
 
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (tag: CW_Obj_*)");
-! optRow(\$r, "Polytropic Efficiency TT [%]",    "OBJ Effp out MAX GE 76pct",           "%8.3f", 76,   0,    "min",   "CW_Obj_EfficiencyPolytropic   >= 76%   best-in-class > 80%");
-! optRow(\$r, "Isentropic Efficiency TT [%]",    "OBJ Effs out GE 74pct",           "%8.3f", 74,   0,    "min",   "CW_Obj_EfficiencyIsentropic   >= 74%");
+! optRow(\$r, "Polytropic Efficiency TT [%]",    "OBJ Effp out MAX GE 76pct",           "%8.3f", 76,   100,    "range",   "CW_Obj_EfficiencyPolytropic   76-100%; >100% = reference/setup error");
+! optRow(\$r, "Isentropic Efficiency TT [%]",    "OBJ Effs out GE 74pct",           "%8.3f", 74,   100,    "range",   "CW_Obj_EfficiencyIsentropic   74-100%; >100% = reference/setup error");
 ! optRow(\$r, "OBJ Total Pressure Ratio TARGET [-]",         "OBJ Total Pressure Ratio TARGET","%8.4f", 0,    0,    "info",  "CW_Obj_TotalPressureRatio     per design target 2.0-3.5 typical");
 ! optRow(\$r, "OBJ Input Power MIN W [W]",                  "OBJ Input Power MIN W",        "%8.1f", 0,    0,    "info",  "CW_Obj_InputPower             minimize - relative comparator across DOE");
 
@@ -528,8 +556,8 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "M rel TE Shroud [-]",                 "CON M rel te shroud LE 0p70",  "%8.4f", 0,    0.70, "max",   "CW_Con_MachTEShroud           <= 0.70");
 ! optRow(\$r, "M rel TE Hub [-]",                    "CON M rel te hub GE 0p15",     "%8.4f", 0.15, 0,    "min",   "CW_Con_MachTEHub              >= 0.15  flow reversal flag");
 ! optRow(\$r, "M rel LE Spread (max-min) [-]",       "CON M rel le spread LE 0p50",  "%8.4f", 0,    0.50, "max",   "CW_Con_MachSpreadLE           <= 0.50  large = poor LE geometry match");
-! optRow(\$r, "De Haller Ave (Wte/Wle) [-]",         "CON DeHaller Ave GE 0p68",     "%8.4f", 0.68, 0,    "min",   "CW_Con_DeHallerAve            >= 0.68");
-! optRow(\$r, "CON Rel Diffusion Ratio LE 1p45 (Wle/Wte) [-]",   "CON Rel Diffusion Ratio LE 1p45","%8.4f",0,   1.45, "max",   "CW_Con_RelDiffusionRatio      <= 1.45");
+! optRow(\$r, "De Haller meanline (Wte/Wle) [-]",    "CON DeHaller Meanline GE 0p75", "%8.4f", 0.71, 0,    "min",   "CW_Con_DeHallerMeanline       HARD >= 0.71 (separation floor); 0.75 preferred soft target, see A41 margin");
+! optRow(\$r, "CON Rel Diffusion Ratio LE 1p33 (Wle/Wte) [-]",   "CON Rel Diffusion Ratio LE 1p33","%8.4f",0,   1.33, "max",   "CW_Con_RelDiffusionRatio      <= 1.33 preferred companion to De Haller >= 0.75");
 
 ! sectionRow(\$r, "LOADING CONSTRAINTS  (tag: CW_Con_*)");
 ! optRow(\$r, "CON Work Input Coeff 0p60 to 0p78 [-]",          "CON Work Input Coeff 0p60 to 0p78","%8.4f", 0.60, 0.78, "range", "CW_Con_WorkInputCoeff         0.60 - 0.78");
@@ -544,7 +572,7 @@ TABLE:Optimization Summary Table
 ! sectionRow(\$r, "SIMILARITY  (tag: CW_Sim_*)");
 ! optRow(\$r, "SIM Specific Speed Ns 0p55 to 0p95 Ns [-]",               "SIM Specific Speed Ns 0p55 to 0p95",    "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed          0.55 - 0.95  outside = wrong topology");
 ! optRow(\$r, "SIM Inlet Flow Coeff 0p04 to 0p12 [-]",           "SIM Inlet Flow Coeff 0p04 to 0p12","%8.4f",0.04,0.12,"range","CW_Sim_InletFlowCoeff         0.04 - 0.12");
-! optRow(\$r, "Tip Mach SIM Mtip GE 1p10 LE 1p55 [-]",                   "SIM Mtip GE 1p10 LE 1p55",              "%8.4f", 1.10, 1.55, "range", "CW_Sim_TipMach                1.10 - 1.55  automotive range");
+! optRow(\$r, "Tip speed Mach SIM Mtip LE 1p25 [-]",                    "SIM Mtip LE 1p25",              "%8.4f", 0,    1.25, "max",   "CW_Sim_TipMach                <= 1.25 hard preliminary limit; <= 1.20 preferred");
 ! optRow(\$r, "Reynolds Number Re [-]",              "SIM Re Machine GE 3e5",        "%8.3e", 3e5,  0,    "min",   "CW_Sim_Reynolds               >= 3e5  below this viscous scaling dominates");
 
 ! sectionRow(\$r, "OPTIMIZATION STRATEGY INDICES  (tag: OPT CW *)");
@@ -565,6 +593,7 @@ TABLE:Optimization Summary Table
 
 ! sectionRow(\$r, "CONVERGENCE GATES  (tag: CW_Gate_*)  -  CAUTION before hard reject");
 ! optRow(\$r, "GATE Power Error [-]",                    "GATE Power Error LE 0p025",       "%8.5f", 0.025,0.050, "gate_warn",  "CW_Gate_PowerError            caution > 0.025  reject > 0.050");
+! optRow(\$r, "GATE Mass Flow Imbalance [-]",            "GATE Mass Flow Imbalance LE 0p030","%8.5f",0.030,0.050,"gate_warn",  "CW_Gate_MassFlowImbalance     caution > 0.030  reject > 0.050");
 ! optRow(\$r, "GATE Rothalpy Error [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0.050,"gate_warn",  "CW_Gate_RothalpyError         caution > 0.020  reject > 0.050");
 ! optRow(\$r, "GATE Eff Cross Check LE 0p030 [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
 ! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  300.0,"gate_warn",  "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300");
@@ -610,14 +639,14 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "OBJ Total Pressure Ratio TARGET",        "OBJ Total Pressure Ratio TARGET",  "%8.4f", 0, 0, "info", "Per design boost target");
 ! optRow(\$r2, "Total Temperature Ratio",     "Total Temperature Ratio","%8.4f",0, 0, "info", "Tt_out / Tt_in");
 ! optRow(\$r2, "Static Pressure Ratio",       "Static Pressure Ratio", "%8.4f", 0, 0, "info", "P_out / P_in");
-! optRow(\$r2, "Polytropic Efficiency TT %",  "OBJ Effp out MAX GE 76pct",              "%8.3f", 76, 0, "min", "CW_Obj_EfficiencyPolytropic  >= 76%");
-! optRow(\$r2, "Isentropic Efficiency TT %",  "OBJ Effs out GE 74pct",              "%8.3f", 74, 0, "min", "CW_Obj_EfficiencyIsentropic  >= 74%");
+! optRow(\$r2, "Polytropic Efficiency TT %",  "OBJ Effp out MAX GE 76pct",              "%8.3f", 76, 100, "range", "CW_Obj_EfficiencyPolytropic  76-100%; >100% = setup/reference error");
+! optRow(\$r2, "Isentropic Efficiency TT %",  "OBJ Effs out GE 74pct",              "%8.3f", 74, 100, "range", "CW_Obj_EfficiencyIsentropic  74-100%; >100% = setup/reference error");
 ! optRow(\$r2, "Eta TT Manual (cross-check)", "Eta TT Manual",         "%8.4f", 0, 0, "info", "Independent check - compare vs OBJ Effs out GE 74pct / 100");
 ! optRow(\$r2, "Specific Work CFD",           "Specific Work CFD",     "%8.1f", 0, 0, "info", "H_out - H_in  [J/kg]");
 ! optRow(\$r2, "OBJ Input Power MIN W (enthalpy)",      "OBJ Input Power MIN W",           "%8.2f", 0, 0, "info", "abs(mfr) * abs(H_out - H_in)  [W]");
 ! optRow(\$r2, "Shaft Power (blade forces)",  "Shaft Power",           "%8.2f", 0, 0, "info", "From blade force integral  [W]");
 ! optRow(\$r2, "Tip Speed U_te",              "U te",                  "%8.2f", 0, 0, "info", "Auto-detected  [m/s]");
-! optRow(\$r2, "Tip Mach SIM Mtip GE 1p10 LE 1p55",               "SIM Mtip GE 1p10 LE 1p55",                  "%8.4f", 1.10, 1.55, "range", "CW_Sim_TipMach  1.10-1.55 automotive");
+! optRow(\$r2, "Tip speed Mach SIM Mtip LE 1p25",                 "SIM Mtip LE 1p25",                  "%8.4f", 0, 1.25, "max", "CW_Sim_TipMach  <=1.25 hard limit; <=1.20 preferred");
 ! optRow(\$r2, "Tip Diameter D_te (auto)",    "D te",                  "%8.5f", 0, 0, "info", "2*areaAve(Radius)\@TE  [m]  auto per design variant");
 ! optRow(\$r2, "Reynolds Number Re",          "SIM Re Machine GE 3e5",            "%8.3e", 3e5, 0, "min", "CW_Sim_Reynolds  >= 3e5");
 ! optRow(\$r2, "SIM Specific Speed Ns 0p55 to 0p95 Ns",           "SIM Specific Speed Ns 0p55 to 0p95",        "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95");
@@ -746,7 +775,7 @@ TABLE:Mach Summary Table
 ! optRow(\$r4, "TE Hub (min across span)",  "CON M rel te hub GE 0p15",   "%8.4f", 0.15, 0, "min",  "CW_Con_MachTEHub  >= 0.15  flow reversal flag");
 ! optRow(\$r4, "TE Shroud (max)",           "CON M rel te shroud LE 0p70","%8.4f", 0, 0.70, "max",  "CW_Con_MachTEShroud  <= 0.70");
 ! optRow(\$r4, "Outlet (mean)",             "M rel out",      "%8.4f", 0, 0,    "info", "=M abs out");
-! optRow(\$r4, "Tip Mach SIM Mtip GE 1p10 LE 1p55 = U_te/ain", "SIM Mtip GE 1p10 LE 1p55",           "%8.4f", 1.10, 1.55, "range","CW_Sim_TipMach  1.10-1.55 automotive");
+! optRow(\$r4, "Tip speed Mach SIM Mtip LE 1p25 = U_te/ain", "SIM Mtip LE 1p25",           "%8.4f", 0, 1.25, "max","CW_Sim_TipMach  <=1.25 hard limit; <=1.20 preferred");
 
   END
 END
@@ -856,7 +885,7 @@ COMMENT:Blade to Blade Contours
   the suction-side LE peak to the TE. A region where Mach contours \
   cluster (steep gradient) on the suction side indicates a local \
   acceleration that must be followed by diffusion - if the deceleration \
-  is too rapid it causes separation. In transonic designs (SIM Mtip GE 1p10 LE 1p55 > 1.0) \
+  is too rapid it causes separation. In transonic designs (SIM Mtip LE 1p25 > 1.0) \
   a passage shock appears as a sharp Mach discontinuity across the \
   passage near the LE at high span. Minimising the shock strength and \
   moving it downstream reduces rotor losses.</p> \
@@ -1052,11 +1081,11 @@ LIBRARY:
       #### ================================================================
 
       OPT CW Surge Risk Index INFO = max((0.055 - SIM Inlet Flow Coeff 0p04 to 0p12) / 0.055, 0) + \
-                                     max((0.70 - CON DeHaller Ave GE 0p68) / 0.70, 0) + \
+                                     max((0.75 - CON DeHaller Meanline GE 0p75) / 0.75, 0) + \
                                      max((CON Cp Diffuser 0p40 to 0p60 - 0.60) / 0.60, 0)
 
       OPT CW Choke Risk Index INFO = max((CON M rel le shroud LE 1p10 - 1.05) / 0.20, 0) + \
-                                     max((SIM Mtip GE 1p10 LE 1p55 - 1.45) / 0.20, 0) + \
+                                     max((SIM Mtip LE 1p25 - 1.20) / 0.05, 0) + \
                                      max((SIM Inlet Flow Coeff 0p04 to 0p12 - 0.105) / 0.105, 0)
 
       OPT CW Rotor Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.50, 0) + \
@@ -1074,12 +1103,51 @@ LIBRARY:
       OPT CW Loading Bias INFO = (CON Work Input Coeff 0p60 to 0p78 - 0.69) / 0.09 + \
                                  (CON Reaction 0p50 to 0p65 - 0.575) / 0.075
 
-      OPT CW Tip Speed Trim Pct INFO = (1.30 / max(SIM Mtip GE 1p10 LE 1p55, 1e-6) - 1) * 100
+      OPT CW Tip Speed Trim Pct INFO = (1.20 / max(SIM Mtip LE 1p25, 1e-6) - 1) * 100
       OPT CW Specific Speed Trim Pct INFO = (0.75 / max(SIM Specific Speed safe INFO, 0.01) - 1) * 100
 
       OPT CW First Move Severity INFO = max(max(OPT CW Surge Risk Index INFO, OPT CW Choke Risk Index INFO), \
                                        max(max(OPT CW Rotor Priority Index INFO, OPT CW Diffuser Priority Index INFO), \
                                            OPT CW Span Match Priority Index INFO))
+
+      #### ================================================================
+      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
+      #### ================================================================
+
+      A00 CW OBJ Effs tt pct MAX = OBJ Effs out GE 74pct
+      A01 CW CON Power Error LE 0p025 = GATE Power Error LE 0p025
+      A02 CW CON Mass Imbalance LE 0p030 = GATE Mass Flow Imbalance LE 0p030
+      A03 CW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
+      A04 CW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
+      A05 CW CON PRtt 2p00 to 4p00 = OBJ Total Pressure Ratio TARGET
+      A06 CW CON Tip Speed Mach LE 1p25 = SIM Mtip LE 1p25
+      A07 CW CON LE Shroud Rel Mach LE 1p10 = CON M rel le shroud LE 1p10
+      A08 CW CON LE Hub Rel Mach GE 0p35 = CON M rel le hub GE 0p35
+      A09 CW CON LE Rel Mach Spread LE 0p50 = CON M rel le spread LE 0p50
+      A10 CW CON Flow Coeff 0p04 to 0p12 = SIM Inlet Flow Coeff 0p04 to 0p12
+      A11 CW CON Work Coeff 0p60 to 0p78 = CON Work Input Coeff 0p60 to 0p78
+      A12 CW CON Head Coeff 0p45 to 0p62 = CON Head Coeff 0p45 to 0p62
+      A13 CW CON Poly Head Coeff 0p48 to 0p65 = CON Polytropic Head Coeff 0p48 to 0p65
+      A14 CW CON De Haller Hard Floor GE 0p71 = CON DeHaller Hard Floor GE 0p71 INFO
+      A15 CW CON Rotor Loss Coeff LE 0p15 = CON Rotor Loss Coeff LE 0p15
+      A16 CW CON Diffuser Cp 0p40 to 0p60 = CON Cp Diffuser 0p40 to 0p60
+      A17 CW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
+      A18 CW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
+      A19 CW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
+      A20 CW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      A30 CW INFO Corrected Mass Flow SAE = Corrected Mass Flow SAE
+      A31 CW INFO Corrected Speed RPM = Corrected Speed RPM
+      A32 CW INFO Shaft Power Blade Hub W = Shaft Power Blade Hub INFO
+      A33 CW INFO Specific Speed Ns = SIM Specific Speed Ns 0p55 to 0p95
+      A34 CW INFO Specific Diameter Ds = SIM Specific Diameter Ds 3p0 to 5p0
+      A35 CW INFO Cordier Dev Pct = Cordier Deviation Pct
+      A36 CW INFO Rodgers Gap pct = Efficiency Gap Rodgers
+      A37 CW INFO Pt TE Non Uniformity = Pt TE Non Uniformity
+      A38 CW INFO First Move Severity = OPT CW First Move Severity INFO
+      A39 CW INFO Tip Speed Trim Pct = OPT CW Tip Speed Trim Pct INFO
+      A40 CW INFO Specific Speed Trim Pct = OPT CW Specific Speed Trim Pct INFO
+      A41 CW INFO De Haller Margin To 0p75 = CON DeHaller Margin To 0p75 INFO
+      A42 CW INFO De Haller Meanline = CON DeHaller Meanline GE 0p75
 
     END
   END
@@ -1092,7 +1160,7 @@ END
 #### and generate diagnosis text.
 #### =======================================================================
 
-! no warnings qw(redefine);
+! no warnings qw(redefine uninitialized numeric);
 
 #### =======================================================================
 #### ADVANCED SELF-GRADING AND DIAGNOSIS ENGINE  (Compressor Wheel)
@@ -1127,15 +1195,15 @@ END
 ! # -----------------------------------------------------------------------
 ! my @constraints = (
 !   # [label, expr, min, max, wt, pp, lever, cat]
-!   ["Polytropic Efficiency",      "OBJ Effp out MAX GE 76pct",          76,   999,  30, 0,   "blade shape, LE geometry, tip speed",           "E"],
-!   ["Isentropic Efficiency",      "OBJ Effs out GE 74pct",          74,   999,  15, 0,   "blade shape, LE geometry",                      "E"],
+!   ["Polytropic Efficiency",      "OBJ Effp out MAX GE 76pct",          76,   100,  30, 0,   "blade shape, LE geometry, tip speed",           "E"],
+!   ["Isentropic Efficiency",      "OBJ Effs out GE 74pct",          74,   100,  15, 0,   "blade shape, LE geometry",                      "E"],
 !   ["M rel LE Shroud",            "CON M rel le shroud LE 1p10",   0,    1.10,  8, 3.0, "reduce local shroud speed, open throat, or tune LE sweep", "M"],
 !   ["M rel LE Hub",               "CON M rel le hub GE 0p35",      0.35, 999,   4, 1.0, "increase hub blade angle or hub diameter",      "M"],
 !   ["M rel TE Shroud",            "CON M rel te shroud LE 0p70",   0,    0.70,  5, 1.5, "reduce TE blade angle or increase TE area",     "M"],
 !   ["M rel TE Hub",               "CON M rel te hub GE 0p15",      0.15, 999,   5, 1.5, "increase hub TE angle or exducer hub area",     "M"],
 !   ["M rel LE Spread",            "CON M rel le spread LE 0p50",   0,    0.50,  5, 1.5, "adjust LE blade angle spanwise distribution",   "M"],
-!   ["De Haller Ave",              "CON DeHaller Ave GE 0p68",      0.68, 999,   6, 2.0, "reduce camber or increase blade count",         "L"],
-!   ["Rel Diffusion Ratio",        "CON Rel Diffusion Ratio LE 1p45",0,   1.45,  4, 1.0, "reduce camber or widen meridional channel",     "L"],
+!   ["De Haller Meanline",         "CON DeHaller Meanline GE 0p75",  0.75, 999,   6, 2.0, "reduce camber or increase blade count",         "L"],
+!   ["Rel Diffusion Ratio",        "CON Rel Diffusion Ratio LE 1p33",0,   1.33,  4, 1.0, "reduce camber or widen meridional channel",     "L"],
 !   ["Work Input Coefficient",     "CON Work Input Coeff 0p60 to 0p78",0.60,0.78,5,1.5, "adjust backsweep angle or blade count",         "L"],
 !   ["Reaction",                   "CON Reaction 0p50 to 0p65",          0.50, 0.65,  4, 1.0, "adjust LE radius or blade camber distribution", "L"],
 !   ["Cp Diffuser",                "CON Cp Diffuser 0p40 to 0p60",       0.40, 0.60,  4, 1.5, "adjust exit angle or diffuser geometry",        "L"],
@@ -1144,6 +1212,7 @@ END
 !   ["SIM Specific Speed Ns 0p55 to 0p95",             "SIM Specific Speed Ns 0p55 to 0p95",    0.55, 0.95,  4, 0,   "resize wheel: change RPM or tip diameter",      "S"],
 !   ["Inlet Flow Coefficient",     "SIM Inlet Flow Coeff 0p04 to 0p12",0.04,0.12,3,0.5, "adjust inducer eye area or RPM",                "S"],
 !   ["Power Error",                "GATE Power Error LE 0p025",      0,    0.050, 20, 0,  "run more iterations - energy balance failing",   "G"],
+!   ["Mass Flow Imbalance",        "GATE Mass Flow Imbalance LE 0p030",0,  0.050, 20, 0,  "check inlet/outlet locator, boundary setup, and convergence", "G"],
 !   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0, 0.050, 15, 0,  "check mesh quality and rotating interface",     "G"],
 !   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",        0,    300.0, 10, 0,  "refine first near-wall cell layer",             "G"],
 ! );
@@ -1224,8 +1293,10 @@ END
 ! my $health_score = 0.35*$eff_score + 0.20*$load_score + 0.20*$mach_score + 0.15*$loss_score + 0.10*$gate_score;
 ! # Hard gate failures tank overall score; strict-limit cautions de-rate lightly.
 ! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
+! my $gate_v_mass  = safeEval("GATE Mass Flow Imbalance LE 0p030") // 0;
 ! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
 ! $health_score -= ($gate_v_power > 0.050) ? 30 : (($gate_v_power > 0.025) ? 8 : 0);
+! $health_score -= ($gate_v_mass  > 0.050) ? 30 : (($gate_v_mass  > 0.030) ? 8 : 0);
 ! $health_score -= ($gate_v_roth  > 0.050) ? 20 : (($gate_v_roth  > 0.020) ? 6 : 0);
 ! $health_score = $health_score < 0 ? 0 : $health_score > 100 ? 100 : $health_score;
 ! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
@@ -1238,6 +1309,7 @@ END
 ! my $rlf  = safeEval("LOSS Rotor Loss Fraction INFO")    // 0.5;
 ! my $dlf  = safeEval("LOSS Diffuser Loss Fraction INFO")  // 0.3;
 ! my $effp = safeEval("OBJ Effp out MAX GE 76pct")                 // 0;
+! my $effs = safeEval("OBJ Effs out GE 74pct")                 // 0;
 ! my $eta_r = safeEval("Eta Rodgers")                 // 0;
 ! my $total_gap = ($eta_r > 0) ? $eta_r - $effp : 0;
 
@@ -1246,8 +1318,8 @@ END
 ! $eff_budget{"Diffuser/exit losses"}     = sprintf("~%.1f pp", $total_gap * $dlf * 0.7)  if $total_gap > 0;
 ! my $mrel_s = safeEval("CON M rel le shroud LE 1p10") // 0;
 ! $eff_budget{"Inducer shock/incidence"}  = sprintf("~%.1f pp", ($mrel_s-1.10)*8)          if $mrel_s > 1.10;
-! my $dh = safeEval("CON DeHaller Ave GE 0p68") // 1;
-! $eff_budget{"Blade diffusion loss"}     = sprintf("~%.1f pp", (0.68-$dh)*15)             if $dh < 0.68;
+! my $dh = safeEval("CON DeHaller Meanline GE 0p75") // 1;
+! $eff_budget{"Blade diffusion loss"}     = sprintf("~%.1f pp", (0.75-$dh)*15)             if $dh < 0.75;
 ! my $cp = safeEval("CON Cp Diffuser 0p40 to 0p60") // 0.5;
 ! $eff_budget{"Diffuser under-recovery"}  = sprintf("~%.1f pp", (0.5-$cp)*8)               if $cp < 0.40;
 ! my $rlc = safeEval("CON Rotor Loss Coeff LE 0p15") // 0;
@@ -1269,7 +1341,7 @@ END
 ! my $pr        = safeEval("OBJ Total Pressure Ratio TARGET") // 0;
 ! my $ttr       = safeEval("Total Temperature Ratio") // 1;
 ! my $phi       = safeEval("SIM Inlet Flow Coeff 0p04 to 0p12") // 0.08;
-! my $mtip      = safeEval("SIM Mtip GE 1p10 LE 1p55") // 1.2;
+! my $mtip      = safeEval("SIM Mtip LE 1p25") // 1.2;
 ! my $mte_s     = safeEval("CON M rel te shroud LE 0p70") // 0;
 ! my $loss_res_frac = safeEval("LOSS Tds Residual Fraction INFO") // 0;
 ! my $spec_work = safeEval("Specific Work CFD") // 0;
@@ -1294,6 +1366,9 @@ END
 !   push @self_heal_notes, "Missing core expressions: " . join(", ", @missing_core) .
 !     ". Re-load turboReportCommon.cse, confirm Turbo workspace/LE/TE locators, then reload this state.";
 ! }
+! if ($gate_v_mass > 0.050) {
+!   push @self_heal_notes, sprintf("Inlet/outlet mass-flow imbalance is %.1f%%. This usually means the solution is not converged, the operating point is recirculating, or the inlet/outlet locator aliases do not represent the same periodic flow path.", 100.0*$gate_v_mass);
+! }
 ! if ($pr > 0 && $pr < 1.05) {
 !   push @self_heal_notes, sprintf("Pressure ratio is %.3f, so the case is barely compressing. Check inlet/outlet locator assignment and rotating-frame direction.", $pr);
 ! }
@@ -1302,6 +1377,9 @@ END
 ! }
 ! if ($spec_work <= 0) {
 !   push @self_heal_notes, sprintf("Specific work is %.1f J/kg. Compressor work should be positive (H_out - H_in); check flow direction, frame and boundary assignment.", $spec_work);
+! }
+! if ($effp > 100 || $effs > 100) {
+!   push @self_heal_notes, sprintf("Computed TT efficiency is physically impossible (eta_p %.1f%%, eta_s %.1f%%). Check inlet/outlet total-state locators, pressure reference, and whether the result is converged.", $effp, $effs);
 ! }
 ! if ($loss_res_frac > 0.25) {
 !   push @self_heal_notes, sprintf("Resolved rotor+diffuser T*ds misses the inlet-to-outlet total by %.0f%%. Check TE/outlet locator placement and entropy reference consistency.", $loss_res_frac*100);
@@ -1412,7 +1490,7 @@ END
 ! }
 
 ! # Pattern 8: Surge-side behavior
-! if ($phi < 0.045 && ($dh < 0.68 || $cp > 0.62 || $spread > 0.45)) {
+! if ($phi < 0.045 && ($dh < 0.75 || $cp > 0.62 || $spread > 0.45)) {
 !   push @patterns, {
 !     name => "SURGE-SIDE OPERATING POINT / DIFFUSION STACK-UP",
 !     bg => "f8d7da",
@@ -1422,7 +1500,7 @@ END
 ! }
 
 ! # Pattern 9: Choke-side behavior
-! if ($phi > 0.115 || $mrel_s > 1.12 || $mtip > 1.55) {
+! if ($phi > 0.115 || $mrel_s > 1.12 || $mtip > 1.25) {
 !   push @patterns, {
 !     name => "CHOKE / SHOCK LIMITED OPERATING POINT",
 !     bg => "f8d7da",
@@ -1472,8 +1550,8 @@ END
 
 ! # Next-run DOE recipe
 ! my @run_recipe;
-! push @run_recipe, "Surge branch: increase inducer eye/throat area 3-5% and reduce local LE loading at hub-to-mid span." if $phi < 0.045 || $dh < 0.68;
-! push @run_recipe, "Choke branch: reduce tip speed 2-4% or open inducer throat area 3-5%; keep PR target fixed and watch M_rel_LE_shroud plus hub Mach." if $mrel_s > 1.10 || $mtip > 1.55;
+! push @run_recipe, "Surge branch: increase inducer eye/throat area 3-5% and reduce local LE loading at hub-to-mid span." if $phi < 0.045 || $dh < 0.75;
+! push @run_recipe, "Choke branch: reduce tip speed 2-4% or open inducer throat area 3-5%; keep PR target fixed and watch M_rel_LE_shroud plus hub Mach." if $mrel_s > 1.10 || $mtip > 1.20;
 ! push @run_recipe, "Diffuser branch: reduce diffuser recovery target or increase diffuser width; judge by Cp, diffuser loss fraction and TE Pt non-uniformity." if $dlf > 0.50 || $cp > 0.62;
 ! push @run_recipe, "Loading branch: add 2-4 deg backsweep if work coefficient/reaction are high; remove 1-2 deg if under-loaded." if $wic > 0.78 || $react > 0.65 || $wic < 0.60;
 ! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run a 2x2 DOE around the top two strategy indices rather than a one-variable sweep.", $first_move_idx) if $first_move_idx > 1.5;
@@ -1491,8 +1569,8 @@ END
 ! # RUN FINGERPRINT, TRUST INDEX, AND CONTROL-KNOB RANKING
 ! # -----------------------------------------------------------------------
 ! my @fingerprint;
-! push @fingerprint, "surge-side" if $phi < 0.045 || $dh < 0.68;
-! push @fingerprint, "choke/shock-limited" if $mrel_s > 1.10 || $mtip > 1.55;
+! push @fingerprint, "surge-side" if $phi < 0.045 || $dh < 0.75;
+! push @fingerprint, "choke/shock-limited" if $mrel_s > 1.10 || $mtip > 1.20;
 ! push @fingerprint, "rotor-loss-dominated" if $rlf > 0.60;
 ! push @fingerprint, "diffuser-loss-dominated" if $dlf > 0.50;
 ! push @fingerprint, "loss-bucket-mismatch" if $loss_res_frac > 0.25;
@@ -1503,14 +1581,37 @@ END
 
 ! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
+! my $yplus_avg = safeEval("GATE Yplus Ave LE 1 SST") // 0;
+! my %yplus_regions = (
+!   hub=>{ avg=>safeEval("GATE Yplus Ave Hub INFO"), max=>safeEval("GATE Yplus Max Hub INFO") },
+!   shroud=>{ avg=>safeEval("GATE Yplus Ave Shroud INFO"), max=>safeEval("GATE Yplus Max Shroud INFO") },
+!   blade=>{ avg=>safeEval("GATE Yplus Ave Blade INFO"), max=>safeEval("GATE Yplus Max Blade INFO") },
+!   blade_hub=>{ avg=>safeEval("GATE Yplus Ave BladeHub INFO"), max=>safeEval("GATE Yplus Max BladeHub INFO") }
+! );
+! my $yplus_max_region = "unknown";
+! my $yplus_region_max_value = -1;
+! for my $yr (keys %yplus_regions) {
+!   next unless defined $yplus_regions{$yr}->{max};
+!   if ($yplus_regions{$yr}->{max} > $yplus_region_max_value) {
+!     $yplus_region_max_value = $yplus_regions{$yr}->{max};
+!     $yplus_max_region = $yr;
+!   }
+! }
+! my $yplus_mesh_advice = ($yplus_avg > 0 && $yplus_avg < 30.0 && $yplus_max > 300.0) ? "mixed: increase nominal first-layer y+ but locally refine the max-y+ wall region" :
+!                         ($yplus_avg > 0 && $yplus_avg < 30.0) ? "increase nominal first-layer height for high-Re k-e screening" :
+!                         ($yplus_max > 300.0) ? "locally refine the max-y+ wall region before DOE" :
+!                                                "wall-function y+ range is acceptable for high-Re k-e screening";
 ! my $gate_caution_power = $gate_v_power > 0.025 ? 1 : 0;
+! my $gate_caution_mass  = $gate_v_mass  > 0.030 ? 1 : 0;
 ! my $gate_caution_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
 ! my $gate_fail_power = $gate_v_power > 0.050 ? 1 : 0;
+! my $gate_fail_mass  = $gate_v_mass  > 0.050 ? 1 : 0;
 ! my $gate_fail_roth  = $gate_v_roth  > 0.050 ? 1 : 0;
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
+! my $gate_fail_scalar_sanity = ($mtip > 3.0 || $pr > 10.0 || $mfr < 0.0) ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
-! my $gate_fail_yplus_wall = $yplus_max > 300.0 ? 1 : 0;
-! my $yplus_interpretation = $gate_fail_yplus_wall ? "fails SST and wall-function screening" :
+! my $gate_fail_yplus_wall = ($yplus_max > 300.0 || ($yplus_avg > 0 && ($yplus_avg < 30.0 || $yplus_avg > 150.0))) ? 1 : 0;
+! my $yplus_interpretation = $gate_fail_yplus_wall ? "fails high-Re wall-function screening" :
 !                            $gate_fail_yplus_sst  ? "fails strict SST yplus screening; may be acceptable only with validated wall treatment" :
 !                                                     "passes strict SST yplus screening";
 ! my @reliability_gates;
@@ -1519,17 +1620,23 @@ END
 !   push @reliability_gates, { name=>$name, expression=>$expr, value=>0+$value, limit=>$limit, status=>$status, blocks_doe=>$blocks, action=>$action };
 ! }
 ! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025 caution / <=0.050 hard", $gate_fail_power?"FAIL":($gate_caution_power?"CAUTION":"PASS"), $gate_fail_power, "confirm shaft/enthalpy power use the same domains and inspect blade-only, blade+hub and all-wall power diagnostics");
+! addReliabilityGate("Mass-flow balance", "GATE Mass Flow Imbalance LE 0p030", $gate_v_mass, "<=0.030 caution / <=0.050 hard", $gate_fail_mass?"FAIL":($gate_caution_mass?"CAUTION":"PASS"), $gate_fail_mass, "confirm inlet/outlet locators and run enough iterations for periodic mass balance before geometry DOE");
 ! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020 caution / <=0.050 hard", $gate_fail_roth?"FAIL":($gate_caution_roth?"CAUTION":"PASS"), $gate_fail_roth, "compare streamwise LE/TE and inlet/outlet rothalpy diagnostics before moving LE/TE locators");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
-! addReliabilityGate("Yplus strict SST", "GATE Yplus Max LE 2 SST", $yplus_max, "<=2 SST / <=300 wall-function", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
+! addReliabilityGate("CSE scalar sanity", "SIM Mtip LE 1p25", $mtip, "Mtip < 3 and PR < 10 for a finite diagnostic", $gate_fail_scalar_sanity?"FAIL":"PASS", $gate_fail_scalar_sanity, "reject this handoff as a locator/boundary extraction problem before interpreting aero trends");
+! addReliabilityGate("Yplus wall treatment", "GATE Yplus Max LE 2 SST", $yplus_max, "SST max <=2; k-e avg 30-150 and max <=300", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "match the mesh to the turbulence model before DOE: SST needs wall-resolved y+; high-Re k-e needs wall-function y+ average 30-150 and max below about 300");
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
 ! push @fingerprint, "gate-suspect" if $hard_gate_fail;
+! push @fingerprint, "mass-imbalance" if $gate_fail_mass;
+! push @fingerprint, "wall-treatment-mismatch" if $gate_fail_yplus_wall;
 ! my $trust_score = 100;
 ! $trust_score -= $gate_fail_power ? 35 : ($gate_caution_power ? 10 : 0);
+! $trust_score -= $gate_fail_mass  ? 25 : ($gate_caution_mass  ? 8  : 0);
 ! $trust_score -= $gate_fail_roth  ? 25 : ($gate_caution_roth  ? 8  : 0);
 ! $trust_score -= 20 if $eff_gate     > 0.030;
-! $trust_score -= 15 if $yplus_max    > 2.0;
+! $trust_score -= 20 if $gate_fail_scalar_sanity;
+! $trust_score -= $gate_fail_yplus_wall ? 15 : ($gate_fail_yplus_sst ? 5 : 0);
 ! $trust_score -= 12 if @self_heal_notes;
 ! $trust_score -= 5 * scalar(@missing_core);
 ! $trust_score = 0 if $trust_score < 0;
@@ -1546,11 +1653,11 @@ END
 !   push @control_knobs, { score=>$score, knob=>$knob, why=>$why, watch=>$watch } if $score > 0;
 ! }
 ! addControlKnob(100*pmax($mrel_s-1.05,0) + 50*pmax($phi-0.10,0), "Inducer eye / throat area", "Moves choke line and shroud LE Mach directly.", "Watch hub Mach and work coefficient.");
-! addControlKnob(80*pmax(0.68-$dh,0) + 40*pmax($wic-0.78,0), "Backsweep and camber loading", "Reduces diffusion loading and rotor work coefficient.", "Watch pressure ratio and slip proxy.");
+! addControlKnob(80*pmax(0.75-$dh,0) + 40*pmax($wic-0.78,0), "Backsweep and camber loading", "Reduces diffusion loading and rotor work coefficient.", "Watch pressure ratio and slip proxy.");
 ! addControlKnob(80*pmax($dlf-0.45,0) + 50*pmax($cp-0.60,0), "Diffuser width / area ratio", "Attacks downstream T*ds and over-recovery.", "Watch Cp Diffuser and TE Pt non-uniformity.");
 ! addControlKnob(70*pmax($spread-0.40,0), "Spanwise LE blade-angle distribution", "Reduces hub-shroud mismatch at the inducer.", "Watch LE hub Mach and shroud shock strength.");
 ! addControlKnob(60*pmax(0.60-$wic,0), "Blade count / reduced backsweep", "Adds work to an under-loaded wheel.", "Watch BPF and rotor loss coefficient.");
-! addControlKnob(100, "Solver setup / convergence", "Aerodynamic ranking is unreliable until gates pass.", "Fix power, rothalpy and efficiency cross-checks first.") if $trust_score < 65;
+! addControlKnob(100, "Solver setup / convergence", "Aerodynamic ranking is unreliable until gates pass.", "Fix mass-flow, power, rothalpy and efficiency cross-checks first.") if $trust_score < 65;
 ! @control_knobs = sort { $b->{score} <=> $a->{score} } @control_knobs;
 
 ! my @strategy_moves;
@@ -1560,7 +1667,7 @@ END
 ! }
 ! addStrategyMove(10000 + 100*scalar(@doe_blockers), "SETUP FIRST",
 !   "Do not change geometry yet. Fix conservation, efficiency cross-check, Yplus or missing-expression issues and reload the report.",
-!   "Trust index, power error, rothalpy error, efficiency cross-check, Yplus max",
+!   "Trust index, power error, mass-flow imbalance, rothalpy error, efficiency cross-check, Yplus max",
 !   "Resume aero DOE only when hard DOE blockers are gone and trust is MEDIUM or HIGH.") if $hard_gate_fail || $trust_score < 65;
 ! addStrategyMove(90 + 12*$surge_idx, "SURGE-MARGIN DOE",
 !   "Open inducer eye/throat area by 3% and 5%, paired with a 1-2 degree reduction in hub-to-mid LE loading.",
@@ -1663,7 +1770,7 @@ END
 ! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
 ! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_rel LE/TE hub/shroud, LE spread");
 ! $diag_html .= gradeRow("Loss / Sim",  $loss_score, $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Inlet Flow Coeff");
-! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Rothalpy Error, Yplus");
+! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Mass Flow, Rothalpy Error, Yplus");
 ! $diag_html .= "<tr style='background:#1a3a5c;color:white;font-weight:bold;'><td>OVERALL</td><td>".sprintf("%.1f",$health_score)."</td><td>$health_grade</td><td>Weighted composite</td></tr>";
 ! $diag_html .= "</table>";
 
@@ -1827,7 +1934,10 @@ END
 !   push @ai_strategy_moves, { rank=>$i+1, priority=>0+$s->{priority}, mode=>$s->{mode}, change=>$s->{change}, watch=>$s->{watch}, stop_condition=>$s->{stop} };
 ! }
 ! my @ai_metrics = (
-!   aiMetric("mass_flow","mfr"),
+!   aiMetric("mass_flow","CSE mfr robust INFO"),
+!   aiMetric("mass_flow_inlet_abs","CSE mfr inlet abs INFO"),
+!   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
+!   aiMetric("mass_flow_imbalance","GATE Mass Flow Imbalance LE 0p030"),
 !   aiMetric("cp_comp_jkgk","Cp comp JkgK"),
 !   aiMetric("theta_inlet","Theta inlet"),
 !   aiMetric("delta_inlet","Delta inlet"),
@@ -1851,12 +1961,12 @@ END
 !   aiMetric("shaft_power_all_walls_w","Shaft Power All Walls INFO"),
 !   aiMetric("shaft_power_blade_only_w","Shaft Power Blade Only INFO"),
 !   aiMetric("shaft_power_blade_hub_w","Shaft Power Blade Hub INFO"),
-!   aiMetric("tip_mach","SIM Mtip GE 1p10 LE 1p55"),
+!   aiMetric("tip_mach","SIM Mtip LE 1p25"),
 !   aiMetric("specific_speed","SIM Specific Speed Ns 0p55 to 0p95"),
 !   aiMetric("inlet_flow_coefficient","SIM Inlet Flow Coeff 0p04 to 0p12"),
 !   aiMetric("work_input_coefficient","CON Work Input Coeff 0p60 to 0p78"),
 !   aiMetric("reaction","CON Reaction 0p50 to 0p65"),
-!   aiMetric("de_haller","CON DeHaller Ave GE 0p68"),
+!   aiMetric("de_haller","CON DeHaller Meanline GE 0p75"),
 !   aiMetric("diffuser_cp","CON Cp Diffuser 0p40 to 0p60"),
 !   aiMetric("rotor_loss_fraction","LOSS Rotor Loss Fraction INFO"),
 !   aiMetric("diffuser_loss_fraction","LOSS Diffuser Loss Fraction INFO"),
@@ -1880,7 +1990,18 @@ END
 !   aiMetric("rothalpy_error_inlet_outlet","GATE Rothalpy Error Inlet Outlet INFO"),
 !   aiMetric("rothalpy_locator_spread","GATE Rothalpy Locator Spread INFO"),
 !   aiMetric("efficiency_cross_check","GATE Eff Cross Check LE 0p030"),
-!   aiMetric("yplus_max","GATE Yplus Max LE 2 SST")
+!   aiMetric("yplus_avg","GATE Yplus Ave LE 1 SST"),
+!   aiMetric("yplus_max","GATE Yplus Max LE 2 SST"),
+!   aiMetric("yplus_ke_avg","GATE Yplus Ave kE 30 to 150"),
+!   aiMetric("yplus_ke_max","GATE Yplus Max kE LE 300"),
+!   aiMetric("yplus_hub_avg","GATE Yplus Ave Hub INFO"),
+!   aiMetric("yplus_hub_max","GATE Yplus Max Hub INFO"),
+!   aiMetric("yplus_shroud_avg","GATE Yplus Ave Shroud INFO"),
+!   aiMetric("yplus_shroud_max","GATE Yplus Max Shroud INFO"),
+!   aiMetric("yplus_blade_avg","GATE Yplus Ave Blade INFO"),
+!   aiMetric("yplus_blade_max","GATE Yplus Max Blade INFO"),
+!   aiMetric("yplus_blade_hub_avg","GATE Yplus Ave BladeHub INFO"),
+!   aiMetric("yplus_blade_hub_max","GATE Yplus Max BladeHub INFO")
 ! );
 ! my @lt = localtime();
 ! my $ai_timestamp = sprintf("%04d-%02d-%02dT%02d:%02d:%02d", $lt[5]+1900, $lt[4]+1, $lt[3], $lt[2], $lt[1], $lt[0]);
@@ -1892,7 +2013,7 @@ END
 !   payload_version=>"1.0",
 !   created_local=>$ai_timestamp,
 !   machine_type=>"automotive_radial_compressor",
-!   source_cse=>"CW_8.cse",
+!   source_cse=>"CSE_files/CW_8.cse",
 !   report_path=>"./CW_8_Report.htm",
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
@@ -1908,6 +2029,12 @@ END
 !   doe_blockers=>\@doe_blockers,
 !   reliability_gates=>\@reliability_gates,
 !   yplus_interpretation=>$yplus_interpretation,
+!   yplus_breakdown=>{
+!     max_region=>$yplus_max_region,
+!     max_value=>0+$yplus_region_max_value,
+!     mesh_advice=>$yplus_mesh_advice,
+!     regions=>\%yplus_regions
+!   },
 !   fingerprint=>\@fingerprint,
 !   self_heal_notes=>\@self_heal_notes,
 !   root_cause_patterns=>\@ai_patterns,
@@ -2043,7 +2170,7 @@ TABLE:Design Health Score Table
 ! tableGradeRow(\$dr, "Loading (20% weight)",     $load_score,   $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
 ! tableGradeRow(\$dr, "Mach / Flow (20% weight)", $mach_score,   $mach_grade, "M_rel LE/TE shroud/hub, LE spread");
 ! tableGradeRow(\$dr, "Loss / Sim (15% weight)",  $loss_score,   $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Flow Coeff");
-! tableGradeRow(\$dr, "Convergence (10% weight)", $gate_score,   $gate_grade, "Power Error, Rothalpy Error, Yplus");
+! tableGradeRow(\$dr, "Convergence (10% weight)", $gate_score,   $gate_grade, "Power Error, Mass Flow, Rothalpy Error, Yplus");
 
     A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
     B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
@@ -2173,7 +2300,7 @@ TABLE:Design Benchmarks Table
 ! # Rodgers rows
 ! optRow(\$rb, "SIM Specific Speed Ns 0p55 to 0p95 Ns",               "SIM Specific Speed Ns 0p55 to 0p95",       "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95 automotive optimum");
 ! optRow(\$rb, "Rodgers Max Efficiency [%]",       "Eta Rodgers",          "%8.2f", 0,    0,    "info",  "Empirical upper bound for well-designed CW at this Ns");
-! optRow(\$rb, "Actual Polytropic Efficiency [%]", "OBJ Effp out MAX GE 76pct",             "%8.3f", 76,   0,    "min",   "CW_Obj_EfficiencyPolytropic  >= 76%");
+! optRow(\$rb, "Actual Polytropic Efficiency [%]", "OBJ Effp out MAX GE 76pct",             "%8.3f", 76,   100,    "range",   "CW_Obj_EfficiencyPolytropic  76-100%; >100% = setup/reference error");
 
 ! # Compute Rodgers gap colour
 ! my $eg = safeEval("Efficiency Gap Rodgers") // 0;

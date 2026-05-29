@@ -1,0 +1,103 @@
+# encoding: utf-8
+# Read-only inspection of the Rev3 Workbench project structure and available Vista templates.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+OUT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_structure.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_structure_error.txt")
+
+def write_line(f, text):
+    f.write(str(text) + "\n")
+
+def try_call(label, fn, f):
+    write_line(f, "")
+    write_line(f, "## " + label)
+    try:
+        result = fn()
+        write_line(f, result)
+    except Exception as e:
+        write_line(f, "ERROR: " + str(e))
+        write_line(f, traceback.format_exc())
+
+try:
+    if os.path.isfile(OUT_PATH):
+        os.remove(OUT_PATH)
+    if os.path.isfile(ERR_PATH):
+        os.remove(ERR_PATH)
+
+    f = open(OUT_PATH, "w")
+    write_line(f, "Rev3 Workbench structure inspection")
+
+    systems = GetAllSystems()
+    write_line(f, "System count: " + str(len(systems)))
+    for idx, system in enumerate(systems):
+        write_line(f, "")
+        write_line(f, "SYSTEM " + str(idx) + ": " + str(system))
+        for attr in ["Name", "DisplayText", "TemplateName", "Solver"]:
+            try:
+                write_line(f, "  attr " + attr + ": " + str(getattr(system, attr)))
+            except Exception as e:
+                write_line(f, "  attr " + attr + ": ERROR " + str(e))
+        try:
+            comps = system.GetComponents()
+            write_line(f, "  component count: " + str(len(comps)))
+            for comp in comps:
+                write_line(f, "    component: " + str(comp))
+                for attr in ["Name", "DisplayText", "ComponentName"]:
+                    try:
+                        write_line(f, "      attr " + attr + ": " + str(getattr(comp, attr)))
+                    except Exception as e:
+                        write_line(f, "      attr " + attr + ": ERROR " + str(e))
+        except Exception as e:
+            write_line(f, "  GetComponents ERROR: " + str(e))
+        for cname in [
+            "Blade Design",
+            "Performance Map",
+            "BladeGen",
+            "Vista TF",
+            "VistaTF",
+            "Turbo Setup",
+            "Turbo Mesh",
+            "CFX",
+            "Setup",
+            "Solution",
+            "Results"
+        ]:
+            try:
+                container = system.GetContainer(ComponentName=cname)
+                write_line(f, "  container " + cname + ": " + str(container))
+            except Exception as e:
+                write_line(f, "  container " + cname + ": ERROR " + str(e))
+
+    for template_name in [
+        "VistaCCD",
+        "VistaTF",
+        "Vista TF",
+        "BladeGen",
+        "TurboGrid",
+        "CFX",
+        "Fluid Flow (CFX)",
+        "Turbomachinery Fluid Flow"
+    ]:
+        for solver in ["with CCM", ""]:
+            try:
+                if solver:
+                    template = GetTemplate(TemplateName=template_name, Solver=solver)
+                    write_line(f, "Template OK: " + template_name + " / " + solver + " -> " + str(template))
+                else:
+                    template = GetTemplate(TemplateName=template_name)
+                    write_line(f, "Template OK: " + template_name + " -> " + str(template))
+            except Exception as e:
+                write_line(f, "Template unavailable: " + template_name + " / " + solver + " :: " + str(e))
+
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

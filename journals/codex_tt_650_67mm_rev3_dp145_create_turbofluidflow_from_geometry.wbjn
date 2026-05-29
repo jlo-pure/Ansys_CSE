@@ -1,0 +1,84 @@
+# encoding: utf-8
+# Create full TurboFluidFlow/TFF system from the generated DP145 Geometry system.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_TURBOFLUIDFLOW_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_TURBOFLUIDFLOW_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        System.Environment.SetEnvironmentVariable("no_proxy", None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 TurboFluidFlow from Geometry")
+    list_systems("Initial systems:")
+
+    geometry_system = GetSystem(Name="Geometry")
+    geometry_component = geometry_system.GetComponent(Name="Geometry")
+    write_status("Geometry component selected: " + str(geometry_component))
+    try:
+        geometry_component.Refresh()
+        write_status("Geometry refreshed")
+    except Exception as e:
+        write_status("Geometry refresh warning: " + str(e))
+
+    tff_template = GetTemplate(TemplateName="TurboFluidFlow")
+    tsm_template = GetComponentTemplate(Name="TSMeshTemplate")
+    tff = tff_template.CreateSystem(
+        DataTransferFrom=[Set(FromComponent=geometry_component, TransferName=None, ToComponentTemplate=tsm_template)],
+        RelativeTo=geometry_system)
+    write_status("TurboFluidFlow created: " + str(tff))
+    Save(Overwrite=True)
+    list_systems("Systems after TurboFluidFlow create:")
+
+    turbo_mesh_component = tff.GetComponent(Name="Turbo Mesh")
+    turbo_mesh_component.Refresh()
+    write_status("Turbo Mesh refreshed")
+
+    # Keep this as setup/mesh readiness, not a solver launch.
+    try:
+        setup_component = tff.GetComponent(Name="Setup")
+        setup_component.Refresh()
+        write_status("Setup refreshed")
+    except Exception as e:
+        write_status("Setup refresh warning: " + str(e))
+
+    try:
+        solution_component = tff.GetComponent(Name="Solution")
+        write_status("Solution component available: " + str(solution_component))
+    except Exception as e:
+        write_status("Solution component warning: " + str(e))
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

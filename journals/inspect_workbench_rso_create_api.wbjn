@@ -1,0 +1,131 @@
+# encoding: utf-8
+# Isolated scratch probe for creating a Workbench Response Surface Optimization system.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_rso_api_probe"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_RSO_API_PROBE.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "rso_create_api_probe.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "rso_create_api_probe_error.txt")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(
+            Entity=props,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        write_status("PARAMETER OK: " + name + " output=" + str(is_output))
+    except Exception as e:
+        write_status("PARAMETER NO: " + name + " :: " + str(e))
+
+def describe_system(system, label):
+    write_status("SYSTEM " + label + ": " + str(system))
+    for cname in [
+        "Parameter Set",
+        "Parameters",
+        "Blade Design",
+        "Design of Experiments",
+        "Response Surface",
+        "Optimization",
+        "Results",
+        "Goal Driven Optimization",
+        "Goal-Driven Optimization"
+    ]:
+        try:
+            component = system.GetComponent(Name=cname)
+            write_status("  COMPONENT OK: " + cname + " -> " + str(component))
+        except Exception as e:
+            write_status("  COMPONENT NO: " + cname + " :: " + str(e))
+    for cname in [
+        "Blade Design",
+        "Design of Experiments",
+        "Response Surface",
+        "Optimization"
+    ]:
+        try:
+            container = system.GetContainer(ComponentName=cname)
+            write_status("  CONTAINER OK: " + cname + " -> " + str(container))
+            try:
+                write_status("    CONTAINER DIR: " + ", ".join([str(x) for x in sorted(dir(container))[:120]]))
+            except Exception as de:
+                write_status("    CONTAINER DIR ERROR: " + str(de))
+        except Exception as e:
+            write_status("  CONTAINER NO: " + cname + " :: " + str(e))
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    write_status("START RSO create API probe")
+    write_status("Project path: " + PROJECT_PATH)
+
+    ccd_template = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    ccd = ccd_template.CreateSystem()
+    write_status("VistaCCD system created")
+
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+    props.PressureRatio = 3.24
+    props.MassFlow = Quantity("0.2645 [kg s^-1]")
+    props.Omega = Quantity("122500 [rev min^-1]")
+    props.RelVelRatio = 0.30
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58 [deg]")
+    props.BetaBlade5 = Quantity("40 [deg]")
+    props.RakeAngle = Quantity("28 [deg]")
+    props.NMain = 11
+    props.NSplit = 0
+    write_status("VistaCCD seed values assigned")
+
+    for name in ["PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain", "NSplit"]:
+        add_parameter(props, name, False)
+    for name in ["EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "D5", "U5", "MrelLEshr", "MrelLErms", "ThroatAreaLE", "IncLEhub", "IncLEshr"]:
+        add_parameter(props, name, True)
+
+    try:
+        ccd.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+        write_status("VistaCCD Blade Design update OK")
+    except Exception as e:
+        write_status("VistaCCD Blade Design update NO: " + str(e))
+
+    describe_system(ccd, "VistaCCD")
+
+    for template_name in ["Response Surface Optimization", "Response Surface", "Direct Optimization", "Goal-Driven Optimization"]:
+        try:
+            template = GetTemplate(TemplateName=template_name)
+            system = template.CreateSystem()
+            write_status("CREATE SYSTEM OK: " + template_name + " -> " + str(system))
+            describe_system(system, template_name)
+        except Exception as e:
+            write_status("CREATE SYSTEM NO: " + template_name + " :: " + str(e))
+
+    try:
+        design_points = list(Parameters.GetAllDesignPoints())
+        write_status("DESIGN POINT COUNT: " + str(len(design_points)))
+        for dp in design_points[:20]:
+            write_status("  DP: " + str(dp))
+    except Exception as e:
+        write_status("DESIGN POINT LIST NO: " + str(e))
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED: " + PROJECT_PATH)
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

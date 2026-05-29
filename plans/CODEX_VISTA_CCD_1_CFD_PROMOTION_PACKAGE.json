@@ -1,0 +1,62 @@
+{
+  "package_name": "CODEX_VISTA_CCD_1_CFD_PROMOTION_PACKAGE",
+  "project_key": "CODEX_VISTA_CCD_1",
+  "project_path": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1.wbpj",
+  "design_point_log": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1_files\\user_files\\DesignPointLog.csv",
+  "primary_candidate": {
+    "design_point": "DP 54",
+    "label": "S4_12_PR290_F230_N114_R034",
+    "inputs": {
+      "PressureRatio": 2.9,
+      "MassFlow_kg_s": 0.23,
+      "Omega_rev_min": 114000,
+      "RelVelRatio": 0.34,
+      "D3Hub_mm": 11.5,
+      "BetaBlade3ShrUser_deg": 60,
+      "BetaBlade5_deg": 46,
+      "RakeAngle_deg": 28,
+      "NMain": 9
+    },
+    "outputs": {
+      "MachU5": 1.199817,
+      "MrelLEshr": 0.9451598,
+      "EtaIsen": 0.804172,
+      "EtaPoly": 0.8308891,
+      "Power_kW": 29.438886718750002,
+      "IncLEhub_deg": 12.32118034362793,
+      "IncLEshr_deg": 1.5
+    },
+    "rationale": "Highest power candidate that passed MachU5 < 1.20 and MrelLEshr < 1.0.",
+    "risk": "Very thin meanline Mach margin: only 0.000183 below MachU5 1.20."
+  },
+  "backup_candidate": {
+    "design_point": "DP 52",
+    "label": "S4_10_PR285_F230_N114_R034",
+    "inputs": {
+      "PressureRatio": 2.85,
+      "MassFlow_kg_s": 0.23,
+      "Omega_rev_min": 114000,
+      "RelVelRatio": 0.34,
+      "D3Hub_mm": 11.5,
+      "BetaBlade3ShrUser_deg": 60,
+      "BetaBlade5_deg": 46,
+      "RakeAngle_deg": 28,
+      "NMain": 9
+    },
+    "outputs": {
+      "MachU5": 1.190618,
+      "MrelLEshr": 0.9451598,
+      "EtaIsen": 0.8034821,
+      "EtaPoly": 0.8298991,
+      "Power_kW": 28.907357421875002,
+      "IncLEhub_deg": 12.32118034362793,
+      "IncLEshr_deg": 1.5
+    },
+    "rationale": "Backup candidate with better Mach margin and same LE relative Mach level as DP 54."
+  },
+  "review_file": "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_VISTA_CCD_1_CFD_PROMOTION_PACKAGE.md",
+  "source_results": {
+    "stage4_json": "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_VISTA_CCD_1_stage4_power_recovery_results.json",
+    "stage4_csv": "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_VISTA_CCD_1_stage4_power_recovery_results.csv"
+  }
+}

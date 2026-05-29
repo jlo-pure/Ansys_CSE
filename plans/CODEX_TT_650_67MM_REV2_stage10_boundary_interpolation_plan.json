@@ -1,0 +1,20 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage10_boundary_interpolation",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage9_geometry_intervention",
+  "seed_design_point": "DP 94",
+  "stage10_goal": "Interpolate the final usable boundary between the Stage 7 PR 3.30 pass and Stage 8/9 PR 3.35 failures, while probing whether flow can reach 35 lb/min per turbo near PR 3.30-3.32.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.25 hard max for tip-speed Mach",
+    "MrelLEshr": "<= 1.10 hard max for LE shroud"
+  },
+  "candidate_count": 20,
+  "candidate_strategy": [
+    "Use small PR steps from 3.31 to 3.35.",
+    "Probe 0.260 to 0.270 kg/s flow where Vista CCD remains solvable.",
+    "Keep geometry mostly unchanged because Stage 9 geometry intervention worsened MachU5.",
+    "Use hub/relative-velocity variants only as repair probes for boundary candidates."
+  ]
+}

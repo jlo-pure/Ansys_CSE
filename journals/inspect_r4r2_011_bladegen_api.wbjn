@@ -1,0 +1,143 @@
+# encoding: utf-8
+# Read-only API/file inspection for the R4R2_011 BladeGen probe.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4r2_011_bladegen"
+OUT_PATH = os.path.join(PROJECT_DIR, "R4R2_011_BLADEGEN_API_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "R4R2_011_BLADEGEN_API_probe_error.txt")
+BG_DIR = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4R2_011_BLADEGEN_files", "dp0", "BG", "TS")
+
+
+def write_line(handle, text):
+    handle.write(str(text) + "\n")
+
+
+def dump_filtered_dir(handle, label, obj):
+    write_line(handle, "")
+    write_line(handle, "## " + label + " :: " + str(obj))
+    write_line(handle, "TYPE " + str(type(obj)))
+    keys = [
+        "create", "export", "transfer", "turbo", "geometry", "blade",
+        "file", "save", "write", "property", "update", "refresh", "edit",
+        "mesh", "container", "component", "data"
+    ]
+    names = []
+    try:
+        names = [name for name in dir(obj) if not name.startswith("_")]
+    except Exception as e:
+        write_line(handle, "DIR ERROR " + str(e))
+        return
+    names.sort()
+    for name in names:
+        low = name.lower()
+        if any(key in low for key in keys):
+            try:
+                attr = getattr(obj, name)
+                write_line(handle, name + " -> " + str(attr))
+            except Exception as e:
+                write_line(handle, name + " -> ERROR " + str(e))
+
+
+def try_call(handle, label, fn):
+    write_line(handle, "")
+    write_line(handle, "CALL " + label)
+    try:
+        value = fn()
+        write_line(handle, "OK " + str(value))
+        try:
+            if value is not None and not isinstance(value, (str, int, float, bool)):
+                write_line(handle, "VALUE TYPE " + str(type(value)))
+                try:
+                    write_line(handle, "VALUE LEN " + str(len(value)))
+                except Exception:
+                    pass
+                try:
+                    for idx, item in enumerate(value):
+                        if idx >= 20:
+                            write_line(handle, "  ...")
+                            break
+                        write_line(handle, "  [" + str(idx) + "] " + str(item))
+                except Exception:
+                    pass
+        except Exception as e:
+            write_line(handle, "VALUE INSPECT ERROR " + str(e))
+        return value
+    except Exception as e:
+        write_line(handle, "FAIL " + str(e))
+        write_line(handle, traceback.format_exc())
+        return None
+
+
+def dump_file_listing(handle, root):
+    write_line(handle, "")
+    write_line(handle, "## FILES " + root)
+    if not os.path.isdir(root):
+        write_line(handle, "MISSING")
+        return
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        filenames.sort()
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            try:
+                rel = path.replace(root, "").lstrip("\\/")
+                write_line(handle, rel + " size=" + str(os.path.getsize(path)))
+            except Exception as e:
+                write_line(handle, path + " ERROR " + str(e))
+
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    handle = open(OUT_PATH, "w")
+    write_line(handle, "R4R2_011 BladeGen API probe")
+
+    for system in GetAllSystems():
+        try:
+            write_line(handle, "SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText) + " :: " + str(system))
+        except Exception:
+            write_line(handle, "SYSTEM " + str(system))
+
+    ccd = GetSystem(Name="CCDM")
+    blade_system = GetSystem(Name="Blade")
+    ccd_blade_container = ccd.GetContainer(ComponentName="Blade Design")
+    ccd_blade_component = ccd.GetComponent(Name="Blade Design")
+    blade_component = blade_system.GetComponent(Name="Blade Design")
+
+    dump_filtered_dir(handle, "CCD system", ccd)
+    dump_filtered_dir(handle, "Blade system", blade_system)
+    dump_filtered_dir(handle, "CCD Blade Design container", ccd_blade_container)
+    dump_filtered_dir(handle, "CCD Blade Design component", ccd_blade_component)
+    dump_filtered_dir(handle, "BladeGen Blade Design component", blade_component)
+
+    for container_name in ["Blade Design", "BladeGen", "Geometry"]:
+        try_call(handle, "Blade system GetContainer " + container_name, lambda name=container_name: blade_system.GetContainer(ComponentName=name))
+    for component_name in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Setup"]:
+        try_call(handle, "Blade system GetComponent " + component_name, lambda name=component_name: blade_system.GetComponent(Name=name))
+
+    objects = [
+        ("CCD Blade Design container", ccd_blade_container),
+        ("CCD Blade Design component", ccd_blade_component),
+        ("BladeGen Blade Design component", blade_component),
+    ]
+    for label, obj in objects:
+        try_call(handle, label + ".GetFiles()", lambda obj=obj: obj.GetFiles())
+        try_call(handle, label + ".GetProperties()", lambda obj=obj: obj.GetProperties())
+        try_call(handle, label + ".GetEntityProperties()", lambda obj=obj: obj.GetEntityProperties())
+
+    dump_file_listing(handle, BG_DIR)
+    dump_file_listing(handle, os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_R4R2_011_BLADEGEN_files", "dp0"))
+
+    handle.close()
+except Exception as e:
+    handle = open(ERR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    raise

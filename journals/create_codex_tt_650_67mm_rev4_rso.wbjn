@@ -1,0 +1,263 @@
+# encoding: utf-8
+# Creates a Codex-owned Vista CCD + Workbench Response Surface Optimization project.
+# This avoids direct BladeGen curve guessing: RSO owns the next meanline search.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_rso"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO_error.txt")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+INPUT_NAMES = [
+    "PressureRatio",
+    "MassFlow",
+    "Omega",
+    "RelVelRatio",
+    "D3ShrUser",
+    "D3Hub",
+    "BetaBlade3ShrUser",
+    "BetaBlade5",
+    "RakeAngle",
+    "NMain",
+    "NSplit"
+]
+
+OUTPUT_NAMES = [
+    "EtaIsen",
+    "EtaPoly",
+    "PIF",
+    "Power",
+    "MachU5",
+    "DLEshr",
+    "DLErms",
+    "D5",
+    "U5",
+    "M5rms",
+    "MrelLEshr",
+    "MrelLErms",
+    "ThroatAreaLE",
+    "IncLEhub",
+    "IncLEshr",
+    "BetaBladeLEhub",
+    "BetaBladeLEshr",
+    "Beta5rms",
+    "W5rms"
+]
+
+# P1..P11 map to INPUT_NAMES above.
+BASE = {
+    "P1": "3.24",
+    "P2": "0.2645 [kg s^-1]",
+    "P3": "122500 [rev min^-1]",
+    "P4": "0.30",
+    "P5": "60.0 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58.0 [deg]",
+    "P8": "40.0 [deg]",
+    "P9": "28.0 [deg]",
+    "P10": "11",
+    "P11": "0"
+}
+
+DOE_CANDIDATES = [
+    {"label": "R4_001_BASE_11FULL", "note": "baseline from current DP145 family", "values": {}},
+    {"label": "R4_002_LOW_SPEED", "note": "tip Mach relief", "values": {"P3": "120000 [rev min^-1]"}},
+    {"label": "R4_003_HIGH_SPEED_LIMIT", "note": "upper speed response near automotive tip-Mach cap", "values": {"P3": "125000 [rev min^-1]"}},
+    {"label": "R4_004_LOW_PR", "note": "surge and Mach relief lower pressure ratio", "values": {"P1": "3.15"}},
+    {"label": "R4_005_HIGH_PR", "note": "high boost target pressure ratio response", "values": {"P1": "3.32"}},
+    {"label": "R4_006_LOW_FLOW", "note": "lower per-turbo flow response", "values": {"P2": "0.2550 [kg s^-1]"}},
+    {"label": "R4_007_HIGH_FLOW", "note": "35+ lb/min per turbo response", "values": {"P2": "0.2740 [kg s^-1]"}},
+    {"label": "R4_008_OPEN_EYE", "note": "open inducer eye/throat for LE relative Mach relief", "values": {"P5": "62.0 [mm]", "P6": "9.5 [mm]"}},
+    {"label": "R4_009_TIGHT_EYE", "note": "opposite eye-area check for sensitivity", "values": {"P5": "58.0 [mm]", "P6": "10.5 [mm]"}},
+    {"label": "R4_010_RELVEL_LOW", "note": "lower relative velocity ratio loading", "values": {"P4": "0.27"}},
+    {"label": "R4_011_RELVEL_HIGH", "note": "higher relative velocity ratio loading", "values": {"P4": "0.34"}},
+    {"label": "R4_012_LE_BETA_LOW", "note": "LE shroud metal-angle relief candidate", "values": {"P7": "54.0 [deg]"}},
+    {"label": "R4_013_LE_BETA_HIGH", "note": "LE shroud metal-angle upper sensitivity", "values": {"P7": "62.0 [deg]"}},
+    {"label": "R4_014_BACKSWEEP_LOW", "note": "reduced exit backsweep sensitivity", "values": {"P8": "36.0 [deg]"}},
+    {"label": "R4_015_BACKSWEEP_HIGH", "note": "increased exit backsweep / work input sensitivity", "values": {"P8": "44.0 [deg]"}},
+    {"label": "R4_016_RAKE_LOW", "note": "rake lower sensitivity", "values": {"P9": "24.0 [deg]"}},
+    {"label": "R4_017_RAKE_HIGH", "note": "rake upper sensitivity", "values": {"P9": "30.0 [deg]"}},
+    {"label": "R4_018_6MAIN_6SPLIT", "note": "small-wheel 6 main / 6 splitter concept", "values": {"P10": "6", "P11": "6"}},
+    {"label": "R4_019_7MAIN_7SPLIT", "note": "small-wheel 7 main / 7 splitter concept", "values": {"P10": "7", "P11": "7"}},
+    {"label": "R4_020_10FULL", "note": "reduced full-blade count control", "values": {"P10": "10", "P11": "0"}},
+    {"label": "R4_021_OPEN_EYE_LOW_SPEED_6PLUS6", "note": "combined Mach-relief and splitter branch", "values": {"P3": "120000 [rev min^-1]", "P5": "62.0 [mm]", "P6": "9.5 [mm]", "P7": "54.0 [deg]", "P10": "6", "P11": "6"}},
+    {"label": "R4_022_HIGH_FLOW_OPEN_EYE_7PLUS7", "note": "high-flow splittered response near target", "values": {"P2": "0.2740 [kg s^-1]", "P5": "62.0 [mm]", "P6": "9.5 [mm]", "P10": "7", "P11": "7"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(
+            Entity=props,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        write_status("PARAMETER OK: " + name + " output=" + str(is_output))
+    except Exception as e:
+        write_status("PARAMETER NO: " + name + " :: " + str(e))
+
+def assign_seed(props):
+    props.PressureRatio = 3.24
+    props.MassFlow = Quantity("0.2645 [kg s^-1]")
+    props.Omega = Quantity("122500 [rev min^-1]")
+    props.RelVelRatio = 0.30
+    props.D3ShrUser = Quantity("60.0 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58.0 [deg]")
+    props.BetaBlade5 = Quantity("40.0 [deg]")
+    props.RakeAngle = Quantity("28.0 [deg]")
+    props.NMain = 11
+    props.NSplit = 0
+
+def merged_values(overrides):
+    values = {}
+    for key in BASE:
+        values[key] = overrides.get(key, BASE[key])
+    return values
+
+def format_values(values):
+    parts = []
+    for key in sorted(values.keys()):
+        parts.append(key + "=" + values[key])
+    return "; ".join(parts)
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    write_status("START CODEX_TT_650_67MM_4_RSO")
+    write_status("Project path: " + PROJECT_PATH)
+    write_status("Design intent: twin turbo ~650 whp total, high PR, 35 psi manifold class, 67 mm max exducer/tip")
+    write_status("Hard screening intent: D5 <= 67 mm, MachU5 <= 1.25, MrelLEshr target near 1.10")
+
+    template = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    ccd = template.CreateSystem()
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+    assign_seed(props)
+    write_status("VistaCCD seed assigned")
+
+    for name in INPUT_NAMES:
+        add_parameter(props, name, False)
+    for name in OUTPUT_NAMES:
+        add_parameter(props, name, True)
+
+    component = ccd.GetComponent(Name="Blade Design")
+    component.Update(AllDependencies=True)
+    write_status("Base Blade Design updated")
+
+    parameters = {}
+    for idx in range(1, len(INPUT_NAMES) + 1):
+        key = "P" + str(idx)
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Resolved input parameter " + key + " -> " + INPUT_NAMES[idx - 1])
+
+    base_dp = list(Parameters.GetAllDesignPoints())[0]
+    created = []
+    failed = []
+
+    for idx, candidate_def in enumerate(DOE_CANDIDATES):
+        values = merged_values(candidate_def["values"])
+        label = candidate_def["label"]
+        note = label + ": " + candidate_def["note"]
+        if idx == 0:
+            candidate = base_dp
+        else:
+            candidate = base_dp.Duplicate()
+        try:
+            candidate.SetEntityProperties(Properties={"Retained": True, "Exported": False, "UpdateOrder": idx + 1, "Note": note})
+        except Exception as e:
+            write_status("DP PROPERTY SET NO " + label + ": " + str(e))
+        try:
+            exprs = {}
+            for key in parameters:
+                exprs[parameters[key]] = values[key]
+            candidate.SetParameterExpressions(ParameterExpressions=exprs)
+            write_status("DP EXPRESSIONS " + label + ": " + format_values(values))
+        except Exception as e:
+            failed.append(label)
+            write_status("DP EXPRESSIONS NO " + label + ": " + str(e))
+        try:
+            UpdateAllDesignPoints(DesignPoints=[candidate])
+            write_status("DP UPDATED " + label)
+        except Exception as e:
+            failed.append(label)
+            write_status("DP UPDATE NO " + label + ": " + str(e))
+        created.append(label)
+
+    rso_template = GetTemplate(TemplateName="Response Surface Optimization")
+    rso = rso_template.CreateSystem()
+    write_status("RSO system created: " + str(rso))
+
+    rs_model = rso.GetContainer(ComponentName="Response Surface").GetModel()
+    opt_model = rso.GetContainer(ComponentName="Optimization").GetModel()
+
+    try:
+        rs_model.SetEntityProperties(Properties={
+            "DisplayText": "CW RSO - Response Surface",
+            "FittingType": "FITTINGTYPE_GRS",
+            "RetainDesignPoints": True,
+            "PreserveDesignPoints": True,
+            "GenerateVerificationPoints": True,
+            "NumberVerificationPoints": 3,
+            "MaximumNumberOfGenerations": 12,
+            "MaxPredictedRelativeError": 5.0
+        })
+        write_status("RS model properties set")
+    except Exception as e:
+        write_status("RS model properties NO: " + str(e))
+
+    try:
+        opt_model.SetEntityProperties(Properties={
+            "DisplayText": "CW RSO - Candidate Search",
+            "RetainDesignPoints": True,
+            "PreserveDesignPoints": True,
+            "VerifyCandidatePoints": True,
+            "EstimatedNumberofEvaluations": 5000,
+            "MethodSelection": "OMS_Auto"
+        })
+        write_status("Optimization model properties set")
+    except Exception as e:
+        write_status("Optimization model properties NO: " + str(e))
+
+    try:
+        rso.GetComponent(Name="Response Surface").Update(AllDependencies=True)
+        write_status("RS response surface update OK")
+    except Exception as e:
+        write_status("RS response surface update NO: " + str(e))
+
+    try:
+        rso.GetComponent(Name="Optimization").Update(AllDependencies=True)
+        write_status("RS optimization update OK")
+    except Exception as e:
+        write_status("RS optimization update NO: " + str(e))
+
+    try:
+        design_points = list(Parameters.GetAllDesignPoints())
+        write_status("DESIGN POINT COUNT: " + str(len(design_points)))
+    except Exception as e:
+        write_status("DESIGN POINT COUNT NO: " + str(e))
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED: " + PROJECT_PATH)
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

@@ -37,22 +37,30 @@
       "filesPath": "C:\\ansys_projects\\CW_1_files",
       "designPointLog": "C:\\ansys_projects\\CW_1_files\\user_files\\DesignPointLog.csv",
       "notes": "Recommended-design history from the older automation pass."
+    },
+    {
+      "key": "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN",
+      "kind": "compressor_bladegen_visual_mesh_diagnostic",
+      "projectPath": "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN.wbpj",
+      "filesPath": "C:\\ansys_projects\\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN_files",
+      "designPointLog": null,
+      "notes": "Active Codex Rev4 BGD-confirmed visual/mesh diagnostic branch. Visual gate pass; next step is interface-preserving k-epsilon CFX-Pre v3 setup."
     }
   ],
   "cfdpostCases": [
     {
       "key": "TW_BASELINE",
       "component": "turbine",
-      "cse": "TW_7.cse",
-      "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp713\\TFF\\CFX\\Turbomachinery Fluid Flow_027.res",
-      "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp713\\TFF\\CFX",
+      "cse": "CSE_files\\TW_7.cse",
+      "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp1311\\TFF\\CFX\\Turbomachinery Fluid Flow_012.res",
+      "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp1311\\TFF\\CFX",
       "handoffJson": "TW_7_ai_handoff.json",
       "handoffTxt": "TW_7_ai_handoff.txt"
     },
     {
       "key": "CW_BASELINE",
       "component": "compressor",
-      "cse": "CW_8.cse",
+      "cse": "CSE_files\\CW_8.cse",
       "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX_cw3_125k_001.res",
       "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX",
       "handoffJson": "CW_8_ai_handoff.json",
@@ -61,12 +69,11 @@
     {
       "key": "IE_CW_DP71",
       "component": "compressor",
-      "cse": "CW_8.cse",
+      "cse": "CSE_files\\CW_8.cse",
       "result": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX\\Turbomachinery Fluid Flow_005.res",
       "workDir": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX",
       "handoffJson": "CW_8_ai_handoff.json",
-      "handoffTxt": "CW_8_ai_handoff.txt",
-      "disableOptionalVisuals": true
+      "handoffTxt": "CW_8_ai_handoff.txt"
     }
   ]
 }

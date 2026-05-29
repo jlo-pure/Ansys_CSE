@@ -1,0 +1,98 @@
+# encoding: utf-8
+# Connect DP145 BladeGen/BladeEditor output into TurboFluidFlow and refresh Turbo Mesh.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_bladeeditor_clean"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_TO_TFF_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_BLADEEDITOR_TO_TFF_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("    COMPONENT " + cname + " -> " + str(component))
+            except Exception:
+                pass
+
+def create_tff_from_component(label, from_component):
+    write_status("TRY TurboFluidFlow from " + label + " component " + str(from_component))
+    tff_template = GetTemplate(TemplateName="TurboFluidFlow")
+    tsm_template = GetComponentTemplate(Name="TSMeshTemplate")
+    return tff_template.CreateSystem(
+        DataTransferFrom=[Set(FromComponent=from_component, TransferName=None, ToComponentTemplate=tsm_template)])
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 BladeEditor to TFF")
+    list_systems("Initial systems:")
+
+    blade_system = GetSystem(Name="Blade")
+    blade_component = blade_system.GetComponent(Name="Blade Design")
+    try:
+        blade_component.Refresh()
+        write_status("Blade Design 1 refreshed")
+    except Exception as e:
+        write_status("Blade Design refresh warning: " + str(e))
+
+    try:
+        blade_component.Update(AllDependencies=True)
+        write_status("Blade Design 1 updated")
+    except Exception as e:
+        write_status("Blade Design update warning: " + str(e))
+
+    tff = create_tff_from_component("BladeGen", blade_component)
+    write_status("Created TFF: " + str(tff))
+    Save(Overwrite=True)
+    list_systems("After TFF create:")
+
+    turbo_mesh_component = tff.GetComponent(Name="Turbo Mesh")
+    turbo_mesh_component.Refresh()
+    write_status("Turbo Mesh refreshed from BladeGen")
+
+    try:
+        turbo_mesh_component.Update(AllDependencies=True)
+        write_status("Turbo Mesh updated")
+    except Exception as e:
+        write_status("Turbo Mesh update warning: " + str(e))
+
+    try:
+        setup_component = tff.GetComponent(Name="Setup")
+        setup_component.Refresh()
+        write_status("Setup refreshed")
+    except Exception as e:
+        write_status("Setup refresh warning: " + str(e))
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

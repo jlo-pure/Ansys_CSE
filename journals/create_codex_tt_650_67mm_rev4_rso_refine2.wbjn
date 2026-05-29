@@ -1,0 +1,216 @@
+# encoding: utf-8
+# Rev4 RSO focused micro-pass around the Refine1 PR 3.22 / RelVelRatio 0.285 / 7+7 pass.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_rso_refine2"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO_REFINE2.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO_REFINE2_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_4_RSO_REFINE2_error.txt")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+INPUT_NAMES = [
+    "PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser",
+    "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain", "NSplit"
+]
+
+OUTPUT_NAMES = [
+    "EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms",
+    "D5", "U5", "M5rms", "MrelLEshr", "MrelLErms", "ThroatAreaLE",
+    "IncLEhub", "IncLEshr", "BetaBladeLEhub", "BetaBladeLEshr", "Beta5rms", "W5rms"
+]
+
+BASE = {
+    "P1": "3.22",
+    "P2": "0.2550 [kg s^-1]",
+    "P3": "122500 [rev min^-1]",
+    "P4": "0.285",
+    "P5": "60.0 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58.0 [deg]",
+    "P8": "40.0 [deg]",
+    "P9": "28.0 [deg]",
+    "P10": "7",
+    "P11": "7"
+}
+
+DOE_CANDIDATES = [
+    {"label": "R4R2_001_PR322_F255_RV285_7P7_REF", "note": "Refine1 strict-pass reference", "values": {}},
+    {"label": "R4R2_002_PR323_F255_RV285_7P7", "note": "pressure-ratio step", "values": {"P1": "3.23"}},
+    {"label": "R4R2_003_PR324_F255_RV285_7P7", "note": "pressure-ratio step", "values": {"P1": "3.24"}},
+    {"label": "R4R2_004_PR325_F255_RV285_7P7", "note": "upper pressure-ratio boundary", "values": {"P1": "3.25"}},
+    {"label": "R4R2_005_PR323_F260_RV285_7P7", "note": "recover flow at PR 3.23", "values": {"P1": "3.23", "P2": "0.2600 [kg s^-1]"}},
+    {"label": "R4R2_006_PR324_F260_RV285_7P7", "note": "recover flow at PR 3.24", "values": {"P1": "3.24", "P2": "0.2600 [kg s^-1]"}},
+    {"label": "R4R2_007_PR323_F2645_RV285_7P7", "note": "target flow at PR 3.23", "values": {"P1": "3.23", "P2": "0.2645 [kg s^-1]"}},
+    {"label": "R4R2_008_PR324_F2645_RV285_7P7", "note": "target flow at PR 3.24", "values": {"P1": "3.24", "P2": "0.2645 [kg s^-1]"}},
+
+    {"label": "R4R2_009_PR323_F255_RV280_7P7", "note": "slightly lower relative-velocity ratio", "values": {"P1": "3.23", "P4": "0.280"}},
+    {"label": "R4R2_010_PR324_F255_RV280_7P7", "note": "slightly lower relative-velocity ratio", "values": {"P1": "3.24", "P4": "0.280"}},
+    {"label": "R4R2_011_PR325_F255_RV280_7P7", "note": "upper PR with lower relative-velocity ratio", "values": {"P1": "3.25", "P4": "0.280"}},
+    {"label": "R4R2_012_PR323_F260_RV280_7P7", "note": "flow recovery with lower relative-velocity ratio", "values": {"P1": "3.23", "P2": "0.2600 [kg s^-1]", "P4": "0.280"}},
+    {"label": "R4R2_013_PR324_F260_RV280_7P7", "note": "flow recovery with lower relative-velocity ratio", "values": {"P1": "3.24", "P2": "0.2600 [kg s^-1]", "P4": "0.280"}},
+
+    {"label": "R4R2_014_PR323_F255_RV275_7P7", "note": "near failed-RV boundary but splittered", "values": {"P1": "3.23", "P4": "0.275"}},
+    {"label": "R4R2_015_PR324_F255_RV275_7P7", "note": "near failed-RV boundary but splittered", "values": {"P1": "3.24", "P4": "0.275"}},
+    {"label": "R4R2_016_PR323_F260_RV275_7P7", "note": "flow recovery near RV boundary", "values": {"P1": "3.23", "P2": "0.2600 [kg s^-1]", "P4": "0.275"}},
+
+    {"label": "R4R2_017_PR324_F255_RV285_B36_7P7", "note": "lower backsweep high-PR low-flow", "values": {"P1": "3.24", "P8": "36.0 [deg]"}},
+    {"label": "R4R2_018_PR324_F260_RV285_B36_7P7", "note": "lower backsweep with flow recovery", "values": {"P1": "3.24", "P2": "0.2600 [kg s^-1]", "P8": "36.0 [deg]"}},
+    {"label": "R4R2_019_PR325_F255_RV285_B36_7P7", "note": "upper PR with backsweep relief", "values": {"P1": "3.25", "P8": "36.0 [deg]"}},
+    {"label": "R4R2_020_PR324_F255_RV280_B36_7P7", "note": "combined lower RV and backsweep", "values": {"P1": "3.24", "P4": "0.280", "P8": "36.0 [deg]"}},
+    {"label": "R4R2_021_PR325_F255_RV280_B36_7P7", "note": "upper PR combined lower RV and backsweep", "values": {"P1": "3.25", "P4": "0.280", "P8": "36.0 [deg]"}},
+
+    {"label": "R4R2_022_PR324_F255_RV285_N1215_7P7", "note": "speed relief using D5 margin", "values": {"P1": "3.24", "P3": "121500 [rev min^-1]"}},
+    {"label": "R4R2_023_PR324_F255_RV285_N1210_7P7", "note": "stronger speed relief using D5 margin", "values": {"P1": "3.24", "P3": "121000 [rev min^-1]"}},
+    {"label": "R4R2_024_PR325_F255_RV285_N1210_7P7", "note": "upper PR plus stronger speed relief", "values": {"P1": "3.25", "P3": "121000 [rev min^-1]"}},
+    {"label": "R4R2_025_PR324_F260_RV285_N1210_7P7", "note": "flow recovery with speed relief", "values": {"P1": "3.24", "P2": "0.2600 [kg s^-1]", "P3": "121000 [rev min^-1]"}},
+    {"label": "R4R2_026_PR323_F2645_RV285_N1210_7P7", "note": "target flow with speed relief", "values": {"P1": "3.23", "P2": "0.2645 [kg s^-1]", "P3": "121000 [rev min^-1]"}},
+
+    {"label": "R4R2_027_PR324_F255_RV285_6P6", "note": "6+6 comparison at new RV", "values": {"P1": "3.24", "P10": "6", "P11": "6"}},
+    {"label": "R4R2_028_PR323_F260_RV285_6P6", "note": "6+6 flow recovery comparison", "values": {"P1": "3.23", "P2": "0.2600 [kg s^-1]", "P10": "6", "P11": "6"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(Entity=props, PropertyName=name, IsDirectOutput=is_output, DisplayText=name)
+        write_status("PARAMETER OK: " + name + " output=" + str(is_output))
+    except Exception as e:
+        write_status("PARAMETER NO: " + name + " :: " + str(e))
+
+def assign_seed(props):
+    props.PressureRatio = 3.22
+    props.MassFlow = Quantity("0.2550 [kg s^-1]")
+    props.Omega = Quantity("122500 [rev min^-1]")
+    props.RelVelRatio = 0.285
+    props.D3ShrUser = Quantity("60.0 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58.0 [deg]")
+    props.BetaBlade5 = Quantity("40.0 [deg]")
+    props.RakeAngle = Quantity("28.0 [deg]")
+    props.NMain = 7
+    props.NSplit = 7
+
+def merged_values(overrides):
+    values = {}
+    for key in BASE:
+        values[key] = overrides.get(key, BASE[key])
+    return values
+
+def format_values(values):
+    return "; ".join([key + "=" + values[key] for key in sorted(values.keys())])
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    write_status("START CODEX_TT_650_67MM_4_RSO_REFINE2")
+    write_status("Project path: " + PROJECT_PATH)
+    write_status("Refinement center: PR 3.22, flow 0.255 kg/s, RelVelRatio 0.285, 7+7 splitter")
+
+    ccd = GetTemplate(TemplateName="VistaCCD", Solver="with CCM").CreateSystem()
+    props = ccd.GetContainer(ComponentName="Blade Design").GetVistaCCDBladeDesignProperties()
+    assign_seed(props)
+    write_status("VistaCCD seed assigned")
+
+    for name in INPUT_NAMES:
+        add_parameter(props, name, False)
+    for name in OUTPUT_NAMES:
+        add_parameter(props, name, True)
+
+    ccd.GetComponent(Name="Blade Design").Update(AllDependencies=True)
+    write_status("Base Blade Design updated")
+
+    parameters = {}
+    for idx in range(1, len(INPUT_NAMES) + 1):
+        key = "P" + str(idx)
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Resolved input parameter " + key + " -> " + INPUT_NAMES[idx - 1])
+
+    base_dp = list(Parameters.GetAllDesignPoints())[0]
+    created = []
+    failed = []
+
+    for idx, candidate_def in enumerate(DOE_CANDIDATES):
+        values = merged_values(candidate_def["values"])
+        label = candidate_def["label"]
+        note = label + ": " + candidate_def["note"]
+        candidate = base_dp if idx == 0 else base_dp.Duplicate()
+        try:
+            candidate.SetEntityProperties(Properties={"Retained": True, "Exported": False, "UpdateOrder": idx + 1, "Note": note})
+        except Exception as e:
+            write_status("DP PROPERTY SET NO " + label + ": " + str(e))
+        try:
+            exprs = {}
+            for key in parameters:
+                exprs[parameters[key]] = values[key]
+            candidate.SetParameterExpressions(ParameterExpressions=exprs)
+            write_status("DP EXPRESSIONS " + label + ": " + format_values(values))
+        except Exception as e:
+            failed.append(label)
+            write_status("DP EXPRESSIONS NO " + label + ": " + str(e))
+        try:
+            UpdateAllDesignPoints(DesignPoints=[candidate])
+            write_status("DP UPDATED " + label)
+        except Exception as e:
+            failed.append(label)
+            write_status("DP UPDATE NO " + label + ": " + str(e))
+        created.append(label)
+
+    rso = GetTemplate(TemplateName="Response Surface Optimization").CreateSystem()
+    write_status("RSO system created: " + str(rso))
+
+    try:
+        rs_model = rso.GetContainer(ComponentName="Response Surface").GetModel()
+        rs_model.SetEntityProperties(Properties={
+            "DisplayText": "CW RSO Refine2 - Response Surface",
+            "FittingType": "FITTINGTYPE_GRS",
+            "RetainDesignPoints": True,
+            "PreserveDesignPoints": True,
+            "GenerateVerificationPoints": True,
+            "NumberVerificationPoints": 3,
+            "MaximumNumberOfGenerations": 12,
+            "MaxPredictedRelativeError": 5.0
+        })
+        write_status("RS model properties set")
+    except Exception as e:
+        write_status("RS model properties NO: " + str(e))
+
+    try:
+        rso.GetComponent(Name="Response Surface").Update(AllDependencies=True)
+        write_status("RS response surface update OK")
+    except Exception as e:
+        write_status("RS response surface update NO: " + str(e))
+
+    try:
+        rso.GetComponent(Name="Optimization").Update(AllDependencies=True)
+        write_status("RS optimization update OK")
+    except Exception as e:
+        write_status("RS optimization update NO: " + str(e))
+
+    try:
+        write_status("DESIGN POINT COUNT: " + str(len(list(Parameters.GetAllDesignPoints()))))
+    except Exception as e:
+        write_status("DESIGN POINT COUNT NO: " + str(e))
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED: " + PROJECT_PATH)
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

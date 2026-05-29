@@ -1,0 +1,45 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      VTF 00 OBJ Etap tt pct MAX = VTF etap tt pct
+      VTF 01 CON PRtt 2p00 to 4p00 = VTF pr tt
+      VTF 02 CON Tip Mach LE 1p25 = VTF ref mach
+      VTF 03 CON Flow Coeff 0p04 to 0p16 = VTF ref phi
+      VTF 04 CON Discharge Temp C LE 210 = VTF zz estimated discharge temp C
+      VTF 05 CON Cordier Dev pct ABS LE 15 = VTF zz cordier deviation abs pct
+      VTF 06 CON Head Coeff 0p45 to 0p85 = VTF zz head coeff
+      VTF 07 OBJ Etas ts pct MAX = VTF etas ts pct
+      VTF 08 OBJ Etap ts pct MAX = VTF etap ts pct
+      VTF 09 INFO Etas tt pct = VTF etas tt pct
+      VTF 10 INFO Pressure Ratio TS = VTF pr ts
+      VTF 11 INFO Pressure Ratio SS = VTF pr ss
+      VTF 20 INFO Corrected Mass Flow lbm min = VTF zz corrected mass flow lbm min
+      VTF 21 INFO Corrected Speed krpm = VTF zz corrected speed krpm
+      VTF 22 INFO Shaft Power hp = VTF zz shaft power hp
+      VTF 23 INFO Boost Gauge psi = VTF zz estimated boost gauge psi
+      VTF 24 INFO Specific Speed Ns = VTF zz specific speed Ns
+      VTF 25 INFO Specific Diameter Ds = VTF zz specific diameter Ds
+      VTF 26 INFO Reynolds x1e6 = VTF zz reynolds x1e6
+      VTF 27 INFO Specific Work kJkg = VTF zz specific work kJkg
+      VTF zz boost total pressure Pa = VTF pt inbc * VTF pr tt
+      VTF zz corrected mass flow 288K 101kPa = VTF ref mass in * sqrt(VTF tt inbc / 288.15 [K]) / max(VTF pt inbc / 101325 [Pa], 1e-12)
+      VTF zz corrected mass flow lbm min = (VTF zz corrected mass flow 288K 101kPa / 1 [kg s^-1]) * 132.277357
+      VTF zz corrected speed 288K = VTF ref rpm / sqrt(VTF tt inbc / 288.15 [K])
+      VTF zz corrected speed krpm = VTF zz corrected speed 288K / 1000 [rev min^-1]
+      VTF zz estimated boost gauge psi = (VTF zz boost total pressure Pa - 101325 [Pa]) / 6894.757293 [Pa]
+      VTF zz estimated discharge temp C = (VTF zz estimated tt out from power / 1 [K]) - 273.15
+      VTF zz estimated tt out from power = VTF tt inbc + VTF zz specific work / max(VTF cp gas, 1e-12 [J kg^-1 K^-1])
+      VTF zz head coeff = (VTF zz specific work / 1 [m^2 s^-2]) / max(VTF ref u^2 / 1 [m^2 s^-2], 1e-12)
+      VTF zz inlet volume flow = VTF ref mass in / max(VTF ref rhot, 1e-12 [kg m^-3])
+      VTF zz reynolds x1e6 = VTF ref re / 1e6
+      VTF zz shaft power hp = VTF power / 745.699872 [W]
+      VTF zz specific diameter Ds = (VTF ref d / 1 [m]) * (max(VTF zz specific work / 1 [m^2 s^-2], 1e-12)^0.25) / sqrt(max(VTF zz inlet volume flow / 1 [m^3 s^-1], 1e-12))
+      VTF zz specific speed Ns = ((2 * VTF ref u / VTF ref d) / 1 [s^-1]) * sqrt(max(VTF zz inlet volume flow / 1 [m^3 s^-1], 1e-12)) / (max(VTF zz specific work / 1 [m^2 s^-2], 1e-12)^0.75)
+      VTF zz specific work = VTF power / max(VTF ref mass in, 1e-12 [kg s^-1])
+      VTF zz specific work kJkg = VTF zz specific work / 1000 [J kg^-1]
+      VTF zz cordier ds opt = 2.0 * max(VTF zz specific speed Ns, 0.01)^(-0.5)
+      VTF zz cordier deviation pct = (VTF zz specific diameter Ds - VTF zz cordier ds opt) / max(VTF zz cordier ds opt, 0.01) * 100
+      VTF zz cordier deviation abs pct = abs(VTF zz cordier deviation pct)
+    END
+  END
+END

@@ -1,0 +1,54 @@
+# encoding: utf-8
+# Run a bounded CFX Solution update for the DP145 BladeEditor -> TFF case.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_bladeeditor_clean"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_SOLUTION_SMOKE_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_SOLUTION_SMOKE_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 CFX solution smoke")
+    tff = GetSystem(Name="TFF")
+
+    setup_component = tff.GetComponent(Name="Setup")
+    setup_component.Refresh()
+    write_status("Setup refreshed")
+    setup_component.Update(AllDependencies=True)
+    write_status("Setup updated")
+
+    solution_component = tff.GetComponent(Name="Solution")
+    solution_component.Refresh()
+    write_status("Solution refreshed")
+    solution_component.Update(AllDependencies=True)
+    write_status("Solution updated")
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

@@ -1,0 +1,1604 @@
+{
+  "generated_at_local": "2026-05-22T09:39:28",
+  "root": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs",
+  "runs": [
+    {
+      "run": "r4bgd11_outlet_ext_r50_yplus45_re2e6_20260522_0946",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_outlet_ext_r50_yplus45_re2e6_20260522_0946",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_outlet_ext_r50_yplus45_re2e6_20260522_0946\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_outlet_ext_r50_yplus45_re2e6_20260522_0946\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 45,
+        "shroud_yplus": 45,
+        "blade_yplus": 45,
+        "tip_yplus": 35,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 1.6,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": 45.0,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": "y+",
+        "reynolds_number": 2000000.0
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "y+",
+          "reynolds_number": "2000000",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "63.8328",
+          "shroud_vertex_yplus": "63.8328",
+          "hub_tip_vertex_yplus": "35",
+          "shroud_tip_vertex_yplus": "63.8328",
+          "hub_vertex_distance": "0.00242766 [cm]",
+          "shroud_vertex_distance": "0.00242766 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00242766 [cm]",
+          "te_cutoff_edge_split_factor": "1.6",
+          "shroud_tip_end_ratio": "1.61112",
+          "number_of_shroud_tip_elements": "4"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "70.6921",
+            "blade_vertex_distance": "0.00268853 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "62.8652",
+            "blade_vertex_distance": "0.00239086 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "70.6921",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268853 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "62.8652",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239086 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.707546,
+        "minimum_face_angle": 0.501421,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 45, effective state is 63.8328.",
+        "Requested shroud Shroud Vertex YPlus 45, effective state is 63.8328.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 35, effective state is 63.8328.",
+        "Requested Main Blade Blade Vertex YPlus 45, effective state is 70.6921.",
+        "Requested Splitter Blade 1 Blade Vertex YPlus 45, effective state is 62.8652.",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10.",
+        "Requested Main Blade Boundary Layer Control Target First Element YPlus 45, effective state is 70.6921.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target First Element YPlus 45, effective state is 62.8652."
+      ],
+      "status": [
+        "unstuck_requested_controls"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_vertexmode_yplus45_re2e6_tecut16_tipggi_v1_20260522_0636",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_re2e6_tecut16_tipggi_v1_20260522_0636",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_re2e6_tecut16_tipggi_v1_20260522_0636\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_re2e6_tecut16_tipggi_v1_20260522_0636\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 45,
+        "shroud_yplus": 45,
+        "blade_yplus": 45,
+        "tip_yplus": 35,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 1.6,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": 45.0,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": "y+",
+        "reynolds_number": 2000000.0
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "y+",
+          "reynolds_number": "2000000",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "63.8374",
+          "shroud_vertex_yplus": "63.8374",
+          "hub_tip_vertex_yplus": "35",
+          "shroud_tip_vertex_yplus": "63.8374",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.6",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "70.7061",
+            "blade_vertex_distance": "0.00268907 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "62.8694",
+            "blade_vertex_distance": "0.00239102 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "70.7061",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "62.8694",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75593,
+        "minimum_face_angle": 0.398289,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 45, effective state is 63.8374.",
+        "Requested shroud Shroud Vertex YPlus 45, effective state is 63.8374.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 35, effective state is 63.8374.",
+        "Requested Main Blade Blade Vertex YPlus 45, effective state is 70.7061.",
+        "Requested Splitter Blade 1 Blade Vertex YPlus 45, effective state is 62.8694.",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10.",
+        "Requested Main Blade Boundary Layer Control Target First Element YPlus 45, effective state is 70.7061.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target First Element YPlus 45, effective state is 62.8694."
+      ],
+      "status": [
+        "unstuck_requested_controls"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_vertexmode_yplus45_tecut16_tipggi_v1_20260522_0626",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_tecut16_tipggi_v1_20260522_0626",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_tecut16_tipggi_v1_20260522_0626\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_vertexmode_yplus45_tecut16_tipggi_v1_20260522_0626\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 45,
+        "shroud_yplus": 45,
+        "blade_yplus": 45,
+        "tip_yplus": 35,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 1.6,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": 45.0,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": "y+",
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "y+",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "35",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.6",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "26.4706",
+            "blade_vertex_distance": "0.00191618 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75593,
+        "minimum_face_angle": 0.398289,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 45, effective state is 33.5388.",
+        "Requested shroud Shroud Vertex YPlus 45, effective state is 33.5388.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 35, effective state is 33.5388.",
+        "Requested Main Blade Blade Vertex YPlus 45, effective state is 35.0196.",
+        "Requested Splitter Blade 1 Blade Vertex YPlus 45, effective state is 26.4706.",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10.",
+        "Requested Main Blade Boundary Layer Control Target First Element YPlus 45, effective state is 37.1474.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target First Element YPlus 45, effective state is 33.0302."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_y45_tecut16_tip35_v1_20260522_0530",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_y45_tecut16_tip35_v1_20260522_0530",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_y45_tecut16_tip35_v1_20260522_0530\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_y45_tecut16_tip35_v1_20260522_0530\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 45,
+        "shroud_yplus": 45,
+        "blade_yplus": 45,
+        "tip_yplus": 35,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 1.6,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "35",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.6",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "26.4706",
+            "blade_vertex_distance": "0.00191618 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75593,
+        "minimum_face_angle": 0.398289,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 45, effective state is 33.5388.",
+        "Requested shroud Shroud Vertex YPlus 45, effective state is 33.5388.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 35, effective state is 33.5388.",
+        "Requested Main Blade Blade Vertex YPlus 45, effective state is 35.0196.",
+        "Requested Splitter Blade 1 Blade Vertex YPlus 45, effective state is 26.4706.",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_tecut22_wallup_v1_20260522_0509",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut22_wallup_v1_20260522_0509",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut22_wallup_v1_20260522_0509\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut22_wallup_v1_20260522_0509\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.003,
+        "blade_vertex_distance_cm": 0.0012,
+        "tip_vertex_distance_cm": 0.001,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 2.2,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.001 [cm]",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "2.2",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "26.4706",
+            "blade_vertex_distance": "0.00191618 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.782171,
+        "minimum_face_angle": 0.398369,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00242784 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.003, effective state is 0.00242784 [cm].",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.001, effective state is 0.00242784 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0012, effective state is 0.00253503 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0012, effective state is 0.00191618 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_tecut_tipggi_v1_20260522_0445",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut_tipggi_v1_20260522_0445",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut_tipggi_v1_20260522_0445\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_tecut_tipggi_v1_20260522_0445\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": 1.6,
+        "shroud_tip_end_ratio": 1.0,
+        "shroud_tip_elements": 8,
+        "le_shroud_tip_elements": 3,
+        "te_shroud_tip_elements": 4,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": 1.1,
+        "edge_bl_element_count": 21,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.0008 [cm]",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.6",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "26.4706",
+            "blade_vertex_distance": "0.00191618 [cm]",
+            "le_shroud_tip_elements": "3",
+            "te_shroud_tip_elements": "4",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.1"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75593,
+        "minimum_face_angle": 0.398289,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00242784 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00242784 [cm].",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00242784 [cm].",
+        "Requested mesh Number Of Shroud Tip Elements 8, effective state is 5.",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00253503 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00191618 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 21, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 21, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_tipfac045_20260522_050500",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_tipfac045_20260522_050500",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_tipfac045_20260522_050500\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_tipfac045_20260522_050500\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.0008 [cm]",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "33.0302",
+            "blade_vertex_distance": "0.00239102 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.755932,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 8.72478e-05
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00242784 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00242784 [cm].",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00242784 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00253503 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00239102 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_noconst_h0045_s0025_b0008_t0008_20260522_044000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_noconst_h0045_s0025_b0008_t0008_20260522_044000",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_noconst_h0045_s0025_b0008_t0008_20260522_044000\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_noconst_h0045_s0025_b0008_t0008_20260522_044000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "false",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "33.5388",
+          "shroud_vertex_yplus": "33.5388",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "33.5388",
+          "hub_vertex_distance": "0.00242784 [cm]",
+          "shroud_vertex_distance": "0.00242784 [cm]",
+          "hub_tip_vertex_distance": "0.0008 [cm]",
+          "shroud_tip_vertex_distance": "0.00242784 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.29485",
+          "number_of_shroud_tip_elements": "5"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "35.0196",
+            "blade_vertex_distance": "0.00253503 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "33.0302",
+            "blade_vertex_distance": "0.00239102 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "37.1474",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00268907 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "33.0302",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00239102 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.755932,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 8.72478e-05
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00242784 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00242784 [cm].",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00242784 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00253503 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00239102 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_single_h0045_s0025_b0008_t0008_20260522_043000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_single_h0045_s0025_b0008_t0008_20260522_043000",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_single_h0045_s0025_b0008_t0008_20260522_043000\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_single_h0045_s0025_b0008_t0008_20260522_043000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "true",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "15.4175",
+          "shroud_vertex_yplus": "15.4175",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "15.4175",
+          "hub_vertex_distance": "0.00111606 [cm]",
+          "shroud_vertex_distance": "0.00111606 [cm]",
+          "hub_tip_vertex_distance": "0.0008 [cm]",
+          "shroud_tip_vertex_distance": "0.00111606 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.4646",
+          "number_of_shroud_tip_elements": "10"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "18.1936",
+            "blade_vertex_distance": "0.00131702 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "18.2032",
+            "blade_vertex_distance": "0.00131771 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.1936",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131702 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.2032",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131771 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00111606 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00111606 [cm].",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00111606 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00131702 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00131771 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_valid_h0045_s0025_b0008_t0008_20260522_042000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_valid_h0045_s0025_b0008_t0008_20260522_042000",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_valid_h0045_s0025_b0008_t0008_20260522_042000\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_valid_h0045_s0025_b0008_t0008_20260522_042000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "true",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "15.4175",
+          "shroud_vertex_yplus": "15.4175",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "15.4175",
+          "hub_vertex_distance": "0.00111606 [cm]",
+          "shroud_vertex_distance": "0.00111606 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00111606 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.4646",
+          "number_of_shroud_tip_elements": "10"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "18.1936",
+            "blade_vertex_distance": "0.00131702 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "18.2032",
+            "blade_vertex_distance": "0.00131771 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.1936",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131702 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.2032",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131771 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00111606 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00111606 [cm].",
+        "Requested hub_tip Hub Tip Vertex Distance 0.0008, effective state is 0.01.",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00111606 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00131702 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00131771 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_quoted_h0045_s0025_b0008_t0008_20260522_040000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_quoted_h0045_s0025_b0008_t0008_20260522_040000",
+      "state_file": null,
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_quoted_h0045_s0025_b0008_t0008_20260522_040000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": null,
+          "vertex_offset_specification_mode": null,
+          "reynolds_number": null,
+          "boundary_layer_specification_method": null,
+          "boundary_layer_specification_mode": null,
+          "hub_vertex_yplus": null,
+          "shroud_vertex_yplus": null,
+          "hub_tip_vertex_yplus": null,
+          "shroud_tip_vertex_yplus": null,
+          "hub_vertex_distance": null,
+          "shroud_vertex_distance": null,
+          "hub_tip_vertex_distance": null,
+          "shroud_tip_vertex_distance": null,
+          "te_cutoff_edge_split_factor": null,
+          "shroud_tip_end_ratio": null,
+          "number_of_shroud_tip_elements": null
+        },
+        "blades": {},
+        "edge_split_controls": {}
+      },
+      "quality": {
+        "skewness_max": null,
+        "minimum_face_angle": null,
+        "bad_volume_percent": null
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is <missing>.",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is <missing>.",
+        "Requested hub_tip Hub Tip Vertex Distance 0.0008, effective state is <missing>.",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is <missing>."
+      ],
+      "status": [
+        "missing_state_file"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_postunsuspend_h0045_s0025_b0008_t0008_20260522_035000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_postunsuspend_h0045_s0025_b0008_t0008_20260522_035000",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_postunsuspend_h0045_s0025_b0008_t0008_20260522_035000\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_postunsuspend_h0045_s0025_b0008_t0008_20260522_035000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "true",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "15.4175",
+          "shroud_vertex_yplus": "15.4175",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "15.4175",
+          "hub_vertex_distance": "0.00111606 [cm]",
+          "shroud_vertex_distance": "0.00111606 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00111606 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.4646",
+          "number_of_shroud_tip_elements": "10"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "18.1936",
+            "blade_vertex_distance": "0.00131702 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "18.2032",
+            "blade_vertex_distance": "0.00131771 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.1936",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131702 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.2032",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131771 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00111606 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00111606 [cm].",
+        "Requested hub_tip Hub Tip Vertex Distance 0.0008, effective state is 0.01.",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00111606 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00131702 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00131771 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_absdist_h0045_s0025_b0008_t0008_20260522_034000",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_h0045_s0025_b0008_t0008_20260522_034000",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_h0045_s0025_b0008_t0008_20260522_034000\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_absdist_h0045_s0025_b0008_t0008_20260522_034000\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": true,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": 0.0045,
+        "shroud_vertex_distance_cm": 0.0025,
+        "blade_vertex_distance_cm": 0.0008,
+        "tip_vertex_distance_cm": 0.0008,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "true",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "15.4175",
+          "shroud_vertex_yplus": "15.4175",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "15.4175",
+          "hub_vertex_distance": "0.00111606 [cm]",
+          "shroud_vertex_distance": "0.00111606 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00111606 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.4646",
+          "number_of_shroud_tip_elements": "10"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "18.1936",
+            "blade_vertex_distance": "0.00131702 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "18.2032",
+            "blade_vertex_distance": "0.00131771 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.1936",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131702 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.2032",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131771 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex Distance 0.0045, effective state is 0.00111606 [cm].",
+        "Requested shroud Shroud Vertex Distance 0.0025, effective state is 0.00111606 [cm].",
+        "Requested hub_tip Hub Tip Vertex Distance 0.0008, effective state is 0.01.",
+        "Requested shroud_tip Shroud Tip Vertex Distance 0.0008, effective state is 0.00111606 [cm].",
+        "Requested Main Blade Blade Vertex Distance 0.0008, effective state is 0.00131702 [cm].",
+        "Requested Splitter Blade 1 Blade Vertex Distance 0.0008, effective state is 0.00131771 [cm].",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_yplus75_bl5_edge9_20260522_024200",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus75_bl5_edge9_20260522_024200",
+      "state_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus75_bl5_edge9_20260522_024200\\pytg_yplus_mesh_state.tst",
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus75_bl5_edge9_20260522_024200\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": "true",
+          "vertex_offset_specification_mode": "Normalized",
+          "reynolds_number": "1.0e6",
+          "boundary_layer_specification_method": "Proportional",
+          "boundary_layer_specification_mode": "Normalized",
+          "hub_vertex_yplus": "15.4175",
+          "shroud_vertex_yplus": "15.4175",
+          "hub_tip_vertex_yplus": "1",
+          "shroud_tip_vertex_yplus": "15.4175",
+          "hub_vertex_distance": "0.00111606 [cm]",
+          "shroud_vertex_distance": "0.00111606 [cm]",
+          "hub_tip_vertex_distance": "0.01",
+          "shroud_tip_vertex_distance": "0.00111606 [cm]",
+          "te_cutoff_edge_split_factor": "1.0",
+          "shroud_tip_end_ratio": "1.4646",
+          "number_of_shroud_tip_elements": "10"
+        },
+        "blades": {
+          "Main Blade": {
+            "blade_vertex_yplus": "18.1936",
+            "blade_vertex_distance": "0.00131702 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          },
+          "Splitter Blade 1": {
+            "blade_vertex_yplus": "18.2032",
+            "blade_vertex_distance": "0.00131771 [cm]",
+            "le_shroud_tip_elements": "2",
+            "te_shroud_tip_elements": "2",
+            "blade_end_ratio": "50",
+            "ogrid_expansion_rate": "1.15"
+          }
+        },
+        "edge_split_controls": {
+          "Main Blade Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.1936",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131702 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "17"
+          },
+          "Splitter Blade 1 Boundary Layer Control": {
+            "automatic": "Off",
+            "boundary_layer_specification_method": null,
+            "target_first_element_yplus": "18.2032",
+            "actual_first_element_yplus": null,
+            "target_first_element_offset": "0.00131771 [cm]",
+            "actual_first_element_offset": null,
+            "target_bl_element_count": "10"
+          }
+        }
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub_tip Hub Tip Vertex YPlus 75, effective state is 1.",
+        "Requested Main Blade Blade Vertex YPlus 75, effective state is 18.1936.",
+        "Requested Splitter Blade 1 Blade Vertex YPlus 75, effective state is 18.2032.",
+        "Requested Main Blade Boundary Layer Control Target BL Element Count 9, effective state is 17.",
+        "Requested Splitter Blade 1 Boundary Layer Control Target BL Element Count 9, effective state is 10."
+      ],
+      "status": [
+        "unstuck_requested_controls",
+        "ke_wall_function_low_first_layer"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_yplus_mixed_h400_s120_b45_t45_20260522_031200",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus_mixed_h400_s120_b45_t45_20260522_031200",
+      "state_file": null,
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus_mixed_h400_s120_b45_t45_20260522_031200\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 400,
+        "shroud_yplus": 120,
+        "blade_yplus": 45,
+        "tip_yplus": 45,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": null,
+          "vertex_offset_specification_mode": null,
+          "reynolds_number": null,
+          "boundary_layer_specification_method": null,
+          "boundary_layer_specification_mode": null,
+          "hub_vertex_yplus": null,
+          "shroud_vertex_yplus": null,
+          "hub_tip_vertex_yplus": null,
+          "shroud_tip_vertex_yplus": null,
+          "hub_vertex_distance": null,
+          "shroud_vertex_distance": null,
+          "hub_tip_vertex_distance": null,
+          "shroud_tip_vertex_distance": null,
+          "te_cutoff_edge_split_factor": null,
+          "shroud_tip_end_ratio": null,
+          "number_of_shroud_tip_elements": null
+        },
+        "blades": {},
+        "edge_split_controls": {}
+      },
+      "quality": {
+        "skewness_max": 0.75604,
+        "minimum_face_angle": 0.398331,
+        "bad_volume_percent": 0.0
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 400, effective state is <missing>.",
+        "Requested shroud Shroud Vertex YPlus 120, effective state is <missing>.",
+        "Requested hub_tip Hub Tip Vertex YPlus 45, effective state is <missing>.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 45, effective state is <missing>."
+      ],
+      "status": [
+        "missing_state_file"
+      ]
+    },
+    {
+      "run": "r4bgd11_ke_yplus75_bl5_edge9_20260522_023700",
+      "path": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus75_bl5_edge9_20260522_023700",
+      "state_file": null,
+      "summary_file": "C:\\AI_projects\\Ansys_CSE\\turbogrid_mesh_runs\\r4bgd11_ke_yplus75_bl5_edge9_20260522_023700\\pyturbogrid_yplus_summary.json",
+      "requested": {
+        "use_absolute_vertex_distance": false,
+        "hub_yplus": 75,
+        "shroud_yplus": 75,
+        "blade_yplus": 75,
+        "tip_yplus": 75,
+        "hub_vertex_distance_cm": null,
+        "shroud_vertex_distance_cm": null,
+        "blade_vertex_distance_cm": null,
+        "tip_vertex_distance_cm": null,
+        "le_cutoff_edge_split_factor": null,
+        "te_cutoff_edge_split_factor": null,
+        "shroud_tip_end_ratio": null,
+        "shroud_tip_elements": null,
+        "le_shroud_tip_elements": null,
+        "te_shroud_tip_elements": null,
+        "blade_end_ratio": null,
+        "ogrid_expansion_rate": null,
+        "edge_bl_element_count": 9,
+        "edge_bl_method": null,
+        "edge_first_element_yplus": null,
+        "edge_first_element_offset": null,
+        "vertex_offset_specification_mode": null,
+        "reynolds_number": null
+      },
+      "effective": {
+        "mesh": {
+          "atm_constant_first_element_offset": null,
+          "vertex_offset_specification_mode": null,
+          "reynolds_number": null,
+          "boundary_layer_specification_method": null,
+          "boundary_layer_specification_mode": null,
+          "hub_vertex_yplus": null,
+          "shroud_vertex_yplus": null,
+          "hub_tip_vertex_yplus": null,
+          "shroud_tip_vertex_yplus": null,
+          "hub_vertex_distance": null,
+          "shroud_vertex_distance": null,
+          "hub_tip_vertex_distance": null,
+          "shroud_tip_vertex_distance": null,
+          "te_cutoff_edge_split_factor": null,
+          "shroud_tip_end_ratio": null,
+          "number_of_shroud_tip_elements": null
+        },
+        "blades": {},
+        "edge_split_controls": {}
+      },
+      "quality": {
+        "skewness_max": null,
+        "minimum_face_angle": null,
+        "bad_volume_percent": null
+      },
+      "config_warnings": [
+        "Requested hub Hub Vertex YPlus 75, effective state is <missing>.",
+        "Requested shroud Shroud Vertex YPlus 75, effective state is <missing>.",
+        "Requested hub_tip Hub Tip Vertex YPlus 75, effective state is <missing>.",
+        "Requested shroud_tip Shroud Tip Vertex YPlus 75, effective state is <missing>."
+      ],
+      "status": [
+        "missing_state_file"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+    "generatedAtLocal":  "2026-05-27T02:34:53",
+    "sshHost":  "cfd",
+    "outputPath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_ANSYS_PROCESS_REPORT_latest.json",
+    "processCount":  15,
+    "groupCount":  3,
+    "activeSolverProcessCount":  0,
+    "codexOwnedProcessCount":  0,
+    "licenseHelperProcessCount":  7,
+    "summary":  "No Codex-owned ANSYS/CFX process found. Listed processes are user/baseline GUI, CFX-Pre, or licensing/helper processes.",
+    "groups":  [
+                   {
+                       "ProjectHint":  "Workbench GUI - project not visible in command line",
+                       "Count":  8,
+                       "Components":  [
+                                          "2 x ANSYS license client",
+                                          "2 x Workbench launcher",
+                                          "2 x Workbench UI",
+                                          "2 x Workbench utility"
+                                      ],
+                       "ProcessIds":  [
+                                          14112,
+                                          14964,
+                                          15432,
+                                          17856,
+                                          17928,
+                                          18028,
+                                          18232,
+                                          22852
+                                      ],
+                       "ReferencedPaths":  [
+
+                                           ],
+                       "CodexOwnedCount":  0
+                   },
+                   {
+                       "ProjectHint":  "ANSYS licensing service",
+                       "Count":  4,
+                       "Components":  [
+                                          "4 x ANSYS licensing service"
+                                      ],
+                       "ProcessIds":  [
+                                          5092,
+                                          5896,
+                                          9816,
+                                          10236
+                                      ],
+                       "ReferencedPaths":  [
+
+                                           ],
+                       "CodexOwnedCount":  0
+                   },
+                   {
+                       "ProjectHint":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                       "Count":  3,
+                       "Components":  [
+                                          "1 x ANSYS license client",
+                                          "1 x Workbench launcher",
+                                          "1 x Workbench UI"
+                                      ],
+                       "ProcessIds":  [
+                                          20668,
+                                          24596,
+                                          25032
+                                      ],
+                       "ReferencedPaths":  [
+                                               "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj"
+                                           ],
+                       "CodexOwnedCount":  0
+                   }
+               ],
+    "processes":  [
+                      {
+                          "Name":  "tomcat10.exe",
+                          "ProcessId":  5092,
+                          "ParentProcessId":  1756,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS licensing service",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "ANSYS licensing service",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\tools\\tomcat\\bin\\Tomcat10.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\tools\\tomcat\\bin\\Tomcat10.exe\" //RS//ANSYSLicensingTomcat"
+                      },
+                      {
+                          "Name":  "lmgrd.exe",
+                          "ProcessId":  5896,
+                          "ParentProcessId":  1756,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS licensing service",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "ANSYS licensing service",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\winx64\\lmgrd.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\winx64\\lmgrd.exe\""
+                      },
+                      {
+                          "Name":  "ansyslmd.exe",
+                          "ProcessId":  9816,
+                          "ParentProcessId":  10236,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS licensing service",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "ANSYS licensing service",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\winx64\\ansyslmd.exe",
+                          "CommandLine":  "ansyslmd.exe -T CFD_Desktop 11.19 -1 -c \";C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\license_files;\" -Z -srv 4e2DfP6uzomt2dZJOKiQFoJmwlvbBSqRWsu1tZ8qAfLKe0lgg8QHnj30EqrjtVb --lmgrd_start 6a15dd3d -vdrestart 0  -l \"C:\\ProgramData\\AnsysLmd\\license.log\""
+                      },
+                      {
+                          "Name":  "lmgrd.exe",
+                          "ProcessId":  10236,
+                          "ParentProcessId":  5896,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS licensing service",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "ANSYS licensing service",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\winx64\\lmgrd.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\winx64\\lmgrd.exe\" -c \"C:\\Program Files\\ANSYS Inc\\Shared Files\\Licensing\\license_files\" -l \"+C:\\ProgramData\\AnsysLmd\\license.log\" -z -s"
+                      },
+                      {
+                          "Name":  "ansyscl.exe",
+                          "ProcessId":  24596,
+                          "ParentProcessId":  20668,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS license client",
+                          "ReferencedPath":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "ProjectHint":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe\" -acl 20668.54309 -nodaemon -log C:\\Users\\ohara\\AppData\\Local\\Temp\\.ansys\\ansyscl.CFD_Desktop.20668.54309.log"
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  25032,
+                          "ParentProcessId":  26084,
+                          "CreationDate":  "",
+                          "Component":  "Workbench launcher",
+                          "ReferencedPath":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "ProjectHint":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" -F C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj "
+                      },
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  20668,
+                          "ParentProcessId":  25032,
+                          "CreationDate":  "",
+                          "Component":  "Workbench UI",
+                          "ReferencedPath":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "ProjectHint":  "C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" -F C:\\ansys_projects\\caeses44_propeller_p1_verified_bridge\\CAESES44_PROPELLER_ACT_SETFILE.wbpj "
+                      },
+                      {
+                          "Name":  "ansyscl.exe",
+                          "ProcessId":  14964,
+                          "ParentProcessId":  18232,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS license client",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe\" -acl 18232.8471 -nodaemon -log C:\\Users\\ohara\\AppData\\Local\\Temp\\.ansys\\ansyscl.CFD_Desktop.18232.8471.log"
+                      },
+                      {
+                          "Name":  "ansyscl.exe",
+                          "ProcessId":  17856,
+                          "ParentProcessId":  17928,
+                          "CreationDate":  "",
+                          "Component":  "ANSYS license client",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\licensingclient\\winx64\\ansyscl.exe\" -acl 17928.17280 -nodaemon -log C:\\Users\\ohara\\AppData\\Local\\Temp\\.ansys\\ansyscl.CFD_Desktop.17928.17280.log"
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  14112,
+                          "ParentProcessId":  11396,
+                          "CreationDate":  "",
+                          "Component":  "Workbench launcher",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      },
+                      {
+                          "Name":  "RunWB2.exe",
+                          "ProcessId":  18028,
+                          "ParentProcessId":  11396,
+                          "CreationDate":  "",
+                          "Component":  "Workbench launcher",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe\" "
+                      },
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  17928,
+                          "ParentProcessId":  18028,
+                          "CreationDate":  "",
+                          "Component":  "Workbench UI",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "AnsysFWW.exe",
+                          "ProcessId":  18232,
+                          "ParentProcessId":  14112,
+                          "CreationDate":  "",
+                          "Component":  "Workbench UI",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe",
+                          "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
+                      },
+                      {
+                          "Name":  "AnsysWBU.exe",
+                          "ProcessId":  15432,
+                          "ParentProcessId":  17928,
+                          "CreationDate":  "",
+                          "Component":  "Workbench utility",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\aisol\\bin\\winx64\\AnsysWBU.exe",
+                          "CommandLine":  "\"C:\\PROGRAM FILES\\ANSYS INC\\V252\\AISOL\\BIN\\WINX64\\ANSYSWBU.EXE\" -AGAPPLET -NOSPLASH -NOTABCTRL -PORT 52539"
+                      },
+                      {
+                          "Name":  "AnsysWBU.exe",
+                          "ProcessId":  22852,
+                          "ParentProcessId":  18232,
+                          "CreationDate":  "",
+                          "Component":  "Workbench utility",
+                          "ReferencedPath":  null,
+                          "ProjectHint":  "Workbench GUI - project not visible in command line",
+                          "IsCodexOwnedCommandLine":  false,
+                          "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\aisol\\bin\\winx64\\AnsysWBU.exe",
+                          "CommandLine":  "\"C:\\PROGRAM FILES\\ANSYS INC\\V252\\AISOL\\BIN\\WINX64\\ANSYSWBU.EXE\" -AGAPPLET -NOSPLASH -NOTABCTRL -PORT 65268"
+                      }
+                  ]
+}

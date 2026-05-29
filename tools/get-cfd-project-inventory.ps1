@@ -60,18 +60,13 @@ foreach (`$project in @(`$payload.projects)) {
       lastHeader = `$header
     }
   }
-  if (`$filesPath) {
-    `$lockPath = Join-Path `$filesPath '.lock'
-  }
-  else {
-    `$lockPath = `$null
-  }
+  `$lockPath = if (`$filesPath) { Join-Path `$filesPath '.lock' } else { `$null }
   `$lockInfo = `$null
   if (`$lockPath -and (Test-Path -LiteralPath `$lockPath)) {
     `$lockInfo = [ordered]@{
       path = `$lockPath
       lastWriteTime = (Get-Item -LiteralPath `$lockPath).LastWriteTime.ToString('o')
-      content = ((Get-Content -LiteralPath `$lockPath -Raw -ErrorAction SilentlyContinue) -replace [char]13,'' -replace [char]10,' | ').Trim()
+      content = ((Get-Content -LiteralPath `$lockPath -Raw -ErrorAction SilentlyContinue) -replace "`r","" -replace "`n"," | ").Trim()
     }
   }
   `$keyFiles = @()
@@ -91,29 +86,19 @@ foreach (`$project in @(`$payload.projects)) {
         }
     )
   }
-  `$projectExists = (`$projectPath -and (Test-Path -LiteralPath `$projectPath))
-  `$filesPathExists = (`$filesPath -and (Test-Path -LiteralPath `$filesPath))
-  if (`$latest) {
-    `$latestFile = `$latest.FullName
-    `$latestFileTime = `$latest.LastWriteTime.ToString('o')
-  }
-  else {
-    `$latestFile = `$null
-    `$latestFileTime = `$null
-  }
   `$rows += [ordered]@{
     key = `$project.key
     kind = `$project.kind
     notes = `$project.notes
     projectPath = `$projectPath
-    projectExists = `$projectExists
+    projectExists = (`$projectPath -and (Test-Path -LiteralPath `$projectPath))
     filesPath = `$filesPath
-    filesPathExists = `$filesPathExists
+    filesPathExists = (`$filesPath -and (Test-Path -LiteralPath `$filesPath))
     fileCount = `$files.Count
     sizeMb = [math]::Round((`$files | Measure-Object Length -Sum).Sum / 1MB, 2)
     designPointDirectories = `$dpDirs.Count
-    latestFile = `$latestFile
-    latestFileTime = `$latestFileTime
+    latestFile = if (`$latest) { `$latest.FullName } else { `$null }
+    latestFileTime = if (`$latest) { `$latest.LastWriteTime.ToString('o') } else { `$null }
     designPointLog = `$logInfo
     lock = `$lockInfo
     keyFiles = `$keyFiles
@@ -126,10 +111,7 @@ foreach (`$project in @(`$payload.projects)) {
 } | ConvertTo-Json -Depth 12
 "@
 
-$remoteScriptPath = Join-Path $outDir "remote-inventory-script.ps1"
-$remoteScript | Set-Content -LiteralPath $remoteScriptPath -Encoding ASCII
-$remoteScriptDir = Join-Path $config.remoteRunRoot ("inventory_" + $runId)
-$jsonText = (Invoke-CfdRemotePowerShellFile -SshHost $config.sshHost -Script $remoteScript -RemoteDirectory $remoteScriptDir) -join "`n"
+$jsonText = (Invoke-CfdRemotePowerShell -SshHost $config.sshHost -Script $remoteScript) -join "`n"
 $jsonText | Set-Content -LiteralPath $outJson -Encoding ASCII
 
 $inventory = $jsonText | ConvertFrom-Json

@@ -1,0 +1,99 @@
+# encoding: utf-8
+# Narrow inspection of the BladeGen-side Blade Design container.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4r2_011_bladegen"
+OUT_PATH = os.path.join(PROJECT_DIR, "R4R2_011_BLADEGEN_CONTAINER_API_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "R4R2_011_BLADEGEN_CONTAINER_API_probe_error.txt")
+
+
+def write_line(handle, text):
+    handle.write(str(text) + "\n")
+
+
+def dump_all_dir(handle, label, obj):
+    write_line(handle, "")
+    write_line(handle, "## " + label + " :: " + str(obj))
+    write_line(handle, "TYPE " + str(type(obj)))
+    try:
+        names = [name for name in dir(obj) if not name.startswith("_")]
+    except Exception as e:
+        write_line(handle, "DIR ERROR " + str(e))
+        return
+    for name in sorted(names):
+        try:
+            attr = getattr(obj, name)
+            write_line(handle, name + " -> " + str(attr))
+        except Exception as e:
+            write_line(handle, name + " -> ERROR " + str(e))
+
+
+def try_call(handle, label, fn):
+    write_line(handle, "")
+    write_line(handle, "CALL " + label)
+    try:
+        value = fn()
+        write_line(handle, "OK " + str(value))
+        try:
+            write_line(handle, "VALUE TYPE " + str(type(value)))
+        except Exception:
+            pass
+        try:
+            write_line(handle, "VALUE LEN " + str(len(value)))
+        except Exception:
+            pass
+        try:
+            for idx, item in enumerate(value):
+                if idx >= 50:
+                    write_line(handle, "  ...")
+                    break
+                write_line(handle, "  [" + str(idx) + "] " + str(item))
+        except Exception:
+            pass
+        return value
+    except Exception as e:
+        write_line(handle, "FAIL " + str(e))
+        write_line(handle, traceback.format_exc())
+        return None
+
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    handle = open(OUT_PATH, "w")
+    write_line(handle, "R4R2_011 BladeGen container API probe")
+
+    blade_system = GetSystem(Name="Blade")
+    blade_component = blade_system.GetComponent(Name="Blade Design")
+    blade_container = blade_system.GetContainer(ComponentName="Blade Design")
+    component_container = try_call(handle, "BladeGen component.GetContainer()", lambda: blade_component.GetContainer())
+
+    dump_all_dir(handle, "Blade system", blade_system)
+    dump_all_dir(handle, "BladeGen Blade Design component", blade_component)
+    dump_all_dir(handle, "BladeGen Blade Design container", blade_container)
+    if component_container is not None:
+        dump_all_dir(handle, "BladeGen component.GetContainer result", component_container)
+
+    for label, obj in [
+        ("BladeGen Blade Design component", blade_component),
+        ("BladeGen Blade Design container", blade_container),
+        ("BladeGen component.GetContainer result", component_container),
+    ]:
+        if obj is None:
+            continue
+        for method_name in ["GetFiles", "GetProperties", "GetEntityProperties"]:
+            try_call(handle, label + "." + method_name + "()", lambda obj=obj, method_name=method_name: getattr(obj, method_name)())
+
+    handle.close()
+except Exception as e:
+    handle = open(ERR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    raise

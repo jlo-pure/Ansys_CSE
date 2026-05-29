@@ -1,0 +1,1758 @@
+{
+  "added": 224,
+  "updated": 0,
+  "skipped": 624,
+  "failed": 0,
+  "records": [
+    {
+      "time": "2026-05-20T04:19:44.843Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:166\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:19:59.157Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_SHROUD_GEOMETRY_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_SHROUD_GEOMETRY_AUDIT.md:64\nerror: plans/CODEX_TT_650_67MM_DP145_SHROUD_GEOMETRY_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:20:18.345Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:16\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:20:49.506Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4r2_011_try_geometry_exports.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T04:41:25.235Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4r2_011_try_geometry_exports.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/codex_tt_650_67mm_rev4_r4r2_011_try_geometry_exports.wbjn:2\nerror: journals/codex_tt_650_67mm_rev4_r4r2_011_try_geometry_exports.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:41:41.255Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:218\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:41:49.419Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:85\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:42:00.797Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:51\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:42:08.677Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:195\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:45:45.098Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bladecount_screen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T04:47:21.138Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bladecount_screen.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bladecount_screen.wbjn:15\nerror: journals/create_codex_tt_650_67mm_rev4_bladecount_screen.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:50:48.401Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_006_create_geometry_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T04:50:48.401Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_r4bc_006_bladegen_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T04:50:48.401Z",
+      "path": "config/cfd-pipeline.json",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: config/cfd-pipeline.json:49\nerror: config/cfd-pipeline.json: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:54:45.528Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:64\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:54:45.528Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:70\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:54:45.528Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:164\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:54:45.528Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:29\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:56:26.867Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_006_create_blademesh_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T04:58:56.414Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:35\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:58:56.414Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:192\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:58:56.414Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:77\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T04:58:56.414Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:92\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:26:19.777Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_006_mesh_export_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T05:28:21.120Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:78\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:28:21.120Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:44\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:28:21.120Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:207\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:28:21.120Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:122\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:57:22.082Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_r4bc_008_bladegen_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T05:57:22.082Z",
+      "path": "config/cfd-pipeline.json",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: config/cfd-pipeline.json:57\nerror: config/cfd-pipeline.json: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T05:57:22.082Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_008_create_blademesh_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T05:57:22.082Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_008_create_geometry_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T06:01:36.551Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:134\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:01:36.551Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:35\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:01:36.551Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:231\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:01:36.551Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:234\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:26:17.447Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_008_mesh_export_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T06:27:56.515Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:155\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:27:56.515Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:249\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:27:56.515Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:41\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:27:56.515Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:255\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:56:47.148Z",
+      "path": "journals/inspect_r4bc_006_mesh_properties.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T06:56:47.148Z",
+      "path": "journals/inspect_r4bc_008_mesh_properties.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T06:58:24.450Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:132\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:58:24.450Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:68\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:58:24.450Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:256\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T06:58:24.450Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:217\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:08:15.451Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_006_dm_visual_capture.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T07:15:20.752Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bc_006_dm_visual_capture.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/codex_tt_650_67mm_rev4_r4bc_006_dm_visual_capture.wbjn:144\nerror: journals/codex_tt_650_67mm_rev4_r4bc_006_dm_visual_capture.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:37:04.691Z",
+      "path": "tools/plot-bladegen-bgd-meridional.py",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T07:42:00.975Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T07:42:00.975Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:29\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:42:00.975Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:230\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:42:00.975Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:14\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:42:00.975Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:111\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:44:00.846Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:64\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:44:00.846Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:364\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:44:28.217Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:228\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:47:57.767Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T07:53:13.715Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:12\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:57:39.586Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:88\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:57:39.586Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:110\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:57:39.586Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:268\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:57:39.586Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T07:57:39.586Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:74\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:02:07.018Z",
+      "path": "journals/inspect_vista_ccd_b5_control_metadata.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T08:04:38.668Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:2\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:06:09.845Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:355\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:08:47.007Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:263\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:08:47.007Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:296\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:08:47.007Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:162\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:08:47.007Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:08:47.007Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:420\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:38:21.939Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T08:43:37.501Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn:1\nerror: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:48:05.290Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn:1\nerror: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:51:40.900Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn:2\nerror: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:54:49.122Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:2\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:55:08.031Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:146\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:55:15.632Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:339\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:57:44.795Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:264\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:58:07.724Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:216\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:58:25.169Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:309\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:58:37.530Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:432\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T08:58:56.312Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:02:40.289Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn:1\nerror: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:05:58.101Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn:1\nerror: journals/create_codex_tt_650_67mm_rev4_b5_sensitivity_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:08:02.198Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:2\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:08:22.705Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:148\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:08:32.668Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn:354\nerror: journals/create_codex_tt_650_67mm_rev4_bgd_geometry_gate_probe.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:10:32.749Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:265\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:10:56.325Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:299\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:11:13.910Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:353\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:11:26.614Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:447\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:12:01.981Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:33:12.708Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_mesh_export_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T09:33:12.708Z",
+      "path": "journals/create_codex_tt_650_67mm_rev4_r4bgd11_000_bladegen_probe.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T09:33:12.708Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_create_blademesh_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T09:33:12.708Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_create_geometry_from_bladegen.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T09:33:31.976Z",
+      "path": "config/cfd-pipeline.json",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: config/cfd-pipeline.json:41\nerror: config/cfd-pipeline.json: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:46:24.872Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:362\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:46:24.872Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:83\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:46:24.872Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:461\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:46:24.872Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:46:24.872Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:385\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:48:15.833Z",
+      "path": "config/cfd-pipeline.json",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: config/cfd-pipeline.json:182\nerror: config/cfd-pipeline.json: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T09:49:15.477Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:272\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:02:45.388Z",
+      "path": "tools/plot-bladegen-bgd-wheel-preview.py",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T10:04:01.948Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:484\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:04:01.948Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:389\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:04:01.948Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:41\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:04:01.948Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:467\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:04:01.948Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:408\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:32:12.107Z",
+      "path": "tools/audit-bladegen-bgd.py",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T10:33:31.111Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:40\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:33:31.111Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:238\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:33:31.111Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:486\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:33:31.111Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:83\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T10:33:31.111Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:14\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:02:50.436Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T11:03:23.095Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:32\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:03:40.225Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:55\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:04:46.712Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:91\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:04:46.712Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:35\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:04:46.712Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:239\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:04:46.712Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:487\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:04:46.712Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:426\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:32:23.307Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T11:32:23.307Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:11\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:32:23.307Z",
+      "path": "tools/set-r4bgd11-visual-confirmation.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T11:33:31.702Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:427\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:33:31.702Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:243\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:33:31.702Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:99\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:33:31.702Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:488\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T11:33:31.702Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:36\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:04:10.266Z",
+      "path": "tools/cfd-common.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/cfd-common.ps1:89\nerror: tools/cfd-common.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:04:21.203Z",
+      "path": "tools/run-dp145-cfx-def-solve.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/run-dp145-cfx-def-solve.ps1:29\nerror: tools/run-dp145-cfx-def-solve.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:04:28.536Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:18\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:04:50.584Z",
+      "path": "tools/run-dp145-cfx-variant-solve.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/run-dp145-cfx-variant-solve.ps1:7\nerror: tools/run-dp145-cfx-variant-solve.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:05:12.579Z",
+      "path": "tools/run-dp145-ke-solve.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/run-dp145-ke-solve.ps1:5\nerror: tools/run-dp145-ke-solve.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:05:27.787Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:255\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:05:36.985Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:320\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:05:49.462Z",
+      "path": "plans/CODEX_TT_650_67MM_REV3_DP145_FULL_PROCESS_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV3_DP145_FULL_PROCESS_STATUS.md:963\nerror: plans/CODEX_TT_650_67MM_REV3_DP145_FULL_PROCESS_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:06:52.514Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:12\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:07:01.248Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:35\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:07:07.652Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:98\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:08:09.965Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:275\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:08:20.661Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:418\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:08:27.648Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:448\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:08:34.144Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:497\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:09:01.512Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T12:09:31.757Z",
+      "path": "tools/cfd-common.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/cfd-common.ps1:89\nerror: tools/cfd-common.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:09:42.422Z",
+      "path": "tools/test-r4bgd11-pre-cfx-readiness.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-pre-cfx-readiness.ps1:20\nerror: tools/test-r4bgd11-pre-cfx-readiness.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:09:49.099Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:46\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:10:27.131Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:37\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:10:38.417Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:492\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:10:48.701Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:419\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:32:16.262Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_dm_visual_capture.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T12:34:56.117Z",
+      "path": "journals/inspect_r4bgd11_000_dm_command_api.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T12:39:00.408Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_dm_visual_capture.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/codex_tt_650_67mm_rev4_r4bgd11_000_dm_visual_capture.wbjn:45\nerror: journals/codex_tt_650_67mm_rev4_r4bgd11_000_dm_visual_capture.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:39:10.442Z",
+      "path": "journals/inspect_r4bgd11_000_dm_command_api.wbjn",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: journals/inspect_r4bgd11_000_dm_command_api.wbjn:15\nerror: journals/inspect_r4bgd11_000_dm_command_api.wbjn: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:39:26.980Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T12:39:58.933Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:38\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:40:09.875Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:490\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:40:19.782Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:420\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T12:40:28.618Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:19\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:02:35.447Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T13:03:05.258Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-inspection-report.ps1:9\nerror: tools/build-r4bgd11-inspection-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:03:40.183Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:22\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:04:10.876Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:37\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:04:36.274Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:484\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:31:54.452Z",
+      "path": "tools/update-r4bgd11-visual-workflow.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T13:32:08.481Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-inspection-report.ps1:123\nerror: tools/build-r4bgd11-inspection-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:32:24.916Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md:35\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:32:55.695Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:37\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T13:33:04.256Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:513\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:02:16.692Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:15\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:05:10.024Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:37\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:05:10.024Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:107\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:05:10.024Z",
+      "path": "tools/update-r4bgd11-visual-workflow.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/update-r4bgd11-visual-workflow.ps1:35\nerror: tools/update-r4bgd11-visual-workflow.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:05:10.024Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:492\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:05:10.024Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:63\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:06:10.402Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:281\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:06:10.402Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-inspection-report.ps1:128\nerror: tools/build-r4bgd11-inspection-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:06:48.862Z",
+      "path": "tools/update-r4bgd11-visual-workflow.ps1",
+      "action": "skip-type-update"
+    },
+    {
+      "time": "2026-05-20T14:06:48.862Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:128\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:07:36.226Z",
+      "path": "tools/update-r4bgd11-visual-workflow.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/update-r4bgd11-visual-workflow.ps1:58\nerror: tools/update-r4bgd11-visual-workflow.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:07:36.226Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:519\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:07:36.226Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:128\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:32:45.805Z",
+      "path": "tools/test-cfd-process-hygiene.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T14:33:13.089Z",
+      "path": "tools/test-cfd-process-hygiene.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-cfd-process-hygiene.ps1:42\nerror: tools/test-cfd-process-hygiene.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:34:10.659Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:41\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:34:10.659Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:566\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:34:10.659Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:109\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T14:34:10.659Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:35\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:02:41.492Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T15:03:17.612Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:39\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:03:17.612Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:573\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:03:17.612Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:30\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:03:17.612Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:117\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:04:05.069Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:151\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:32:09.665Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:261\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:32:09.665Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:17\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:32:09.665Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:8\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:32:34.289Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:150\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:33:17.465Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:176\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:34:01.847Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:123\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T15:34:01.847Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:30\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:01:56.084Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:46\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:02:59.118Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:48\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:32:25.950Z",
+      "path": "tools/get-r4bgd11-next-action.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-20T16:33:05.920Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:588\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:33:05.920Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:125\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:33:05.920Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:31\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:33:05.920Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:65\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:34:10.367Z",
+      "path": "tools/test-cfd-process-hygiene.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-cfd-process-hygiene.ps1:131\nerror: tools/test-cfd-process-hygiene.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:34:10.367Z",
+      "path": "tools/test-ansys-cse-workspace-health.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-ansys-cse-workspace-health.ps1:165\nerror: tools/test-ansys-cse-workspace-health.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:35:04.500Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:36\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:35:04.500Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:115\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:35:04.500Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:579\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-20T16:35:04.500Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:43\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:03:34.342Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-21T17:04:19.645Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:19\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:04:19.645Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-21T17:04:30.627Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:75\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:05:43.082Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:67\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:05:43.082Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:526\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:05:43.082Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-inspection-report.ps1:128\nerror: tools/build-r4bgd11-inspection-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:05:43.082Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:42\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:08:46.468Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:102\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:28:52.303Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-21T17:29:36.470Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:68\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:31:20.455Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:7\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:32:41.248Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:97\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:33:37.116Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:21\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:35:07.749Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:43\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:36:09.866Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:289\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:36:18.061Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:67\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:36:36.412Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md:25\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:36:46.747Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:526\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:36:57.400Z",
+      "path": "tools/build-r4bgd11-inspection-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-inspection-report.ps1:129\nerror: tools/build-r4bgd11-inspection-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T17:37:49.050Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:76\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:02:43.678Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:289\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:02:57.922Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md:53\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:03:16.236Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:528\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:08:42.821Z",
+      "path": "tools/get-cfd-ansys-process-report.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-21T18:09:02.035Z",
+      "path": "tools/get-cfd-ansys-process-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/get-cfd-ansys-process-report.ps1:71\nerror: tools/get-cfd-ansys-process-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:10:26.403Z",
+      "path": "tools/get-cfd-ansys-process-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/get-cfd-ansys-process-report.ps1:53\nerror: tools/get-cfd-ansys-process-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:10:51.652Z",
+      "path": "tools/get-cfd-ansys-process-report.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/get-cfd-ansys-process-report.ps1:53\nerror: tools/get-cfd-ansys-process-report.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:11:17.070Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:36\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-21T18:11:17.070Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:46\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:23:56.266Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:2\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:24:05.989Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:225\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:24:30.263Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T00:24:49.046Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:122\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:26:50.418Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md:48\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:26:50.418Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:68\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:26:50.418Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:44\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:26:50.418Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md:2\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T00:50:00.514Z",
+      "path": "tools/invoke-r4bgd11-interactive-open.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T01:02:44.459Z",
+      "path": "tools/invoke-r4bgd11-workbench-dialog-action.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T01:10:47.762Z",
+      "path": "tools/invoke-r4bgd11-workbench-dialog-action.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-workbench-dialog-action.ps1:42\nerror: tools/invoke-r4bgd11-workbench-dialog-action.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:11:27.451Z",
+      "path": "tools/invoke-r4bgd11-workbench-dialog-action.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-workbench-dialog-action.ps1:94\nerror: tools/invoke-r4bgd11-workbench-dialog-action.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:34:04.000Z",
+      "path": "tools/get-r4bgd11-next-action.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/get-r4bgd11-next-action.ps1:38\nerror: tools/get-r4bgd11-next-action.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:34:04.000Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:20\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:34:04.000Z",
+      "path": "tools/sync-r4bgd11-visual-package.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/sync-r4bgd11-visual-package.ps1:64\nerror: tools/sync-r4bgd11-visual-package.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:36:17.624Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:41\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:36:17.624Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md:28\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:36:17.624Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md:57\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:38:43.418Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:505\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T01:38:43.418Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:419\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T02:54:20.793Z",
+      "path": "tools/invoke-remote-ui-click.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T02:59:32.517Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:4\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T02:59:54.837Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-visual-capture.ps1:3\nerror: tools/test-r4bgd11-visual-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:00:05.536Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:127\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:00:34.580Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:4\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:00:43.414Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-visual-capture.ps1:3\nerror: tools/test-r4bgd11-visual-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:01:25.456Z",
+      "path": "tools/capture-r4bgd11-visual-proof.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/capture-r4bgd11-visual-proof.ps1:5\nerror: tools/capture-r4bgd11-visual-proof.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:01:47.955Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-visual-capture.ps1:4\nerror: tools/test-r4bgd11-visual-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:03:22.327Z",
+      "path": "tools/invoke-remote-ui-click.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-remote-ui-click.ps1:4\nerror: tools/invoke-remote-ui-click.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:04:52.478Z",
+      "path": "tools/invoke-remote-ui-click.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-remote-ui-click.ps1:63\nerror: tools/invoke-remote-ui-click.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:05:01.065Z",
+      "path": "tools/invoke-r4bgd11-interactive-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-interactive-capture.ps1:58\nerror: tools/invoke-r4bgd11-interactive-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:05:21.508Z",
+      "path": "tools/invoke-r4bgd11-workbench-dialog-action.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-r4bgd11-workbench-dialog-action.ps1:116\nerror: tools/invoke-r4bgd11-workbench-dialog-action.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:09:59.156Z",
+      "path": "tools/invoke-remote-ui-keys.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T03:19:23.290Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-visual-capture.ps1:30\nerror: tools/test-r4bgd11-visual-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:19:40.365Z",
+      "path": "tools/test-r4bgd11-visual-capture.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/test-r4bgd11-visual-capture.ps1:126\nerror: tools/test-r4bgd11-visual-capture.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:22:55.029Z",
+      "path": "AGENTS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: AGENTS.md:19\nerror: AGENTS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:23:37.187Z",
+      "path": "README.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: README.md:43\nerror: README.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:23:56.030Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md:12\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:24:14.897Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md:56\nerror: plans/CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:24:36.930Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md:8\nerror: plans/CODEX_TT_650_67MM_DP145_NEXT_EXECUTION_CHECKLIST.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:25:40.520Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md:448\nerror: plans/CODEX_TT_650_67MM_REV4_BGD_MERIDIONAL_AUDIT.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:26:06.650Z",
+      "path": "plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md:418\nerror: plans/CODEX_TT_650_67MM_REV4_RSO_STATUS.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:26:40.057Z",
+      "path": "plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md:518\nerror: plans/CODEX_TT_650_67MM_DP145_AUTOMATED_CFD_WORKFLOW.md: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:29:53.478Z",
+      "path": "tools/invoke-remote-ui-keys.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/invoke-remote-ui-keys.ps1:24\nerror: tools/invoke-remote-ui-keys.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T03:34:27.484Z",
+      "path": "journals/codex_tt_650_67mm_rev4_r4bgd11_000_bladeeditor_to_tff_ke_prep.wbjn",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T03:39:48.619Z",
+      "path": "tools/build-r4bgd11-ke-cfx-case.ps1",
+      "action": "write-add-content"
+    },
+    {
+      "time": "2026-05-22T03:53:37.023Z",
+      "path": "tools/build-r4bgd11-ke-cfx-case.ps1",
+      "action": "skip-check-failed",
+      "stderr": "error: patch failed: tools/build-r4bgd11-ke-cfx-case.ps1:48\nerror: tools/build-r4bgd11-ke-cfx-case.ps1: patch does not apply\n"
+    },
+    {
+      "time": "2026-05-22T04:07:50.055Z",
+      "path": "tools/maintain-codex-workfolders.ps1",
+      "action": "skip-buggy-maintenance"
+    },
+    {
+      "time": "2026-05-22T04:08:11.728Z",
+      "path": "tools/maintain-codex-workfolders.ps1",
+      "action": "skip-buggy-maintenance"
+    }
+  ]
+}

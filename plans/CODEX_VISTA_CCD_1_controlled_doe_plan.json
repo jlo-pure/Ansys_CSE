@@ -1,0 +1,47 @@
+{
+  "plan_name": "CODEX_VISTA_CCD_1_controlled_doe",
+  "project_key": "CODEX_VISTA_CCD_1",
+  "project_path": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1.wbpj",
+  "baseline_design_point": "0",
+  "baseline_outputs": {
+    "EtaIsen": 0.7863831,
+    "EtaPoly": 0.8186169,
+    "PIF": 1.025464,
+    "Power_kW": 34.421328125,
+    "MachU5": 1.328643,
+    "MrelLEshr": 1.092018,
+    "IncLEhub_deg": 12.504123687744141,
+    "IncLEshr_deg": 1.5
+  },
+  "input_parameters": {
+    "P1": "PressureRatio",
+    "P2": "MassFlow [kg s^-1]",
+    "P3": "Omega [rev min^-1]",
+    "P4": "RelVelRatio",
+    "P5": "D3Hub [mm]",
+    "P6": "BetaBlade3ShrUser [deg]",
+    "P7": "BetaBlade5 [deg]",
+    "P8": "RakeAngle [deg]",
+    "P9": "NMain"
+  },
+  "strategy": [
+    "Stage A: one-factor sweeps for tip-speed, flow, relative-velocity ratio, hub diameter, shroud blade angle, exit blade angle, rake, and blade count.",
+    "Stage B: coupled low-Mach and balanced-efficiency candidates based on the Stage A direction expected to reduce MachU5 and LE relative Mach.",
+    "Stage C: select candidates by MachU5 first, then MrelLEshr, incidence balance, EtaIsen, and power."
+  ],
+  "candidate_count": 12,
+  "primary_acceptance_metrics": [
+    "MachU5",
+    "MrelLEshr",
+    "IncLEhub",
+    "IncLEshr",
+    "EtaIsen",
+    "Power"
+  ],
+  "hard_reject_guidance": [
+    "Reject candidates with failed Vista CCD update.",
+    "Reject candidates with MachU5 >= baseline and MrelLEshr >= baseline unless EtaIsen improves materially.",
+    "Reject candidates with IncLEhub farther from zero than baseline by more than 2 degrees.",
+    "Prefer candidates that reduce MachU5 below 1.20 before promoting to CFD."
+  ]
+}

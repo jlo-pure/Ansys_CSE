@@ -1,0 +1,108 @@
+# encoding: utf-8
+# Inspect Workbench Mesh/Geometry metadata for R4BC_008 without solving.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4bc_008_6p6_bladegen"
+STATUS_PATH = os.path.join(PROJECT_DIR, "R4BC_008_MESH_PROPERTIES_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "R4BC_008_MESH_PROPERTIES_error.txt")
+
+
+def write_status(message):
+    handle = open(STATUS_PATH, "a")
+    handle.write(str(message) + "\n")
+    handle.close()
+
+
+def describe_value(value):
+    try:
+        return str(value)
+    except Exception as e:
+        return "UNSTRINGABLE: " + str(e)
+
+
+def dump_object(label, obj):
+    write_status("OBJECT " + label + " = " + describe_value(obj))
+    try:
+        write_status("OBJECT " + label + " type = " + str(obj.GetType().FullName))
+    except Exception:
+        pass
+    try:
+        names = sorted([name for name in dir(obj) if not name.startswith("_")])
+        write_status("DIR " + label + " count=" + str(len(names)))
+        for name in names:
+            try:
+                value = getattr(obj, name)
+                if callable(value):
+                    continue
+                write_status("  " + name + " = " + describe_value(value))
+            except Exception as e:
+                write_status("  " + name + " ERROR " + str(e))
+    except Exception as e:
+        write_status("DIR " + label + " ERROR " + str(e))
+
+
+def dump_files(label, container):
+    write_status("FILES " + label)
+    try:
+        files = container.GetFiles()
+        write_status("  count=" + str(len(files)))
+        for ref in files:
+            write_status("  ref=" + describe_value(ref))
+            for attr in ["Path", "FilePath", "Name", "DisplayText"]:
+                try:
+                    write_status("    " + attr + "=" + describe_value(getattr(ref, attr)))
+                except Exception:
+                    pass
+    except Exception as e:
+        write_status("  ERROR " + str(e))
+        write_status(traceback.format_exc())
+
+
+try:
+    for path in [STATUS_PATH, ERROR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START R4BC_008 mesh properties probe")
+    mesh_system = GetSystem(Name="Mesh")
+    mesh = mesh_system.GetComponent(Name="Mesh").GetContainer()
+    mesh_geom = mesh_system.GetComponent(Name="Geometry").GetContainer()
+
+    dump_files("Mesh container", mesh)
+    dump_files("Mesh Geometry container", mesh_geom)
+
+    try:
+        dump_object("Mesh.GetMeshProperties", mesh.GetMeshProperties())
+    except Exception as e:
+        write_status("Mesh.GetMeshProperties ERROR " + str(e))
+        write_status(traceback.format_exc())
+
+    try:
+        write_status("Mesh.GetMechanicalMeshFile = " + describe_value(mesh.GetMechanicalMeshFile()))
+    except Exception as e:
+        write_status("Mesh.GetMechanicalMeshFile ERROR " + str(e))
+
+    try:
+        dump_object("Geometry.GetGeometryProperties", mesh_geom.GetGeometryProperties())
+    except Exception as e:
+        write_status("Geometry.GetGeometryProperties ERROR " + str(e))
+        write_status(traceback.format_exc())
+
+    write_status("DONE")
+except Exception as e:
+    handle = open(ERROR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    write_status("ERROR: " + str(e))
+    raise

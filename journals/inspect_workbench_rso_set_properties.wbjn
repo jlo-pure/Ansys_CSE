@@ -1,0 +1,83 @@
+# encoding: utf-8
+# Scratch probe for setting Workbench RSO parameter properties by journal.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_rso_api_probe"
+OUT_PATH = os.path.join(PROJECT_DIR, "rso_set_properties_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "rso_set_properties_probe_error.txt")
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+def try_set(fh, param, label, props):
+    write_line(fh, label + " BEFORE: " + str(param.GetProperties()))
+    try:
+        param.SetEntityProperties(Properties=props)
+        write_line(fh, label + " SET OK with " + str(type(props)) + ": " + str(props))
+    except Exception as e:
+        write_line(fh, label + " SET NO with " + str(type(props)) + ": " + str(e))
+    try:
+        write_line(fh, label + " AFTER: " + str(param.GetProperties()))
+    except Exception as e:
+        write_line(fh, label + " AFTER NO: " + str(e))
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "Workbench RSO set-properties probe")
+    write_line(fh, "Set symbol available: " + str("Set" in globals()))
+
+    rso = None
+    for system in list(GetAllSystems()):
+        if str(system).find("RSO") >= 0:
+            rso = system
+            break
+    if rso is None:
+        rso = GetTemplate(TemplateName="Response Surface Optimization").CreateSystem()
+        write_line(fh, "Created missing RSO system: " + str(rso))
+
+    rs_model = rso.GetContainer(ComponentName="Response Surface").GetModel()
+    opt_model = rso.GetContainer(ComponentName="Optimization").GetModel()
+
+    rs_p1 = rs_model.GetParameter(Name="P1")
+    opt_p1 = opt_model.GetParameter(Name="P1")
+
+    try:
+        props1 = Set(LowerBound=3.05, UpperBound=3.35, DistributionLowerBound=3.05, DistributionUpperBound=3.35)
+        try_set(fh, rs_p1, "RS P1 Set()", props1)
+    except Exception as e:
+        write_line(fh, "RS P1 Set() object creation NO: " + str(e))
+
+    try_set(fh, rs_p1, "RS P1 dict", {"LowerBound": 3.05, "UpperBound": 3.35, "DistributionLowerBound": 3.05, "DistributionUpperBound": 3.35})
+
+    try:
+        props2 = Set(LowerBound=3.05, UpperBound=3.35, DistributionLowerBound=3.05, DistributionUpperBound=3.35)
+        try_set(fh, opt_p1, "OPT P1 Set()", props2)
+    except Exception as e:
+        write_line(fh, "OPT P1 Set() object creation NO: " + str(e))
+
+    try_set(fh, opt_p1, "OPT P1 dict", {"LowerBound": 3.05, "UpperBound": 3.35, "DistributionLowerBound": 3.05, "DistributionUpperBound": 3.35})
+
+    try:
+        rs_model.SetEntityProperties(Properties={"FittingType": "FITTINGTYPE_GRS", "RetainDesignPoints": True, "PreserveDesignPoints": True})
+        write_line(fh, "RS model dict set OK")
+    except Exception as e:
+        write_line(fh, "RS model dict set NO: " + str(e))
+    write_line(fh, "RS model properties: " + str(rs_model.GetProperties()))
+
+    Save(FilePath=os.path.join(PROJECT_DIR, "CODEX_RSO_API_PROBE.wbpj"), Overwrite=True)
+    write_line(fh, "SAVED")
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

@@ -67,6 +67,7 @@ function Get-ResultCandidates {
 }
 
 $scriptRoot = Split-Path -Parent $PSCommandPath
+$repoRoot = Split-Path -Parent $scriptRoot
 if (-not $LogPath) {
   $LogPath = Join-Path $scriptRoot "cfdpost_run_log.txt"
 }
@@ -102,13 +103,13 @@ if (-not $CfdPostExe -or -not (Test-Path -LiteralPath $CfdPostExe)) {
 Write-Log "CFD-Post executable: $CfdPostExe"
 
 if (-not $CsePath) {
-  $default = Join-Path $scriptRoot "CW_8.cse"
+  $default = Join-Path $repoRoot "CSE_files\CW_8.cse"
   if (Test-Path -LiteralPath $default) {
     $CsePath = $default
   }
 }
 if (-not $CsePath -or -not (Test-Path -LiteralPath $CsePath)) {
-  Write-Log "CSE file not found. Pass -CsePath, for example: -CsePath '$scriptRoot\CW_8.cse'"
+  Write-Log "CSE file not found. Pass -CsePath, for example: -CsePath '$repoRoot\CSE_files\CW_8.cse'"
   exit 4
 }
 Write-Log "CSE file: $CsePath"

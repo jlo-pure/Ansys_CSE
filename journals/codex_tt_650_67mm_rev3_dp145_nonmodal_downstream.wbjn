@@ -1,0 +1,84 @@
+# encoding: utf-8
+# Try Blade Design downstream creation methods that do not require the modal CreateTurboflow helper.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_NONMODAL_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_NONMODAL_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+
+def try_method(label, fn):
+    write_status("TRY " + label)
+    try:
+        result = fn()
+        write_status("OK " + label + " -> " + str(result))
+        Save(Overwrite=True)
+        list_systems("Systems after " + label + ":")
+        return True
+    except Exception as e:
+        write_status("FAIL " + label + " :: " + str(e))
+        write_status(traceback.format_exc())
+        return False
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+    try:
+        import System
+        System.Environment.SetEnvironmentVariable("no_proxy", None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write_status("START DP145 nonmodal downstream creation")
+    ccd = GetSystem(Name="CCDM")
+    blade_design = ccd.GetContainer(ComponentName="Blade Design")
+    blade_component = ccd.GetComponent(Name="Blade Design")
+    blade_component.Update(AllDependencies=True)
+    Save(Overwrite=True)
+    list_systems("Initial systems:")
+
+    try_method("CreateGeometry", lambda: blade_design.CreateGeometry())
+    try_method("CreateTF", lambda: blade_design.CreateTF())
+    try_method("CreateThroughflow", lambda: blade_design.CreateThroughflow())
+    try_method("CreateTurboSetup", lambda: blade_design.CreateTurboSetup())
+
+    write_status("Final component readiness:")
+    for system in GetAllSystems():
+        try:
+            write_status("SYSTEM " + str(system.Name))
+        except Exception:
+            write_status("SYSTEM " + str(system))
+        for cname in ["Geometry", "Turbo Mesh", "Setup", "Solution", "Results"]:
+            try:
+                component = system.GetComponent(Name=cname)
+                write_status("  COMPONENT " + cname + " OK -> " + str(component))
+            except Exception as e:
+                write_status("  COMPONENT " + cname + " missing :: " + str(e))
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

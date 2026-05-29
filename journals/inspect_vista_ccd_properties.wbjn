@@ -1,0 +1,38 @@
+# encoding: utf-8
+# Lists Vista CCD blade-design property names available in the installed ANSYS version.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+OUT_DIR = r"C:\ansys_projects\codex_vista_ccd"
+OUT_PATH = os.path.join(OUT_DIR, "VistaCCD_properties.txt")
+ERR_PATH = os.path.join(OUT_DIR, "VistaCCD_properties_error.txt")
+
+if not os.path.isdir(OUT_DIR):
+    os.makedirs(OUT_DIR)
+
+try:
+    template1 = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    system1 = template1.CreateSystem()
+    bladeDesign1 = system1.GetContainer(ComponentName="Blade Design")
+    props = bladeDesign1.GetVistaCCDBladeDesignProperties()
+
+    names = []
+    for name in dir(props):
+        if name.startswith("_"):
+            continue
+        names.append(name)
+    names.sort()
+
+    f = open(OUT_PATH, "w")
+    for name in names:
+        f.write(name + "\n")
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

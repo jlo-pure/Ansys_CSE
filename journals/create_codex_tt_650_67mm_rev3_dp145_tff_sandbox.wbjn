@@ -1,0 +1,121 @@
+# encoding: utf-8
+# Creates a clean DP145-only Vista CCD sandbox and attempts to create the downstream TFF system.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_TFF.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_TFF_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_DP145_TFF_error.txt")
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(str(message) + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(
+            Entity=props,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        write_status("Parameter added: " + name)
+    except Exception as e:
+        write_status("Parameter skipped: " + name + " :: " + str(e))
+
+def get_system_or_none(name):
+    try:
+        return GetSystem(Name=name)
+    except Exception:
+        return None
+
+def list_systems(label):
+    write_status(label)
+    for system in GetAllSystems():
+        try:
+            write_status("  SYSTEM " + str(system.Name) + " :: " + str(system.DisplayText))
+        except Exception:
+            write_status("  SYSTEM " + str(system))
+
+try:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    try:
+        import System
+        System.Environment.SetEnvironmentVariable("no_proxy", None, System.EnvironmentVariableTarget.Process)
+        write_status("Removed lowercase no_proxy from Workbench process environment")
+    except Exception as e:
+        write_status("Proxy environment cleanup warning: " + str(e))
+
+    write_status("START create DP145 TFF sandbox")
+    template1 = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    system1 = template1.CreateSystem()
+    blade_design = system1.GetContainer(ComponentName="Blade Design")
+    props = blade_design.GetVistaCCDBladeDesignProperties()
+
+    # Rev3 DP145 cleaner seed values from the promoted design point.
+    props.PressureRatio = 3.18
+    props.MassFlow = Quantity("0.265 [kg s^-1]")
+    props.Omega = Quantity("123000 [rev min^-1]")
+    props.RelVelRatio = 0.30
+    props.D3ShrUser = Quantity("60 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("58 [deg]")
+    props.BetaBlade5 = Quantity("40 [deg]")
+    props.RakeAngle = Quantity("28 [deg]")
+    props.NMain = 16
+    props.NSplit = 0
+    write_status("DP145 values assigned")
+
+    for name in ["PressureRatio", "MassFlow", "Omega", "RelVelRatio", "D3ShrUser", "D3Hub", "BetaBlade3ShrUser", "BetaBlade5", "RakeAngle", "NMain"]:
+        add_parameter(props, name, False)
+    for name in ["EtaIsen", "EtaPoly", "PIF", "Power", "MachU5", "DLEshr", "DLErms", "D5", "U5", "M5rms", "MrelLEshr", "MrelLErms", "ThroatAreaLE", "IncLEhub", "IncLEshr", "BetaBladeLEhub", "BetaBladeLEshr", "Beta5rms", "W5rms"]:
+        add_parameter(props, name, True)
+
+    blade_component = system1.GetComponent(Name="Blade Design")
+    blade_component.Update(AllDependencies=True)
+    system1.Update(AllDependencies=True)
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("CCD sandbox saved: " + PROJECT_PATH)
+
+    list_systems("Systems before CreateTurboflow:")
+    write_status("Calling CreateTurboflow")
+    blade_design.CreateTurboflow()
+    Save(Overwrite=True)
+    list_systems("Systems after CreateTurboflow:")
+
+    tff = get_system_or_none("TFF")
+    if tff is None:
+        raise Exception("CreateTurboflow did not produce a TFF system")
+    write_status("TFF system found")
+
+    for component_name in ["Turbo Mesh", "Setup", "Solution", "Results"]:
+        try:
+            component = tff.GetComponent(Name=component_name)
+            write_status("TFF component found: " + component_name + " :: " + str(component))
+            if component_name == "Turbo Mesh":
+                component.Refresh()
+                write_status("Turbo Mesh refreshed")
+        except Exception as e:
+            write_status("TFF component missing/warning: " + component_name + " :: " + str(e))
+
+    Save(Overwrite=True)
+    write_status("SAVED")
+except Exception as e:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

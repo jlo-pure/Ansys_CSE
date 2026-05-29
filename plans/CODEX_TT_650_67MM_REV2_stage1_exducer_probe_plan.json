@@ -1,0 +1,32 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage1_exducer_probe",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "target_case": {
+    "layout": "twin_turbo",
+    "wheel_power_whp_total": 650,
+    "boost_psi_gauge": 35,
+    "manifold_pressure_ratio": 3.382,
+    "compressor_pressure_ratio_target_band": [3.45, 3.75],
+    "per_turbo_mass_flow_kg_s_practical_band": [0.265, 0.31],
+    "per_turbo_mass_flow_kg_s_stretch_band": [0.31, 0.34],
+    "primary_exducer_parameter": "D3ShrUser",
+    "compressor_exducer_d3_shroud_max_mm": 67.0
+  },
+  "stage1_goal": "Find any Vista CCD meanline points near the twin-turbo 650 whp / 35 psi target with D3ShrUser explicitly set to 67 mm.",
+  "initial_gates": {
+    "D3ShrUser_mm": "<= 67.0",
+    "MachU5": "<= 1.40 initial feasibility",
+    "MrelLEshr": "<= 1.20 initial feasibility",
+    "EtaIsen": "maximize, target >= 0.74 initial"
+  },
+  "scoring_priority": [
+    "Reject update failures.",
+    "Reject D3ShrUser > 67.0 mm.",
+    "Prefer pressure ratio 3.45 to 3.75.",
+    "Prefer mass flow 0.265 to 0.310 kg/s first, then stretch to 0.340 kg/s.",
+    "Prefer lower MachU5 and MrelLEshr after target PR/flow/diameter feasibility exists.",
+    "Prefer higher EtaIsen when feasibility gates are similar."
+  ],
+  "candidate_count": 10
+}

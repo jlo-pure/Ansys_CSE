@@ -10,30 +10,18 @@
     "name": "diffuser_area_proxy_sweep",
     "primary_parameter": "P5",
     "primary_parameter_label": "D3Hub / diffuser-area proxy",
-    "baseline_design_point": "71",
-    "baseline_values": {
-      "P1": "2.52281",
-      "P2": "0.17825580955546022 [kg s^-1]",
-      "P3": "105166.3476892646 [rev min^-1]",
-      "P5": "10.872789061319656 [mm]",
-      "P6": "64.00354632608628 [deg]",
-      "P9": "32.783485371206545 [deg]"
-    },
     "candidates": [
       {
         "name": "CW_DIFF_A0_BASE",
-        "p5_multiplier": 1.0,
-        "p5_value_mm": 10.872789061319656
+        "p5_multiplier": 1.0
       },
       {
         "name": "CW_DIFF_A1_OPEN",
-        "p5_multiplier": 1.05,
-        "p5_value_mm": 11.416428514385638
+        "p5_multiplier": 1.05
       },
       {
         "name": "CW_DIFF_A2_CLOSE",
-        "p5_multiplier": 0.95,
-        "p5_value_mm": 10.329149608253673
+        "p5_multiplier": 0.95
       }
     ],
     "hold_fixed": [

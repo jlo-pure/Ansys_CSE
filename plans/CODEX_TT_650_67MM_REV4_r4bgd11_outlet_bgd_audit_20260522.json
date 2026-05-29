@@ -1,0 +1,25 @@
+[
+  {
+    "file": "harvest\\r4bgd11_active_bg_ts_20260522_0928\\Blade.bgd",
+    "label": "Blade",
+    "exists": true,
+    "pass_bgd_gate": true,
+    "failure_reasons": [],
+    "curve_sets": 13,
+    "hub_points": 7,
+    "shroud_points": 7,
+    "le_points": 2,
+    "te_points": 2,
+    "hub_axial_span_mm": 45.1616,
+    "shroud_axial_span_mm": 37.6739,
+    "le_axial_span_mm": 0.0,
+    "te_axial_span_mm": 9.50888,
+    "le_radius_min_mm": 5.0,
+    "le_radius_max_mm": 27.0,
+    "te_radius_min_mm": 33.088,
+    "te_radius_max_mm": 33.088,
+    "max_flowpath_radius_mm": 42.5968,
+    "max_te_span_gate_mm": 10.0,
+    "max_flowpath_radius_gate_mm": 45.0
+  }
+]

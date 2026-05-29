@@ -1,0 +1,86 @@
+# encoding: utf-8
+# Read-only probe of RSO model property and table APIs in the scratch project.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_rso_api_probe"
+OUT_PATH = os.path.join(PROJECT_DIR, "rso_properties_api_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "rso_properties_api_probe_error.txt")
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+def dump_value(fh, label, value, max_items=80):
+    write_line(fh, label + ": " + str(value))
+    try:
+        items = list(value)
+        write_line(fh, label + " COUNT: " + str(len(items)))
+        for item in items[:max_items]:
+            write_line(fh, label + " ITEM: " + str(item))
+    except Exception:
+        pass
+
+def try_call(fh, label, obj, method_name):
+    try:
+        method = getattr(obj, method_name)
+        value = method()
+        dump_value(fh, label + "." + method_name, value)
+        return value
+    except Exception as e:
+        write_line(fh, label + "." + method_name + " NO: " + str(e))
+        return None
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "Workbench RSO properties API probe")
+
+    for system in list(GetAllSystems()):
+        write_line(fh, "SYSTEM: " + str(system))
+        for cname in ["Response Surface", "Optimization"]:
+            try:
+                container = system.GetContainer(ComponentName=cname)
+                model = container.GetModel()
+                label = str(system) + " " + cname
+                write_line(fh, "MODEL: " + label + " -> " + str(model))
+                try_call(fh, label, model, "GetProperties")
+                try_call(fh, label, model, "GetEntityProperties")
+                params = try_call(fh, label, model, "GetParameters")
+                try_call(fh, label, model, "GetParametricTable")
+                if params is not None:
+                    try:
+                        for p in list(params)[:80]:
+                            write_line(fh, "  MODEL PARAM: " + str(p))
+                            try_call(fh, "  MODEL PARAM " + str(p), p, "GetProperties")
+                            try_call(fh, "  MODEL PARAM " + str(p), p, "GetEntityProperties")
+                    except Exception as e:
+                        write_line(fh, "  MODEL PARAM LOOP NO: " + str(e))
+            except Exception as e:
+                write_line(fh, "NO MODEL " + cname + ": " + str(e))
+        write_line(fh, "")
+
+    write_line(fh, "GLOBAL PARAMETER TABLE")
+    try_call(fh, "Parameters", Parameters, "GetProperties")
+    try_call(fh, "Parameters", Parameters, "GetEntityProperties")
+    try_call(fh, "Parameters", Parameters, "GetParametricTable")
+    try:
+        for p in list(Parameters.GetAllParameters())[:80]:
+            write_line(fh, "PARAM: " + str(p))
+            try_call(fh, "PARAM " + str(p), p, "GetProperties")
+            try_call(fh, "PARAM " + str(p), p, "GetEntityProperties")
+    except Exception as e:
+        write_line(fh, "PARAM LOOP NO: " + str(e))
+
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

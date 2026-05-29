@@ -50,7 +50,6 @@ const server = http.createServer((req, res) => {
       protocol: target.protocol,
       hostname: target.hostname,
       port: target.port || (target.protocol === "https:" ? 443 : 80),
-      family: 4,
       method: req.method,
       path: `${target.pathname}${target.search}`,
       headers: req.headers,
@@ -78,7 +77,7 @@ server.on("connect", (req, clientSocket, head) => {
     return;
   }
 
-  const upstream = net.connect({ port, host: hostname, family: 4 }, () => {
+  const upstream = net.connect(port, hostname, () => {
     clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
     if (head && head.length) upstream.write(head);
     upstream.pipe(clientSocket);

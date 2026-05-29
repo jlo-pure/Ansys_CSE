@@ -1,0 +1,90 @@
+# encoding: utf-8
+# Read-only probe of the Workbench RSO/DesignXplorer model objects in the scratch API project.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_rso_api_probe"
+OUT_PATH = os.path.join(PROJECT_DIR, "rso_model_api_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "rso_model_api_probe_error.txt")
+
+def write_line(fh, text):
+    fh.write(str(text) + "\n")
+
+def safe_dir(obj):
+    try:
+        return sorted([str(x) for x in dir(obj)])
+    except Exception as e:
+        return ["DIR_ERROR: " + str(e)]
+
+def write_obj_probe(fh, label, obj):
+    write_line(fh, label + ": " + str(obj))
+    try:
+        write_line(fh, label + " type: " + str(type(obj)))
+    except Exception as e:
+        write_line(fh, label + " type error: " + str(e))
+    write_line(fh, label + " dir:")
+    for item in safe_dir(obj)[:220]:
+        write_line(fh, "  " + item)
+    for attr in [
+        "Name",
+        "Type",
+        "State",
+        "Status",
+        "IsUpToDate",
+        "InputParameters",
+        "OutputParameters",
+        "Objectives",
+        "Constraints",
+        "DesignPoints",
+        "Samples"
+    ]:
+        try:
+            write_line(fh, label + " attr " + attr + ": " + str(getattr(obj, attr)))
+        except Exception:
+            pass
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+
+    fh = open(OUT_PATH, "w")
+    write_line(fh, "Workbench RSO model API probe")
+
+    systems = list(GetAllSystems())
+    write_line(fh, "System count: " + str(len(systems)))
+    for system in systems:
+        write_line(fh, "SYSTEM: " + str(system))
+        for cname in ["Blade Design", "Response Surface", "Optimization"]:
+            try:
+                container = system.GetContainer(ComponentName=cname)
+                write_obj_probe(fh, "CONTAINER " + cname, container)
+                try:
+                    model = container.GetModel()
+                    write_obj_probe(fh, "MODEL " + cname, model)
+                except Exception as e:
+                    write_line(fh, "MODEL " + cname + " NO: " + str(e))
+            except Exception as e:
+                write_line(fh, "CONTAINER " + cname + " NO: " + str(e))
+        write_line(fh, "")
+
+    write_line(fh, "PARAMETERS DIR")
+    write_obj_probe(fh, "PARAMETERS", Parameters)
+    try:
+        params = list(Parameters.GetAllParameters())
+        write_line(fh, "PARAM COUNT: " + str(len(params)))
+        for p in params[:80]:
+            write_obj_probe(fh, "PARAM", p)
+    except Exception as e:
+        write_line(fh, "PARAM LIST NO: " + str(e))
+
+    fh.close()
+except Exception as e:
+    efh = open(ERR_PATH, "w")
+    efh.write(str(e) + "\n")
+    efh.write(traceback.format_exc())
+    efh.close()
+    raise

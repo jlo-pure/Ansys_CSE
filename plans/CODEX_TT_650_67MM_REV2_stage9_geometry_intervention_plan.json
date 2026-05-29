@@ -1,0 +1,20 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage9_geometry_intervention",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage8_high_pr_repair",
+  "seed_design_point": "DP 94",
+  "stage9_goal": "Try geometry-level interventions around the PR 3.35 and PR 3.40 boundary after pure speed relief failed to clear MachU5 or caused hub-point solve failures.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.25 hard max for tip-speed Mach",
+    "MrelLEshr": "<= 1.10 hard max for LE shroud"
+  },
+  "candidate_count": 24,
+  "candidate_strategy": [
+    "Use larger hub diameters to repair hub-point solve failures.",
+    "Test higher blade exit/LE angle loading after lower blade-angle relief failed.",
+    "Probe higher blade counts and rake changes for Mach and update robustness.",
+    "Stop treating lower speed as the only control because Stage 8 showed lower speed can increase D5 and still miss MachU5."
+  ]
+}

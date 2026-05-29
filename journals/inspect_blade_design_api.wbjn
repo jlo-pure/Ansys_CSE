@@ -1,0 +1,54 @@
+# encoding: utf-8
+# Inspect Blade Design container/component callable names for non-modal export/transfer methods.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+OUT_PATH = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual\blade_design_api_probe.txt"
+ERR_PATH = r"C:\ansys_projects\codex_tt_650_67mm_rev3_dp145_tff_manual\blade_design_api_probe_error.txt"
+
+def write_line(f, text):
+    f.write(str(text) + "\n")
+
+def dump_dir(f, label, obj):
+    write_line(f, "")
+    write_line(f, "## " + label + " :: " + str(obj))
+    names = []
+    for name in dir(obj):
+        if name.startswith("_"):
+            continue
+        names.append(name)
+    names.sort()
+    for name in names:
+        low = name.lower()
+        if ("create" in low or "export" in low or "transfer" in low or "turbo" in low or "geometry" in low or "blade" in low or "file" in low or "save" in low or "write" in low or "properties" in low):
+            try:
+                attr = getattr(obj, name)
+                write_line(f, name + " -> " + str(attr))
+            except Exception as e:
+                write_line(f, name + " -> ERROR " + str(e))
+
+try:
+    if os.path.isfile(OUT_PATH):
+        os.remove(OUT_PATH)
+    if os.path.isfile(ERR_PATH):
+        os.remove(ERR_PATH)
+    f = open(OUT_PATH, "w")
+    ccd = GetSystem(Name="CCDM")
+    blade_container = ccd.GetContainer(ComponentName="Blade Design")
+    blade_component = ccd.GetComponent(Name="Blade Design")
+    perf_container = ccd.GetContainer(ComponentName="Performance Map")
+    perf_component = ccd.GetComponent(Name="Performance Map")
+    dump_dir(f, "Blade Design container", blade_container)
+    dump_dir(f, "Blade Design component", blade_component)
+    dump_dir(f, "Performance Map container", perf_container)
+    dump_dir(f, "Performance Map component", perf_component)
+    f.close()
+except Exception as e:
+    f = open(ERR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    raise

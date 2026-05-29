@@ -1,0 +1,114 @@
+# encoding: utf-8
+# Creates a Codex-owned Vista CCD compressor project with D5 treated as the hard 67 mm exducer/exit gate.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3.wbpj")
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_error.txt")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def add_parameter(props, name, is_output):
+    try:
+        Parameters.CreateParameter(
+            Entity=props,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        write_status("Parameter added: " + name)
+    except Exception as e:
+        write_status("Parameter skipped: " + name + " :: " + str(e))
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START")
+    write_status("Creating Rev3 D5-capped VistaCCD project: " + PROJECT_PATH)
+
+    template1 = GetTemplate(TemplateName="VistaCCD", Solver="with CCM")
+    system1 = template1.CreateSystem()
+    bladeDesign1 = system1.GetContainer(ComponentName="Blade Design")
+    props = bladeDesign1.GetVistaCCDBladeDesignProperties()
+
+    # Starter deliberately stays near the best D5-valid Rev2 region, not the invalid low-speed D5~92 mm region.
+    props.PressureRatio = 3.20
+    props.MassFlow = Quantity("0.240 [kg s^-1]")
+    props.Omega = Quantity("118000 [rev min^-1]")
+    props.RelVelRatio = 0.34
+    props.D3ShrUser = Quantity("60 [mm]")
+    props.D3Hub = Quantity("10.0 [mm]")
+    props.BetaBlade3ShrUser = Quantity("62 [deg]")
+    props.BetaBlade5 = Quantity("44 [deg]")
+    props.RakeAngle = Quantity("28 [deg]")
+    props.NMain = 10
+    props.NSplit = 0
+    write_status("Starter values assigned")
+
+    input_names = [
+        "PressureRatio",
+        "MassFlow",
+        "Omega",
+        "RelVelRatio",
+        "D3ShrUser",
+        "D3Hub",
+        "BetaBlade3ShrUser",
+        "BetaBlade5",
+        "RakeAngle",
+        "NMain"
+    ]
+    output_names = [
+        "EtaIsen",
+        "EtaPoly",
+        "PIF",
+        "Power",
+        "MachU5",
+        "DLEshr",
+        "DLErms",
+        "D5",
+        "U5",
+        "M5rms",
+        "MrelLEshr",
+        "MrelLErms",
+        "ThroatAreaLE",
+        "IncLEhub",
+        "IncLEshr",
+        "BetaBladeLEhub",
+        "BetaBladeLEshr",
+        "Beta5rms",
+        "W5rms"
+    ]
+    for name in input_names:
+        add_parameter(props, name, False)
+    for name in output_names:
+        add_parameter(props, name, True)
+
+    bladeDesignComponent1 = system1.GetComponent(Name="Blade Design")
+    bladeDesignComponent1.Update(AllDependencies=True)
+    write_status("Blade Design updated")
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_status("SAVED: " + PROJECT_PATH)
+except Exception as e:
+    if not os.path.isdir(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

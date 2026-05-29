@@ -1,0 +1,20 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage11_final_edge",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage10_boundary_interpolation",
+  "seed_design_point": "DP 171",
+  "stage11_goal": "Final fine search around PR 3.33-3.34 after Stage 10 found sub-0.0015 Mach misses and a passing PR 3.32, 0.270 kg/s point.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.25 hard max for tip-speed Mach",
+    "MrelLEshr": "<= 1.10 hard max for LE shroud"
+  },
+  "candidate_count": 16,
+  "candidate_strategy": [
+    "Use smaller speed reductions around Stage 10 near misses.",
+    "Test whether PR 3.33 or PR 3.34 can pass at 0.260 to 0.270 kg/s.",
+    "Include a few PR 3.35 lower-flow checks only as final boundary proof.",
+    "If these do not pass, treat PR 3.32 at 0.270 kg/s as the best current meanline point."
+  ]
+}

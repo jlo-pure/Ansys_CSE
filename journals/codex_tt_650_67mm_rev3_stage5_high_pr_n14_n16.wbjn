@@ -1,0 +1,119 @@
+# encoding: utf-8
+# Rev3 Stage 5: high-PR search from the NMain=14 frontier.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage5_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage5_error.txt")
+BASE_DESIGN_POINT_NAME = "115"
+RUN_TAG = "CODXTT67R3_STAGE5_HIGHPR"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.15",
+    "P2": "0.265 [kg s^-1]",
+    "P3": "123000 [rev min^-1]",
+    "P4": "0.30",
+    "P5": "60 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58 [deg]",
+    "P8": "40 [deg]",
+    "P9": "28 [deg]",
+    "P10": "14"
+}
+
+CANDIDATES = [
+    {"label": "S5_01_PR316_F265_N123_N14", "note": "next PR at target flow", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_02_PR317_F265_N123_N14", "note": "PR 3.17 at target flow", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_03_PR318_F265_N123_N14", "note": "PR 3.18 at target flow", "values": {"P1": "3.18", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_04_PR316_F270_N123_N14", "note": "PR 3.16 high-flow", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_05_PR317_F270_N123_N14", "note": "PR 3.17 high-flow", "values": {"P1": "3.17", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_06_PR316_F260_N123_N14", "note": "PR 3.16 flow-relief baseline", "values": {"P1": "3.16", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_07_PR318_F260_N123_N14", "note": "PR 3.18 flow-relief", "values": {"P1": "3.18", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_08_PR320_F255_N123_N14", "note": "PR 3.20 flow-relief", "values": {"P1": "3.20", "P2": "0.255 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_09_PR316_F265_N122_N14", "note": "slower PR 3.16 target flow", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_10_PR317_F265_N122_N14", "note": "slower PR 3.17 target flow", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_11_PR316_F270_N122_N14", "note": "slower PR 3.16 high-flow", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "122000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_12_PR316_F265_N124_N14", "note": "faster PR 3.16 target flow", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_13_PR317_F265_N124_N14", "note": "faster PR 3.17 target flow", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_14_PR316_F270_N124_N14", "note": "faster PR 3.16 high-flow", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "124000 [rev min^-1]", "P10": "14"}},
+    {"label": "S5_15_PR316_F265_N123_N16", "note": "N16 target flow", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S5_16_PR317_F265_N123_N16", "note": "N16 PR 3.17 target flow", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S5_17_PR318_F265_N123_N16", "note": "N16 PR 3.18 target flow", "values": {"P1": "3.18", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S5_18_PR316_F270_N123_N16", "note": "N16 high-flow", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "16"}},
+    {"label": "S5_19_PR316_F265_N123_N14_B56_B38", "note": "N14 angle relief", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "14"}},
+    {"label": "S5_20_PR317_F265_N123_N14_B56_B38", "note": "N14 PR 3.17 angle relief", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "14"}},
+    {"label": "S5_21_PR316_F270_N123_N14_B56_B38", "note": "N14 high-flow angle relief", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]", "P10": "14"}},
+    {"label": "S5_22_PR316_F265_N123_N14_DH12", "note": "hub support target flow", "values": {"P1": "3.16", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]", "P10": "14"}},
+    {"label": "S5_23_PR317_F265_N123_N14_DH12", "note": "hub support PR 3.17", "values": {"P1": "3.17", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]", "P10": "14"}},
+    {"label": "S5_24_PR316_F270_N123_N14_DH12", "note": "hub support high-flow", "values": {"P1": "3.16", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]", "P10": "14"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

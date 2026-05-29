@@ -1,0 +1,33 @@
+{
+  "plan_name": "CODEX_VISTA_CCD_1_stage2_mach_relief",
+  "project_key": "CODEX_VISTA_CCD_1",
+  "project_path": "C:\\ansys_projects\\codex_vista_ccd\\CODEX_VISTA_CCD_1.wbpj",
+  "source_stage": "CODEX_VISTA_CCD_1_controlled_doe",
+  "source_winners": [
+    {
+      "design_point": "DP 3",
+      "label": "A2_SPEED_M8",
+      "reason": "Best Stage 1 score: lowered MachU5 and MrelLEshr while improving EtaIsen."
+    },
+    {
+      "design_point": "DP 12",
+      "label": "B2_BALANCED_EFF",
+      "reason": "Lowest Stage 1 MachU5, useful anchor for pressure-ratio and speed-relief combinations."
+    }
+  ],
+  "stage2_goal": "Find a Vista CCD candidate with MachU5 closer to 1.20 while preserving acceptable LE relative Mach, incidence, and efficiency.",
+  "candidate_count": 14,
+  "strategy": [
+    "Sweep pressure ratio downward at the DP3 speed-relief point.",
+    "Test stronger speed relief at original and reduced pressure ratio.",
+    "Blend DP12 geometry with lower speed and pressure ratio.",
+    "Countercheck small changes that Stage 1 implied might help: lower relative velocity ratio, lower D3Hub, slightly more blade count, and lower mass flow."
+  ],
+  "selection_priority": [
+    "MachU5 below Stage 1 winner DP3.",
+    "MrelLEshr no worse than baseline and preferably below 1.03.",
+    "IncLEhub not materially worse than DP3.",
+    "EtaIsen not sacrificed unless MachU5 reduction is large.",
+    "Power penalty understood before CFD promotion."
+  ]
+}

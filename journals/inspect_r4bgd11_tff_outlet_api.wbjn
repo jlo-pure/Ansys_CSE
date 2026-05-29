@@ -1,0 +1,174 @@
+# encoding: utf-8
+# Read-only probe for R4BGD11 outlet/downstream/TFF controls.
+# No geometry, mesh, setup, or solver edits are performed.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen"
+OUT_PATH = os.path.join(PROJECT_DIR, "R4BGD11_TFF_OUTLET_API_probe.txt")
+ERR_PATH = os.path.join(PROJECT_DIR, "R4BGD11_TFF_OUTLET_API_error.txt")
+
+KEYWORDS = [
+    "out", "outlet", "down", "downstream", "exit", "extension", "diffuser",
+    "volute", "passage", "domain", "length", "span", "shroud", "hub",
+    "flow", "mesh", "turbo", "blade"
+]
+
+
+def write(line):
+    handle = open(OUT_PATH, "a")
+    handle.write(str(line) + "\n")
+    handle.close()
+
+
+def clean(text):
+    try:
+        return str(text).replace("\r", " ").replace("\n", " ")
+    except Exception:
+        return "<unprintable>"
+
+
+def keyword_hit(name):
+    low = str(name).lower()
+    for key in KEYWORDS:
+        if key in low:
+            return True
+    return False
+
+
+def filtered_dir(label, obj):
+    write("")
+    write("DIR " + label)
+    try:
+        names = [str(x) for x in dir(obj)]
+        names.sort()
+        hits = [x for x in names if keyword_hit(x)]
+        for name in hits[:400]:
+            write("  " + name)
+        write("  count=" + str(len(names)) + " filtered=" + str(len(hits)))
+    except Exception as e:
+        write("  DIR ERROR: " + clean(e))
+
+
+def try_call(label, fn):
+    write("")
+    write("TRY " + label)
+    try:
+        result = fn()
+        write("  OK " + clean(result))
+        return result
+    except Exception as e:
+        write("  FAIL " + clean(e))
+        return None
+
+
+def dump_properties(label, obj):
+    write("")
+    write("PROPERTIES " + label)
+    for method_name in [
+        "GetEntityProperties",
+        "GetProperties",
+        "GetAllProperties",
+        "Properties",
+        "GetPropertyNames",
+        "GetParameterNames",
+        "GetParameters",
+        "GetAllParameters",
+        "GetComponentProperties"
+    ]:
+        def call_method(name=method_name):
+            attr = getattr(obj, name)
+            if callable(attr):
+                return attr()
+            return attr
+        result = try_call(label + "." + method_name, call_method)
+        if result is None:
+            continue
+        try:
+            iterable = list(result)
+        except Exception:
+            iterable = None
+        if iterable is not None:
+            for item in iterable[:250]:
+                if keyword_hit(item):
+                    write("  item " + clean(item))
+        else:
+            text = clean(result)
+            if len(text) > 2000:
+                text = text[:2000] + "..."
+            write("  value " + text)
+
+
+def inspect_object(label, obj):
+    write("")
+    write("OBJECT " + label + " => " + clean(obj))
+    filtered_dir(label, obj)
+    dump_properties(label, obj)
+
+
+try:
+    for path in [OUT_PATH, ERR_PATH]:
+        if os.path.isfile(path):
+            os.remove(path)
+    try:
+        import System
+        for proxy_name in ["no_proxy", "NO_PROXY", "http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]:
+            System.Environment.SetEnvironmentVariable(proxy_name, None, System.EnvironmentVariableTarget.Process)
+    except Exception:
+        pass
+
+    write("START R4BGD11 TFF outlet/downstream API probe")
+    write("PROJECT " + PROJECT_DIR)
+
+    systems = list(GetAllSystems())
+    for system in systems:
+        try:
+            sname = str(system.Name)
+        except Exception:
+            sname = "<unknown>"
+        try:
+            stext = str(system.DisplayText)
+        except Exception:
+            stext = ""
+        write("")
+        write("SYSTEM " + sname + " :: " + stext)
+        inspect_object("system:" + sname, system)
+        for cname in ["Blade Design", "BladeGen", "Geometry", "Turbo Mesh", "Mesh", "Setup", "Solution", "Results"]:
+            try:
+                comp = system.GetComponent(Name=cname)
+                inspect_object("component:" + sname + ":" + cname, comp)
+                try:
+                    cont = comp.GetContainer()
+                    inspect_object("container:" + sname + ":" + cname, cont)
+                except Exception as e:
+                    write("  no component container for " + cname + ": " + clean(e))
+            except Exception:
+                pass
+            try:
+                cont = system.GetContainer(ComponentName=cname)
+                inspect_object("system-container:" + sname + ":" + cname, cont)
+            except Exception:
+                pass
+
+    write("")
+    write("TEMPLATE PROBE")
+    for template_name in ["TurboFluidFlow", "TurboGrid", "Geometry", "BladeGen", "CFX", "Fluid Flow (CFX)"]:
+        try_call("GetTemplate " + template_name, lambda name=template_name: GetTemplate(TemplateName=name))
+    for component_template_name in ["TSMeshTemplate", "TurboMeshTemplate", "GeometryTemplate", "DMGeometryTemplate", "SetupTemplate", "CFXSetupTemplate"]:
+        try_call("GetComponentTemplate " + component_template_name, lambda name=component_template_name: GetComponentTemplate(Name=name))
+
+    Save(Overwrite=True)
+    write("DONE")
+except Exception as e:
+    handle = open(ERR_PATH, "w")
+    handle.write(str(e) + "\n")
+    handle.write(traceback.format_exc())
+    handle.close()
+    try:
+        write("ERROR " + clean(e))
+    except Exception:
+        pass
+    raise

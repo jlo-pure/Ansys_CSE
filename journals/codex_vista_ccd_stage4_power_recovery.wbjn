@@ -1,0 +1,188 @@
+# encoding: utf-8
+# Stage 4 Vista CCD power recovery for the Codex-owned scratch compressor project.
+# Intended project key: CODEX_VISTA_CCD_1
+# Focus: recover power around DP 42 while keeping MachU5 below 1.20.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_vista_ccd"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_VISTA_CCD_1_stage4_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_VISTA_CCD_1_stage4_error.txt")
+BASE_DESIGN_POINT_NAME = "0"
+RUN_TAG = "CODXCCD_STAGE4"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.3",
+    "P2": "0.230 [kg s^-1]",
+    "P3": "138000 [rev min^-1]",
+    "P4": "0.38",
+    "P5": "11.5 [mm]",
+    "P6": "60 [deg]",
+    "P7": "46 [deg]",
+    "P8": "28 [deg]",
+    "P9": "9"
+}
+
+CANDIDATES = [
+    {
+        "label": "S4_01_PR2875_F224_N114_R034",
+        "note": "slight pressure recovery over DP42",
+        "values": {"P1": "2.875", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_02_PR290_F224_N114_R034",
+        "note": "pressure recovery to 2.90 at DP42 flow and speed",
+        "values": {"P1": "2.90", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_03_PR295_F224_N114_R034",
+        "note": "pressure recovery to 2.95 at DP42 flow and speed",
+        "values": {"P1": "2.95", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_04_PR300_F224_N114_R034",
+        "note": "pressure recovery to 3.00 at DP42 flow and speed",
+        "values": {"P1": "3.00", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_05_PR285_F224_N115_R034",
+        "note": "speed recovery to 115k at DP42 pressure and flow",
+        "values": {"P1": "2.85", "P2": "0.224 [kg s^-1]", "P3": "115000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_06_PR285_F224_N116_R034",
+        "note": "speed recovery to 116k at DP42 pressure and flow",
+        "values": {"P1": "2.85", "P2": "0.224 [kg s^-1]", "P3": "116000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_07_PR290_F224_N115_R034",
+        "note": "combined mild pressure and speed recovery",
+        "values": {"P1": "2.90", "P2": "0.224 [kg s^-1]", "P3": "115000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_08_PR290_F224_N116_R034",
+        "note": "combined pressure and speed recovery near Mach edge",
+        "values": {"P1": "2.90", "P2": "0.224 [kg s^-1]", "P3": "116000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_09_PR285_F228_N114_R034",
+        "note": "mass-flow recovery to 0.228 at DP42 pressure and speed",
+        "values": {"P1": "2.85", "P2": "0.228 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_10_PR285_F230_N114_R034",
+        "note": "mass-flow recovery to 0.230 at DP42 pressure and speed",
+        "values": {"P1": "2.85", "P2": "0.230 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_11_PR290_F228_N114_R034",
+        "note": "pressure and mass-flow recovery",
+        "values": {"P1": "2.90", "P2": "0.228 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_12_PR290_F230_N114_R034",
+        "note": "stronger pressure and mass-flow recovery",
+        "values": {"P1": "2.90", "P2": "0.230 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_13_PR295_F228_N114_R034",
+        "note": "pressure 2.95 with partial flow recovery",
+        "values": {"P1": "2.95", "P2": "0.228 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_14_PR290_F228_N115_R034",
+        "note": "balanced pressure, flow, and speed recovery",
+        "values": {"P1": "2.90", "P2": "0.228 [kg s^-1]", "P3": "115000 [rev min^-1]", "P4": "0.34"}
+    },
+    {
+        "label": "S4_15_PR285_F224_N114_R036",
+        "note": "relax RelVelRatio from 0.34 to 0.36 at DP42 pressure",
+        "values": {"P1": "2.85", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.36"}
+    },
+    {
+        "label": "S4_16_PR290_F224_N114_R036",
+        "note": "RelVelRatio 0.36 with pressure recovery",
+        "values": {"P1": "2.90", "P2": "0.224 [kg s^-1]", "P3": "114000 [rev min^-1]", "P4": "0.36"}
+    },
+    {
+        "label": "S4_17_PR290_F228_N115_R036",
+        "note": "RelVelRatio 0.36 with balanced recovery",
+        "values": {"P1": "2.90", "P2": "0.228 [kg s^-1]", "P3": "115000 [rev min^-1]", "P4": "0.36"}
+    },
+    {
+        "label": "S4_18_PR285_F228_N115_R034",
+        "note": "mild speed and flow recovery at DP42 pressure",
+        "values": {"P1": "2.85", "P2": "0.228 [kg s^-1]", "P3": "115000 [rev min^-1]", "P4": "0.34"}
+    }
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(
+            Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(
+            ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

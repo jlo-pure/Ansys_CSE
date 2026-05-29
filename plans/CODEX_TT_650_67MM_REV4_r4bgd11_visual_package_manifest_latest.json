@@ -1,0 +1,100 @@
+{
+    "projectKey":  "CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN",
+    "remotePackageName":  "r4bgd11_000_visual_inspection_package",
+    "generatedAtLocal":  "2026-05-21T20:21:47",
+    "sourceRoot":  "C:\\AI_projects\\Ansys_CSE",
+    "fileCountWithoutManifest":  13,
+    "files":  [
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_INSPECTION_CHECKLIST.md",
+                      "length":  1955,
+                      "sha256":  "35FCAEA556A0BA4A07F752A5897F223C12C4A484226E9AB6FEFEA567C080D592",
+                      "lastWriteTime":  "2026-05-20T06:32:24"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_R4BGD11_VISUAL_CAPTURE_HELPER.md",
+                      "length":  3082,
+                      "sha256":  "FB5ECDDF0271578B0796A8632992AE7166AA35A2E02D02881C3364CE6C486682",
+                      "lastWriteTime":  "2026-05-21T18:36:17"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_r4bgd11_pre_cfx_readiness_latest.json",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_r4bgd11_pre_cfx_readiness_latest.json",
+                      "length":  9374,
+                      "sha256":  "C37894E2E7E1060C2AE7D3ADBFB211A345EE2DBF51977525471775E8BEA807E8",
+                      "lastWriteTime":  "2026-05-21T20:21:47"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_r4bgd11_visual_confirmation.json",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_r4bgd11_visual_confirmation.json",
+                      "length":  1385,
+                      "sha256":  "ECB011BBE3CC882A53FBC07ED698D8235AFB292CC7AF1C05C008C8911B595475",
+                      "lastWriteTime":  "2026-05-21T20:21:45"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_R4BGD11_DM_CAPTURE_STATUS.md",
+                      "length":  2568,
+                      "sha256":  "DAB5195395705B4977A3853388124400B0C263C5E213084FB9AF3A1C197AD1E9",
+                      "lastWriteTime":  "2026-05-21T18:36:17"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_bgd_gate_audit_latest.csv",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_bgd_gate_audit_latest.csv",
+                      "length":  1948,
+                      "sha256":  "B08BE8487024FB124F31FC3EF905C28A35D63B6FC7FB6D298BCB869EDC26A8A1",
+                      "lastWriteTime":  "2026-05-20T03:32:23"
+                  },
+                  {
+                      "name":  "CODEX_TT_650_67MM_REV4_bgd_gate_audit_latest.json",
+                      "relativeSource":  "plans\\CODEX_TT_650_67MM_REV4_bgd_gate_audit_latest.json",
+                      "length":  4827,
+                      "sha256":  "73D6584DB7607EFDB718842124FAFB1E392D811581902F44F6F342EE40BA75F4",
+                      "lastWriteTime":  "2026-05-20T03:32:23"
+                  },
+                  {
+                      "name":  "R4BGD11_000_visual_inspection_report.html",
+                      "relativeSource":  "visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_visual_inspection_report.html",
+                      "length":  8001,
+                      "sha256":  "B6D924E883886F2E4CC90F679E4F655621DFAAFF3143689A94F5430CB79E60C7",
+                      "lastWriteTime":  "2026-05-21T20:21:47"
+                  },
+                  {
+                      "name":  "R4BGD11_000_Blade_meridional_audit.png",
+                      "relativeSource":  "visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_Blade_meridional_audit.png",
+                      "length":  68217,
+                      "sha256":  "55F70AF6F4573F06E67819EBCBBEE9E3740F1EFE965F89219145C14519291C3F",
+                      "lastWriteTime":  "2026-05-20T02:44:36"
+                  },
+                  {
+                      "name":  "R4BGD11_000_meridional_summary.csv",
+                      "relativeSource":  "visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_meridional_summary.csv",
+                      "length":  412,
+                      "sha256":  "23D5FB6595B1789EC92DC6E3A2E1431CE542697CBA2F195DCC86A1818572A87F",
+                      "lastWriteTime":  "2026-05-20T02:44:36"
+                  },
+                  {
+                      "name":  "R4BGD11_000_wheel_preview.png",
+                      "relativeSource":  "visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_wheel_preview.png",
+                      "length":  264678,
+                      "sha256":  "19CD490AB434CDD0CB7A57ACEDE7DEC801DD89153C290C45BDD66D74FEA4521F",
+                      "lastWriteTime":  "2026-05-20T03:02:54"
+                  },
+                  {
+                      "name":  "R4BGD11_000_wheel_preview_summary.csv",
+                      "relativeSource":  "visuals\\bladegen_r4bgd11_000_promotion_20260520_002\\R4BGD11_000_wheel_preview_summary.csv",
+                      "length":  409,
+                      "sha256":  "C67C4AE4BA4FB7F29109D194B4C808E01CECD7B9DDA3919AEF74C4A1BFEAB279",
+                      "lastWriteTime":  "2026-05-20T03:02:54"
+                  },
+                  {
+                      "name":  "capture-r4bgd11-visual-proof.ps1",
+                      "relativeSource":  "tools\\capture-r4bgd11-visual-proof.ps1",
+                      "length":  9901,
+                      "sha256":  "5A6907A6B157DBBFDE5670FA46BF9FC3619C00DD1ADFDC5C67EC2068ED893954",
+                      "lastWriteTime":  "2026-05-21T20:01:25"
+                  }
+              ]
+}

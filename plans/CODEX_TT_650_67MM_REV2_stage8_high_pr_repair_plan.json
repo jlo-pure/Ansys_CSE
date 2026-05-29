@@ -1,0 +1,20 @@
+{
+  "plan_name": "CODEX_TT_650_67MM_REV2_stage8_high_pr_repair",
+  "project_key": "CODEX_TT_650_67MM_2",
+  "project_path": "C:\\ansys_projects\\codex_tt_650_67mm_rev2\\CODEX_TT_650_67MM_2.wbpj",
+  "source_stage": "CODEX_TT_650_67MM_REV2_stage7_high_pr_low_speed",
+  "seed_design_point": "DP 94",
+  "stage8_goal": "Repair Stage 7 high-PR near misses and hub-point failures with smaller speed steps, blade-angle relief, hub changes, and relative-velocity-ratio probes.",
+  "hard_constraints": {
+    "D3ShrUser_mm": 67.0,
+    "MachU5": "<= 1.25 hard max for tip-speed Mach",
+    "MrelLEshr": "<= 1.10 hard max for LE shroud"
+  },
+  "candidate_count": 24,
+  "candidate_strategy": [
+    "First make PR 3.35 pass at useful flow.",
+    "Then repair PR 3.40 and PR 3.45 update failures with lower flow and geometry relief.",
+    "Treat any point with very large D5 or trim proxy as a meanline feasibility warning even if Mach gates pass.",
+    "Rank passing points by PR, then flow, then D5/trim plausibility."
+  ]
+}

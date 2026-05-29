@@ -1,0 +1,125 @@
+# encoding: utf-8
+# Rev3 Stage 3: fine PR recovery around the Stage2 strict-flow candidates.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_DIR = r"C:\ansys_projects\codex_tt_650_67mm_rev3_d5cap"
+STATUS_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage3_status.txt")
+ERROR_PATH = os.path.join(PROJECT_DIR, "CODEX_TT_650_67MM_3_stage3_error.txt")
+BASE_DESIGN_POINT_NAME = "61"
+RUN_TAG = "CODXTT67R3_STAGE3_PRFINE"
+UPDATE_CANDIDATES = True
+
+BASE = {
+    "P1": "3.10",
+    "P2": "0.270 [kg s^-1]",
+    "P3": "124000 [rev min^-1]",
+    "P4": "0.30",
+    "P5": "60 [mm]",
+    "P6": "10.0 [mm]",
+    "P7": "58 [deg]",
+    "P8": "40 [deg]",
+    "P9": "28 [deg]",
+    "P10": "10"
+}
+
+CANDIDATES = [
+    {"label": "S3_01_PR312_F270_N123", "note": "first PR lift at target flow", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_02_PR312_F270_N124", "note": "first PR lift baseline speed", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "124000 [rev min^-1]"}},
+    {"label": "S3_03_PR312_F270_N125", "note": "first PR lift D5 relief", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "125000 [rev min^-1]"}},
+    {"label": "S3_04_PR313_F270_N123", "note": "intermediate PR lift", "values": {"P1": "3.13", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_05_PR313_F265_N123", "note": "PR lift with slight flow relief", "values": {"P1": "3.13", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_06_PR314_F265_N123", "note": "near PR 3.15 with flow relief", "values": {"P1": "3.14", "P2": "0.265 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_07_PR315_F260_N123", "note": "PR 3.15 known-flow target", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_08_PR315_F260_N124", "note": "PR 3.15 baseline speed", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "124000 [rev min^-1]"}},
+    {"label": "S3_09_PR315_F255_N123", "note": "PR 3.15 extra flow relief", "values": {"P1": "3.15", "P2": "0.255 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_10_PR316_F255_N123", "note": "PR 3.16 conservative flow", "values": {"P1": "3.16", "P2": "0.255 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_11_PR318_F250_N123", "note": "PR 3.18 reduced flow", "values": {"P1": "3.18", "P2": "0.250 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_12_PR320_F245_N123", "note": "PR 3.20 reduced flow", "values": {"P1": "3.20", "P2": "0.245 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_13_PR312_F275_N123", "note": "target PR lift with more flow", "values": {"P1": "3.12", "P2": "0.275 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_14_PR312_F275_N124", "note": "more flow baseline speed", "values": {"P1": "3.12", "P2": "0.275 [kg s^-1]", "P3": "124000 [rev min^-1]"}},
+    {"label": "S3_15_PR310_F280_N123", "note": "flow recovery at current PR", "values": {"P1": "3.10", "P2": "0.280 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_16_PR308_F285_N123", "note": "outer flow with slight PR relief", "values": {"P1": "3.08", "P2": "0.285 [kg s^-1]", "P3": "123000 [rev min^-1]"}},
+    {"label": "S3_17_PR312_F270_N123_RVR0295", "note": "small RVR relief", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P4": "0.295"}},
+    {"label": "S3_18_PR312_F270_N123_RVR029_DH12", "note": "RVR relief with larger hub", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P4": "0.29", "P6": "12 [mm]"}},
+    {"label": "S3_19_PR315_F260_N123_RVR0295", "note": "PR 3.15 RVR relief", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P4": "0.295"}},
+    {"label": "S3_20_PR315_F260_N123_RVR029_DH12", "note": "PR 3.15 RVR relief hub support", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P4": "0.29", "P6": "12 [mm]"}},
+    {"label": "S3_21_PR312_F270_N123_B54_B36", "note": "stronger blade-angle relief", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "54 [deg]", "P8": "36 [deg]"}},
+    {"label": "S3_22_PR315_F260_N123_B54_B36", "note": "PR 3.15 stronger angle relief", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "54 [deg]", "P8": "36 [deg]"}},
+    {"label": "S3_23_PR312_F270_N123_B56_B38", "note": "moderate angle relief", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]"}},
+    {"label": "S3_24_PR315_F260_N123_B56_B38", "note": "PR 3.15 moderate angle relief", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P7": "56 [deg]", "P8": "38 [deg]"}},
+    {"label": "S3_25_PR312_F270_N123_NMAIN12", "note": "blade-count relief", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "12"}},
+    {"label": "S3_26_PR315_F260_N123_NMAIN12", "note": "PR 3.15 blade-count relief", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P10": "12"}},
+    {"label": "S3_27_PR312_F270_N123_DH12", "note": "hub diameter sensitivity", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]"}},
+    {"label": "S3_28_PR315_F260_N123_DH12", "note": "PR 3.15 hub diameter sensitivity", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P6": "12 [mm]"}},
+    {"label": "S3_29_PR312_F270_N123_RAKE22", "note": "lower rake sensitivity", "values": {"P1": "3.12", "P2": "0.270 [kg s^-1]", "P3": "123000 [rev min^-1]", "P9": "22 [deg]"}},
+    {"label": "S3_30_PR315_F260_N123_RAKE22", "note": "PR 3.15 lower rake sensitivity", "values": {"P1": "3.15", "P2": "0.260 [kg s^-1]", "P3": "123000 [rev min^-1]", "P9": "22 [deg]"}}
+]
+
+def write_status(message):
+    f = open(STATUS_PATH, "a")
+    f.write(message + "\n")
+    f.close()
+
+def merged_expressions(overrides, parameters):
+    expressions = {}
+    for key in BASE:
+        expressions[parameters[key]] = overrides.get(key, BASE[key])
+    return expressions
+
+def format_values(overrides):
+    merged = []
+    for key in sorted(BASE.keys()):
+        merged.append(key + "=" + overrides.get(key, BASE[key]))
+    return "; ".join(merged)
+
+try:
+    if os.path.isfile(STATUS_PATH):
+        os.remove(STATUS_PATH)
+    if os.path.isfile(ERROR_PATH):
+        os.remove(ERROR_PATH)
+
+    write_status("START " + RUN_TAG)
+    write_status("Base design point: " + BASE_DESIGN_POINT_NAME)
+    write_status("Candidate count: " + str(len(CANDIDATES)))
+
+    base_dp = Parameters.GetDesignPoint(Name=BASE_DESIGN_POINT_NAME)
+    parameters = {}
+    for key in BASE:
+        parameters[key] = Parameters.GetParameter(Name=key)
+        write_status("Parameter resolved: " + key)
+
+    created = []
+    failed = []
+    for idx, candidate_def in enumerate(CANDIDATES):
+        label = candidate_def["label"]
+        note = RUN_TAG + "_" + label + ": " + candidate_def["note"]
+        write_status("CREATE " + label)
+        candidate = base_dp.Duplicate()
+        candidate.SetEntityProperties(Properties=Set(Retained=True, Exported=False, UpdateOrder=idx + 1, Note=note))
+        candidate.SetParameterExpressions(ParameterExpressions=merged_expressions(candidate_def["values"], parameters))
+        write_status("EXPRESSIONS " + label + ": " + format_values(candidate_def["values"]))
+        if UPDATE_CANDIDATES:
+            try:
+                UpdateAllDesignPoints(DesignPoints=[candidate])
+                write_status("UPDATED " + label)
+            except Exception as update_error:
+                failed.append(label)
+                write_status("UPDATE_FAILED " + label + ": " + str(update_error))
+        created.append(label)
+
+    Parameters.SetDesignPointsOutOfDate()
+    Save(Overwrite=True)
+    write_status("SAVED")
+    write_status("CREATED_LABELS: " + ", ".join(created))
+    write_status("FAILED_LABELS: " + ", ".join(failed))
+except Exception as e:
+    f = open(ERROR_PATH, "w")
+    f.write(str(e) + "\n")
+    f.write(traceback.format_exc())
+    f.close()
+    write_status("ERROR: " + str(e))
+    raise

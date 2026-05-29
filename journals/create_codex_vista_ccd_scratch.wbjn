@@ -1,0 +1,85 @@
+# encoding: utf-8
+# Creates a Codex-owned Vista CCD compressor project from scratch.
+# Does not open or modify IE_CW_2, IE_CW_VTF, TW, or any existing manual file.
+
+SetScriptVersion(Version="25.2.170")
+
+import os
+
+PROJECT_DIR = r"C:\ansys_projects\codex_vista_ccd"
+PROJECT_PATH = os.path.join(PROJECT_DIR, "CODEX_VISTA_CCD_BASE.wbpj")
+
+if not os.path.isdir(PROJECT_DIR):
+    os.makedirs(PROJECT_DIR)
+
+print("Creating scratch VistaCCD project: " + PROJECT_PATH)
+
+template1 = GetTemplate(
+    TemplateName="VistaCCD",
+    Solver="with CCM")
+system1 = template1.CreateSystem()
+
+bladeDesign1 = system1.GetContainer(ComponentName="Blade Design")
+vistaCCDProperties1 = bladeDesign1.GetVistaCCDBladeDesignProperties()
+
+# Conservative starter point based on the previously confirmed CW_1 feasibility
+# region, but this is a new project and not cloned from the manual files.
+vistaCCDProperties1.PressureRatio = 3.3
+vistaCCDProperties1.MassFlow = Quantity("0.230 [kg s^-1]")
+vistaCCDProperties1.Omega = Quantity("138000 [rev min^-1]")
+vistaCCDProperties1.RelVelRatio = 0.38
+vistaCCDProperties1.D3Hub = Quantity("11.5 [mm]")
+vistaCCDProperties1.BetaBlade3ShrUser = Quantity("60 [deg]")
+vistaCCDProperties1.BetaBlade5 = Quantity("46 [deg]")
+vistaCCDProperties1.RakeAngle = Quantity("28 [deg]")
+vistaCCDProperties1.NMain = 9
+vistaCCDProperties1.NSplit = 0
+
+for name in [
+    "PressureRatio",
+    "MassFlow",
+    "Omega",
+    "RelVelRatio",
+    "D3Hub",
+    "BetaBlade3ShrUser",
+    "BetaBlade5",
+    "RakeAngle",
+    "NMain",
+    "EtaIsen",
+    "EtaPoly",
+    "PIF",
+    "Power",
+    "MachU5",
+    "DLEShr",
+    "D3Shr",
+    "MrelLEshr",
+    "IncLEhub",
+    "IncLEshr"
+]:
+    try:
+        is_output = name not in [
+            "PressureRatio",
+            "MassFlow",
+            "Omega",
+            "RelVelRatio",
+            "D3Hub",
+            "BetaBlade3ShrUser",
+            "BetaBlade5",
+            "RakeAngle",
+            "NMain"
+        ]
+        Parameters.CreateParameter(
+            Entity=vistaCCDProperties1,
+            PropertyName=name,
+            IsDirectOutput=is_output,
+            DisplayText=name)
+        print("Parameter added: " + name)
+    except Exception as e:
+        print("Parameter skipped: " + name + " :: " + str(e))
+
+bladeDesignComponent1 = system1.GetComponent(Name="Blade Design")
+bladeDesignComponent1.Update(AllDependencies=True)
+
+Parameters.SetDesignPointsOutOfDate()
+SaveAs(FilePath=PROJECT_PATH, Overwrite=True)
+print("Saved scratch VistaCCD project: " + PROJECT_PATH)
