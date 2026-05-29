@@ -1,13 +1,28 @@
-# Generated CFD-Post run outputs
+# Generated CFD/Workbench run outputs
 local_runs/
 remote_runs/
 inventory/
 harvest/
 workbench_runs/
+caeses_runs/
+openwater_domain_runs/
+pyfluent_*_runs/
+turbogrid_*_runs/
+cfx_build_runs/
+cfx_solve_runs/
+cfx/
+scratch/
 
 # Large copied/package/cache artifacts
 dist/
+backup/
+review_projects/
+.codex_deps/
 *.zip
+
+# Python/cache output
+__pycache__/
+*.pyc
 
 # CFD/Workbench result files should stay in the ANSYS project folders
 *.res
