@@ -1,5 +1,6 @@
 param(
   [switch]$SkipVistaTf,
+  [switch]$SkipAliasFixtureTests,
   [switch]$WorkspaceHealth,
   [switch]$BaselineRun,
   [string[]]$CaseKey = @("TW_BASELINE", "CW_BASELINE")
@@ -36,7 +37,8 @@ function Invoke-CheckedBlock {
 function Test-CseAliasHandoff {
   param(
     [Parameter(Mandatory = $true)][string]$Path,
-    [Parameter(Mandatory = $true)][string]$Prefix
+    [Parameter(Mandatory = $true)][string]$Prefix,
+    [switch]$Quiet
   )
 
   if (-not (Test-Path -LiteralPath $Path)) {
@@ -114,10 +116,13 @@ function Test-CseAliasHandoff {
   }
 
   if ($issues.Count -gt 0) {
-    foreach ($issue in $issues) {
-      Write-Host "FAIL: $issue"
+    if (-not $Quiet) {
+      foreach ($issue in $issues) {
+        Write-Host "FAIL: $issue"
+      }
     }
-    throw "Alias audit failed for $Path"
+    $issueText = ($issues | ForEach-Object { [string]$_ }) -join "`n"
+    throw "Alias audit failed for ${Path}`n$issueText"
   }
 
   $numbers = @($aliases | ForEach-Object { $_.Number } | Sort-Object -Unique)
@@ -131,7 +136,39 @@ function Test-CseAliasHandoff {
   }
 
   $gapText = if ($gaps.Count -gt 0) { " gaps: " + (($gaps | ForEach-Object { "{0:D2}" -f ([int]$_) }) -join ",") } else { "" }
-  Write-Host ("{0}: {1} aliases, {2} aiMetric entries.{3}" -f (Split-Path -Leaf $Path), $aliases.Count, $aiMetrics.Count, $gapText)
+  if (-not $Quiet) {
+    Write-Host ("{0}: {1} aliases, {2} aiMetric entries.{3}" -f (Split-Path -Leaf $Path), $aliases.Count, $aiMetrics.Count, $gapText)
+  }
+}
+
+function Invoke-CseAliasAuditExpectedFailure {
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Prefix,
+    [Parameter(Mandatory = $true)][string[]]$ExpectedPatterns
+  )
+
+  $failed = $false
+  $message = ""
+  try {
+    Test-CseAliasHandoff -Path $Path -Prefix $Prefix -Quiet
+  }
+  catch {
+    $failed = $true
+    $message = $_.Exception.Message
+  }
+
+  if (-not $failed) {
+    throw "Alias audit regression fixture unexpectedly passed: $Path"
+  }
+
+  foreach ($pattern in $ExpectedPatterns) {
+    if ($message -notlike "*$pattern*") {
+      throw "Alias audit regression fixture $Path failed, but did not report expected pattern '$pattern'. Message: $message"
+    }
+  }
+
+  Write-Host ("{0}: failed as expected" -f (Split-Path -Leaf $Path))
 }
 
 $checkCse = Join-Path $repoRoot "tools\check-cse.ps1"
@@ -153,6 +190,24 @@ Invoke-CheckedBlock -Label "CSE static syntax" -Block {
 Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
   Test-CseAliasHandoff -Path (Join-Path $cseRoot "CW_8.cse") -Prefix "A"
   Test-CseAliasHandoff -Path (Join-Path $cseRoot "TW_7.cse") -Prefix "B"
+}
+
+if (-not $SkipAliasFixtureTests) {
+  $fixtureRoot = Join-Path $cseRoot "test_fixtures"
+  Invoke-CheckedBlock -Label "Alias audit regression fixtures" -Block {
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_duplicate_number.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @("duplicate A alias number 0")
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_duplicate_rhs_and_missing_alias.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @("duplicate alias RHS 'Fixture Target One'", "references undefined expression 'Fixture Missing Target'")
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_ai_metrics.fixture") `
+      -Prefix "B" `
+      -ExpectedPatterns @("duplicate aiMetric name 'Fixture AI Metric'", "references undefined expression 'Fixture Missing AI Target'")
+  }
 }
 
 if (-not $SkipVistaTf) {

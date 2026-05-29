@@ -10,6 +10,7 @@ This folder is the standalone working location for active automotive CFD-Post CS
 - `VistaTFCentrifugalCompressorReport.cse` - self-running Vista TF compressor report macro and compact optimizer handoff.
 - `VistaTF_AutomotiveCW_OutputOverlay_1.cse` - scalar-only Vista TF output-selection overlay.
 - `validate-cse-project.ps1` - local validation wrapper for this folder.
+- `test_fixtures\*.fixture` - intentionally bad alias-audit regression fixtures. They are not `.cse` files, so generic CSE discovery does not validate them accidentally.
 
 ## Fast Validation
 
@@ -31,7 +32,7 @@ For a real CFX-Post baseline smoke on the configured `TW_BASELINE` and `CW_BASEL
 powershell -NoProfile -ExecutionPolicy Bypass -File .\CSE_files\validate-cse-project.ps1 -BaselineRun
 ```
 
-The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions.
+The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions. The alias audit is regression-tested by default against intentionally bad fixtures; use `-SkipAliasFixtureTests` only when isolating live-file checks.
 
 ## Manual Checks
 

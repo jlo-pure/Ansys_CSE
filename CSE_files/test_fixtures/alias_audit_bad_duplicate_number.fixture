@@ -1,0 +1,10 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Target One = 1 []
+      Fixture Target Two = 2 []
+      A00 CW OBJ First = Fixture Target One
+      A00 CW CON Duplicate Number = Fixture Target Two
+    END
+  END
+END
