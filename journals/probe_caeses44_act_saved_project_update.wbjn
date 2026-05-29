@@ -1,0 +1,77 @@
+# encoding: utf-8
+# 2025 R2
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+REPORT = r"__REPORT_PATH__"
+PROJECT_PATH = r"__PROJECT_PATH__"
+
+def write_line(text):
+    folder = os.path.dirname(REPORT)
+    if folder and not os.path.exists(folder):
+        os.makedirs(folder)
+    with open(REPORT, "a") as fh:
+        fh.write(str(text) + "\n")
+
+def try_attr(obj, name):
+    try:
+        return getattr(obj, name)
+    except Exception as exc:
+        return "<unavailable: " + repr(exc) + ">"
+
+def main():
+    if os.path.exists(REPORT):
+        os.remove(REPORT)
+    write_line("CAESES saved-project update probe")
+    write_line("PROJECT_PATH=" + PROJECT_PATH)
+
+    systems = list(GetAllSystems())
+    write_line("SYSTEM_COUNT=" + str(len(systems)))
+    caeses_system = None
+    caeses_component = None
+
+    for index, system in enumerate(systems):
+        write_line("SYSTEM[" + str(index) + "]=" + str(system))
+        for attr in ["Name", "DisplayText", "Caption"]:
+            write_line("SYSTEM[" + str(index) + "]." + attr + "=" + str(try_attr(system, attr)))
+        for component_name in ["id_geom_task3", "CAESES Geometry", "Geometry"]:
+            try:
+                component = system.GetComponent(Name=component_name)
+                write_line("COMPONENT_FOUND " + component_name + " in SYSTEM[" + str(index) + "]")
+                if component_name == "id_geom_task3":
+                    caeses_system = system
+                    caeses_component = component
+            except Exception as exc:
+                write_line("COMPONENT_MISSING " + component_name + " in SYSTEM[" + str(index) + "]: " + repr(exc))
+
+    act_object = GetDataEntity("/id_geom_task3/ACTObject:ACTObject")
+    write_line("BEFORE.id_caeses_file=" + str(act_object.id_caeses_file))
+    write_line("BEFORE.caeses_geo_location=" + str(act_object.caeses_geo_location))
+    write_line("BEFORE.caeses_project_name=" + str(act_object.caeses_project_name))
+    write_line("BEFORE.geometry_name=" + str(act_object.geometry_name))
+
+    if caeses_component is None:
+        raise Exception("Could not find CAESES component id_geom_task3")
+
+    caeses_component.Update(AllDependencies=True)
+
+    write_line("AFTER.caeses_geo_location=" + str(act_object.caeses_geo_location))
+    write_line("AFTER.caeses_project_name=" + str(act_object.caeses_project_name))
+    write_line("AFTER.geometry_name=" + str(act_object.geometry_name))
+    if act_object.caeses_geo_location and os.path.exists(str(act_object.caeses_geo_location)):
+        write_line("AFTER.geometry_exists=True")
+        write_line("AFTER.geometry_size=" + str(os.path.getsize(str(act_object.caeses_geo_location))))
+    else:
+        write_line("AFTER.geometry_exists=False")
+
+    Save(FilePath=PROJECT_PATH, Overwrite=True)
+    write_line("SAVE_OK=True")
+
+try:
+    main()
+except Exception:
+    write_line("TOP_LEVEL_ERROR")
+    write_line(traceback.format_exc())
+    raise

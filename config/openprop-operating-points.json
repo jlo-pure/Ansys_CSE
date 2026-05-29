@@ -1,0 +1,36 @@
+{
+  "default": "outboard_15x23_29mph_1520rpm",
+  "operatingPoints": {
+    "outboard_15x23_29mph_1520rpm": {
+      "description": "Realistic 15x23 outboard screening point from 23 in pitch, 2.5:1 gear ratio, 3800 engine rpm, 29 mph boat speed, displayed slip about 12 percent.",
+      "diameterIn": 15.0,
+      "diameterM": 0.381,
+      "hubDiameterIn": 4.5,
+      "pitchIn": 23.0,
+      "gearRatio": 2.5,
+      "engineRPM": 3800.0,
+      "propRPM": 1520.0,
+      "nRevS": 25.3333333333333,
+      "actualSpeedMPH": 29.0,
+      "inletVelocityMS": 12.96416,
+      "displayedSlipPct": 12.0,
+      "computedSlipPctFromActualSpeed": 12.4027459954233,
+      "advanceRatio": 1.34315789473684,
+      "omegaRadS": 159.174027781883,
+      "rho": 998.2
+    },
+    "openprop_j125_validation": {
+      "description": "Original OpenProp OP0057 coefficient-validation point. Use only when comparing back to the OpenProp J=1.25 design data.",
+      "diameterIn": 15.0,
+      "diameterM": 0.381,
+      "hubDiameterIn": 4.5,
+      "pitchIn": 23.0,
+      "advanceRatio": 1.25,
+      "omegaRadS": 13.1930400151272,
+      "propRPM": 125.984251969,
+      "nRevS": 2.09973753281667,
+      "inletVelocityMS": 1.00000000000394,
+      "rho": 998.2
+    }
+  }
+}

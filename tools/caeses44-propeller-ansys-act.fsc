@@ -1,0 +1,14 @@
+// CAESES Project C:/caeses/propeller.fdb
+// CAESES Executable C:/Program Files (x86)/FRIENDSHIP-SYSTEMS/CAESES/bin/win64/CAESES.exe
+// Target: 15 in diameter, 23 in nominal pitch at 0.7R, 3 blades, 4.5 in hub diameter
+// export file name of |02_solid|final: propeller_final.sat
+openProject("propeller.fdb")
+|00_parameters|CAMBER_VALUE.setValue(0.03)
+|00_parameters|RADIUS.setValue(190.5)
+|00_parameters|NOB.setValue(3)
+|00_parameters|RADIUS_HUB_NORMALIZED.setValue(0.3)
+|00_parameters|CHORD_AT_HUB.setValue(0.32)
+|00_parameters|PITCH_DELTA.setValue(0.225918)
+|00_parameters|SKEW_TIP.setValue(0.2)
+|02_solid|final.exportSat("propeller_final.sat")
+exit()

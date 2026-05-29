@@ -1,0 +1,54 @@
+# encoding: utf-8
+SetScriptVersion(Version="25.2.170")
+
+import os
+import traceback
+
+PROJECT_PATH = r"C:\ansys_projects\caeses44_propeller_15x23p_act_bridge_20260527_0127\CAESES44_PROPELLER_ACT_SETFILE.wbpj"
+REPORT = r"C:\Users\ohara\codex_cse_runs\caeses_parameter_api_probe\caeses_parameter_api_probe_report.txt"
+
+def write_line(text):
+    folder = os.path.dirname(REPORT)
+    if folder and not os.path.exists(folder):
+        os.makedirs(folder)
+    with open(REPORT, "a") as fh:
+        fh.write(str(text) + "\n")
+
+def safe_call(label, fn):
+    write_line("CALL_START " + label)
+    try:
+        value = fn()
+        write_line("CALL_OK " + label + " :: " + repr(value))
+        return value
+    except Exception as exc:
+        write_line("CALL_ERR " + label + " :: " + repr(exc))
+        return None
+
+try:
+    if os.path.exists(REPORT):
+        os.remove(REPORT)
+    write_line("start")
+    Open(FilePath=PROJECT_PATH)
+    write_line("open_ok")
+    write_line("has_Parameters=" + str("Parameters" in globals()))
+    if "Parameters" in globals():
+        write_line("Parameters_repr=" + repr(Parameters))
+        write_line("Parameters_dir=" + ",".join([str(item) for item in sorted(dir(Parameters))[:200]]))
+        safe_call("Parameters.GetAllParameters", lambda: list(Parameters.GetAllParameters()))
+        safe_call("Parameters.GetAllDesignPoints", lambda: list(Parameters.GetAllDesignPoints()))
+        safe_call("Parameters.GetDesignPoints", lambda: list(Parameters.GetDesignPoints()))
+        safe_call("Parameters.GetParameter_P1", lambda: Parameters.GetParameter(Name="P1"))
+        safe_call("Parameters.GetParameter_P6", lambda: Parameters.GetParameter(Name="P6"))
+    for entity in [
+        "/Parameters/Parameter:P1",
+        "/Parameters/Parameter:P6",
+        "/Parameters/DesignPoint:0",
+        "/Parameters/DesignPoint:1",
+        "/Parameters/ParameterSet:Parameter Set",
+    ]:
+        safe_call("GetDataEntity " + entity, lambda entity=entity: GetDataEntity(entity))
+    write_line("done")
+except Exception:
+    write_line("top_error")
+    write_line(traceback.format_exc())
+    raise

@@ -1,0 +1,123 @@
+# Workbench ACT probe for the installed CAESES 4.4 extensions.
+# This creates an isolated Workbench project only if the CAESES template can be found.
+
+import os
+import traceback
+
+SetScriptVersion(Version="25.2.170")
+
+REPORT = r"C:\Users\ohara\codex_cse_runs\caeses_act_probe\probe_caeses44_act_template_report.txt"
+PROJECT_PATH = r"C:\ansys_projects\caeses44_act_probe\CAESES44_ACT_PROBE.wbpj"
+
+def write_line(text):
+    folder = os.path.dirname(REPORT)
+    if not os.path.exists(folder):
+        os.makedirs(folder)
+    with open(REPORT, "a") as fh:
+        fh.write(str(text) + "\n")
+
+def safe_dir(obj, limit=80):
+    try:
+        return [name for name in dir(obj)[:limit]]
+    except Exception as exc:
+        return ["dir failed: " + str(exc)]
+
+def try_call(label, fn):
+    try:
+        value = fn()
+        write_line("OK " + label + ": " + repr(value))
+        return True, value
+    except Exception as exc:
+        write_line("FAIL " + label + ": " + repr(exc))
+        return False, None
+
+def describe_object(label, obj):
+    write_line(label + " type=" + str(type(obj)))
+    write_line(label + " str=" + str(obj))
+    write_line(label + " dir_sample=" + ", ".join(safe_dir(obj)))
+
+def describe_component(prefix, component):
+    describe_object(prefix, component)
+    for attr in ["Name", "DisplayText", "Caption", "ComponentName", "FullName"]:
+        try:
+            write_line(prefix + "." + attr + "=" + repr(getattr(component, attr)))
+        except Exception as exc:
+            write_line(prefix + "." + attr + " unavailable: " + repr(exc))
+    for method_name in ["GetProperties", "GetEntityProperties", "GetPropertyNames", "GetAllParameters", "GetOutputData", "GetInputData"]:
+        if hasattr(component, method_name):
+            try_call(prefix + "." + method_name + "()", lambda component=component, method_name=method_name: getattr(component, method_name)())
+
+def describe_system(system):
+    describe_object("system", system)
+    components = []
+    for method_name in ["GetComponents", "GetAllComponents"]:
+        if hasattr(system, method_name):
+            ok, value = try_call("system." + method_name + "()", lambda method_name=method_name: getattr(system, method_name)())
+            if ok and value:
+                try:
+                    components = list(value)
+                    break
+                except Exception:
+                    components = []
+    if not components:
+        for name in ["Geometry", "id_geom_task3", "CAESES Geometry", "CAESES Geom"]:
+            try:
+                component = system.GetComponent(Name=name)
+                write_line("system.GetComponent " + name + " OK")
+                components.append(component)
+            except Exception as exc:
+                write_line("system.GetComponent " + name + " failed: " + repr(exc))
+    for index, component in enumerate(components):
+        describe_component("component[" + str(index) + "]", component)
+
+def main():
+    if os.path.exists(REPORT):
+        os.remove(REPORT)
+    write_line("CAESES 4.4 ACT template probe")
+    write_line("PROJECT_PATH=" + PROJECT_PATH)
+
+    try_call("GetAllTemplateNames()", lambda: GetAllTemplateNames())
+
+    candidate_names = [
+        "CAESES",
+        "CAESES Geometry",
+        "CAESES_Geometry",
+        "CAESES_WB_App",
+        "CAESES_TurboGrid",
+        "CAESES_TurboGrid Engine",
+        "CAESES TurboGrid Engine",
+        "Geometry",
+    ]
+    found = []
+    for name in candidate_names:
+        ok, template = try_call("GetTemplate " + name, lambda name=name: GetTemplate(TemplateName=name))
+        if ok and template is not None:
+            found.append((name, template))
+            describe_object("template " + name, template)
+
+    created = False
+    for name, template in found:
+        if name == "Geometry":
+            continue
+        write_line("Trying CreateSystem for template " + name)
+        ok, system = try_call("CreateSystem " + name, lambda template=template: template.CreateSystem())
+        if ok and system is not None:
+            created = True
+            describe_system(system)
+            break
+
+    if created:
+        folder = os.path.dirname(PROJECT_PATH)
+        if not os.path.exists(folder):
+            os.makedirs(folder)
+        Save(FilePath=PROJECT_PATH, Overwrite=True)
+        write_line("Saved project: " + PROJECT_PATH)
+    else:
+        write_line("No CAESES system created.")
+
+try:
+    main()
+except Exception:
+    write_line("TOP LEVEL ERROR")
+    write_line(traceback.format_exc())
+    raise
