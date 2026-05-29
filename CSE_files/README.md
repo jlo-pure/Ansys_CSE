@@ -1,14 +1,41 @@
-# CSE Files
+# Automotive CSE Project
 
-This folder is the canonical working location for active automotive CFD-Post CSE files:
+This folder is the standalone working location for active automotive CFD-Post CSE files. It is separate from the CAESES/OpenProp propeller work in the rest of the repository.
+
+## Active Files
 
 - `CW_8.cse` - compressor wheel report, compact optimizer aliases `A00...A42`. `A06` is tip-speed Mach `<= 1.25`; `A14` is the De Haller hard floor `>= 0.71`; `A41` is the signed margin to the preferred `0.75`; `A42` is meanline info.
 - `TW_7.cse` - turbine wheel report, compact optimizer aliases `B00...B46`. Incidence/beta aliases `B16...B20` output numeric degrees, not CFX-Post internal radians.
 - `automotive_helpers.cse` - shared Perl table helpers loaded by `CW_8.cse` and `TW_7.cse`. Repository runners set `AUTOMOTIVE_HELPERS_CSE` to an absolute copied path before launching CFD-Post.
 - `VistaTFCentrifugalCompressorReport.cse` - self-running Vista TF compressor report macro and compact optimizer handoff.
 - `VistaTF_AutomotiveCW_OutputOverlay_1.cse` - scalar-only Vista TF output-selection overlay.
+- `validate-cse-project.ps1` - local validation wrapper for this folder.
 
-Use these paths in checks and automation:
+## Fast Validation
+
+Run this from the repo root or from `CSE_files`:
+
+```powershell
+.\CSE_files\validate-cse-project.ps1
+```
+
+For a deeper check:
+
+```powershell
+.\CSE_files\validate-cse-project.ps1 -WorkspaceHealth
+```
+
+For a real CFX-Post baseline smoke on the configured `TW_BASELINE` and `CW_BASELINE` cases:
+
+```powershell
+.\CSE_files\validate-cse-project.ps1 -BaselineRun
+```
+
+The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation.
+
+## Manual Checks
+
+Equivalent root-level commands:
 
 ```powershell
 .\tools\check-cse.ps1 -Files .\CSE_files\CW_8.cse, .\CSE_files\TW_7.cse, .\CSE_files\automotive_helpers.cse, .\CSE_files\VistaTF_AutomotiveCW_OutputOverlay_1.cse
@@ -16,4 +43,14 @@ Use these paths in checks and automation:
 .\tools\test-ansys-cse-workspace-health.ps1 -FailOnError
 ```
 
+Use `test-vista-tf-cse.ps1` for `VistaTFCentrifugalCompressorReport.cse`; it contains runtime Perl patterns that the generic static checker intentionally does not model.
+
+## Manual CFX-Post Loading
+
 Do not create new root-level copies of these files. If loading `CW_8.cse` or `TW_7.cse` manually outside repository automation, either set `AUTOMOTIVE_HELPERS_CSE` to the full path of `automotive_helpers.cse` or copy the helper into the CFX-Post working directory first.
+
+Recommended manual environment value:
+
+```powershell
+$env:AUTOMOTIVE_HELPERS_CSE = "C:/AI_projects/Ansys_CSE/CSE_files/automotive_helpers.cse"
+```
