@@ -16,6 +16,7 @@ if (-not (Test-Path -LiteralPath $helperCse)) {
 }
 
 $env:AUTOMOTIVE_HELPERS_CSE = ((Resolve-Path -LiteralPath $helperCse).Path -replace "\\", "/")
+$env:PYTHONDONTWRITEBYTECODE = "1"
 
 function Invoke-CheckedBlock {
   param(
@@ -32,6 +33,107 @@ function Invoke-CheckedBlock {
   }
 }
 
+function Test-CseAliasHandoff {
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Prefix
+  )
+
+  if (-not (Test-Path -LiteralPath $Path)) {
+    throw "Missing CSE file for alias audit: $Path"
+  }
+
+  $lines = Get-Content -LiteralPath $Path
+  $definitions = @{}
+  $aliases = @()
+  $aiMetrics = @()
+
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = [string]$lines[$i]
+    $lineNo = $i + 1
+
+    if ($line -match '^\s{2,}([^=!#][^=]*?)\s*=\s*(.+?)\s*$') {
+      $name = $Matches[1].Trim()
+      if ($name -notmatch '^[A-Z]+\d+$') {
+        $definitions[$name] = $lineNo
+      }
+    }
+
+    if ($line -match ("^\s+(" + [regex]::Escape($Prefix) + "\d{2}\s+[^=]+?)\s*=\s*(.+?)\s*$")) {
+      $aliasName = $Matches[1].Trim()
+      $rhs = $Matches[2].Trim()
+      $num = [int]$aliasName.Substring(1, 2)
+      $aliases += [pscustomobject]@{
+        Line = $lineNo
+        Number = $num
+        Name = $aliasName
+        Rhs = $rhs
+      }
+    }
+
+    foreach ($match in [regex]::Matches($line, 'aiMetric\("([^"]+)"\s*,\s*"([^"]+)"\)')) {
+      $aiMetrics += [pscustomobject]@{
+        Line = $lineNo
+        Metric = $match.Groups[1].Value
+        Expression = $match.Groups[2].Value
+      }
+    }
+  }
+
+  if ($aliases.Count -eq 0) {
+    throw "No $Prefix optimizer aliases found in $Path"
+  }
+
+  $issues = New-Object System.Collections.Generic.List[string]
+
+  $aliases | Group-Object Number | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    $names = ($_.Group | ForEach-Object { "$($_.Name) line $($_.Line)" }) -join "; "
+    [void]$issues.Add("$Path duplicate $Prefix alias number $($_.Name): $names")
+  }
+
+  $aliases | Group-Object Rhs | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    $names = ($_.Group | ForEach-Object { "$($_.Name) line $($_.Line)" }) -join "; "
+    [void]$issues.Add("$Path duplicate alias RHS '$($_.Name)': $names")
+  }
+
+  foreach ($alias in $aliases) {
+    if (-not $definitions.ContainsKey($alias.Rhs)) {
+      [void]$issues.Add("$Path line $($alias.Line): alias '$($alias.Name)' references undefined expression '$($alias.Rhs)'")
+    }
+  }
+
+  $aiMetrics | Group-Object Metric | Where-Object { $_.Count -gt 1 } | ForEach-Object {
+    $names = ($_.Group | ForEach-Object { "$($_.Metric) line $($_.Line)" }) -join "; "
+    [void]$issues.Add("$Path duplicate aiMetric name '$($_.Name)': $names")
+  }
+
+  foreach ($metric in $aiMetrics) {
+    if (-not $definitions.ContainsKey($metric.Expression)) {
+      [void]$issues.Add("$Path line $($metric.Line): aiMetric '$($metric.Metric)' references undefined expression '$($metric.Expression)'")
+    }
+  }
+
+  if ($issues.Count -gt 0) {
+    foreach ($issue in $issues) {
+      Write-Host "FAIL: $issue"
+    }
+    throw "Alias audit failed for $Path"
+  }
+
+  $numbers = @($aliases | ForEach-Object { $_.Number } | Sort-Object -Unique)
+  $min = ($numbers | Measure-Object -Minimum).Minimum
+  $max = ($numbers | Measure-Object -Maximum).Maximum
+  $gaps = @()
+  for ($n = $min; $n -le $max; $n++) {
+    if ($numbers -notcontains $n) {
+      $gaps += $n
+    }
+  }
+
+  $gapText = if ($gaps.Count -gt 0) { " gaps: " + (($gaps | ForEach-Object { "{0:D2}" -f ([int]$_) }) -join ",") } else { "" }
+  Write-Host ("{0}: {1} aliases, {2} aiMetric entries.{3}" -f (Split-Path -Leaf $Path), $aliases.Count, $aiMetrics.Count, $gapText)
+}
+
 $checkCse = Join-Path $repoRoot "tools\check-cse.ps1"
 $cseFiles = @(
   (Join-Path $cseRoot "CW_8.cse"),
@@ -46,6 +148,11 @@ if (-not (Test-Path -LiteralPath $checkCse)) {
 
 Invoke-CheckedBlock -Label "CSE static syntax" -Block {
   & $checkCse -Files $cseFiles
+}
+
+Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
+  Test-CseAliasHandoff -Path (Join-Path $cseRoot "CW_8.cse") -Prefix "A"
+  Test-CseAliasHandoff -Path (Join-Path $cseRoot "TW_7.cse") -Prefix "B"
 }
 
 if (-not $SkipVistaTf) {

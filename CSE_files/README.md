@@ -16,22 +16,22 @@ This folder is the standalone working location for active automotive CFD-Post CS
 Run this from the repo root or from `CSE_files`:
 
 ```powershell
-.\CSE_files\validate-cse-project.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\CSE_files\validate-cse-project.ps1
 ```
 
 For a deeper check:
 
 ```powershell
-.\CSE_files\validate-cse-project.ps1 -WorkspaceHealth
+powershell -NoProfile -ExecutionPolicy Bypass -File .\CSE_files\validate-cse-project.ps1 -WorkspaceHealth
 ```
 
 For a real CFX-Post baseline smoke on the configured `TW_BASELINE` and `CW_BASELINE` cases:
 
 ```powershell
-.\CSE_files\validate-cse-project.ps1 -BaselineRun
+powershell -NoProfile -ExecutionPolicy Bypass -File .\CSE_files\validate-cse-project.ps1 -BaselineRun
 ```
 
-The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation.
+The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions.
 
 ## Manual Checks
 
