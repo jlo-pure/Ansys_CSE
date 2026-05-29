@@ -1,0 +1,142 @@
+{
+  "generatedAtLocal": "2026-05-27T15:47:22-07:00",
+  "purpose": "Test smaller one-factor lower-chord CAESES DOE bounds around the accepted 15x23p BL2/0.15 baseline.",
+  "baseline": {
+    "CAMBER_VALUE": 0.030,
+    "CHORD_AT_HUB": 0.320,
+    "PITCH_DELTA": 0.225918,
+    "SKEW_TIP": 0.200,
+    "RADIUS": 190.5,
+    "NOB": 3,
+    "RADIUS_HUB_NORMALIZED": 0.3,
+    "KT_300": 0.182015,
+    "KQ_300": 0.205983,
+    "Fx_N_300": -16.879,
+    "Mx_Nm_300": -7.27785
+  },
+  "candidates": [
+    {
+      "label": "MICRO_CHORD_HUB_LOW_010",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.310,
+        "PITCH_DELTA": 0.225918,
+        "SKEW_TIP": 0.200,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_chord_hub_low010_step_20260527_1112",
+        "status": "pass",
+        "bytes": 4010844
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_chord_hub_low010_openwater_20260527_1113",
+        "status": "pass",
+        "bytes": 3768447,
+        "propVolumeMm3": 1185533.1897543748,
+        "propAreaMm2": 158354.05715430307,
+        "rotatingFluidVolumeMm3": 86905708.45773567
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_chord_hub_low010_bl2fh015_mesh_gate_20260527_1114",
+        "status": "pass_marginal",
+        "cells": 813402,
+        "minOrthogonalQuality": 0.08,
+        "invalidDihedralFaces": 38,
+        "boundaryLayerStairStepLocations": 21,
+        "volumeMeshBytes": 108789113
+      },
+      "mrfGate": {
+        "status": "fail_smoke",
+        "run": "pyfluent_mrf_runs\\caeses44_15x23p_micro_chord_hub_low010_bl2fh015_mrf_it25_fastscreen_20260527_1447",
+        "runtimeSec": 2460,
+        "finalCumulativeIteration": 25,
+        "finalResiduals": {
+          "continuity": 0.97116,
+          "xVelocity": 0.00097013,
+          "yVelocity": 0.0010218,
+          "zVelocity": 0.0010995,
+          "k": 0.24017,
+          "omega": 0.10021
+        },
+        "finalReports": {
+          "Fx_N": -1438.44942768905,
+          "Mx_Nm": -3.614073004535475,
+          "KT": -15.511261048377436,
+          "KQ": -0.10228794523045,
+          "eta0": 30.168436073725395,
+          "massFlowImbalancePctOfInlet": 0.0030505084638378036
+        }
+      },
+      "decision": "reject_mesh_and_mrf_smoke"
+    },
+    {
+      "label": "MICRO_CHORD_HUB_LOW_005",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.315,
+        "PITCH_DELTA": 0.225918,
+        "SKEW_TIP": 0.200,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_chord_hub_low005_step_20260527_1530",
+        "status": "pass",
+        "bytes": 3883514
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_chord_hub_low005_openwater_20260527_1531",
+        "status": "pass",
+        "bytes": 3648405,
+        "propVolumeMm3": 1187246.327857721,
+        "propAreaMm2": 158522.39101327385,
+        "rotatingFluidVolumeMm3": 86903988.41073242
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_chord_hub_low005_bl2fh015_mesh_gate_20260527_1531",
+        "status": "pass",
+        "cells": 634779,
+        "minOrthogonalQuality": 0.12,
+        "invalidDihedralFaces": 36,
+        "boundaryLayerStairStepLocations": 4,
+        "volumeMeshBytes": 88728708
+      },
+      "mrfGate": {
+        "status": "fail_smoke",
+        "run": "pyfluent_mrf_runs\\caeses44_15x23p_micro_chord_hub_low005_bl2fh015_mrf_it25_fastscreen_20260527_1534",
+        "runtimeSec": 675.85,
+        "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_micro_chord_hub_low005_bl2fh015_mrf_it25_fastscreen_20260527_1534\\op_0057_mrf_smoke.cas.h5",
+        "caseDataBytes": 78714462,
+        "finalCumulativeIteration": 25,
+        "finalResiduals": {
+          "continuity": 0.11133,
+          "xVelocity": 0.00085181,
+          "yVelocity": 0.0011293,
+          "zVelocity": 0.0011304,
+          "k": 0.055054,
+          "omega": 0.012364
+        },
+        "finalReports": {
+          "Fx_N": 246.4355346607459,
+          "Mx_Nm": -0.7381367291282966,
+          "KT": 2.657393326549129,
+          "KQ": -0.02089124631043894,
+          "eta0": -25.305891123904356,
+          "absKQ": 0.02089124631043894,
+          "absEta0": 25.305891123904356,
+          "massFlowImbalancePctOfInlet": 0.00032637296310993464
+        },
+        "outletReverseFlow": {
+          "finalReportedAreaPct": 59.8,
+          "zone": "pressure-outlet 5"
+        }
+      },
+      "decision": "reject_mrf_smoke_physics"
+    }
+  ],
+  "industryStandardDecision": "Do not launch reduced lower-chord DOE or RSO from these bounds. MICRO_CHORD_HUB_LOW_010 is mesh-marginal and has a grossly nonlocal startup response. MICRO_CHORD_HUB_LOW_005 meshes acceptably for screening but produces KT about 14.6x the accepted baseline magnitude, KQ sign reversal, and high outlet reverse flow by 25 iterations. A DOE/RSO surface should not include rows that fail mesh robustness or local-response sanity. The next safe executable gate is a very small chord increase, a skew one-factor move, or geometry/domain repair before more chord-reduction work."
+}

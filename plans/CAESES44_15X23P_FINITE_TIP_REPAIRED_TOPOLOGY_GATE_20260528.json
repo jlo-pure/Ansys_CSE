@@ -1,0 +1,16 @@
+{
+    "generatedAt":  "2026-05-28T09:29:49.0305792-07:00",
+    "verdict":  "WAITING_FOR_REPAIRED_STEP",
+    "reason":  "The expected repaired STEP does not exist yet. Open the handoff package in Discovery/SpaceClaim, repair the finite tips, and export the target STEP.",
+    "packageRunId":  "caeses44_finite_tip_ansys_repair_handoff_20260528_001",
+    "localPackageRoot":  "C:\\AI_projects\\Ansys_CSE\\review_projects\\caeses44_finite_tip_ansys_repair_handoff_20260528_001",
+    "remotePackageRoot":  "C:\\ansys_projects\\caeses44_finite_tip_ansys_repair_handoff_20260528_001",
+    "localRepairedStep":  "C:\\AI_projects\\Ansys_CSE\\review_projects\\caeses44_finite_tip_ansys_repair_handoff_20260528_001\\geometry\\caeses44_15x23p_finite_tip_repaired_prop.step",
+    "remoteRepairedStep":  "C:\\ansys_projects\\caeses44_finite_tip_ansys_repair_handoff_20260528_001\\geometry\\caeses44_15x23p_finite_tip_repaired_prop.step",
+    "repairedStepExists":  false,
+    "topologyAuditRan":  false,
+    "topologyGatePass":  false,
+    "topologyJson":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_FINITE_TIP_REPAIRED_TOPOLOGY_GATE_20260528.json",
+    "topologyCsv":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_FINITE_TIP_REPAIRED_TOPOLOGY_GATE_20260528.csv",
+    "remoteExists":  false
+}

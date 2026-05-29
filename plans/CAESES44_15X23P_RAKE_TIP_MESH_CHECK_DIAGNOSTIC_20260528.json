@@ -1,0 +1,83 @@
+{
+  "status": "rotating_interior_tiny_faces_confirmed",
+  "decision": "High-verbosity Fluent solver mesh checks locate the tiny-face failures on rotating interior volume face zones for both tested MRF-domain envelopes. Do not keep changing domain radius before repairing rotating-volume mesh generation or running a targeted poor-element report.",
+  "diagnosticTooling": {
+    "pythonRunner": "tools/run-openprop-fluent-mesh-check-diagnostic.py",
+    "powershellWrapper": "tools/invoke-openprop-fluent-mesh-check-diagnostic.ps1",
+    "confirmedCheckVerbosityCommand": "session.tui.mesh.check_verbosity(2)",
+    "confirmedMeshCheckCommands": [
+      "session.settings.mesh.check()",
+      "session.tui.mesh.check()"
+    ],
+    "confirmedRepairCommand": "session.settings.mesh.repair_improve.repair()",
+    "writesRepairedCase": false
+  },
+  "runs": [
+    {
+      "label": "old_r065_l060",
+      "diagnosticRun": "pyfluent_mesh_check_runs/caeses44_rake_fixfh_old_meshcheck_diag_20260528_002",
+      "sourceMesh": "C:/Users/ohara/codex_cse_runs/openprop_pyfluent_step_smoke/caeses44_15x23p_rake_tip_inplace_bl2fh0100_uniform_fixfh_growth_improveoq_ignorefeat_coarse_g60v220_nonconf_mesh_probe_20260528_0001/op_0057_volume_mesh.msh.h5",
+      "cells": 360016,
+      "cores": 6,
+      "coreRule": "floor(360016 / 60000) = 6",
+      "rotorRadiusDiameters": 0.65,
+      "rotorHalfLengthDiameters": 0.60,
+      "tinyFaces": [
+        {
+          "face": 264767,
+          "zone": 9675,
+          "zoneMapping": "interior--rotating_fluid-solid",
+          "id": 342491,
+          "locationM": [0.0733614, -0.0100768, 0.00212731]
+        }
+      ],
+      "minFaceAreaBeforeRepairM2": 2.162121e-14,
+      "voidFacesDeletedByInMemoryRepair": 1,
+      "minFaceAreaAfterRepairM2": 5.021892e-14,
+      "lowQualityCellsBelow0p043457": 395
+    },
+    {
+      "label": "r070_l065",
+      "diagnosticRun": "pyfluent_mesh_check_runs/caeses44_rake_r070l065_meshcheck_diag_20260528_001",
+      "sourceMesh": "C:/Users/ohara/codex_cse_runs/openprop_pyfluent_step_smoke/caeses44_rake_r070l065_fixfh_improve_mesh_20260528_001/op_0057_volume_mesh.msh.h5",
+      "cells": 356553,
+      "cores": 5,
+      "coreRule": "floor(356553 / 60000) = 5",
+      "rotorRadiusDiameters": 0.70,
+      "rotorHalfLengthDiameters": 0.65,
+      "tinyFaces": [
+        {
+          "face": 61942,
+          "zone": 9696,
+          "zoneMapping": "interior--rotating_fluid-solid",
+          "id": 728978,
+          "locationM": [0.155587, 0.0446309, 0.0420025]
+        },
+        {
+          "face": 176798,
+          "zone": 9696,
+          "zoneMapping": "interior--rotating_fluid-solid",
+          "id": 1251724,
+          "locationM": [-0.0479672, -0.124924, 0.0245340]
+        },
+        {
+          "face": 259805,
+          "zone": 9696,
+          "zoneMapping": "interior--rotating_fluid-solid",
+          "id": 359641,
+          "locationM": [-0.093127, -0.0431893, -0.0444625]
+        }
+      ],
+      "minFaceAreaBeforeRepairM2": 8.067545e-15,
+      "voidFacesDeletedByInMemoryRepair": 3,
+      "minFaceAreaAfterRepairM2": 5.26836e-14,
+      "lowQualityCellsBelow0p043457": 381
+    }
+  ],
+  "industryStandardCheck": [
+    "Solver-read mesh check is part of the acceptance gate; Fluent Meshing min OQ alone is insufficient.",
+    "Fluent repair/delete-zero-face behavior is diagnostic evidence, not a production geometry fix unless followed by controlled rerun and mesh-sensitivity checks.",
+    "Both tested domain envelopes fail on rotating interior faces, so the next repair should target rotating-volume/prism controls or source geometry transitions before DOE/RSO."
+  ],
+  "nextStep": "Run a targeted poor-element report or local mesh-control probe around the rotating interior problem locations, then choose either upstream rotating-volume/prism repair or an explicit repair-and-save mesh gate followed by short MRF sanity."
+}

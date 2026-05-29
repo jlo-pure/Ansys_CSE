@@ -1,0 +1,232 @@
+{
+  "source": {
+    "summary": "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_rootoverlap200_nonconf_g30_v150_it150_chunk25_cleanwalls_20260525_001\\openprop_pyfluent_mrf_summary.json",
+    "coefficientAuditJson": "plans\\OPENPROP_OP0057_ROOTOVERLAP_COEFFICIENT_AUDIT_20260525.json",
+    "sectionLoadingJson": "plans\\OPENPROP_OP0057_SECTION_LOADING_AUDIT_20260525.json",
+    "geometryAuditJson": "plans\\OPENPROP_OP0057_EXPORT_GEOMETRY_AUDIT_20260525.json",
+    "domainDeltaJson": "plans\\OPENPROP_OP0057_ROOTOVERLAP_DOMAIN_DELTA_AUDIT_20260525.json",
+    "modelSensitivityJson": "plans\\OPENPROP_OP0057_MODEL_SETUP_SENSITIVITY_20260525.json",
+    "modelSensitivityCsv": "plans\\OPENPROP_OP0057_MODEL_SETUP_SENSITIVITY_20260525.csv"
+  },
+  "officialGuidanceChecked": [
+    {
+      "topic": "moving-wall relative zero in moving reference frame",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_bound_cond.html"
+    },
+    {
+      "topic": "absolute versus relative velocity formulation and pressure outlet frame behavior",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_th_sec_srf_fjk.html"
+    },
+    {
+      "topic": "PyFluent reference_frame settings surface",
+      "url": "https://fluent.docs.pyansys.com/version/dev/api/solver/_autosummary/settings/reference_frame_2.html"
+    },
+    {
+      "topic": "PyFluent rotating machinery frozen-rotor example",
+      "url": "https://fluent.docs.pyansys.com/version/stable/examples/00-fluent/frozen_rotor_workflow.html"
+    }
+  ],
+  "diagnostics": {
+    "operatingPointPass": true,
+    "mrfReferenceFramePass": true,
+    "absoluteVelocityFormulationPass": true,
+    "inletVelocityFramePass": true,
+    "pressureReferencePass": true,
+    "propWallRelativeZeroPass": true,
+    "sectorPeriodicCouplingPass": true,
+    "rotorStatorInterfacePass": true,
+    "forceMomentScalingCleared": true,
+    "geometryCleared": true,
+    "modelSensitivityCleared": true,
+    "remainingLoadingBlocker": true,
+    "fluidSetupConventionPass": true,
+    "sectorRepeatCount": 3.0,
+    "finalAbsKT": 0.7908973844465143,
+    "finalAbsKQ": 0.1770653472025448,
+    "manualSectorPressureTorqueVsExpectedSector": 2.9920565614775017,
+    "fluentPressureAbsVsOpenPropSectorTorqueRatio": 2.992056561476343
+  },
+  "propWallStates": [
+    {
+      "wall": "rotating_fluid-solid:1",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:010",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:012",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:013",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:016",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:018",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:019",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:020",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    },
+    {
+      "wall": "rotating_fluid-solid:1:024",
+      "wall_motion": "Moving Wall",
+      "relative": true,
+      "rotating": false,
+      "velocity_spec": "Translational",
+      "speed": 0.0,
+      "shear_condition": "No Slip"
+    }
+  ],
+  "rows": [
+    {
+      "check": "operating_point",
+      "status": "pass",
+      "observed": "J=1.25; D=0.381 m; n=2.09973753282 rev/s; omega=13.1930400151 rad/s; VA=1 m/s",
+      "expected": "15x23 target open-water point: J=1.25, D=0.381 m, n=125.984251969 rpm, VA=1.0 m/s",
+      "evidence": "summary fields nRevS, omegaRadS, inletVelocityMS, advanceRatio, diameterM",
+      "implication": "The active root-overlap run is at the physical OpenProp design point, not the earlier RPM-as-rad/s diagnostic point."
+    },
+    {
+      "check": "mrf_reference_frame",
+      "status": "pass",
+      "observed": "frame_motion=True; relative_to_thread=absolute; omega=13.1930400151272; axis=[1.0, 0.0, 0.0]; origin=[0.0, 0.0, 0.0]",
+      "expected": "Rotating cell zone MRF about +X through origin, with omega supplied as absolute frame speed.",
+      "evidence": "setupState.cellZoneConditions.fluid.rotating_fluid-solid.reference_frame",
+      "implication": "The rotating zone setup is explicit and matches the shaft coordinate convention used by the force/moment reports."
+    },
+    {
+      "check": "velocity_formulation",
+      "status": "pass",
+      "observed": "type=pressure-based; time=steady; velocity_formulation=absolute",
+      "expected": "Pressure-based steady solver with absolute velocity formulation for an open-water domain whose far field is stationary in the lab frame.",
+      "evidence": "setupState.general.solver and summary.velocityFormulation",
+      "implication": "This follows Fluent's moving-reference-frame guidance for cases where most of the domain is not rotating."
+    },
+    {
+      "check": "inlet_velocity_frame",
+      "status": "pass",
+      "observed": "zone=stationary_fluid-solid:1:004; method=Magnitude, Normal to Boundary; frame=Absolute; velocity=1.0000000000039382",
+      "expected": "Absolute normal inlet velocity equal to VA.",
+      "evidence": "setupState.boundaryConditions.velocity_inlet",
+      "implication": "The inlet is imposed in the same lab frame used by OpenProp advance speed."
+    },
+    {
+      "check": "pressure_reference_and_outlet",
+      "status": "pass",
+      "observed": "zone=stationary_fluid-solid:1:003; gauge_pressure=0.0; backflow_frame=Absolute; operating_pressure=101325; reference_method=Connected and disconnected fluid zones",
+      "expected": "Zero-gauge pressure outlet in the stationary-domain lab frame; operating pressure remains the default water case reference.",
+      "evidence": "setupState.general.operating_conditions and pressure_outlet momentum",
+      "implication": "A static pressure offset is not a credible 3x shaft-torque source for the closed prop-wall force integration; backflow remains a targeted probe item, not an identified defect."
+    },
+    {
+      "check": "prop_wall_relative_zero",
+      "status": "pass",
+      "observed": "9 prop/hub wall zones; all Moving Wall, relative=True, translational speed 0, No Slip",
+      "expected": "Blade and hub walls fixed in the rotating frame by using zero relative wall speed.",
+      "evidence": "setupState.boundaryConditions.wall for boundaryZoneMap.propWalls",
+      "implication": "This is the Fluent-recommended MRF wall treatment for a wall moving with the adjacent rotating cell zone."
+    },
+    {
+      "check": "sector_periodic_coupling",
+      "status": "pass",
+      "observed": "pairs=2; angleDeltaDeg=[120.000000026382, 120.00000005213866]; sectorRepeat=3.0",
+      "expected": "One stationary and one rotating 120-degree periodic pair for a three-blade sector.",
+      "evidence": "boundaryZoneMap.periodicPairs and sectorAngleDeg",
+      "implication": "The current setup is a true one-blade periodic sector, not a full-annulus or duplicated-sector solve."
+    },
+    {
+      "check": "rotor_stator_interfaces",
+      "status": "pass",
+      "observed": "pairs=3; maxAreaDelta=7.557154363166398e-05",
+      "expected": "Three nonconformal rotor/stator interface pairs with closely matched areas.",
+      "evidence": "boundaryZoneMap.rotorStatorInterfacePairs",
+      "implication": "The accepted branch is not leaking through an unpaired rotor/stator opening."
+    },
+    {
+      "check": "force_moment_scaling",
+      "status": "pass",
+      "observed": "nativePressureMomentToManualSectorRatio=2.9960778350457637; manualSectorPressureTorqueVsExpectedSector=2.9920565614775017",
+      "expected": "Native Fluent report is full-equivalent; manual physical-sector pressure torque is compared to one-sector OpenProp target.",
+      "evidence": "OPENPROP_OP0057_ROOTOVERLAP_COEFFICIENT_AUDIT_20260525.json",
+      "implication": "The remaining high load is not a report scaling or coefficient-normalization error."
+    },
+    {
+      "check": "geometry_already_cleared",
+      "status": "pass",
+      "observed": "cleanGeometryPass=True; domainDeltaPass=True; acceptedAreaRatio=1.017814769033362",
+      "expected": "Clean STEP/NDF convention and root-overlap fluid-domain delta are bounded before judging fluid setup.",
+      "evidence": "export geometry and root-overlap domain delta audits",
+      "implication": "The 3x pressure loading should not be treated as a STEP/NDF scale, blade-count, or full-span surface-area issue."
+    },
+    {
+      "check": "model_setup_sensitivity",
+      "status": "pass",
+      "observed": "baseline_absKT=0.801105790360244; baseline_absKQ=0.184802375003876; lowTurb_deltaKT=0.000449162148087878; realizable_deltaKQ=0.000150823156756158",
+      "expected": "Low turbulence and realizable k-epsilon variants should not materially change coefficients if turbulence model choice is not the root cause.",
+      "evidence": "OPENPROP_OP0057_MODEL_SETUP_SENSITIVITY_20260525.csv/json",
+      "implication": "Turbulence inlet level and SST versus realizable k-epsilon are not the main explanation for high loading."
+    },
+    {
+      "check": "remaining_loading_blocker",
+      "status": "pass",
+      "observed": "final_absKT=0.7908973844465143; final_absKQ=0.1770653472025448; fluentPressureAbsVsOpenPropSectorTorqueRatio=2.992056561476343",
+      "expected": "The root-overlap sector still carries about 3x the one-sector OpenProp pressure torque even after setup and geometry checks pass.",
+      "evidence": "reports.coefficients and section-loading audit",
+      "implication": "Do not promote this branch to DOE/RSO; the next run should be a minimal controlled sanity probe, not another geometry rebuild."
+    }
+  ],
+  "finding": "The accepted root-overlap sector uses a defensible Fluent MRF setup: physical OpenProp operating point, pressure-based steady absolute formulation, rotating-frame zone motion about +X, absolute inlet, zero-gauge pressure outlet, relative-zero prop walls, two 120-degree periodic pairs, and three rotor/stator interfaces. Prior scaling, section-loading, clean-geometry, domain-delta, and model-sensitivity audits still leave the physical sector at about 3x the expected OpenProp pressure torque, so the branch remains blocked for DOE/RSO.",
+  "nextAction": "Run a minimal controlled PyFluent sanity probe on 6 cores from the accepted case/data: first a zero-iteration state/query probe for pressure-outlet backflow, reference values, and wall-frame fields, then only if clean a short low-iteration perturbation such as zero-omega or reversed-omega to isolate pressure-reference and frame-sign effects."
+}

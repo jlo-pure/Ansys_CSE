@@ -1,0 +1,193 @@
+{
+    "baselineRun":  "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_rootoverlap200_nonconf_g30_v150_it150_chunk25_cleanwalls_20260525_001",
+    "boundaryLayerRun":  "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_rootoverlap200_nonconf_g30_bl3fh010_v150_it100_chunk25_cleanwalls_20260525_001",
+    "boundaryLayerMesh":  "pyfluent_step_runs\\openprop_pyfluent_step_op0057_rootoverlap200_nonconf_allfluid_g30_bl3fh010_v150_20260525_001",
+    "meshSummary":  {
+                        "cellCount":  316297,
+                        "minOrthogonalQuality":  0.11,
+                        "scopedZones":  [
+                                            "rotating_fluid-solid:1"
+                                        ],
+                        "stairStepLocations":  4,
+                        "meshCheckWarning":  "Face with non-positive or too small area exists; solver mesh check failed, but MRF run completed."
+                    },
+    "openPropReference":  {
+                              "KT":  0.21476,
+                              "KQ":  0.05896
+                          },
+    "comparisonAtIter100":  {
+                                "baseline":  {
+                                                 "run":  "baseline_no_bl_g30_v150",
+                                                 "iteration":  100,
+                                                 "Fx_N":  74.29119799273957,
+                                                 "Mx_Nm":  -6.529501332447584,
+                                                 "absKT":  0.8011057903602441,
+                                                 "absKQ":  0.18480237500387572,
+                                                 "absEta0":  0.8624073856782045,
+                                                 "massImbalancePct":  0.002029212451478666,
+                                                 "yPlusAreaWeighted":  110.81444273501101,
+                                                 "yPlusMax":  512.413330078125,
+                                                 "pressureRangePa":  14212.234619140625,
+                                                 "pressureMomentXFraction":  0.33491591542644367
+                                             },
+                                "boundaryLayer":  {
+                                                      "run":  "bl3fh010_g30_v150",
+                                                      "iteration":  100,
+                                                      "Fx_N":  75.28912393838297,
+                                                      "Mx_Nm":  -6.660940667413771,
+                                                      "absKT":  0.8118667455609367,
+                                                      "absKQ":  0.18852246020394664,
+                                                      "absEta0":  0.8567454346564919,
+                                                      "massImbalancePct":  0.002200312999055271,
+                                                      "yPlusAreaWeighted":  55.57254278304349,
+                                                      "yPlusMax":  205.2357177734375,
+                                                      "pressureRangePa":  18098.4091796875,
+                                                      "pressureMomentXFraction":  0.3284745669143221
+                                                  },
+                                "yPlusAreaWeightedChangePct":  -49.850812392809377985593812306,
+                                "absKQChangePct":  2.0130072462504345388178169564,
+                                "absKTChangePct":  1.3432626914172690484072124697
+                            },
+    "rows":  [
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  25,
+                     "Fx_N":  75.42312869754359,
+                     "Mx_Nm":  -5.98073065872259,
+                     "absKT":  0.8133117618131971,
+                     "absKQ":  0.1692706952210889,
+                     "absEta0":  0.9558845005501408,
+                     "massImbalancePct":  0.030172422457587215,
+                     "yPlusAreaWeighted":  74.56874482886747,
+                     "yPlusMax":  364.57745361328125,
+                     "pressureRangePa":  9363.6956787109375,
+                     "pressureMomentXFraction":  0.3315864788966404
+                 },
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  50,
+                     "Fx_N":  102.6853269175394,
+                     "Mx_Nm":  -8.57770653477892,
+                     "absKT":  1.107288779845963,
+                     "absKQ":  0.24277206772836427,
+                     "absEta0":  0.9073865271635231,
+                     "massImbalancePct":  0.0004816174713821579,
+                     "yPlusAreaWeighted":  96.29786135917598,
+                     "yPlusMax":  585.6337280273438,
+                     "pressureRangePa":  12866.572998046875,
+                     "pressureMomentXFraction":  0.3351799974626116
+                 },
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  75,
+                     "Fx_N":  81.58424108123224,
+                     "Mx_Nm":  -6.950208631019605,
+                     "absKT":  0.879749010625843,
+                     "absKQ":  0.19670951829079356,
+                     "absEta0":  0.8897409041127494,
+                     "massImbalancePct":  0.0016712641355352865,
+                     "yPlusAreaWeighted":  102.20595803154099,
+                     "yPlusMax":  522.2842407226562,
+                     "pressureRangePa":  16479.058837890625,
+                     "pressureMomentXFraction":  0.3360263823822608
+                 },
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  100,
+                     "Fx_N":  74.29119799273957,
+                     "Mx_Nm":  -6.529501332447584,
+                     "absKT":  0.8011057903602441,
+                     "absKQ":  0.18480237500387572,
+                     "absEta0":  0.8624073856782045,
+                     "massImbalancePct":  0.002029212451478666,
+                     "yPlusAreaWeighted":  110.81444273501101,
+                     "yPlusMax":  512.413330078125,
+                     "pressureRangePa":  14212.234619140625,
+                     "pressureMomentXFraction":  0.33491591542644367
+                 },
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  125,
+                     "Fx_N":  70.11601445642522,
+                     "Mx_Nm":  -6.270921936990015,
+                     "absKT":  0.7560834485871977,
+                     "absKQ":  0.17748388558567807,
+                     "absEta0":  0.8475024213855287,
+                     "massImbalancePct":  0.0011498655858487175,
+                     "yPlusAreaWeighted":  112.6149400506186,
+                     "yPlusMax":  459.88616943359375,
+                     "pressureRangePa":  13327.33251953125,
+                     "pressureMomentXFraction":  0.3333548112329036
+                 },
+                 {
+                     "run":  "baseline_no_bl_g30_v150",
+                     "iteration":  150,
+                     "Fx_N":  73.34451315528992,
+                     "Mx_Nm":  -6.256133994301011,
+                     "absKT":  0.7908973844465143,
+                     "absKQ":  0.1770653472025448,
+                     "absEta0":  0.8886212788231607,
+                     "massImbalancePct":  2.0111823587767311E-05,
+                     "yPlusAreaWeighted":  115.92180552112492,
+                     "yPlusMax":  447.15826416015625,
+                     "pressureRangePa":  10679.969970703125,
+                     "pressureMomentXFraction":  0.3321226591316097
+                 },
+                 {
+                     "run":  "bl3fh010_g30_v150",
+                     "iteration":  25,
+                     "Fx_N":  76.48867077537346,
+                     "Mx_Nm":  -6.039080816412437,
+                     "absKT":  0.8248018434310144,
+                     "absKQ":  0.1709221609569711,
+                     "absEta0":  0.9600224578719229,
+                     "massImbalancePct":  0.007015428921393173,
+                     "yPlusAreaWeighted":  41.91860181634973,
+                     "yPlusMax":  137.3472900390625,
+                     "pressureRangePa":  12849.0550537109375,
+                     "pressureMomentXFraction":  0.3311029994994719
+                 },
+                 {
+                     "run":  "bl3fh010_g30_v150",
+                     "iteration":  50,
+                     "Fx_N":  102.3838800958874,
+                     "Mx_Nm":  -8.596330686048246,
+                     "absKT":  1.1040381821865377,
+                     "absKQ":  0.24329918108844573,
+                     "absEta0":  0.9027626668896472,
+                     "massImbalancePct":  0.0002553887334841368,
+                     "yPlusAreaWeighted":  53.24599293504156,
+                     "yPlusMax":  206.3378143310547,
+                     "pressureRangePa":  15454.320068359375,
+                     "pressureMomentXFraction":  0.3268190460710179
+                 },
+                 {
+                     "run":  "bl3fh010_g30_v150",
+                     "iteration":  75,
+                     "Fx_N":  83.13415558699543,
+                     "Mx_Nm":  -7.12199854917912,
+                     "absKT":  0.8964622353237619,
+                     "absKQ":  0.20157163306207568,
+                     "absEta0":  0.8847747688972202,
+                     "massImbalancePct":  0.001042329571656237,
+                     "yPlusAreaWeighted":  56.394586754894505,
+                     "yPlusMax":  187.852294921875,
+                     "pressureRangePa":  21831.35986328125,
+                     "pressureMomentXFraction":  0.32770513650336563
+                 },
+                 {
+                     "run":  "bl3fh010_g30_v150",
+                     "iteration":  100,
+                     "Fx_N":  75.28912393838297,
+                     "Mx_Nm":  -6.660940667413771,
+                     "absKT":  0.8118667455609367,
+                     "absKQ":  0.18852246020394664,
+                     "absEta0":  0.8567454346564919,
+                     "massImbalancePct":  0.002200312999055271,
+                     "yPlusAreaWeighted":  55.57254278304349,
+                     "yPlusMax":  205.2357177734375,
+                     "pressureRangePa":  18098.4091796875,
+                     "pressureMomentXFraction":  0.3284745669143221
+                 }
+             ]
+}

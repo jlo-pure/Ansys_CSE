@@ -1,0 +1,129 @@
+{
+    "status":  "continuation_pass_not_doe_ready",
+    "decision":  "The 50-iteration continuation from the 29 mph / 1520 rpm smoke wrote restart case/data and improved mass conservation sharply, but residuals and torque are still settling. Continue monitored chunks before using this operating point for DOE or RSO ranking.",
+    "run":  "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from25_20260527_1817",
+    "localRunDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from25_20260527_1817",
+    "remoteRunDir":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from25_20260527_1817",
+    "sourceCaseDataPath":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_it25_20260527_1759\\op_0057_mrf_smoke.cas.h5",
+    "outputCaseDataPath":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from25_20260527_1817\\op_0057_mrf_smoke.cas.h5",
+    "operatingPoint":  {
+                           "name":  "outboard_15x23_29mph_1520rpm",
+                           "diameterM":  0.381,
+                           "advanceRatio":  1.34315789473684,
+                           "omegaRadS":  159.174027781883,
+                           "nRevS":  25.333333333333361,
+                           "propRPM":  1520.0000000000016,
+                           "inletVelocityMS":  12.96416
+                       },
+    "execution":  {
+                      "success":  true,
+                      "exitCode":  0,
+                      "processorCount":  9,
+                      "elementCountBasis":  594043,
+                      "coreRule":  "floor(element_count / 60000), max 12",
+                      "iterations":  50,
+                      "chunkIterations":  10,
+                      "durationSec":  181.06,
+                      "caseDataExists":  true,
+                      "caseDataBytes":  69964920,
+                      "datBytes":  91472606
+                  },
+    "final":  {
+                  "runIteration":  50,
+                  "fluentIteration":  375,
+                  "Fx_N":  -2311.27089728218,
+                  "Mx_Nm":  -1057.534315047621,
+                  "KT_abs":  0.1712177191983546,
+                  "KQ_abs":  0.20562094430880415,
+                  "eta0_abs":  0.17800350705003409,
+                  "massImbalancePctOfInlet":  0.019726098287744371,
+                  "continuityResidual":  3.8116,
+                  "xVelocityResidual":  0.00011817,
+                  "yVelocityResidual":  1.4908E-05,
+                  "zVelocityResidual":  1.5121E-05,
+                  "kResidual":  0.0082438,
+                  "omegaResidual":  0.0011972
+              },
+    "monitor":  [
+                    {
+                        "sample":  "iter_335",
+                        "run_iteration":  10,
+                        "fluent_iteration":  335,
+                        "Fx_N":  -2335.3197366766858,
+                        "Mx_Nm":  -1044.2494426443211,
+                        "KT_abs":  0.17299924443424827,
+                        "KQ_abs":  0.20303790944202019,
+                        "eta0_abs":  0.18214375015052048,
+                        "mass_imbalance_pct":  0.12940627557952084,
+                        "continuity_residual":  24.195
+                    },
+                    {
+                        "sample":  "iter_345",
+                        "run_iteration":  20,
+                        "fluent_iteration":  345,
+                        "Fx_N":  -2278.0256435167389,
+                        "Mx_Nm":  -1051.123245756271,
+                        "KT_abs":  0.16875492847547449,
+                        "KQ_abs":  0.20437441253866748,
+                        "eta0_abs":  0.17651318211189282,
+                        "mass_imbalance_pct":  0.076652609739405228,
+                        "continuity_residual":  13.745
+                    },
+                    {
+                        "sample":  "iter_355",
+                        "run_iteration":  30,
+                        "fluent_iteration":  355,
+                        "Fx_N":  -2286.5617351931492,
+                        "Mx_Nm":  -1051.37615626932,
+                        "KT_abs":  0.16938727760833538,
+                        "KQ_abs":  0.20442358701724356,
+                        "eta0_abs":  0.17713198285953274,
+                        "mass_imbalance_pct":  0.04863989745655474,
+                        "continuity_residual":  8.4958
+                    },
+                    {
+                        "sample":  "iter_365",
+                        "run_iteration":  40,
+                        "fluent_iteration":  365,
+                        "Fx_N":  -2295.9994711386939,
+                        "Mx_Nm":  -1052.437264236095,
+                        "KT_abs":  0.17008642006926139,
+                        "KQ_abs":  0.20462990280202453,
+                        "eta0_abs":  0.17768376298010927,
+                        "mass_imbalance_pct":  0.032173220641228829,
+                        "continuity_residual":  5.597
+                    },
+                    {
+                        "sample":  "iter_375",
+                        "run_iteration":  50,
+                        "fluent_iteration":  375,
+                        "Fx_N":  -2311.27089728218,
+                        "Mx_Nm":  -1057.534315047621,
+                        "KT_abs":  0.1712177191983546,
+                        "KQ_abs":  0.20562094430880415,
+                        "eta0_abs":  0.17800350705003409,
+                        "mass_imbalance_pct":  0.019726098287744371,
+                        "continuity_residual":  3.8116
+                    }
+                ],
+    "deltas":  {
+                   "fromPrevious25IterationSmoke":  {
+                                                        "continuityResidualReductionPct":  92.02994312479089996654399465,
+                                                        "massImbalanceReductionPct":  94.20452242258020407282602567,
+                                                        "KTPctChange":  0.3659265467705933487399352700,
+                                                        "KQPctChange":  4.1540250169026139287722274300,
+                                                        "etaPctChange":  -3.6370159189888722592618888300
+                                                    },
+                   "last10Iterations":  {
+                                            "FxPctChange":  -0.6651319538811743,
+                                            "MxPctChange":  -0.48430923008277577,
+                                            "KTPctChange":  0.66513195388116875,
+                                            "KQPctChange":  0.48430923008277527
+                                        }
+               },
+    "knownLimitations":  [
+                             "Fluent mesh check still reports tiny/non-positive face area warnings inherited from the accepted BL2/0.15 mesh branch.",
+                             "Continuity residual is still high at the real operating point; mass balance is good, but residual and force/torque settling are both required before DOE use.",
+                             "This remains an MRF screening solution. Final optimized candidates still need mesh sensitivity/fine-grid validation and, where needed, transient/sliding-mesh confirmation."
+                         ]
+}

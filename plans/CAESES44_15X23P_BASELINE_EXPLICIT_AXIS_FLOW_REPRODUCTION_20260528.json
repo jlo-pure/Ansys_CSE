@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-05-28T02:30:00-07:00",
+  "gate": "CAESES44_15X23P_BASELINE_EXPLICIT_AXIS_FLOW_REPRODUCTION",
+  "decision": "failed",
+  "industryStandardCheck": "Reproduce the accepted non-rake baseline coefficient band with the corrected geometry axis and explicit inlet/outlet convention before applying new geometry variables or DOE/RSO.",
+  "acceptedReference": {
+    "baselineGridRunId": "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "fineGridRunId": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911",
+    "baselineGrid": {
+      "KT": 0.169453184,
+      "KQ": 0.207126158,
+      "eta0": 0.174888795,
+      "massImbalancePct": 0.000008196
+    },
+    "fineGrid": {
+      "KT": 0.168279102,
+      "KQ": 0.205383492,
+      "eta0": 0.17515069,
+      "massImbalancePct": 0.000001772
+    }
+  },
+  "sourceStep": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_step_export_syntax_probe_20260527_024022\\caeses_15x23p_final_exportStep.step",
+  "domains": {
+    "zToX": {
+      "runId": "caeses44_baseline_zaxis_to_x_fluidonly_domain_20260528_001",
+      "status": "domain_build_passed_mesh_failed",
+      "failure": "Fluent volume mesh failed; rotating_fluid-solid region failed to get cells after tet initialization/intersection warnings."
+    },
+    "negativeZToX": {
+      "runId": "caeses44_baseline_negzaxis_to_x_fluidonly_domain_20260528_001",
+      "meshRunId": "caeses44_baseline_negzaxis_to_x_fluidonly_fixfh_meshdiag_20260528_001",
+      "meshCells": 354354,
+      "minOrthogonalQuality": 0.011,
+      "lowOqBelow005": 1476,
+      "solverMeshCheckRunId": "caeses44_baseline_negzaxis_to_x_fluidonly_meshcheck_diag_20260528_001",
+      "repairDiagnosticRunId": "caeses44_baseline_negzaxis_to_x_fluidonly_meshrepair_diag_20260528_001",
+      "initialTinyFaceCount": 1,
+      "initialMinFaceAreaM2": 2.139938e-14,
+      "repairAction": "Fluent in-memory repair deleted one zero-area void face.",
+      "coreRule": "floor(354354 / 60000) = 5, capped below 12"
+    }
+  },
+  "codeChanges": [
+    {
+      "path": "tools\\run-openprop-pyfluent-mrf-smoke.py",
+      "change": "Added --repair-mesh-before-setup to apply Fluent repair before boundary setup when a diagnostic mesh has a known zero-area void face."
+    },
+    {
+      "path": "tools\\invoke-openprop-pyfluent-mrf-smoke.ps1",
+      "change": "Added -RepairMeshBeforeSetup wrapper flag."
+    }
+  ],
+  "matrix": [
+    {
+      "case": "explicit_axis_default_plusomega",
+      "runId": "caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_20260528_001",
+      "flowDirection": "minus-x-to-plus-x",
+      "omegaRadS": 159.174027781883,
+      "FxN": 24319.59,
+      "MxNm": -1378.781,
+      "absKT": 1.801582,
+      "absKQ": 0.268082,
+      "eta0": 1.436591,
+      "massImbalancePct": 0.000519,
+      "decision": "rejected"
+    },
+    {
+      "case": "explicit_axis_reverse_plusomega",
+      "runId": "caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_20260528_001",
+      "flowDirection": "plus-x-to-minus-x",
+      "omegaRadS": 159.174027781883,
+      "FxN": -12798.15,
+      "MxNm": 715.634,
+      "absKT": 0.94808,
+      "absKQ": 0.139144,
+      "eta0": 1.456559,
+      "massImbalancePct": 0.000601,
+      "decision": "rejected"
+    },
+    {
+      "case": "explicit_axis_default_negomega",
+      "runId": "caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_negomega_20260528_001",
+      "flowDirection": "minus-x-to-plus-x",
+      "omegaRadS": -159.174027781883,
+      "FxN": 13592.178,
+      "MxNm": -747.105,
+      "absKT": 1.006901,
+      "absKQ": 0.145263,
+      "eta0": 1.481766,
+      "massImbalancePct": 0.000034,
+      "decision": "rejected"
+    },
+    {
+      "case": "explicit_axis_reverse_negomega",
+      "runId": "caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_negomega_20260528_001",
+      "flowDirection": "plus-x-to-minus-x",
+      "omegaRadS": -159.174027781883,
+      "FxN": -23770.978,
+      "MxNm": 1436.169,
+      "absKT": 1.760941,
+      "absKQ": 0.27924,
+      "eta0": 1.348074,
+      "massImbalancePct": 0.000148,
+      "decision": "rejected"
+    }
+  ],
+  "nextStep": "Repair/re-export the CAESES source blade tip/root topology, then rerun this explicit-axis/flow reproduction gate on the non-rake baseline before reapplying swept/rake changes."
+}

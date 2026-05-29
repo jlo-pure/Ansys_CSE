@@ -1,0 +1,13 @@
+metric,units,baseline,perturbed,delta,deltaPct,interpretation
+preferredRelativeFlowAngleBeta,deg,22.634223625672284,22.43191400441297,-0.20230962125931384,-0.8938217833539887,Negative delta means the main 50-90R interface beta moved farther from OpenProp.
+preferredBetaDeltaVsOpenProp,deg,-12.324175127662151,-12.526484748921465,-0.20230962125931384,-1.6415672380800646,Values near zero would indicate recovery toward OpenProp section beta.
+preferredAxialPositiveAreaFraction,fraction,0.8433852416235296,1.0,0.15661475837647043,18.56977697107725,Higher means less reversed axial flow in the aggregate 50-90R interface sample.
+lowestBetaBinRelativeFlowAngleBeta,deg,13.914189133545824,16.33458001876389,2.420390885218067,17.395127103617764,Higher means the worst local low-beta pocket improved.
+lowestBetaBinAxialPositiveAreaFraction,fraction,0.5699959563527934,1.0,0.43000404364720657,75.43984108214616,Higher means the worst local bin no longer has partial axial reversal.
+areaMoreThan10DegBelowOpenProp,fraction,0.5878073345060093,0.7599144144248322,0.1721070799188229,29.279505343950998,Lower is better; this measures broad beta-deficit area.
+areaMoreThan15DegBelowOpenProp,fraction,0.5203751421447055,0.4003743816496469,-0.12000076049505859,-23.060432902401953,Lower is better; this measures severe beta-deficit area.
+forceX,N,73.34451315528993,73.60617514635831,0.2616619910683795,0.3567574175785599,
+momentX,N m,-6.256133994301011,-5.87750452485253,0.3786294694484802,6.052131712546287,
+absKT,,0.7908973844465144,0.7937189695309621,0.002821585084447742,0.35675741757855767,
+absKQ,,0.1770653472025448,0.1663491191725694,-0.010716228029975405,-6.052131712546288,
+massFlowImbalancePct,%,2.0111823526413832e-05,0.15003437975028341,0.150014267926757,745900.8763165409,

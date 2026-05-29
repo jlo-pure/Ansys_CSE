@@ -1,0 +1,112 @@
+{
+  "status": "fail",
+  "summary": "Label-preserving prop-solid STEP branches preserve names to surface mesh, but both fail volume meshing; overlapping solid-volume label preservation is rejected.",
+  "diagnostics": {
+    "full360LabelPreservingMeshGateAuditPass": true,
+    "fluidOnlyReferenceMeshPassed": true,
+    "solidLabelSurfacePreserved": true,
+    "fusedVolumeMeshPassed": false,
+    "sequentialVolumeMeshPassed": false,
+    "cutOrderIsRootCause": false,
+    "overlappingSolidVolumeLabelStrategyRejected": true,
+    "readyForMrfSmoke": false,
+    "readyForDoeRso": false,
+    "recommendedNextStep": "full360_named_wall_partition_or_native_ansys_geometry",
+    "fusedOriginalZones": [
+      "stationary_fluid-solid",
+      "rotating_fluid-solid",
+      "prop_solid_blade_01_side_split-solid",
+      "prop_solid_blade_02_side_split-solid",
+      "prop_solid_blade_03_side_split-solid",
+      "prop_solid_hub-solid"
+    ],
+    "sequentialOriginalZones": [
+      "stationary_fluid-solid",
+      "rotating_fluid-solid",
+      "prop_solid_blade_01_side_split-solid",
+      "prop_solid_blade_02_side_split-solid",
+      "prop_solid_blade_03_side_split-solid",
+      "prop_solid_hub-solid"
+    ],
+    "fusedRegionList": [
+      "prop_solid_hub-solid",
+      "prop_solid_blade_03_side_split-solid",
+      "prop_solid_blade_02_side_split-solid",
+      "prop_solid_blade_01_side_split-solid",
+      "rotating_fluid-solid rotating_fluid-solid:1",
+      "stationary_fluid-solid stationary_fluid-solid:1"
+    ],
+    "sequentialRegionList": [
+      "prop_solid_hub-solid",
+      "prop_solid_blade_03_side_split-solid",
+      "prop_solid_blade_02_side_split-solid",
+      "prop_solid_blade_01_side_split-solid",
+      "rotating_fluid-solid rotating_fluid-solid:1",
+      "stationary_fluid-solid stationary_fluid-solid:1"
+    ],
+    "failureSignature": {
+      "duplicateOrIntersection": true,
+      "edgeFaceIntersection": true,
+      "rotatingFluidFailedToGetCells": true,
+      "sigsegv": true
+    }
+  },
+  "rows": [
+    {
+      "check": "fluid_only_reference_mesh",
+      "status": "pass",
+      "finding": "The prior full-360 fluid-only STEP remains the accepted reference mesh, but it has only a collapsed rotating wall label.",
+      "evidence": "{\"geometry\":{\"bladeEdgeChamferMm\":1.0,\"bladeRootOverlapMm\":2.0,\"bladeSolidMode\":\"side-split\",\"domainMode\":\"full_prop_cutout\",\"includePropSolidBodies\":false,\"includeSideSurfaceBaffles\":false,\"outStepBytes\":3698012,\"propCutShapeMode\":\"fused\",\"propCutToolMode\":\"fused\",\"propSolidBodies\":[\"prop_solid_blade_01_side_split\",\"prop_solid_blade_02_side_split\",\"prop_solid_blade_03_side_split\",\"prop_solid_hub\"],\"rotatingFluid\":{\"bbox\":{\"dx\":457.2,\"dy\":495.3,\"dz\":495.3,\"x\":[-228.6,228.6],\"y\":[-247.65,247.65],\"z\":[-247.65,247.65]},\"edges\":936,\"faces\":438,\"isValid\":true,\"solids\":1,\"volume\":86504043.95177974},\"run\":\"openwater_domain_runs/op_0057_full360_tegap100_rootoverlap200_fusedcut_fluidsonly_20260526_1736\",\"stationaryFluid\":{\"bbox\":{\"dx\":2667.0,\"dy\":3048.0,\"dz\":3048.0,\"x\":[-1143.0,1524.0],\"y\":[-1524.0,1524.0],\"z\":[-1524.0,1524.0]},\"edges\":6,\"faces\":6,\"isValid\":true,\"solids\":1,\"volume\":19371908145.99024},\"success\":true},\"mesh\":{\"errors\":[],\"importSuccess\":true,\"labelEvidence\":{\"edgeZoneList\":[\"failed:rotating_fluid-solid:feature:angle failed:rotating_fluid-solid:feature:secondary rotating_fluid-solid:feature:angle rotating_fluid-solid:feature:single.9 rotating_fluid-solid:feature:secondary\",\"stationary_fluid-solid:feature:angle\"],\"labelsPreservedInOriginalZones\":false,\"labelsPreservedInRegionList\":false,\"originalZones\":[\"stationary_fluid-solid\",\"rotating_fluid-solid\"],\"regionList\":[\"rotating_fluid-solid rotating_fluid-solid:1\",\"stationary_fluid-solid stationary_fluid-solid:1\"]},\"run\":\"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\",\"success\":true,\"surfaceMeshSuccess\":true,\"transcriptMetrics\":{\"cellCount\":620757,\"cellZones\":2,\"duplicateIntersectionFailure\":false,\"edgeFaceIntersection\":false,\"fluidSolidRegions\":2,\"maxSurfaceSkewness\":0.77,\"minOrthogonalQuality\":0.07,\"rotatingFluidFailedCells\":false,\"sigsegv\":false,\"voids\":2},\"transcriptPath\":\"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\\\\fluent-20260526-174101-18928.trn\",\"volumeMeshAttempted\":true,\"volumeMeshSuccess\":true}}",
+      "nextAction": "Use this run as proof that the base fluid volume can mesh; do not treat it as label-complete for force attribution."
+    },
+    {
+      "check": "fused_label_geometry_export",
+      "status": "pass",
+      "finding": "The fused-cut label-preserving STEP exported cleanly with blade and hub prop-solid bodies present.",
+      "evidence": "{\"bladeEdgeChamferMm\":1.0,\"bladeRootOverlapMm\":2.0,\"bladeSolidMode\":\"side-split\",\"domainMode\":\"full_prop_cutout\",\"includePropSolidBodies\":true,\"includeSideSurfaceBaffles\":false,\"outStepBytes\":6836651,\"propCutShapeMode\":\"fused\",\"propCutToolMode\":\"fused\",\"propSolidBodies\":[\"prop_solid_blade_01_side_split\",\"prop_solid_blade_02_side_split\",\"prop_solid_blade_03_side_split\",\"prop_solid_hub\"],\"rotatingFluid\":{\"bbox\":{\"dx\":457.2,\"dy\":495.3,\"dz\":495.3,\"x\":[-228.6,228.6],\"y\":[-247.65,247.65],\"z\":[-247.65,247.65]},\"edges\":936,\"faces\":438,\"isValid\":true,\"solids\":1,\"volume\":86504043.95177974},\"run\":\"openwater_domain_runs/op_0057_full360_labelprops_tegap100_rootoverlap200_fusedcut_20260526_190610\",\"stationaryFluid\":{\"bbox\":{\"dx\":2667.0,\"dy\":3048.0,\"dz\":3048.0,\"x\":[-1143.0,1524.0],\"y\":[-1524.0,1524.0],\"z\":[-1524.0,1524.0]},\"edges\":6,\"faces\":6,\"isValid\":true,\"solids\":1,\"volume\":19371908145.99024},\"success\":true}",
+      "nextAction": "Use this only as diagnostic evidence unless volume meshing can be made valid without overlapping solid volumes."
+    },
+    {
+      "check": "fused_label_surface_labels",
+      "status": "pass",
+      "finding": "Fluent Meshing preserves the fused branch prop-solid blade and hub names through import, surface mesh, and geometry description.",
+      "evidence": "{\"errors\":[\"volume_mesh_execute\"],\"importSuccess\":true,\"labelEvidence\":{\"edgeZoneList\":[\"prop_solid_hub-solid:feature:angle\",\"prop_solid_blade_03_side_split-solid:feature:angle prop_solid_blade_03_side_split-solid:feature:secondary\",\"prop_solid_blade_02_side_split-solid:feature:angle prop_solid_blade_02_side_split-solid:feature:secondary\",\"prop_solid_blade_01_side_split-solid:feature:angle prop_solid_blade_01_side_split-solid:feature:secondary\",\"failed:rotating_fluid-solid:feature:angle failed:rotating_fluid-solid:feature:secondary rotating_fluid-solid:feature:angle rotating_fluid-solid:feature:single.27 rotating_fluid-solid:feature:secondary\",\"stationary_fluid-solid:feature:angle\"],\"labelsPreservedInOriginalZones\":true,\"labelsPreservedInRegionList\":true,\"originalZones\":[\"stationary_fluid-solid\",\"rotating_fluid-solid\",\"prop_solid_blade_01_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_hub-solid\"],\"regionList\":[\"prop_solid_hub-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_01_side_split-solid\",\"rotating_fluid-solid rotating_fluid-solid:1\",\"stationary_fluid-solid stationary_fluid-solid:1\"]},\"run\":\"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1908\",\"success\":false,\"surfaceMeshSuccess\":true,\"transcriptMetrics\":{\"cellCount\":null,\"cellZones\":null,\"duplicateIntersectionFailure\":true,\"edgeFaceIntersection\":true,\"fluidSolidRegions\":6,\"maxSurfaceSkewness\":0.8,\"minOrthogonalQuality\":null,\"rotatingFluidFailedCells\":true,\"sigsegv\":true,\"voids\":2},\"transcriptPath\":\"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1908\\\\fluent-20260526-190814-19112.trn\",\"volumeMeshAttempted\":true,\"volumeMeshSuccess\":false}",
+      "nextAction": "Keep the naming mechanism, but change how the named wall partitions are represented."
+    },
+    {
+      "check": "fused_label_volume_mesh",
+      "status": "fail",
+      "finding": "The fused branch fails volume meshing with duplicate/intersection errors, no rotating-fluid cells, and SIGSEGV.",
+      "evidence": "{\"errors\":[\"volume_mesh_execute\"],\"importSuccess\":true,\"labelEvidence\":{\"edgeZoneList\":[\"prop_solid_hub-solid:feature:angle\",\"prop_solid_blade_03_side_split-solid:feature:angle prop_solid_blade_03_side_split-solid:feature:secondary\",\"prop_solid_blade_02_side_split-solid:feature:angle prop_solid_blade_02_side_split-solid:feature:secondary\",\"prop_solid_blade_01_side_split-solid:feature:angle prop_solid_blade_01_side_split-solid:feature:secondary\",\"failed:rotating_fluid-solid:feature:angle failed:rotating_fluid-solid:feature:secondary rotating_fluid-solid:feature:angle rotating_fluid-solid:feature:single.27 rotating_fluid-solid:feature:secondary\",\"stationary_fluid-solid:feature:angle\"],\"labelsPreservedInOriginalZones\":true,\"labelsPreservedInRegionList\":true,\"originalZones\":[\"stationary_fluid-solid\",\"rotating_fluid-solid\",\"prop_solid_blade_01_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_hub-solid\"],\"regionList\":[\"prop_solid_hub-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_01_side_split-solid\",\"rotating_fluid-solid rotating_fluid-solid:1\",\"stationary_fluid-solid stationary_fluid-solid:1\"]},\"run\":\"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1908\",\"success\":false,\"surfaceMeshSuccess\":true,\"transcriptMetrics\":{\"cellCount\":null,\"cellZones\":null,\"duplicateIntersectionFailure\":true,\"edgeFaceIntersection\":true,\"fluidSolidRegions\":6,\"maxSurfaceSkewness\":0.8,\"minOrthogonalQuality\":null,\"rotatingFluidFailedCells\":true,\"sigsegv\":true,\"voids\":2},\"transcriptPath\":\"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1908\\\\fluent-20260526-190814-19112.trn\",\"volumeMeshAttempted\":true,\"volumeMeshSuccess\":false}",
+      "nextAction": "Do not run MRF, sliding mesh, DOE, or RSO from this geometry."
+    },
+    {
+      "check": "sequential_label_geometry_export",
+      "status": "pass",
+      "finding": "The sequential-cut label-preserving STEP exported cleanly with the same blade and hub prop-solid bodies present.",
+      "evidence": "{\"bladeEdgeChamferMm\":1.0,\"bladeRootOverlapMm\":2.0,\"bladeSolidMode\":\"side-split\",\"domainMode\":\"full_prop_cutout\",\"includePropSolidBodies\":true,\"includeSideSurfaceBaffles\":false,\"outStepBytes\":6836651,\"propCutShapeMode\":\"sequential\",\"propCutToolMode\":\"sequential\",\"propSolidBodies\":[\"prop_solid_blade_01_side_split\",\"prop_solid_blade_02_side_split\",\"prop_solid_blade_03_side_split\",\"prop_solid_hub\"],\"rotatingFluid\":{\"bbox\":{\"dx\":457.2,\"dy\":495.3,\"dz\":495.3,\"x\":[-228.6,228.6],\"y\":[-247.65,247.65],\"z\":[-247.65,247.65]},\"edges\":936,\"faces\":438,\"isValid\":true,\"solids\":1,\"volume\":86504043.95177974},\"run\":\"openwater_domain_runs/op_0057_full360_labelprops_tegap100_rootoverlap200_seqcut_20260526_1916\",\"stationaryFluid\":{\"bbox\":{\"dx\":2667.0,\"dy\":3048.0,\"dz\":3048.0,\"x\":[-1143.0,1524.0],\"y\":[-1524.0,1524.0],\"z\":[-1524.0,1524.0]},\"edges\":6,\"faces\":6,\"isValid\":true,\"solids\":1,\"volume\":19371908145.99024},\"success\":true}",
+      "nextAction": "Use this as the cut-order control case for the fused branch."
+    },
+    {
+      "check": "sequential_label_surface_labels",
+      "status": "pass",
+      "finding": "Fluent Meshing preserves the sequential branch prop-solid blade and hub names through import, surface mesh, and geometry description.",
+      "evidence": "{\"errors\":[\"volume_mesh_execute\"],\"importSuccess\":true,\"labelEvidence\":{\"edgeZoneList\":[\"prop_solid_hub-solid:feature:angle\",\"prop_solid_blade_03_side_split-solid:feature:angle prop_solid_blade_03_side_split-solid:feature:secondary\",\"prop_solid_blade_02_side_split-solid:feature:angle prop_solid_blade_02_side_split-solid:feature:secondary\",\"prop_solid_blade_01_side_split-solid:feature:angle prop_solid_blade_01_side_split-solid:feature:secondary\",\"failed:rotating_fluid-solid:feature:angle failed:rotating_fluid-solid:feature:secondary rotating_fluid-solid:feature:angle rotating_fluid-solid:feature:single.27 rotating_fluid-solid:feature:secondary\",\"stationary_fluid-solid:feature:angle\"],\"labelsPreservedInOriginalZones\":true,\"labelsPreservedInRegionList\":true,\"originalZones\":[\"stationary_fluid-solid\",\"rotating_fluid-solid\",\"prop_solid_blade_01_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_hub-solid\"],\"regionList\":[\"prop_solid_hub-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_01_side_split-solid\",\"rotating_fluid-solid rotating_fluid-solid:1\",\"stationary_fluid-solid stationary_fluid-solid:1\"]},\"run\":\"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_seqcut_nonconf_voidbranch_g30_v150_20260526_1915\",\"success\":false,\"surfaceMeshSuccess\":true,\"transcriptMetrics\":{\"cellCount\":null,\"cellZones\":null,\"duplicateIntersectionFailure\":true,\"edgeFaceIntersection\":true,\"fluidSolidRegions\":6,\"maxSurfaceSkewness\":0.8,\"minOrthogonalQuality\":null,\"rotatingFluidFailedCells\":true,\"sigsegv\":true,\"voids\":2},\"transcriptPath\":\"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_seqcut_nonconf_voidbranch_g30_v150_20260526_1915\\\\fluent-20260526-191454-20760.trn\",\"volumeMeshAttempted\":true,\"volumeMeshSuccess\":false}",
+      "nextAction": "Keep label preservation as a requirement, but do not keep overlapping solid-volume bodies."
+    },
+    {
+      "check": "sequential_label_volume_mesh",
+      "status": "fail",
+      "finding": "The sequential branch fails with the same duplicate/intersection, rotating-fluid no-cell, and SIGSEGV signature as the fused branch.",
+      "evidence": "{\"errors\":[\"volume_mesh_execute\"],\"importSuccess\":true,\"labelEvidence\":{\"edgeZoneList\":[\"prop_solid_hub-solid:feature:angle\",\"prop_solid_blade_03_side_split-solid:feature:angle prop_solid_blade_03_side_split-solid:feature:secondary\",\"prop_solid_blade_02_side_split-solid:feature:angle prop_solid_blade_02_side_split-solid:feature:secondary\",\"prop_solid_blade_01_side_split-solid:feature:angle prop_solid_blade_01_side_split-solid:feature:secondary\",\"failed:rotating_fluid-solid:feature:angle failed:rotating_fluid-solid:feature:secondary rotating_fluid-solid:feature:angle rotating_fluid-solid:feature:single.27 rotating_fluid-solid:feature:secondary\",\"stationary_fluid-solid:feature:angle\"],\"labelsPreservedInOriginalZones\":true,\"labelsPreservedInRegionList\":true,\"originalZones\":[\"stationary_fluid-solid\",\"rotating_fluid-solid\",\"prop_solid_blade_01_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_hub-solid\"],\"regionList\":[\"prop_solid_hub-solid\",\"prop_solid_blade_03_side_split-solid\",\"prop_solid_blade_02_side_split-solid\",\"prop_solid_blade_01_side_split-solid\",\"rotating_fluid-solid rotating_fluid-solid:1\",\"stationary_fluid-solid stationary_fluid-solid:1\"]},\"run\":\"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_seqcut_nonconf_voidbranch_g30_v150_20260526_1915\",\"success\":false,\"surfaceMeshSuccess\":true,\"transcriptMetrics\":{\"cellCount\":null,\"cellZones\":null,\"duplicateIntersectionFailure\":true,\"edgeFaceIntersection\":true,\"fluidSolidRegions\":6,\"maxSurfaceSkewness\":0.8,\"minOrthogonalQuality\":null,\"rotatingFluidFailedCells\":true,\"sigsegv\":true,\"voids\":2},\"transcriptPath\":\"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_labelprops_rootoverlap200_seqcut_nonconf_voidbranch_g30_v150_20260526_1915\\\\fluent-20260526-191454-20760.trn\",\"volumeMeshAttempted\":true,\"volumeMeshSuccess\":false}",
+      "nextAction": "Stop testing cut-order variations for this overlapping-solid strategy."
+    },
+    {
+      "check": "industry_standard_gate",
+      "status": "fail",
+      "finding": "Industry-standard CFD practice rejects solving or optimizing from an invalid volume mesh; the next geometry must preserve wall names without meshing coincident prop solids.",
+      "evidence": "{\"cutOrderIsRootCause\":false,\"fusedVolumeMeshPassed\":false,\"overlappingSolidVolumeLabelStrategyRejected\":true,\"readyForDoeRso\":false,\"readyForMrfSmoke\":false,\"recommendedNextStep\":\"full360_named_wall_partition_or_native_ansys_geometry\",\"sequentialVolumeMeshPassed\":false,\"solidLabelSurfacePreserved\":true}",
+      "nextAction": "Build named wall partitions without solid-volume overlap, or switch the geometry handoff to native Ansys named selections through BladeEditor/SpaceClaim/Discovery."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+﻿{
+    "generatedAtLocal":  "2026-05-23T11:19:29",
+    "sourceSummary":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\openprop_pyfluent_mrf_op_0057_paired_side_pressure_matched_probe_it0_20260523\\openprop_pyfluent_mrf_summary.json",
+    "pairingMethod":  "sorted_centroid_xyz",
+    "facePairCount":  12960,
+    "matchedFacePairCount":  12944,
+    "matchedAreaWeightedFraction":  0.9999914150071769,
+    "centroidSeparationP95M":  1.5359765386647212E-08,
+    "centroidSeparationMaxM":  4.53201124839352E-08,
+    "normalDotAreaWeightedMean":  -0.9971184311149127,
+    "pressureDeltaAreaWeightedMeanPa":  136.08325869625315,
+    "pressureDeltaP05Pa":  -3677.530487060547,
+    "pressureDeltaP95Pa":  617.1289520263672,
+    "highMinusLowAreaWeightedMeanPa":  236.22240203379647,
+    "highMinusLowP95Pa":  3677.5304870605455,
+    "zoneAHighPressureAreaFraction":  0.5823852936882726,
+    "pairedPressureMomentXNm":  -0.008242154626945096,
+    "nativePressureMomentXNm":  -0.01905112446983412,
+    "totalMomentXNm":  -0.03156575575613831,
+    "finalKQ":  -0.0008933954272339449,
+    "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\OPENPROP_OP0057_PAIRED_SIDE_PRESSURE_AUDIT_20260523.csv"
+}

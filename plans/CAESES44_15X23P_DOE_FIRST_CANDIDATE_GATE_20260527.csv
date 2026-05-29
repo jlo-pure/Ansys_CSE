@@ -1,0 +1,3 @@
+candidate,geometry_update,mesh_gate,mrf_gate,decision,key_evidence
+DP_PITCH_HIGH,PASS,FAIL,NOT_RUN,reject_before_solver,"Workbench update passed; STEP/domain generated; BL2/0.15 mesh failed with front closure and overlapping faces near (-49.393647,-173.955476,35.363046); nonconformal fallback rejected sharp/overlapping surface quality"
+DP_CAMBER_HIGH,PASS,PASS,FAIL,reject_for_doe_ranking,"Mesh passed: 633427 cells, min OQ 0.11, 28 invalid-dihedral faces; cumulative 300 MRF ended Fx=0.573390 N, Mx=0.0188957 N m, KT=0.006183, KQ=0.0005348, mass imbalance 0.037584%, but load trend decayed/sign-changed versus baseline KT about 0.182"

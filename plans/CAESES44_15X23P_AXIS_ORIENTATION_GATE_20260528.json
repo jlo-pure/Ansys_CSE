@@ -1,0 +1,88 @@
+{
+  "status": "corrected_axis_fluidonly_mesh_passes_solver_check_mrf_smoke_requires_sign_sanity",
+  "decision": "The CAESES STEP propeller is shafted along global Z while the Fluent domain and MRF runner use +X. The builder now supports -PropAxis Z to rotate CAESES geometry into the established +X solver convention. The corrected fluid-only mesh clears the solver tiny-face gate, but the first 25-iteration MRF smoke is not converged and has very high loading, so do not rank DOE/RSO from it yet.",
+  "industryStandardCheck": [
+    "Open-water propeller CFD must keep prop shaft axis, farfield cylinder axis, inlet/outlet direction, rotating-frame axis, force vector, and moment axis consistent.",
+    "For this codebase, rotating the CAESES Z-axis geometry into the existing +X solver convention is lower risk than refactoring all PyFluent MRF diagnostics and moment/radial-bin code.",
+    "The prop solid should not be exported as a meshed solid body for this open-water MRF gate; the CFD domain should contain only stationary_fluid and rotating_fluid with the prop represented as a rotating-fluid wall cutout."
+  ],
+  "sourceGeometry": {
+    "propStep": "C:/AI_projects/Ansys_CSE/caeses_runs/caeses44_apply_rake_tip_inplace_20260528_0001/swept_skew030_with_rake_tip_param_final.step",
+    "sourceAxis": "z",
+    "solverAxis": "x",
+    "alignment": "rotate_z_to_x_about_global_y_plus_90_deg",
+    "sourceBBoxMm": {
+      "xMin": -139.812135702933,
+      "xMax": 188.957509537641,
+      "yMin": -184.070698733041,
+      "yMax": 169.656550816636,
+      "zMin": -63.5000000000001,
+      "zMax": 50.8
+    },
+    "alignedPropBBoxMm": {
+      "xMin": -63.5000000000001,
+      "xMax": 50.800000000000004,
+      "yMin": -184.070698733041,
+      "yMax": 169.656550816636,
+      "zMin": -188.957509537641,
+      "zMax": 139.812135702933
+    }
+  },
+  "domain": {
+    "run": "openwater_domain_runs/caeses44_rake_zaxis_to_x_fluidonly_domain_20260528_001",
+    "step": "openwater_domain_runs/caeses44_rake_zaxis_to_x_fluidonly_domain_20260528_001/caeses44_15x23p_openwater_domain.step",
+    "exportedObjects": ["stationary_fluid", "rotating_fluid"],
+    "rotatingFluidBBoxMm": {
+      "xMin": -228.6,
+      "xMax": 228.6,
+      "yMin": -247.65,
+      "yMax": 247.65,
+      "zMin": -247.65,
+      "zMax": 247.65
+    },
+    "includePropSolid": false
+  },
+  "meshGate": {
+    "run": "pyfluent_step_runs/caeses44_rake_zaxis_to_x_fluidonly_fixfh_improve_mesh_20260528_001",
+    "remoteMesh": "C:/Users/ohara/codex_cse_runs/openprop_pyfluent_step_smoke/caeses44_rake_zaxis_to_x_fluidonly_fixfh_improve_mesh_20260528_001/op_0057_volume_mesh.msh.h5",
+    "settings": "nonconformal g60/v220, uniform BL2 FH0.10, fix-first-height growth options, ImproveVolumeMesh Orthogonal target 0.04 with feature-ignore enabled",
+    "cells": 359847,
+    "cellZones": 2,
+    "wallZones": ["rotating_fluid-solid:1", "rotating_fluid-solid:16", "stationary_fluid-solid:1", "stationary_fluid-solid:15"],
+    "coreRule": "floor(359847 / 60000) = 5, clamped to 12 for solves",
+    "meshingCoresUsed": 6
+  },
+  "solverMeshCheck": {
+    "run": "pyfluent_mesh_check_runs/caeses44_rake_zaxis_to_x_fluidonly_meshcheck_diag_20260528_001",
+    "coresUsed": 6,
+    "tinyFaceWarning": false,
+    "minFaceAreaM2": 4.985149e-14,
+    "poorElementReport": {
+      "facesWithTooSmallArea": 0,
+      "facesAdjacentToNegativeVolumeCells": 0,
+      "facesAdjacentToBadQualityCells": 0,
+      "leftHandedFacesOnMeshInterfaces": 0
+    },
+    "lowQualityCellsBelow0p043457": 389
+  },
+  "mrfSmoke": {
+    "run": "pyfluent_mrf_runs/caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001",
+    "remoteRun": "C:/Users/ohara/codex_cse_runs/openprop_pyfluent_mrf_smoke/caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001",
+    "coresUsed": 5,
+    "iterations": 25,
+    "operatingPoint": "outboard_15x23_29mph_1520rpm",
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "advanceRatio": 1.34315789473684,
+    "interfaceAreaPairingPct": "99.96 / 99.98",
+    "forceXN": 22761.66288068698,
+    "momentXNm": -1363.210549687484,
+    "KT": 1.6861718841247844,
+    "KQ": 0.2650548890282035,
+    "eta0": 1.3599195739520247,
+    "massImbalancePctOfInlet": 0.0004513266680440645,
+    "continuityResidual": 0.40319,
+    "interpretation": "Setup pass only. Loading is much larger than previous unrotated-axis runs and residuals are not converged; run sign/direction sanity before long continuation."
+  },
+  "nextStep": "Run a controlled +omega/-omega or equivalent rotation-sign and thrust-direction sanity gate from the corrected-axis fluid-only mesh, then continue only the accepted sign to convergence."
+}

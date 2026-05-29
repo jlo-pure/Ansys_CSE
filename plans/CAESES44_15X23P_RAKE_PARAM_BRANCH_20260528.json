@@ -1,0 +1,21 @@
+{
+  "branch": "swept_skew030_rake_param",
+  "status": "visual_source_geometry_only",
+  "branch_fdb": "C:\\ansys_projects\\caeses44_propeller_15x23p_swept_skew030_rake_param_view_20260528_001\\propeller.fdb",
+  "step": "C:\\ansys_projects\\caeses44_propeller_15x23p_swept_skew030_rake_param_view_20260528_001\\swept_skew030_rake_param_final.step",
+  "step_bytes": 3928261,
+  "top_level_parameter": "|00_parameters|RAKE_TIP",
+  "initial_value": 0.15,
+  "lower_bound": 0.0,
+  "upper_bound": 0.3,
+  "driven_point": "|01_blade|functions|rake|auxiliary|p01",
+  "driven_coordinate": "Y",
+  "dependency_proof": "p01 suppliers include |00_parameters|RAKE_TIP; p01.Y followed RAKE_TIP during setValue dependency test and was restored to 0.15.",
+  "radius_mm": 190.5,
+  "blade_count": 3,
+  "radius_hub_normalized": 0.3,
+  "chord_at_hub": 0.32,
+  "pitch_delta": 0.225918,
+  "skew_tip": 0.3,
+  "decision": "Open in CAESES for quick visual adjustment. Run topology and mesh gates before any MRF or DOE use."
+}

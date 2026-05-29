@@ -1,0 +1,44 @@
+{
+  "base_15x23p": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_propeller_15x23p_regen_base_20260527_015824\\propeller_final.sat",
+    "bytes": 2880944,
+    "sha256": "F63537D8F5A36DA3548091519568EAC2AA7130AFFBB30B152E17B57F4AAE90A6",
+    "point_like_count": 40522,
+    "rgb_color_attribute_count": 28,
+    "x_min_mm": -151.5198975052373,
+    "x_max_mm": 190.2812038910999,
+    "y_min_mm": -181.3494223237056,
+    "y_max_mm": 172.5644166841532,
+    "z_min_mm": -63.50000000000006,
+    "z_max_mm": 151.5198975052373,
+    "radial_max_mm": 190.79281536392952
+  },
+  "pitch_variant_plus_0p02": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_propeller_15x23p_regen_pitch_variant_20260527_015824\\propeller_final.sat",
+    "bytes": 2775470,
+    "sha256": "D164B0688F53BF9FD55639BE70C4A1EC813AE396FC5F3C4FD3A886608A18534A",
+    "point_like_count": 39133,
+    "rgb_color_attribute_count": 28,
+    "x_min_mm": -151.5198975052373,
+    "x_max_mm": 190.2820072602226,
+    "y_min_mm": -181.3232537257929,
+    "y_max_mm": 172.537120736333,
+    "z_min_mm": -63.50000000000006,
+    "z_max_mm": 151.5198975052373,
+    "radial_max_mm": 190.7916408673362
+  },
+  "comparison": {
+    "pitch_delta_change": 0.02,
+    "byte_delta": -105474,
+    "point_like_delta": -1389,
+    "radial_max_delta_mm": -0.0011744965933075946,
+    "x_min_delta_mm": 0.0,
+    "y_min_delta_mm": 0.026168597912686664,
+    "z_min_delta_mm": 0.0,
+    "z_max_delta_mm": 0.0,
+    "hashes_differ": true,
+    "target_radius_mm": 190.5,
+    "base_radius_error_mm": 0.29281536392952034,
+    "variant_radius_error_mm": 0.29164086733621275
+  }
+}

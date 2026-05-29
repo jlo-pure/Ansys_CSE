@@ -1,0 +1,50 @@
+{
+  "status": "smoke_pass_not_converged",
+  "decision": "The 29 mph / 1520 rpm operating point applied cleanly and produced case/data, but the first 25 restart iterations are still settling after the large speed change. Continue in short chunks before using the result for DOE or response ranking.",
+  "run": "caeses44_15x23p_outboard29mph1520rpm_mrf_it25_20260527_1759",
+  "localRunDir": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_15x23p_outboard29mph1520rpm_mrf_it25_20260527_1759",
+  "remoteRunDir": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_it25_20260527_1759",
+  "sourceCaseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_openwater_bl2fh015_mrf_cont25_from275_20260527_1115\\op_0057_mrf_smoke.cas.h5",
+  "outputCaseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_it25_20260527_1759\\op_0057_mrf_smoke.cas.h5",
+  "operatingPoint": {
+    "name": "outboard_15x23_29mph_1520rpm",
+    "diameterM": 0.381,
+    "advanceRatio": 1.34315789473684,
+    "omegaRadS": 159.174027781883,
+    "nRevS": 25.33333333333336,
+    "propRPM": 1520.0000000000016,
+    "inletVelocityMS": 12.96416
+  },
+  "execution": {
+    "success": true,
+    "processorCount": 9,
+    "iterations": 25,
+    "chunkIterations": 5,
+    "durationSec": 136.73,
+    "caseDataExists": true,
+    "caseDataBytes": 69964339,
+    "datBytes": 90808626
+  },
+  "final": {
+    "iteration": 25,
+    "Fx_N": -2302.844179100097,
+    "Mx_Nm": -1015.356165905253,
+    "KT_abs": 0.170593472395801,
+    "KQ_abs": 0.19742006540355483,
+    "eta0_abs": 0.18472187090054074,
+    "massImbalancePctOfInlet": 0.34037053934262057,
+    "continuityResidual": 47.824,
+    "xVelocityResidual": 0.0016876,
+    "yVelocityResidual": 0.000054895,
+    "zVelocityResidual": 0.000053724,
+    "kResidual": 0.01086,
+    "omegaResidual": 0.0071812
+  },
+  "monitor": [
+    {"sample": "iter_305", "iteration": 5, "Fx_N": 3029.828462298559, "Mx_Nm": -1458.419838913568, "KT_abs": 0.22444808156717008, "KQ_abs": 0.28356684053566444, "eta0_abs": 0.16920284227540566, "massImbalancePctOfInlet": 3.438397173089554},
+    {"sample": "iter_310", "iteration": 10, "Fx_N": -1152.690243260235, "Mx_Nm": -1136.435554733289, "KT_abs": 0.0853906803504905, "KQ_abs": 0.22096205161894547, "eta0_abs": 0.08261139976565987, "massImbalancePctOfInlet": 1.3413810253531007},
+    {"sample": "iter_315", "iteration": 15, "Fx_N": -1806.238297885558, "Mx_Nm": -977.4679570220521, "KT_abs": 0.13380517275423742, "KQ_abs": 0.19005329802978677, "eta0_abs": 0.15050283939243148, "massImbalancePctOfInlet": 0.7776441454421954},
+    {"sample": "iter_320", "iteration": 20, "Fx_N": -2165.241121316349, "Mx_Nm": -990.7287999910228, "KT_abs": 0.1603999110369153, "KQ_abs": 0.1926316607503267, "eta0_abs": 0.17800149707553928, "massImbalancePctOfInlet": 0.46079069117505905},
+    {"sample": "iter_325", "iteration": 25, "Fx_N": -2302.844179100097, "Mx_Nm": -1015.356165905253, "KT_abs": 0.170593472395801, "KQ_abs": 0.19742006540355483, "eta0_abs": 0.18472187090054074, "massImbalancePctOfInlet": 0.34037053934262057}
+  ]
+}

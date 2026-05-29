@@ -1,0 +1,2 @@
+candidate,geometry_update,step_export,domain_gate,mesh_gate,mrf_gate,decision,cells,min_orthogonal_quality,invalid_dihedral_faces,fx_n,mx_nm,kt_abs,kq_abs,mass_imbalance_pct,key_reason
+DP_BALANCED_LIGHT,PASS,PASS,PASS,PASS,FAIL,reject_for_doe_ranking,631531,0.19,22,145.5729465391716,0.5235926759863838,1.5697597231334157,0.014819075015127928,0.03430584531892502,"MRF run completed with acceptable residual/mass trend, but loading is nonphysical relative to baseline: thrust sign flipped and KT is about 8.6x baseline while KQ is about 7% of baseline"

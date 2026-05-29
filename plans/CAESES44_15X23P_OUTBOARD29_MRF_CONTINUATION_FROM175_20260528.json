@@ -1,0 +1,141 @@
+{
+    "status":  "freeze_candidate_pending_mesh_validation",
+    "decision":  "The continuation from 175 new-operating-point iterations wrote case/data and produced a stable last-10 monitor: KT moved about 0.099% and KQ about -0.007%. Mass conservation is excellent and continuity continues to fall. This is acceptable as a fixed-geometry MRF freeze candidate for mesh/fine-grid validation, with the caveat that the full 50-iteration KT drift is still about -0.526%.",
+    "run":  "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "localRunDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "remoteRunDir":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "sourceCaseDataPath":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from125_20260527_1839\\op_0057_mrf_smoke.cas.h5",
+    "outputCaseDataPath":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846\\op_0057_mrf_smoke.cas.h5",
+    "operatingPoint":  {
+                           "name":  "outboard_15x23_29mph_1520rpm",
+                           "diameterM":  0.381,
+                           "advanceRatio":  1.34315789473684,
+                           "omegaRadS":  159.174027781883,
+                           "nRevS":  25.333333333333361,
+                           "propRPM":  1520.0000000000016,
+                           "inletVelocityMS":  12.96416
+                       },
+    "execution":  {
+                      "success":  true,
+                      "exitCode":  0,
+                      "processorCount":  9,
+                      "elementCountBasis":  594043,
+                      "coreRule":  "floor(element_count / 60000), max 12",
+                      "iterations":  50,
+                      "chunkIterations":  10,
+                      "durationSec":  112.78,
+                      "caseDataExists":  true,
+                      "caseDataBytes":  69965936,
+                      "datBytes":  91695783
+                  },
+    "final":  {
+                  "runIteration":  50,
+                  "fluentIteration":  525,
+                  "cumulativeNewOperatingPointIteration":  225,
+                  "Fx_N":  -2287.45140722605,
+                  "Mx_Nm":  -1065.275815765365,
+                  "KT_abs":  0.16945318403950577,
+                  "KQ_abs":  0.20712615758207567,
+                  "eta0_abs":  0.17488879515107672,
+                  "massImbalancePctOfInlet":  8.19616174615084E-06,
+                  "continuityResidual":  0.4068,
+                  "xVelocityResidual":  6.4051E-06,
+                  "yVelocityResidual":  6.3013E-06,
+                  "zVelocityResidual":  6.6115E-06,
+                  "kResidual":  0.0033572,
+                  "omegaResidual":  0.00032387
+              },
+    "monitor":  [
+                    {
+                        "sample":  "iter_485",
+                        "run_iteration":  10,
+                        "fluent_iteration":  485,
+                        "cumulative_new_op_iteration":  185,
+                        "Fx_N":  -2299.5246949061252,
+                        "Mx_Nm":  -1065.78076971423,
+                        "KT_abs":  0.17034756677163762,
+                        "KQ_abs":  0.20722433794967293,
+                        "eta0_abs":  0.17572856980021814,
+                        "mass_imbalance_pct":  0.00016227199692054204,
+                        "continuity_residual":  0.51805
+                    },
+                    {
+                        "sample":  "iter_495",
+                        "run_iteration":  20,
+                        "fluent_iteration":  495,
+                        "cumulative_new_op_iteration":  195,
+                        "Fx_N":  -2293.8253245646129,
+                        "Mx_Nm":  -1065.7731406057239,
+                        "KT_abs":  0.16992536044701856,
+                        "KQ_abs":  0.20722285458930068,
+                        "eta0_abs":  0.17529428146091686,
+                        "mass_imbalance_pct":  8.8756653206889012E-05,
+                        "continuity_residual":  0.48844
+                    },
+                    {
+                        "sample":  "iter_505",
+                        "run_iteration":  30,
+                        "fluent_iteration":  505,
+                        "cumulative_new_op_iteration":  205,
+                        "Fx_N":  -2290.95992441178,
+                        "Mx_Nm":  -1065.5771602385639,
+                        "KT_abs":  0.16971309312719224,
+                        "KQ_abs":  0.20718474928379135,
+                        "eta0_abs":  0.17510750714822271,
+                        "mass_imbalance_pct":  3.0383892099697726E-05,
+                        "continuity_residual":  0.45886
+                    },
+                    {
+                        "sample":  "iter_515",
+                        "run_iteration":  40,
+                        "fluent_iteration":  515,
+                        "cumulative_new_op_iteration":  215,
+                        "Fx_N":  -2289.7084338050831,
+                        "Mx_Nm":  -1065.353949910093,
+                        "KT_abs":  0.16962038336844923,
+                        "KQ_abs":  0.20714134953981467,
+                        "eta0_abs":  0.17504851861496479,
+                        "mass_imbalance_pct":  1.5755359950172903E-05,
+                        "continuity_residual":  0.42939
+                    },
+                    {
+                        "sample":  "iter_525",
+                        "run_iteration":  50,
+                        "fluent_iteration":  525,
+                        "cumulative_new_op_iteration":  225,
+                        "Fx_N":  -2287.45140722605,
+                        "Mx_Nm":  -1065.275815765365,
+                        "KT_abs":  0.16945318403950577,
+                        "KQ_abs":  0.20712615758207567,
+                        "eta0_abs":  0.17488879515107672,
+                        "mass_imbalance_pct":  8.19616174615084E-06,
+                        "continuity_residual":  0.4068
+                    }
+                ],
+    "deltas":  {
+                   "fromPreviousContinuation":  {
+                                                    "continuityResidualReductionPct":  27.141168463660135401368341870,
+                                                    "massImbalanceReductionPct":  96.82326882164343711758804146,
+                                                    "KTPctChange":  -0.6152408145883024851761048300,
+                                                    "KQPctChange":  -0.0374279070108505770168282900,
+                                                    "etaPctChange":  -0.5780292518281485457499843200
+                                                },
+                   "overThis50Iterations":  {
+                                                "FxPctChange":  0.525034051898632,
+                                                "MxPctChange":  0.047378782129876187,
+                                                "KTPctChange":  -0.52503405189863062,
+                                                "KQPctChange":  -0.047378782129879844
+                                            },
+                   "last10Iterations":  {
+                                            "FxPctChange":  0.098572663039129274,
+                                            "MxPctChange":  0.0073341019418547921,
+                                            "KTPctChange":  -0.098572663039130357,
+                                            "KQPctChange":  -0.0073341019418611559
+                                        }
+               },
+    "knownLimitations":  [
+                             "Fluent mesh check still reports tiny/non-positive face area warnings inherited from the accepted BL2/0.15 mesh branch.",
+                             "Continuity residual is still about 0.407, though it is monotonically falling; final validation should use mesh/fine-grid checks, not this one mesh alone.",
+                             "This remains an MRF screening solution. Final optimized candidates still need mesh sensitivity/fine-grid validation and, where needed, transient/sliding-mesh confirmation."
+                         ]
+}

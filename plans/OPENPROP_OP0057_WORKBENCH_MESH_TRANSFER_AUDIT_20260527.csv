@@ -1,0 +1,7 @@
+gate,status,evidence,decision
+native_named_selection_source,PASS,PyAnsys/Discovery creates and DSCO-reopens all target face named selections.,Use this as source evidence only; downstream mesh transfer still needs a passing gate.
+workbench_geometry_dsco_import,PASS,"import=True, update=True, geometryGate=True",Workbench Geometry can import/update the DSCO.
+workbench_geometry_named_selection_option,PASS,GeometryImportNamedSelections=True,Workbench import is configured to transfer named selections.
+fluid_flow_mesh_transfer,FAIL,"systemCreated=True, meshPresent=True, meshUpdate=False, attachFailed=True",Direct DSCO-to-Workbench Mesh is rejected because the Mesh cell cannot attach the geometry.
+save_part_retry,FAIL,"GeometryImportSavePartFile=True, meshUpdate=False, attachFailed=True",Forcing GeometryImportSavePartFile does not repair the Mesh attach failure.
+industry_standard_next_step,PASS,CFD solve and DOE/RSO remain blocked until named wall identity survives a mesh-readable geometry handoff.,Proceed with explicit full-360 wall partitioning or a non-DSCO Ansys-native geometry export that Mesh can attach.

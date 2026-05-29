@@ -1,0 +1,15 @@
+metric,units,baseline,lowerYPlus,delta,deltaPct,ratio,interpretation
+preferredPressureMomentXNm,N m,-1.6009862644353396,-1.5590680535184738,0.04191821091686587,2.6182742380772535,0.9738172576192274,Signed 50-90%R all-wall pressure moment; magnitude should collapse if high loading is purely y+ driven.
+preferredAbsPressureMomentVsOpenProp50To90Torque,ratio,3.3116476560178807,3.2249396385844755,-0.08670801743340517,-2.618274238077247,0.9738172576192275,Ratio to OpenProp one-sector 50-90%R torque target.
+preferredYPlusAreaWeighted,y+,122.42448813613854,57.123500287965896,-65.30098784817264,-53.339808760773906,0.4666019123922609,Primary wall-resolution response from the BL branch.
+preferredYPlusP95,y+,166.92072448730465,93.24996948242188,-73.67075500488278,-44.1351756836437,0.558648243163563,Upper-tail wall-resolution response from the BL branch.
+preferredYPlusMax,y+,403.12152099609375,205.2357177734375,-197.88580322265625,-49.0883748239712,0.5091162517602881,Maximum sampled y+ on the 50-90%R prop-wall band.
+negativeMinusPositivePressurePa,Pa,4916.695963642911,4955.837658648203,39.141695005291695,0.796097527582132,1.0079609752758214,Area-weighted pressure/suction side gap over 50-90%R.
+highestPressureDeltaPa,Pa,6232.10406630871,5565.356375298898,-666.7476910098121,-10.69859687700511,0.8930140312299489,Largest angular-bin pressure side gap in the 50-90%R band.
+highestPressureDeltaThetaDeg,deg,104.21557577105368,92.81478334361996,-11.400792427433714,-10.939624276969482,0.8906037572303052,Theta location of the largest pressure side gap.
+highestPressureDeltaPositiveYPlus,y+,233.86831697636535,104.91832495941934,-128.949992016946,-55.13786291538483,0.4486213708461516,Low-pressure-side y+ in the highest-gap lobe.
+highestPressureDeltaNegativeYPlus,y+,51.156609171492875,39.62676348841486,-11.529845683078015,-22.53833056922593,0.7746166943077407,High-pressure-side y+ in the highest-gap lobe.
+highestPressureDeltaPositiveOrthogonalQualityMin,quality,0.5819339156150818,0.9661194086074829,0.3841854929924011,66.01874932591475,1.6601874932591476,Local minimum orthogonal quality on the low-pressure side of the highest-gap lobe.
+highestPressureDeltaNegativeOrthogonalQualityMin,quality,0.5930465459823608,0.8826050758361816,0.2895585298538208,48.82559924097985,1.4882559924097984,Local minimum orthogonal quality on the high-pressure side of the highest-gap lobe.
+preferredOrthogonalQualityMin,quality,0.5684001445770264,0.30635058879852295,-0.2620495557785034,-46.103006531341926,0.5389699346865807,Global minimum orthogonal quality within the preferred 50-90%R wall band.
+preferredCellVolumeMinM3,m^3,5.665865693282868e-11,6.276258592702311e-12,-5.0382398340126366e-11,-88.92268378309234,0.11077316216907666,Smallest sampled near-wall cell volume in the preferred 50-90%R wall band.

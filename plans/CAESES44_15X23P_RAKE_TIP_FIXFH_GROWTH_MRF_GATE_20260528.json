@@ -1,0 +1,95 @@
+{
+  "status": "fix_first_height_callable_but_rejected_for_doe",
+  "decision": "Scoped-prism Fix First Height is now callable from the PyFluent STEP runner, but the current in-place RAKE_TIP geometry/domain still does not produce a DOE-ready near-wall mesh. Do not use this branch for DOE, RSO, or ranking; repair the stationary-domain tiny face/interface topology first.",
+  "activeCaesesFile": "C:/ansys_projects/caeses44_propeller_15x23p_swept_skew030_view_20260528_001/propeller.fdb",
+  "openWaterDomainStep": "C:/AI_projects/Ansys_CSE/openwater_domain_runs/caeses44_15x23p_rake_tip_inplace_openwater_20260528_0001/caeses44_15x23p_openwater_domain.step",
+  "commandPathProof": {
+    "scopedPrismGrowthOptionsCommand": "mesh/scoped-prisms/growth-options",
+    "acceptedPrismQualityMethod": "skewness",
+    "rejectedPrismQualityMethods": [
+      "orthogonal",
+      "Orthogonal",
+      "orthogonal-quality",
+      "Orthogonal Quality"
+    ],
+    "acceptedGrowthOptions": {
+      "fixFirstHeight": true,
+      "gapFactor": 0.5,
+      "maxAspectRatio": 80.0,
+      "prismQualityMethod": "skewness",
+      "stairstepQualityThreshold": 0.05
+    },
+    "improveVolumeMeshCommand": "meshing.ImproveVolumeMesh",
+    "improveVolumeMeshQualityMethod": "Orthogonal",
+    "improveVolumeMeshCellQualityLimit": 0.04
+  },
+  "rows": [
+    {
+      "label": "fixfh_growth_autoq",
+      "run": "caeses44_15x23p_rake_tip_inplace_bl2fh0100_uniform_fixfh_growth_autoq_coarse_g60v220_nonconf_mesh_probe_20260528_0001",
+      "success": true,
+      "cells": 360016,
+      "finalMinOrthogonalQuality": 0.0093866912,
+      "lowQualityCells": 1473,
+      "lowQualityThreshold": 0.05,
+      "stairStepLocations": 43,
+      "meshCheck": "pre-improve_mesh_only",
+      "decision": "reject"
+    },
+    {
+      "label": "fixfh_growth_improveoq",
+      "run": "caeses44_15x23p_rake_tip_inplace_bl2fh0100_uniform_fixfh_growth_improveoq_coarse_g60v220_nonconf_mesh_probe_20260528_0001",
+      "success": true,
+      "cells": 360016,
+      "finalMinOrthogonalQuality": 0.020750326,
+      "lowQualityCells": 31,
+      "lowQualityThreshold": 0.04,
+      "stairStepLocations": 43,
+      "meshCheck": "tiny_face_warning",
+      "decision": "reject"
+    },
+    {
+      "label": "fixfh_growth_improveoq_ignorefeat",
+      "run": "caeses44_15x23p_rake_tip_inplace_bl2fh0100_uniform_fixfh_growth_improveoq_ignorefeat_coarse_g60v220_nonconf_mesh_probe_20260528_0001",
+      "success": true,
+      "cells": 360016,
+      "finalMinOrthogonalQuality": 0.032545379,
+      "lowQualityCells": 6,
+      "lowQualityThreshold": 0.04,
+      "stairStepLocations": 43,
+      "meshCheck": "tiny_face_warning",
+      "solverRun": "caeses44_15x23p_rake_tip_inplace_bl2fh0100_fixfh_ignorefeat_mrf_it10_20260528_0001",
+      "diagnosticMrf": {
+        "iterations": 10,
+        "cores": 6,
+        "coreRule": "floor(360016 / 60000), clamped to 12",
+        "operatingPoint": "outboard_15x23_29mph_1520rpm",
+        "inletVelocityMS": 12.96416,
+        "omegaRadS": 159.174027781883,
+        "advanceRatio": 1.34315789473684,
+        "meshCheck": "failed: Face with non-positive or too small area exists",
+        "FxN": 3597.878796,
+        "MxNm": 185.037909,
+        "KT": 0.2665289483,
+        "KQ": 0.0359777163,
+        "eta0": 1.5836455806,
+        "massImbalancePctOfInlet": 0.0291841743,
+        "yPlus": {
+          "min": 8.78311348,
+          "mean": 190.64119749,
+          "p95": 452.15129547,
+          "max": 1140.9942627,
+          "areaWeightedMean": 364.84288784
+        }
+      },
+      "decision": "diagnostic_only_reject_doe"
+    }
+  ],
+  "industryStandardCheck": [
+    "A lower first layer is not acceptable if it creates stair-stepped prism layers, low orthogonal quality, and tiny-face mesh-check failure.",
+    "For SST propeller RANS, wall-treatment evidence and volume-quality checks must both pass before response-surface optimization.",
+    "High y+ plus a mesh-check failure makes the 10-iteration result diagnostic only.",
+    "The remaining issue points to domain/interface/boolean cleanup before more solver iterations."
+  ],
+  "nextStep": "Repair the open-water domain construction around the stationary-domain tiny face and interface split, then rerun topology, mesh, y+, and 25-iteration MRF gates."
+}

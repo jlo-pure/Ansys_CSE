@@ -1,0 +1,191 @@
+{
+  "diagnostics": {
+    "auditGeneratedUtc": "2026-05-27T09:35:45.169073+00:00",
+    "runDir": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_object_export_probe_20260527_0228",
+    "sourceSummary": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_object_export_probe_20260527_0228\\object_export_probe_summary.json",
+    "successfulExportObjects": [
+      "|02_solid|final",
+      "|02_solid|hub",
+      "|01_blade|blade"
+    ],
+    "failedExportObjects": [
+      "|02_solid|periodic_BRep",
+      "|01_blade|blade_all",
+      "|01_blade|blade_scaled",
+      "|01_blade|blade_with_TE",
+      "|01_blade|surface",
+      "|01_blade|propellertip"
+    ],
+    "finalSatRMaxMm": 190.79281536392952,
+    "targetRadiusMm": 190.5,
+    "hubSeparatelyExportable": true,
+    "bladeSeparatelyExportable": true,
+    "bladeAppearsNormalized": true,
+    "objectExportRepairPath": "Use the final 15x23p SAT as the dimensional baseline, then repair wall identity by custom-named CAESES colors on the final BRep or a deliberate multipart final export.",
+    "readyForMrfSmoke": false
+  },
+  "audits": [
+    {
+      "object": "|02_solid|final",
+      "safe": "02_solid_final",
+      "status": "PASS",
+      "satCount": 1,
+      "durationSec": 6.08,
+      "decision": "Full 15x23p final prop SAT; still lacks preserved Fluent wall labels.",
+      "metrics": {
+        "localPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_object_export_probe_20260527_0228\\02_solid_final\\02_solid_final.sat",
+        "bytes": 2880944,
+        "sha256": "fcd32f774ae603731888da63c287185154d385d8593c168101a11ed4b7e58060",
+        "bodyEntityCount": 1,
+        "faceEntityCount": 27,
+        "rgbAttribCount": 28,
+        "colors": {
+          "160.220.50": 12,
+          "169.169.169": 3,
+          "192.192.192": 13
+        },
+        "heuristicExtents": {
+          "xMin": -151.5198975052373,
+          "xMax": 190.2812038910999,
+          "yMin": -181.3494223237056,
+          "yMax": 172.5644166841532,
+          "zMin": -63.50000000000006,
+          "zMax": 151.5198975052373,
+          "rMax": 190.79281536392952,
+          "pointLikeRows": 40489
+        }
+      },
+      "stdoutTail": "\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.092 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n*** INFO SAT Export : processing [exporting 1 object(s)]\n*** INFO Split At Discontinuity : Too many splitting points (33) [reducing to G1]\n\"02_solid_final.sat\"\nwriting database ...\nready",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|02_solid|hub",
+      "safe": "02_solid_hub",
+      "status": "INFO",
+      "satCount": 1,
+      "durationSec": 3.45,
+      "decision": "Hub is separately exportable and may be useful for multipart wall identity repair.",
+      "metrics": {
+        "localPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_object_export_probe_20260527_0228\\02_solid_hub\\02_solid_hub.sat",
+        "bytes": 24370,
+        "sha256": "93b168f617ae6bbbe99fbbef624a2bf63c81d20020ee38351680dbb3fb81f9fa",
+        "bodyEntityCount": 4,
+        "faceEntityCount": 6,
+        "rgbAttribCount": 8,
+        "colors": {
+          "169.169.169": 4,
+          "192.192.192": 4
+        },
+        "heuristicExtents": {
+          "xMin": -57.15124951894038,
+          "xMax": 67.80314355367851,
+          "yMin": -65.99245559108961,
+          "yMax": 65.99245559108958,
+          "zMin": -95.25000000000001,
+          "zMax": 76.19999999999999,
+          "rMax": 94.61643869171291,
+          "pointLikeRows": 211
+        }
+      },
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.044 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n*** INFO SAT Export : processing [exporting 4 object(s)]\n\"02_solid_hub.sat\"",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|02_solid|periodic_BRep",
+      "safe": "02_solid_periodic_BRep",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.38,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.046 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |02_solid|periodic_BRep.exportSat(\"02_solid_periodic_BRep.sat\")\n*** ERROR Command Control : failure [invalid expression \"|02_solid|periodic_BRep.exportSat(\"02_solid_periodic_BRep.sat\")\": Could not resolve object with name: |02_solid|periodic_BRep]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|blade",
+      "safe": "01_blade_blade",
+      "status": "INFO",
+      "satCount": 1,
+      "durationSec": 3.68,
+      "decision": "Single blade surface is exportable but appears normalized, not the finished full-scale blade assembly.",
+      "metrics": {
+        "localPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_object_export_probe_20260527_0228\\01_blade_blade\\01_blade_blade.sat",
+        "bytes": 286889,
+        "sha256": "b964f50c51bbea763b7f123c55b75093a24cd135bb6a56e1da63f88c4be5acd8",
+        "bodyEntityCount": 1,
+        "faceEntityCount": 1,
+        "rgbAttribCount": 2,
+        "colors": {
+          "192.192.192": 2
+        },
+        "heuristicExtents": {
+          "xMin": -1.0,
+          "xMax": 1.004534993628362,
+          "yMin": -0.4145820306938219,
+          "yMax": 0.2743516435847825,
+          "zMin": -0.2568036366650516,
+          "zMax": 0.2002131871288697,
+          "rMax": 1.0046228368468013,
+          "pointLikeRows": 4281
+        }
+      },
+      "stdoutTail": "\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.048 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n*** INFO SAT Export : processing [exporting 1 object(s)]\n\"01_blade_blade.sat\"\nwriting database ...\nready",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|blade_all",
+      "safe": "01_blade_blade_all",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.34,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.044 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |01_blade|blade_all.exportSat(\"01_blade_blade_all.sat\")\n*** ERROR Command Control : failure [invalid expression \"|01_blade|blade_all.exportSat(\"01_blade_blade_all.sat\")\": Could not resolve object with name: |01_blade|blade_all]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|blade_scaled",
+      "safe": "01_blade_blade_scaled",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.38,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.047 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |01_blade|blade_scaled.exportSat(\"01_blade_blade_scaled.sat\")\n*** ERROR Command Control : failure [invalid expression \"|01_blade|blade_scaled.exportSat(\"01_blade_blade_scaled.sat\")\": Could not resolve object with name: |01_blade|blade_scaled]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|blade_with_TE",
+      "safe": "01_blade_blade_with_TE",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.42,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.046 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |01_blade|blade_with_TE.exportSat(\"01_blade_blade_with_TE.sat\")\n*** ERROR Command Control : failure [invalid expression \"|01_blade|blade_with_TE.exportSat(\"01_blade_blade_with_TE.sat\")\": Could not resolve object with name: |01_blade|blade_with_TE]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|surface",
+      "safe": "01_blade_surface",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.37,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.044 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |01_blade|surface.exportSat(\"01_blade_surface.sat\")\n*** ERROR Command Control : failure [invalid expression \"|01_blade|surface.exportSat(\"01_blade_surface.sat\")\": Could not resolve object with name: |01_blade|surface]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    },
+    {
+      "object": "|01_blade|propellertip",
+      "safe": "01_blade_propellertip",
+      "status": "FAIL",
+      "satCount": 0,
+      "durationSec": 3.34,
+      "decision": "Object path did not resolve or produced no SAT.",
+      "metrics": null,
+      "stdoutTail": "\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.043 sec]\ntrue\n|00_parameters|RADIUS\nwriting database ...\nready\n|00_parameters|NOB\nwriting database ...\nready\n|00_parameters|RADIUS_HUB_NORMALIZED\nwriting database ...\nready\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\n|> |01_blade|propellertip.exportSat(\"01_blade_propellertip.sat\")\n*** ERROR Command Control : failure [invalid expression \"|01_blade|propellertip.exportSat(\"01_blade_propellertip.sat\")\": Could not resolve object with name: |01_blade|propellertip]",
+      "stderrTail": "PARAX Plugin: Decrypting error"
+    }
+  ]
+}

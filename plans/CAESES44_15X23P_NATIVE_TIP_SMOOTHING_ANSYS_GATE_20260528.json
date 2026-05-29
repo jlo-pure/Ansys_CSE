@@ -1,0 +1,73 @@
+{
+  "status": "TIP_SMOOTHING_015_MESH_GATE_PASS_MRF_SETUP_ONLY",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller.fdb",
+  "batchExporter": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-propeller-batch-export.ps1",
+  "newExporterParameter": "-TipSmoothing",
+  "sourceDefaultUpdate": {
+    "status": "APPLIED_AND_READ_BACK",
+    "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller.fdb",
+    "backupPath": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller.before_tip_smoothing_20260528_230704.fdb",
+    "updateRun": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_tip_smoothing_default015_20260528_001",
+    "readbackRun": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_tip_smoothing_default015_readback_20260528_001",
+    "tipSmoothing": 0.15,
+    "skewTip": 0.3,
+    "rakeTip": 0.15,
+    "pitchDelta": 0.225918,
+    "verificationStep": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller\\manual_results\\baseline\\input\\tip_smoothing_015_default_verify.step"
+  },
+  "defaultExportVerification": {
+    "status": "PASS",
+    "run": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_tip_smoothing_default015_default_export_verify_20260528_001",
+    "step": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_tip_smoothing_default015_default_export_verify_20260528_001\\caeses44_default_tip_smooth015.step",
+    "geometryBytes": 3958451,
+    "skewTipAppliedByExporter": 0.3,
+    "tipSmoothingSourceDefault": 0.15
+  },
+  "cases": [
+    {
+      "case": "smooth_080",
+      "tipSmoothing": 0.8,
+      "stepDomainStatus": "PASS",
+      "meshStatus": "FAIL_DESCRIBE_GEOMETRY",
+      "failure": "Front could not be closed at e4150; final maximum surface skewness 1.0"
+    },
+    {
+      "case": "smooth_025",
+      "tipSmoothing": 0.25,
+      "stepDomainStatus": "PASS",
+      "meshStatus": "FAIL_VOLUME_MESH",
+      "failure": "Edge-face intersection during tet initialization; rotating region did not get cells"
+    },
+    {
+      "case": "smooth_015",
+      "tipSmoothing": 0.15,
+      "stepDomainStatus": "PASS",
+      "meshStatus": "PASS",
+      "localStep": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_tip_smooth_param015_step_20260528_001\\caeses44_tip_smooth_param015.step",
+      "domainStep": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\caeses44_tip_smooth_param015_openwater_ztox_20260528_001\\caeses44_15x23p_openwater_domain.step",
+      "meshRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_tip_smooth_param015_ztox_fixfh_improve_mesh_20260528_001",
+      "remoteMesh": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_tip_smooth_param015_ztox_fixfh_improve_mesh_20260528_001\\op_0057_volume_mesh.msh.h5",
+      "cells": 361299,
+      "coreRule": "floor(361299 / 60000) = 6, max 12",
+      "minOrthogonalQualityAfterImprove": 0.02927102,
+      "cellsBelowOq004": 9,
+      "solverMeshCheckRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mesh_check_runs\\caeses44_tip_smooth_param015_meshcheck_diag_20260528_001",
+      "solverMeshCheck": {
+        "tinyFaceWarning": false,
+        "minFaceAreaM2": 7.775064e-14,
+        "tooSmallAreaFaces": 0,
+        "negativeVolumeAdjacentFaces": 0,
+        "badQualityAdjacentFaces": 0,
+        "leftHandedInterfaceFaces": 0
+      },
+      "mrfRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_tip_smooth_param015_mrf_it25_20260528_001",
+      "mrfSetupSuccess": true,
+      "mrfIteration": 25,
+      "massImbalancePctOfInlet": 0.0006400212953525613,
+      "absKT": 1.6856937430063093,
+      "absKQ": 0.26457256542933205,
+      "absEta0": 1.3620124174443609
+    }
+  ],
+  "decision": "TIP_SMOOTHING=0.15 clears the Ansys geometry/mesh gate, but the MRF smoke is setup evidence only. Do not run DOE/RSO until the corrected-axis flow/rotation/baseline reproduction issue is resolved."
+}

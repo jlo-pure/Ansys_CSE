@@ -1,0 +1,118 @@
+{
+  "diagnostics": {
+    "auditGeneratedUtc": "2026-05-27T02:44:56.077995+00:00",
+    "nativeNamedSelectionAuditPass": true,
+    "pyansysNamedSelectionsCreated": true,
+    "dscoPreservesNamedSelections": true,
+    "stepPreservesNamedSelections": false,
+    "fluentDirectDscoImportPassed": false,
+    "directDscoToFluentRejected": true,
+    "readyForMrfSmoke": false,
+    "readyForDoeRso": false,
+    "recommendedNextStep": "workbench_spaceclaim_named_selection_transfer_probe",
+    "industryStandardDecision": "Use native Ansys geometry/Workbench transfer for face named selections; do not use overlapping prop solids, and do not rely on STEP alone when face-zone identity is the controlling CFD setup requirement.",
+    "sourceArtifacts": {
+      "pyansysStatus": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\pyansys_geometry_probe\\named_selection_full360_dsco_20260526_1940\\named_selection_probe_status.json",
+      "fluentDscoSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\openprop_pyfluent_step_op0057_full360_namedselection_dsco_surfaceonly_g30_20260526_1942\\openprop_pyfluent_step_summary.json"
+    },
+    "targetNamedSelectionCountsCreated": {
+      "inlet": 1,
+      "outlet": 1,
+      "farfield": 4,
+      "mrf_interface": 9,
+      "prop_wall_all": 429,
+      "prop_hub_wall": 80,
+      "prop_blade_01_wall": 118,
+      "prop_blade_02_wall": 115,
+      "prop_blade_03_wall": 116
+    },
+    "targetNamedSelectionCountsReopenedDsco": {
+      "inlet": 1,
+      "outlet": 1,
+      "farfield": 4,
+      "mrf_interface": 9,
+      "prop_wall_all": 429,
+      "prop_hub_wall": 80,
+      "prop_blade_01_wall": 118,
+      "prop_blade_02_wall": 115,
+      "prop_blade_03_wall": 116
+    },
+    "targetNamedSelectionCountsReopenedStep": {
+      "inlet": 0,
+      "outlet": 0,
+      "farfield": 0,
+      "mrf_interface": 0,
+      "prop_wall_all": 0,
+      "prop_hub_wall": 0,
+      "prop_blade_01_wall": 0,
+      "prop_blade_02_wall": 0,
+      "prop_blade_03_wall": 0
+    },
+    "groupSummary": {
+      "farfield": 4,
+      "inlet": 1,
+      "mrf_interface": 9,
+      "outlet": 1,
+      "prop_blade_01_wall": 118,
+      "prop_blade_02_wall": 115,
+      "prop_blade_03_wall": 116,
+      "prop_hub_wall": 80,
+      "prop_wall_all": 429,
+      "rotating_other": 0,
+      "stationary_other": 0
+    },
+    "exportSummary": {
+      "direct_scdocxError": "Geometry service connection terminated: Could not find file 'C:\\Users\\ohara\\AppData\\Local\\Temp\\4cf88a3a-60f3-4cb7-94d8-4d828e4a52ef.scdocx'.",
+      "direct_stepError": "Geometry service connection terminated: Could not find file 'C:\\Users\\ohara\\AppData\\Local\\Temp\\327ca2c2-91d5-4cb1-89d3-cf624b6df950stp'.",
+      "discoveryExportResult": {
+        "dsco_exists": "True",
+        "dsco_save_result": "True",
+        "scdocx_exists": "False",
+        "scdocx_save_result": "True",
+        "step_exists": "True",
+        "step_save_result": "True"
+      },
+      "discovery_dsco": "C:\\Users\\ohara\\codex_cse_runs\\pyansys_geometry_probe\\named_selection_full360_dsco_20260526_1940\\op_0057_full360_named_selection_probe.dsco",
+      "discovery_dscoBytes": 2235064,
+      "discovery_scdocx": "",
+      "discovery_scdocxBytes": 0,
+      "discovery_step": "C:\\Users\\ohara\\codex_cse_runs\\pyansys_geometry_probe\\named_selection_full360_dsco_20260526_1940\\op_0057_full360_named_selection_probe.step",
+      "discovery_stepBytes": 2851280
+    },
+    "fluentErrors": [
+      "import_geometry_execute"
+    ]
+  },
+  "rows": [
+    {
+      "gate": "pyansys_face_classification",
+      "status": "PASS",
+      "evidence": "inlet=1, outlet=1, farfield=4, mrf_interface=9, prop_wall_all=429, prop_hub_wall=80, prop_blade_01_wall=118, prop_blade_02_wall=115, prop_blade_03_wall=116",
+      "decision": "Face-level prop, hub, blade, inlet, outlet, farfield, and MRF interface groups are available in Discovery/PyAnsys."
+    },
+    {
+      "gate": "native_dsco_reopen",
+      "status": "PASS",
+      "evidence": "inlet=1, outlet=1, farfield=4, mrf_interface=9, prop_wall_all=429, prop_hub_wall=80, prop_blade_01_wall=118, prop_blade_02_wall=115, prop_blade_03_wall=116",
+      "decision": "Native DSCO preserves the working face named selections."
+    },
+    {
+      "gate": "step_reopen",
+      "status": "FAIL",
+      "evidence": "inlet=0, outlet=0, farfield=0, mrf_interface=0, prop_wall_all=0, prop_hub_wall=0, prop_blade_01_wall=0, prop_blade_02_wall=0, prop_blade_03_wall=0",
+      "decision": "STEP export is still useful as clean geometry, but this route does not preserve target face named selections."
+    },
+    {
+      "gate": "fluent_direct_dsco_import",
+      "status": "FAIL",
+      "evidence": "import_geometry_execute",
+      "decision": "Direct DSCO-to-Fluent Meshing is rejected on this setup because the CAD reader attach failed before surface meshing."
+    },
+    {
+      "gate": "industry_standard_handoff",
+      "status": "PASS",
+      "evidence": "Named selections belong in the native Ansys geometry-to-mesh transfer path; CFD solve remains gated until mesh import preserves zones.",
+      "decision": "Proceed with Workbench/SpaceClaim named-selection transfer probe before any MRF smoke or DOE/RSO work."
+    }
+  ]
+}

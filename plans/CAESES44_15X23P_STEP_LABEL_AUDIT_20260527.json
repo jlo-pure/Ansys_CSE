@@ -1,0 +1,108 @@
+{
+  "auditGeneratedUtc": "2026-05-27T10:04:19.756555+00:00",
+  "stepRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_step_fluent_label_probe_20260527_0242",
+  "stepExportRun": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_step_export_syntax_probe_20260527_024022",
+  "zoneMetrics": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_step_fluent_label_probe_20260527_0242\\op_0057_surface_mesh_workflow_files\\caeses_step_taskobject3_zone_metrics.json",
+  "zoneSizingRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_step_zone_sizing_probe_20260527_0950",
+  "fullnameSizingRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_step_fullname_label_sizing_probe_20260527_0955",
+  "colorSizingRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_step_namedcolor_label_probe_20260527_0245",
+  "diagnostics": {
+    "originalZones": [
+      "s02_solid_final",
+      "s02_solid_final.1"
+    ],
+    "postMeshPartitionOk": true,
+    "scopedPreSurfaceSizingOk": false,
+    "hubRows": [
+      {
+        "zoneIndex": 1,
+        "zoneId": 2,
+        "name": "origin-final_exportstep-02_solid_final",
+        "minFaceId": 1,
+        "maxFaceId": 1312,
+        "faceCount": 1312,
+        "areaM2": 0.0005797486916478691,
+        "xMinM": -0.023915402094523114,
+        "xMaxM": 0.02391938845316569,
+        "yMinM": -0.023927236557006838,
+        "yMaxM": 0.023922765096028645,
+        "zMinM": -0.0634677734375,
+        "zMaxM": 0.050767773946126304,
+        "radiusMinM": 0.04970484368205378,
+        "radiusP05M": 0.050404284257146104,
+        "radiusP50M": 0.05926300852637577,
+        "radiusP95M": 0.06710746219704165,
+        "radiusMaxM": 0.06782824569726682,
+        "radiusAreaWeightedM": 0.05903660956797007,
+        "radiusMaxOverTarget": 0.3560537831877523,
+        "radiusAreaWeightedOverTarget": 0.30990346229905547,
+        "radiusMaxOverHub": 1.1868459439591745,
+        "classification": "hub_like"
+      }
+    ],
+    "bladeRows": [
+      {
+        "zoneIndex": 2,
+        "zoneId": 3,
+        "name": "origin-final_exportstep-02_solid_final.1",
+        "minFaceId": 1313,
+        "maxFaceId": 18064,
+        "faceCount": 16752,
+        "areaM2": 0.15803633337179798,
+        "xMinM": -0.13333174641927084,
+        "xMaxM": 0.18970149230957034,
+        "yMinM": -0.18067662556966146,
+        "yMaxM": 0.17226984659830732,
+        "zMinM": -0.0635,
+        "zMaxM": 0.05079999923706055,
+        "radiusMinM": 0.0005316585604861629,
+        "radiusP05M": 0.016127401157327914,
+        "radiusP50M": 0.0646544461212433,
+        "radiusP95M": 0.16956268736284763,
+        "radiusMaxM": 0.18395066271248486,
+        "radiusAreaWeightedM": 0.06653215152373708,
+        "radiusMaxOverTarget": 0.9656202767059573,
+        "radiusAreaWeightedOverTarget": 0.34925013923221565,
+        "radiusMaxOverHub": 3.2187342556865244,
+        "classification": "blade_or_mixed_prop_like"
+      }
+    ],
+    "zoneSizingError": "RuntimeError('Exception encountered in S_ExecuteTask: Scoped sizing controls for (rotating_surface_refine), does not evaluate to valid zone(s).')",
+    "fullnameSizingError": "RuntimeError('Exception encountered in S_ExecuteTask: Scoped sizing controls for (rotating_surface_refine), does not evaluate to valid zone(s).')",
+    "colorSizingError": "RuntimeError('Exception encountered in S_ExecuteTask: Scoped sizing controls for (rotating_surface_refine), does not evaluate to valid zone(s).')"
+  },
+  "rows": [
+    {
+      "gate": "caeses_step_export",
+      "status": "PASS",
+      "evidence": "exportStep command produced a 15x23p STEP from the CAESES 4.4 file.",
+      "decision": "STEP is the cleaner geometry handoff than SAT for this target."
+    },
+    {
+      "gate": "fluent_step_import_surface_mesh",
+      "status": "PASS",
+      "evidence": "import=True; surfaceMesh=True; originalZones=['s02_solid_final', 's02_solid_final.1']",
+      "decision": "Direct Fluent Meshing can import and surface-mesh the CAESES STEP."
+    },
+    {
+      "gate": "post_mesh_wall_identity",
+      "status": "PASS",
+      "evidence": "origin-final_exportstep-02_solid_final=hub_like, rMax=0.067828 m, faces=1312; origin-final_exportstep-02_solid_final.1=blade_or_mixed_prop_like, rMax=0.183951 m, faces=16752",
+      "decision": "The resulting Fluent surface mesh has a hub-like wall and a blade/mixed-prop wall."
+    },
+    {
+      "gate": "pre_surface_scoped_sizing",
+      "status": "FAIL",
+      "evidence": "Original zone names, full HDF5 zone names, and injected STEP color names all failed Fluent local-sizing scope before surface mesh.",
+      "decision": "Use global surface sizing for this direct STEP path, or create true Ansys named selections/groups before Fluent Meshing if scoped local sizing is mandatory."
+    },
+    {
+      "gate": "cfd_ready_geometry",
+      "status": "FAIL",
+      "evidence": "This is still a prop-solid geometry gate only; no enclosure, rotating fluid region, interfaces, or volume mesh has passed yet.",
+      "decision": "Do not start DOE/RSO or solver optimization from this artifact until the open-water fluid-domain gate passes."
+    }
+  ],
+  "decision": "CAESES STEP is the active geometry handoff candidate because it imports cleanly and preserves physical wall zones after surface meshing. It is not CFD/DOE-ready yet because direct Fluent local sizing cannot scope those zones before surface meshing and no open-water fluid-domain mesh has passed.",
+  "industryStandardCheck": "For propeller CFD, the geometry handoff must retain boundary identity for blade/hub walls and support boundary-layer mesh controls before solver validation. This audit accepts the post-mesh wall identity but keeps the workflow gated until fluid domain, MRF/sliding setup, y-plus, force/torque, and mass-balance checks pass."
+}

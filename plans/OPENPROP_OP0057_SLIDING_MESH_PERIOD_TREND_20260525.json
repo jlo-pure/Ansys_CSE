@@ -1,0 +1,92 @@
+{
+  "diagnostics": {
+    "trendPass": true,
+    "endpointAbsKQValues": [
+      0.06766245448795342,
+      0.05474953237319643,
+      0.06160992478284065
+    ],
+    "periodMeanAbsKQValues": [
+      0.06766245448795342,
+      0.049693446075900795,
+      0.05662893434790873
+    ],
+    "wallLobeValues": [
+      1.1294578357193772,
+      0.8614360101294413,
+      0.9841691281618952
+    ],
+    "latestEndpointAbsKQDeltaPctVsPrevious": 12.530504119890606,
+    "latestPeriodMeanAbsKQDeltaPctVsPrevious": 13.956545218085314,
+    "latestWallLobeDeltaPctVsPrevious": 14.247502610671203,
+    "wallLobeBelowGateAllRecent": true,
+    "periodicityAcceptedForDoeRso": false,
+    "recommendation": "Do not start DOE/RSO. The pressure-lobe magnitude is below the provisional OpenProp scale gate after the second endpoint, but KQ and wall-lobe trends are still oscillating rather than repeating. Use this trend to decide between one more transient period and a setup review."
+  },
+  "rows": [
+    {
+      "case": "endpoint_120deg",
+      "endpointRotationDeg": 120.94488189024005,
+      "endpointStep": 160,
+      "endpointAbsKQ": 0.06766245448795342,
+      "endpointAbsKT": 0.3188951252075613,
+      "endpointForceXN": 29.57299918536466,
+      "endpointMomentXNm": -2.3906732082122875,
+      "periodSampleCount": 1,
+      "periodMeanAbsKQ": 0.06766245448795342,
+      "periodMeanAbsKT": 0.3188951252075613,
+      "periodMeanForceXN": 29.57299918536466,
+      "periodMeanMomentXNm": -2.3906732082122875,
+      "periodMeanMassFlowImbalancePct": 5.45480278554026e-05,
+      "wallLobeVsOpenProp50To90": 1.1294578357193772,
+      "wallPressureMomentXNm": -0.5460262289557491,
+      "wallHighestPressureDeltaPa": 2040.8615889224895,
+      "wallYPlusAreaWeighted": 90.03360755532583
+    },
+    {
+      "case": "period2_endpoint_240deg",
+      "endpointRotationDeg": 241.8897637804801,
+      "endpointStep": 320,
+      "endpointAbsKQ": 0.05474953237319643,
+      "endpointAbsKT": 0.25536350512957684,
+      "endpointForceXN": 23.68134264910293,
+      "endpointMomentXNm": -1.9344293847639722,
+      "periodSampleCount": 4,
+      "periodMeanAbsKQ": 0.049693446075900795,
+      "periodMeanAbsKT": 0.23237374571917546,
+      "periodMeanForceXN": 21.54936858435981,
+      "periodMeanMomentXNm": -1.7557859976621049,
+      "periodMeanMassFlowImbalancePct": 1.9179031330888e-05,
+      "wallLobeVsOpenProp50To90": 0.8614360101294413,
+      "wallPressureMomentXNm": -0.4164534887644373,
+      "wallHighestPressureDeltaPa": 1524.1242269246425,
+      "wallYPlusAreaWeighted": 92.44642607372272,
+      "endpointAbsKQDeltaPctVsPrevious": -19.084324109253238,
+      "periodMeanAbsKQDeltaPctVsPrevious": -26.556837980584667,
+      "wallLobeDeltaPctVsPrevious": -23.730131140240996
+    },
+    {
+      "case": "period3_endpoint_360deg",
+      "endpointRotationDeg": 362.83464567072014,
+      "endpointStep": 480,
+      "endpointAbsKQ": 0.06160992478284065,
+      "endpointAbsKT": 0.2793284212865841,
+      "endpointForceXN": 25.90374866903573,
+      "endpointMomentXNm": -2.176823138518196,
+      "periodSampleCount": 4,
+      "periodMeanAbsKQ": 0.05662893434790873,
+      "periodMeanAbsKT": 0.2577175352430673,
+      "periodMeanForceXN": 23.899645549102626,
+      "periodMeanMomentXNm": -2.000833064358627,
+      "periodMeanMassFlowImbalancePct": 8.691567555740778e-06,
+      "wallLobeVsOpenProp50To90": 0.9841691281618952,
+      "wallPressureMomentXNm": -0.47578771044838175,
+      "wallHighestPressureDeltaPa": 2050.6805148918147,
+      "wallYPlusAreaWeighted": 103.24104069127914,
+      "endpointAbsKQDeltaPctVsPrevious": 12.530504119890606,
+      "periodMeanAbsKQDeltaPctVsPrevious": 13.956545218085314,
+      "wallLobeDeltaPctVsPrevious": 14.247502610671203
+    }
+  ],
+  "plotStatus": "created"
+}

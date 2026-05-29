@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-28T23:30:00-07:00",
+  "gate": "CAESES44_15X23P_CORRECTED_AXIS_BASELINE_DIAGNOSTIC",
+  "status": "FAILED_BASELINE_REPRODUCTION_AND_STABILITY",
+  "industryStandardCheck": "A corrected-axis open-water MRF baseline must have near-zero lateral force/moment for a full 360-degree propeller and must converge monotonically with small mass imbalance before geometry DOE or RSO.",
+  "oldAcceptedBaselineFinding": {
+    "decision": "historical_reference_only",
+    "reason": "The old accepted baseline has lateral force about 74% of axial force and lateral moment about 16% of shaft moment, which is not a clean full-360 axis-aligned open-water propeller result.",
+    "baselineGridRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "fineGridRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911",
+    "baselineGridLateralForceOverAbsFx": 0.747398,
+    "fineGridLateralForceOverAbsFx": 0.742052
+  },
+  "correctedAxisContinuation": {
+    "sourceRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_20260528_001",
+    "continuationRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_baseline_negzaxis_to_x_defaultflow_mrf_cont75_from25_20260528_001",
+    "remoteContinuationRun": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_baseline_negzaxis_to_x_defaultflow_mrf_cont75_from25_20260528_001",
+    "sourceMode": "case_data_restart",
+    "processorCount": 5,
+    "coreRule": "floor(354354 / 60000) = 5, capped below 12",
+    "operatingPoint": "outboard_15x23_29mph_1520rpm",
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "omegaRadS": 159.174027781883,
+    "inletVelocityMS": 12.96416,
+    "diameterM": 0.381,
+    "samples": [
+      {
+        "cumulativeIteration": 25,
+        "FxN": 24319.589635,
+        "MxNm": -1378.780729,
+        "KT": 1.80158227,
+        "KQ": 0.268082266,
+        "eta0": 1.436591241,
+        "massImbalancePct": 0.000519,
+        "decision": "rejected_high_load"
+      },
+      {
+        "cumulativeIteration": 50,
+        "FxN": 35145.104861,
+        "MxNm": -1947.548002,
+        "KT": 2.60353087,
+        "KQ": 0.378669934,
+        "eta0": 1.469767759,
+        "massImbalancePct": 0.001387315,
+        "decision": "rejected_high_load"
+      },
+      {
+        "cumulativeIteration": 75,
+        "FxN": 29058.008315,
+        "MxNm": -1564.668329,
+        "KT": 2.152602197,
+        "KQ": 0.304224917,
+        "eta0": 1.512571423,
+        "massImbalancePct": 0.000203236,
+        "decision": "rejected_high_load"
+      },
+      {
+        "cumulativeIteration": 100,
+        "FxN": -207472.258427,
+        "MxNm": 8865.957584,
+        "KT": 15.369434594,
+        "KQ": 1.723846257,
+        "eta0": 1.905928313,
+        "massImbalancePct": 46.608913064,
+        "decision": "rejected_diverged_reversed_outlet_flow"
+      }
+    ]
+  },
+  "decision": "Do not use the old accepted baseline as the target band for corrected-axis validation, and do not continue the corrected-axis MRF branch toward DOE/RSO. The corrected-axis setup is axis-clean but numerically unstable and physically invalid by cumulative iteration 100.",
+  "nextStep": "Run a conservative solver-stability gate from the corrected-axis baseline using first-order startup or reduced pseudo-time controls, and only after stable mass balance/KT/KQ trends return should second-order PRESTO continuation be retried."
+}

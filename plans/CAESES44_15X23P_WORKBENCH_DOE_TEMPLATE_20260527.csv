@@ -1,0 +1,12 @@
+label,note,CAMBER_VALUE,CHORD_AT_HUB,PITCH_DELTA,SKEW_TIP,RADIUS,NOB,RADIUS_HUB_NORMALIZED
+DP_BASE_15X23P,Baseline 15x23p anchor,0.030,0.320,0.225918,0.200,190.5,3,0.3
+DP_CAMBER_LOW,Lower camber single-factor screen,0.025,0.320,0.225918,0.200,190.5,3,0.3
+DP_CAMBER_HIGH,Higher camber single-factor screen,0.035,0.320,0.225918,0.200,190.5,3,0.3
+DP_CHORD_HUB_LOW,Reduced root chord screen,0.030,0.280,0.225918,0.200,190.5,3,0.3
+DP_CHORD_HUB_HIGH,Increased root chord screen,0.030,0.360,0.225918,0.200,190.5,3,0.3
+DP_PITCH_LOW,Lower 0.7R pitch screen,0.030,0.320,0.205918,0.200,190.5,3,0.3
+DP_PITCH_HIGH,Higher 0.7R pitch screen,0.030,0.320,0.245918,0.200,190.5,3,0.3
+DP_SKEW_LOW,Lower tip skew screen,0.030,0.320,0.225918,0.150,190.5,3,0.3
+DP_SKEW_HIGH,Higher tip skew screen,0.030,0.320,0.225918,0.250,190.5,3,0.3
+DP_BALANCED_LIGHT,Combined lighter-loading corner,0.027,0.300,0.215918,0.175,190.5,3,0.3
+DP_BALANCED_HEAVY,Combined heavier-loading corner,0.033,0.340,0.235918,0.225,190.5,3,0.3

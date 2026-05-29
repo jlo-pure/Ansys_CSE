@@ -1,0 +1,6 @@
+case,tip_smoothing,step_domain_status,mesh_status,cells,min_oq_after_improve,solver_mesh_check_status,mrf_status,abs_kt,abs_kq,decision
+smooth_080,0.80,PASS,FAIL_DESCRIBE_GEOMETRY,,,,,,,Rejected: surface max skewness 1.0/front closure failure
+smooth_025,0.25,PASS,FAIL_VOLUME_MESH,,,,,,,Rejected: edge-face intersection and rotating region did not get cells
+smooth_015,0.15,PASS,PASS,361299,0.02927102,PASS,SETUP_ONLY,1.68569,0.264573,Mesh gate accepted; MRF not performance-valid yet
+source_default_update,0.15,STEP_VERIFY_EXPORT,N/A,,,,,,,Source FDB default set to mesh-gate value with reopened readback
+default_export_verify,0.15,PASS,N/A,,,,,,,Default exporter run succeeds with source TIP_SMOOTHING and SKEW_TIP 0.3

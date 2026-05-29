@@ -1,0 +1,67 @@
+{
+  "diagnostics": {
+    "auditGeneratedUtc": "2026-05-27T03:45:55.047229+00:00",
+    "workbenchMeshTransferAuditPass": true,
+    "nativeNamedSelectionAuditPassed": true,
+    "workbenchGeometryDscoImportPassed": true,
+    "geometryImportNamedSelectionsEnabled": true,
+    "meshFluidFlowSystemCreated": true,
+    "meshComponentPresent": true,
+    "meshUpdatePassed": false,
+    "meshAttachFailed": true,
+    "meshFileCount": 5,
+    "savePartRetrySystemCreated": true,
+    "savePartFileEnabled": true,
+    "savePartRetryMeshUpdatePassed": false,
+    "savePartRetryAttachFailed": true,
+    "directDscoToWorkbenchMeshRejected": true,
+    "readyForMrfSmoke": false,
+    "readyForDoeRso": false,
+    "recommendedNextStep": "full360_named_wall_partition_geometry_or_non_dsco_native_export",
+    "industryStandardDecision": "Preserve CFD boundary identity through a mesh-readable Ansys-native geometry path or explicit wall partitions; do not use DSCO as the downstream Meshing/Fluent handoff when the Mesh cell cannot attach it.",
+    "sourceArtifacts": {
+      "geometryOnlySummary": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\openprop_wb_geometry_namedselection_dsco_20260526_1954\\openprop_step_geometry_summary.json",
+      "meshTransferSummary": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\openprop_wb_mesh_transfer_dsco_20260526_2010\\openprop_wb_mesh_transfer_summary.json",
+      "meshTransferSavePartSummary": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\openprop_wb_mesh_transfer_dsco_savepart_20260526_2032\\openprop_wb_mesh_transfer_summary.json",
+      "nativeNamedSelectionAudit": "C:\\AI_projects\\Ansys_CSE\\plans\\OPENPROP_OP0057_NATIVE_NAMED_SELECTION_AUDIT_20260527.json"
+    }
+  },
+  "rows": [
+    {
+      "gate": "native_named_selection_source",
+      "status": "PASS",
+      "evidence": "PyAnsys/Discovery creates and DSCO-reopens all target face named selections.",
+      "decision": "Use this as source evidence only; downstream mesh transfer still needs a passing gate."
+    },
+    {
+      "gate": "workbench_geometry_dsco_import",
+      "status": "PASS",
+      "evidence": "import=True, update=True, geometryGate=True",
+      "decision": "Workbench Geometry can import/update the DSCO."
+    },
+    {
+      "gate": "workbench_geometry_named_selection_option",
+      "status": "PASS",
+      "evidence": "GeometryImportNamedSelections=True",
+      "decision": "Workbench import is configured to transfer named selections."
+    },
+    {
+      "gate": "fluid_flow_mesh_transfer",
+      "status": "FAIL",
+      "evidence": "systemCreated=True, meshPresent=True, meshUpdate=False, attachFailed=True",
+      "decision": "Direct DSCO-to-Workbench Mesh is rejected because the Mesh cell cannot attach the geometry."
+    },
+    {
+      "gate": "save_part_retry",
+      "status": "FAIL",
+      "evidence": "GeometryImportSavePartFile=True, meshUpdate=False, attachFailed=True",
+      "decision": "Forcing GeometryImportSavePartFile does not repair the Mesh attach failure."
+    },
+    {
+      "gate": "industry_standard_next_step",
+      "status": "PASS",
+      "evidence": "CFD solve and DOE/RSO remain blocked until named wall identity survives a mesh-readable geometry handoff.",
+      "decision": "Proceed with explicit full-360 wall partitioning or a non-DSCO Ansys-native geometry export that Mesh can attach."
+    }
+  ]
+}

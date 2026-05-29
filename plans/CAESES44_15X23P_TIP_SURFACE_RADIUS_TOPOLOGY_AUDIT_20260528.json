@@ -1,0 +1,2034 @@
+{
+  "success": true,
+  "probePoint": {
+    "x": 188.525513,
+    "y": 26.455306,
+    "z": 28.158678
+  },
+  "cases": [
+    {
+      "label": "swept_skew030_baseline",
+      "stepPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_swept_view_skew030_step_20260528_0001\\swept_skew030_final.step",
+      "stepBytes": 3995863,
+      "objectCount": 1,
+      "objects": [
+        {
+          "name": "Part__Feature",
+          "label": "Shapes",
+          "summary": {
+            "isNull": false,
+            "isValid": true,
+            "solids": 1,
+            "shells": 1,
+            "faces": 27,
+            "edges": 61,
+            "vertices": 36,
+            "volume": 1188947.9239130972,
+            "area": 158671.41643229846,
+            "bbox": {
+              "xMin": -139.807420956956,
+              "xMax": 188.946776445042,
+              "yMin": -184.086530740382,
+              "yMax": 169.655436582865,
+              "zMin": -63.5000000000001,
+              "zMax": 50.8
+            }
+          },
+          "check": {
+            "ok": true,
+            "result": "None"
+          },
+          "edgeStats": {
+            "minLengthMm": 0.0,
+            "countLt0p01": 3,
+            "countLt0p05": 3,
+            "countLt0p1": 3,
+            "countLt0p5": 6,
+            "countLt1p0": 6
+          },
+          "faceStats": {
+            "minAreaMm2": 68.08607413939023,
+            "countLt0p001": 0,
+            "countLt0p01": 0,
+            "countLt0p1": 0,
+            "countLt1p0": 0
+          },
+          "closestEdgesToProbe": [
+            {
+              "index": 31,
+              "lengthMm": 41.02721596720995,
+              "distanceToProbeMm": 1.0785709586583971,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.809444468705,
+                "xMax": 188.755527590746,
+                "yMin": 14.3876134416426,
+                "yMax": 52.3917638780219,
+                "zMin": 23.9537892061412,
+                "zMax": 37.4626866442145
+              }
+            },
+            {
+              "index": 27,
+              "lengthMm": 41.028152756732496,
+              "distanceToProbeMm": 1.1129788908104068,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.800373055202,
+                "xMax": 188.754346642087,
+                "yMin": 14.4049930050938,
+                "yMax": 52.421794524279,
+                "zMin": 23.9038938613099,
+                "zMax": 37.3727805738119
+              }
+            },
+            {
+              "index": 32,
+              "lengthMm": 0.0,
+              "distanceToProbeMm": 11.077288559413889,
+              "isValid": true,
+              "bbox": {
+                "xMin": 186.91385287216585,
+                "xMax": 186.91385287216613,
+                "yMin": 36.789422453774606,
+                "yMax": 36.78942245377479,
+                "zMin": 31.8076382054139,
+                "zMax": 31.8076382054141
+              }
+            },
+            {
+              "index": 33,
+              "lengthMm": 17.40816288153869,
+              "distanceToProbeMm": 11.077288559413889,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.800373055202,
+                "xMax": 186.913852872166,
+                "yMin": 36.7894224537747,
+                "yMax": 52.421794524279,
+                "zMin": 31.807638205414,
+                "zMax": 37.3727805738119
+              }
+            },
+            {
+              "index": 26,
+              "lengthMm": 221.27258214551748,
+              "distanceToProbeMm": 12.76493234920089,
+              "isValid": true,
+              "bbox": {
+                "xMin": 53.8304707231609,
+                "xMax": 188.754346642087,
+                "yMin": -77.1257072438423,
+                "yMax": 14.4049930050938,
+                "zMin": -47.9098371142807,
+                "zMax": 23.9537892061412
+              }
+            },
+            {
+              "index": 29,
+              "lengthMm": 0.13236944431786615,
+              "distanceToProbeMm": 28.361417465054053,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.787440513472,
+                "xMax": 181.809444468705,
+                "yMin": 52.3917638780219,
+                "yMax": 52.45232503455917,
+                "zMin": 37.3727805738119,
+                "zMax": 37.47239625249201
+              }
+            },
+            {
+              "index": 30,
+              "lengthMm": 139.48535757611958,
+              "distanceToProbeMm": 28.361417465054053,
+              "isValid": true,
+              "bbox": {
+                "xMin": 63.3108832256701,
+                "xMax": 181.809444468705,
+                "yMin": 9.31153001082213,
+                "yMax": 59.02285900336498,
+                "zMin": 10.837315491402,
+                "zMax": 40.4842394198406
+              }
+            },
+            {
+              "index": 28,
+              "lengthMm": 142.11484397118264,
+              "distanceToProbeMm": 28.36169458617305,
+              "isValid": true,
+              "bbox": {
+                "xMin": 60.5661795155643,
+                "xMax": 181.800373055202,
+                "yMin": 10.3353978946538,
+                "yMax": 59.08305366976656,
+                "zMin": 9.87719865967946,
+                "zMax": 40.3101173962757
+              }
+            }
+          ],
+          "closestFacesToProbe": [
+            {
+              "index": 13,
+              "areaMm2": 68.08607414132082,
+              "distanceToProbeMm": 0.176836996456462,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.787440513472,
+                "xMax": 188.946776445042,
+                "yMin": 14.3876134416426,
+                "yMax": 52.4644802953198,
+                "zMin": 23.9038938613099,
+                "zMax": 37.4773340324678
+              }
+            },
+            {
+              "index": 12,
+              "areaMm2": 13799.80512173905,
+              "distanceToProbeMm": 1.0785709586583971,
+              "isValid": true,
+              "bbox": {
+                "xMin": 51.2516780488007,
+                "xMax": 188.755527590746,
+                "yMin": -77.235581576159,
+                "yMax": 59.1621206213725,
+                "zMin": -47.9098371142807,
+                "zMax": 40.4842394198406
+              }
+            },
+            {
+              "index": 10,
+              "areaMm2": 14136.563956145337,
+              "distanceToProbeMm": 1.1129788908104068,
+              "isValid": true,
+              "bbox": {
+                "xMin": 51.3763721736913,
+                "xMax": 188.754346642087,
+                "yMin": -77.1257072438423,
+                "yMax": 59.2222166690699,
+                "zMin": -48.6855936547866,
+                "zMax": 40.3101173962757
+              }
+            },
+            {
+              "index": 11,
+              "areaMm2": 138.29611164109144,
+              "distanceToProbeMm": 28.361417465054053,
+              "isValid": true,
+              "bbox": {
+                "xMin": 59.5219803927048,
+                "xMax": 181.809444468705,
+                "yMin": 9.31153001082213,
+                "yMax": 59.303979775094,
+                "zMin": 9.87719865967946,
+                "zMax": 40.5140532043458
+              }
+            },
+            {
+              "index": 7,
+              "areaMm2": 75.173087059126,
+              "distanceToProbeMm": 127.49037948525563,
+              "isValid": true,
+              "bbox": {
+                "xMin": 54.893524886902675,
+                "xMax": 63.31088322567011,
+                "yMin": 5.23538570915021,
+                "yMax": 15.900426955038956,
+                "zMin": 7.440251651330679,
+                "zMax": 17.55521073849806
+              }
+            },
+            {
+              "index": 8,
+              "areaMm2": 692.8810971521312,
+              "distanceToProbeMm": 127.49037948525563,
+              "isValid": true,
+              "bbox": {
+                "xMin": 42.49760662104781,
+                "xMax": 63.50621649230049,
+                "yMin": -40.88533811839081,
+                "yMax": 9.70860861133336,
+                "zMin": -42.09384065492871,
+                "zMax": 16.010781595900017
+              }
+            },
+            {
+              "index": 9,
+              "areaMm2": 705.5837954389422,
+              "distanceToProbeMm": 130.09880744436867,
+              "isValid": true,
+              "bbox": {
+                "xMin": 43.295053300731,
+                "xMax": 61.5434307861046,
+                "yMin": -40.8853381183908,
+                "yMax": 15.170370070575,
+                "zMin": -45.5136499365555,
+                "zMax": 10.2766037919388
+              }
+            },
+            {
+              "index": 6,
+              "areaMm2": 36321.68148870872,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "shortestEdges": [
+            {
+              "index": 32,
+              "lengthMm": 0.0,
+              "distanceToProbeMm": 11.077288559413889,
+              "isValid": true,
+              "bbox": {
+                "xMin": 186.91385287216585,
+                "xMax": 186.91385287216613,
+                "yMin": 36.789422453774606,
+                "yMax": 36.78942245377479,
+                "zMin": 31.8076382054139,
+                "zMax": 31.8076382054141
+              }
+            },
+            {
+              "index": 46,
+              "lengthMm": 0.0,
+              "distanceToProbeMm": 324.512425923953,
+              "isValid": true,
+              "bbox": {
+                "xMin": -61.59635200055651,
+                "xMax": -61.59635200055629,
+                "yMin": -180.26685613341013,
+                "yMax": -180.26685613340985,
+                "zMin": 31.8076382054139,
+                "zMax": 31.8076382054141
+              }
+            },
+            {
+              "index": 60,
+              "lengthMm": 1.1238761322705709e-12,
+              "distanceToProbeMm": 334.9700443819791,
+              "isValid": true,
+              "bbox": {
+                "xMin": -125.3175008716102,
+                "xMax": -125.31750087160982,
+                "yMin": 143.4774336796348,
+                "yMax": 143.4774336796352,
+                "zMin": 31.807638205413863,
+                "zMax": 31.80763820541415
+              }
+            },
+            {
+              "index": 43,
+              "lengthMm": 0.13236944431773257,
+              "distanceToProbeMm": 314.63081646077956,
+              "isValid": true,
+              "bbox": {
+                "xMin": -45.5321237669097,
+                "xMax": -45.47068317186694,
+                "yMin": -183.664781721279,
+                "yMax": -183.647479496846,
+                "zMin": 37.3727805738119,
+                "zMax": 37.472396252492
+              }
+            },
+            {
+              "index": 29,
+              "lengthMm": 0.13236944431786615,
+              "distanceToProbeMm": 28.361417465054053,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.787440513472,
+                "xMax": 181.809444468705,
+                "yMin": 52.3917638780219,
+                "yMax": 52.45232503455917,
+                "zMin": 37.3727805738119,
+                "zMax": 37.47239625249201
+              }
+            },
+            {
+              "index": 57,
+              "lengthMm": 0.13236944431817457,
+              "distanceToProbeMm": 341.4184693507965,
+              "isValid": true,
+              "bbox": {
+                "xMin": -136.32337678853696,
+                "xMax": -136.277320701795,
+                "yMin": 131.20725686140273,
+                "yMax": 131.255715618824,
+                "zMin": 37.3727805738119,
+                "zMax": 37.47239625249206
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.994909518763186,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81147551051064e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 7,
+              "lengthMm": 1.9949095187631962,
+              "distanceToProbeMm": 231.4170076559078,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 1.4210854715202e-14,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            }
+          ],
+          "smallestFaces": [
+            {
+              "index": 27,
+              "areaMm2": 68.08607413939023,
+              "distanceToProbeMm": 322.66928478170195,
+              "isValid": true,
+              "bbox": {
+                "xMin": -136.329292988831,
+                "xMax": -106.837802535666,
+                "yMin": 131.200301425959,
+                "yMax": 156.273275277499,
+                "zMin": 23.9038938613099,
+                "zMax": 37.4773340324678
+              }
+            },
+            {
+              "index": 20,
+              "areaMm2": 68.0860741412996,
+              "distanceToProbeMm": 314.63081646077956,
+              "isValid": true,
+              "bbox": {
+                "xMin": -81.9177250550799,
+                "xMax": -45.4581475246411,
+                "yMin": -183.664781721279,
+                "yMax": -170.660888719141,
+                "zMin": 23.9038938613099,
+                "zMax": 37.4773340324678
+              }
+            },
+            {
+              "index": 13,
+              "areaMm2": 68.08607414132082,
+              "distanceToProbeMm": 0.176836996456462,
+              "isValid": true,
+              "bbox": {
+                "xMin": 181.787440513472,
+                "xMax": 188.946776445042,
+                "yMin": 14.3876134416426,
+                "yMax": 52.4644802953198,
+                "zMin": 23.9038938613099,
+                "zMax": 37.4773340324678
+              }
+            },
+            {
+              "index": 21,
+              "areaMm2": 75.1730870487012,
+              "distanceToProbeMm": 222.76603768982056,
+              "isValid": true,
+              "bbox": {
+                "xMin": -41.216936115222154,
+                "xMax": -32.98882387031179,
+                "yMin": 39.58897358021696,
+                "yMax": 49.9745291991429,
+                "zMin": 7.440251510819799,
+                "zMax": 17.55521073920132
+              }
+            },
+            {
+              "index": 7,
+              "areaMm2": 75.173087059126,
+              "distanceToProbeMm": 127.49037948525563,
+              "isValid": true,
+              "bbox": {
+                "xMin": 54.893524886902675,
+                "xMax": 63.31088322567011,
+                "yMin": 5.23538570915021,
+                "yMax": 15.900426955038956,
+                "zMin": 7.440251651330679,
+                "zMax": 17.55521073849806
+              }
+            },
+            {
+              "index": 14,
+              "areaMm2": 75.17308723559344,
+              "distanceToProbeMm": 218.84351241139515,
+              "isValid": true,
+              "bbox": {
+                "xMin": -23.9208698248437,
+                "xMax": -13.676588765928278,
+                "yMin": -59.683137219777905,
+                "yMax": -51.90293331617089,
+                "zMin": 7.440251800583753,
+                "zMax": 17.55521073775104
+              }
+            },
+            {
+              "index": 18,
+              "areaMm2": 138.29611164104958,
+              "distanceToProbeMm": 225.27054514333796,
+              "isValid": true,
+              "bbox": {
+                "xMin": -45.5321237669097,
+                "xMax": -19.5894579051235,
+                "yMin": -184.086530740382,
+                "yMax": -56.9059030324933,
+                "zMin": 9.87719865967946,
+                "zMax": 40.5140532043458
+              }
+            },
+            {
+              "index": 11,
+              "areaMm2": 138.29611164109144,
+              "distanceToProbeMm": 28.361417465054053,
+              "isValid": true,
+              "bbox": {
+                "xMin": 59.5219803927048,
+                "xMax": 181.809444468705,
+                "yMin": 9.31153001082213,
+                "yMax": 59.303979775094,
+                "zMin": 9.87719865967946,
+                "zMax": 40.5140532043458
+              }
+            }
+          ],
+          "tipRegion": {
+            "xMaxMm": 188.946776445042,
+            "edgeCountWithin2MmOfXMax": 3,
+            "faceCountWithin2MmOfXMax": 3,
+            "minTipEdgeLengthMm": 41.02721596720995,
+            "minTipFaceAreaMm2": 68.08607414132082,
+            "closestTipEdgesToProbe": [
+              {
+                "index": 31,
+                "lengthMm": 41.02721596720995,
+                "distanceToProbeMm": 1.0785709586583971,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 181.809444468705,
+                  "xMax": 188.755527590746,
+                  "yMin": 14.3876134416426,
+                  "yMax": 52.3917638780219,
+                  "zMin": 23.9537892061412,
+                  "zMax": 37.4626866442145
+                }
+              },
+              {
+                "index": 27,
+                "lengthMm": 41.028152756732496,
+                "distanceToProbeMm": 1.1129788908104068,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 181.800373055202,
+                  "xMax": 188.754346642087,
+                  "yMin": 14.4049930050938,
+                  "yMax": 52.421794524279,
+                  "zMin": 23.9038938613099,
+                  "zMax": 37.3727805738119
+                }
+              },
+              {
+                "index": 26,
+                "lengthMm": 221.27258214551748,
+                "distanceToProbeMm": 12.76493234920089,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 53.8304707231609,
+                  "xMax": 188.754346642087,
+                  "yMin": -77.1257072438423,
+                  "yMax": 14.4049930050938,
+                  "zMin": -47.9098371142807,
+                  "zMax": 23.9537892061412
+                }
+              }
+            ],
+            "closestTipFacesToProbe": [
+              {
+                "index": 13,
+                "areaMm2": 68.08607414132082,
+                "distanceToProbeMm": 0.176836996456462,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 181.787440513472,
+                  "xMax": 188.946776445042,
+                  "yMin": 14.3876134416426,
+                  "yMax": 52.4644802953198,
+                  "zMin": 23.9038938613099,
+                  "zMax": 37.4773340324678
+                }
+              },
+              {
+                "index": 12,
+                "areaMm2": 13799.80512173905,
+                "distanceToProbeMm": 1.0785709586583971,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 51.2516780488007,
+                  "xMax": 188.755527590746,
+                  "yMin": -77.235581576159,
+                  "yMax": 59.1621206213725,
+                  "zMin": -47.9098371142807,
+                  "zMax": 40.4842394198406
+                }
+              },
+              {
+                "index": 10,
+                "areaMm2": 14136.563956145337,
+                "distanceToProbeMm": 1.1129788908104068,
+                "isValid": true,
+                "bbox": {
+                  "xMin": 51.3763721736913,
+                  "xMax": 188.754346642087,
+                  "yMin": -77.1257072438423,
+                  "yMax": 59.2222166690699,
+                  "zMin": -48.6855936547866,
+                  "zMax": 40.3101173962757
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "label": "tip_surface_r0995",
+      "stepPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_tip_surface_radius0995_step_20260528_001\\tip_surface_radius0995_final.step",
+      "stepBytes": 638612,
+      "objectCount": 1,
+      "objects": [
+        {
+          "name": "Part__Feature",
+          "label": "Shapes",
+          "summary": {
+            "isNull": false,
+            "isValid": true,
+            "solids": 1,
+            "shells": 1,
+            "faces": 6,
+            "edges": 10,
+            "vertices": 6,
+            "volume": 985478.4760452243,
+            "area": 74543.64216876737,
+            "bbox": {
+              "xMin": -57.15,
+              "xMax": 67.8018940347381,
+              "yMin": -65.9911357683742,
+              "yMax": 65.9911357683742,
+              "zMin": -63.5,
+              "zMax": 50.8
+            }
+          },
+          "check": {
+            "ok": true,
+            "result": "None"
+          },
+          "edgeStats": {
+            "minLengthMm": 1.9949095187631962,
+            "countLt0p01": 0,
+            "countLt0p05": 0,
+            "countLt0p1": 0,
+            "countLt0p5": 0,
+            "countLt1p0": 0
+          },
+          "faceStats": {
+            "minAreaMm2": 292.3239789872787,
+            "countLt0p001": 0,
+            "countLt0p01": 0,
+            "countLt0p1": 0,
+            "countLt1p0": 0
+          },
+          "closestEdgesToProbe": [
+            {
+              "index": 1,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 9,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "closestFacesToProbe": [
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            }
+          ],
+          "shortestEdges": [
+            {
+              "index": 7,
+              "lengthMm": 1.9949095187631962,
+              "distanceToProbeMm": 231.4170076559078,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": -3.26773564570325e-16,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 10,
+              "lengthMm": 114.3,
+              "distanceToProbeMm": 247.0958132048514,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": -57.15,
+                "yMin": 6.99885645712712e-15,
+                "yMax": 6.99885645712712e-15,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            }
+          ],
+          "smallestFaces": [
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "tipRegion": {
+            "xMaxMm": 67.8018940347381,
+            "edgeCountWithin2MmOfXMax": 0,
+            "faceCountWithin2MmOfXMax": 1,
+            "minTipEdgeLengthMm": null,
+            "minTipFaceAreaMm2": 41043.20360745183,
+            "closestTipEdgesToProbe": [],
+            "closestTipFacesToProbe": [
+              {
+                "index": 6,
+                "areaMm2": 41043.20360745183,
+                "distanceToProbeMm": 133.22266680767706,
+                "isValid": true,
+                "bbox": {
+                  "xMin": -57.15,
+                  "xMax": 67.8018940347381,
+                  "yMin": -65.9911357683742,
+                  "yMax": 65.9911357683742,
+                  "zMin": -63.5,
+                  "zMax": 50.8
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "label": "tip_surface_r0990",
+      "stepPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_tip_surface_radius0990_step_20260528_001\\tip_surface_radius0990_final.step",
+      "stepBytes": 638612,
+      "objectCount": 1,
+      "objects": [
+        {
+          "name": "Part__Feature",
+          "label": "Shapes",
+          "summary": {
+            "isNull": false,
+            "isValid": true,
+            "solids": 1,
+            "shells": 1,
+            "faces": 6,
+            "edges": 10,
+            "vertices": 6,
+            "volume": 985478.4760452243,
+            "area": 74543.64216876737,
+            "bbox": {
+              "xMin": -57.15,
+              "xMax": 67.8018940347381,
+              "yMin": -65.9911357683742,
+              "yMax": 65.9911357683742,
+              "zMin": -63.5,
+              "zMax": 50.8
+            }
+          },
+          "check": {
+            "ok": true,
+            "result": "None"
+          },
+          "edgeStats": {
+            "minLengthMm": 1.9949095187631962,
+            "countLt0p01": 0,
+            "countLt0p05": 0,
+            "countLt0p1": 0,
+            "countLt0p5": 0,
+            "countLt1p0": 0
+          },
+          "faceStats": {
+            "minAreaMm2": 292.3239789872787,
+            "countLt0p001": 0,
+            "countLt0p01": 0,
+            "countLt0p1": 0,
+            "countLt1p0": 0
+          },
+          "closestEdgesToProbe": [
+            {
+              "index": 1,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 9,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "closestFacesToProbe": [
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            }
+          ],
+          "shortestEdges": [
+            {
+              "index": 7,
+              "lengthMm": 1.9949095187631962,
+              "distanceToProbeMm": 231.4170076559078,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": -3.26773564570325e-16,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 10,
+              "lengthMm": 114.3,
+              "distanceToProbeMm": 247.0958132048514,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": -57.15,
+                "yMin": 6.99885645712712e-15,
+                "yMax": 6.99885645712712e-15,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            }
+          ],
+          "smallestFaces": [
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "tipRegion": {
+            "xMaxMm": 67.8018940347381,
+            "edgeCountWithin2MmOfXMax": 0,
+            "faceCountWithin2MmOfXMax": 1,
+            "minTipEdgeLengthMm": null,
+            "minTipFaceAreaMm2": 41043.20360745183,
+            "closestTipEdgesToProbe": [],
+            "closestTipFacesToProbe": [
+              {
+                "index": 6,
+                "areaMm2": 41043.20360745183,
+                "distanceToProbeMm": 133.22266680767706,
+                "isValid": true,
+                "bbox": {
+                  "xMin": -57.15,
+                  "xMax": 67.8018940347381,
+                  "yMin": -65.9911357683742,
+                  "yMax": 65.9911357683742,
+                  "zMin": -63.5,
+                  "zMax": 50.8
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "label": "tip_surface_r0980",
+      "stepPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_15x23p_tip_surface_radius0980_step_20260528_001\\tip_surface_radius0980_final.step",
+      "stepBytes": 638607,
+      "objectCount": 1,
+      "objects": [
+        {
+          "name": "Part__Feature",
+          "label": "Shapes",
+          "summary": {
+            "isNull": false,
+            "isValid": true,
+            "solids": 1,
+            "shells": 1,
+            "faces": 6,
+            "edges": 10,
+            "vertices": 6,
+            "volume": 985478.4760452243,
+            "area": 74543.64216876737,
+            "bbox": {
+              "xMin": -57.15,
+              "xMax": 67.8018940347381,
+              "yMin": -65.9911357683742,
+              "yMax": 65.9911357683742,
+              "zMin": -63.5,
+              "zMax": 50.8
+            }
+          },
+          "check": {
+            "ok": true,
+            "result": "None"
+          },
+          "edgeStats": {
+            "minLengthMm": 1.9949095187631962,
+            "countLt0p01": 0,
+            "countLt0p05": 0,
+            "countLt0p1": 0,
+            "countLt0p5": 0,
+            "countLt1p0": 0
+          },
+          "faceStats": {
+            "minAreaMm2": 292.3239789872787,
+            "countLt0p001": 0,
+            "countLt0p01": 0,
+            "countLt0p1": 0,
+            "countLt1p0": 0
+          },
+          "closestEdgesToProbe": [
+            {
+              "index": 1,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 9,
+              "lengthMm": 359.0840403053133,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "closestFacesToProbe": [
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            }
+          ],
+          "shortestEdges": [
+            {
+              "index": 7,
+              "lengthMm": 1.9949095187631962,
+              "distanceToProbeMm": 231.4170076559078,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": -3.26773564570325e-16,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 3,
+              "lengthMm": 1.9949095187632027,
+              "distanceToProbeMm": 214.10383398214634,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": -22.86,
+                "yMin": 0.0,
+                "yMax": 2.81529833800548e-15,
+                "zMin": 49.53,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "lengthMm": 111.75999999999998,
+              "distanceToProbeMm": 213.0345472495642,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": -22.86,
+                "yMin": 2.79954258285085e-15,
+                "yMax": 2.79954258285085e-15,
+                "zMin": -62.23,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 10,
+              "lengthMm": 114.3,
+              "distanceToProbeMm": 247.0958132048514,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": -57.15,
+                "yMin": 6.99885645712712e-15,
+                "yMax": 6.99885645712712e-15,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 6,
+              "lengthMm": 143.63359135648378,
+              "distanceToProbeMm": 190.34339215140358,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": -62.23,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 4,
+              "lengthMm": 143.6335913564838,
+              "distanceToProbeMm": 168.87044510257857,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 22.86177744412987,
+                "yMin": -22.861729453972693,
+                "yMax": 22.861783934200638,
+                "zMin": 49.53,
+                "zMax": 49.53
+              }
+            },
+            {
+              "index": 2,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.131876191025995,
+                "yMin": -24.131825534748963,
+                "yMax": 24.131883041656256,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 8,
+              "lengthMm": 151.61323532073288,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.13187619102599,
+                "yMin": -24.13182553474896,
+                "yMax": 24.131883041656252,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            }
+          ],
+          "smallestFaces": [
+            {
+              "index": 2,
+              "areaMm2": 292.3239789872787,
+              "distanceToProbeMm": 167.7773942664648,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": 49.5299999999999,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 4,
+              "areaMm2": 292.3239789872788,
+              "distanceToProbeMm": 189.83660821254887,
+              "isValid": true,
+              "bbox": {
+                "xMin": -24.13,
+                "xMax": 24.1340013830627,
+                "yMin": -24.1349691281551,
+                "yMax": 24.1350272436543,
+                "zMin": -63.5,
+                "zMax": -62.23
+              }
+            },
+            {
+              "index": 1,
+              "areaMm2": 8431.423030424809,
+              "distanceToProbeMm": 135.13292867860528,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656575,
+                "yMin": -60.07104734656579,
+                "yMax": 60.071047346565784,
+                "zMin": 50.8,
+                "zMax": 50.8
+              }
+            },
+            {
+              "index": 5,
+              "areaMm2": 8432.04325930528,
+              "distanceToProbeMm": 161.70835539345833,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 60.07104734656571,
+                "yMin": -60.071047346565756,
+                "yMax": 60.07104734656575,
+                "zMin": -63.5,
+                "zMax": -63.5
+              }
+            },
+            {
+              "index": 3,
+              "areaMm2": 16052.324313610901,
+              "distanceToProbeMm": 167.512666807677,
+              "isValid": true,
+              "bbox": {
+                "xMin": -22.86,
+                "xMax": 27.1207576138953,
+                "yMin": -26.3964543073497,
+                "yMax": 26.3964543073497,
+                "zMin": -62.2311176,
+                "zMax": 49.5311176
+              }
+            },
+            {
+              "index": 6,
+              "areaMm2": 41043.20360745183,
+              "distanceToProbeMm": 133.22266680767706,
+              "isValid": true,
+              "bbox": {
+                "xMin": -57.15,
+                "xMax": 67.8018940347381,
+                "yMin": -65.9911357683742,
+                "yMax": 65.9911357683742,
+                "zMin": -63.5,
+                "zMax": 50.8
+              }
+            }
+          ],
+          "tipRegion": {
+            "xMaxMm": 67.8018940347381,
+            "edgeCountWithin2MmOfXMax": 0,
+            "faceCountWithin2MmOfXMax": 1,
+            "minTipEdgeLengthMm": null,
+            "minTipFaceAreaMm2": 41043.20360745183,
+            "closestTipEdgesToProbe": [],
+            "closestTipFacesToProbe": [
+              {
+                "index": 6,
+                "areaMm2": 41043.20360745183,
+                "distanceToProbeMm": 133.22266680767706,
+                "isValid": true,
+                "bbox": {
+                  "xMin": -57.15,
+                  "xMax": 67.8018940347381,
+                  "yMin": -65.9911357683742,
+                  "yMax": 65.9911357683742,
+                  "zMin": -63.5,
+                  "zMax": 50.8
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

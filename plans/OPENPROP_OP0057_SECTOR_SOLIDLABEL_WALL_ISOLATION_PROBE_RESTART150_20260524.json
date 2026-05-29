@@ -1,0 +1,1481 @@
+{
+  "success": true,
+  "runDir": "C:\\Users\\ohara\\codex_cse_runs\\openprop_sector_wall_isolation_probe\\openprop_sector_solidlabel_wall_isolation_probe_restart150_20260524_0127",
+  "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\openprop_pyfluent_mrf_op0057_sector_periodic120_solidlabels_restart150_chunk25_20260524_0120\\op_0057_mrf_smoke.cas.h5",
+  "caseDataExists": true,
+  "caseDataBytes": 52621877,
+  "productVersion": "25.2",
+  "processorCount": 6,
+  "wallSurfaceRequest": "prop_solid",
+  "sectorAngleDeg": 120.0,
+  "propRadiusM": 0.1905,
+  "hubRadiusM": 0.05715,
+  "rotorRadiusM": 0.24765,
+  "bladeXMinM": -0.06161738363870919,
+  "bladeXMaxM": 0.06866799005223308,
+  "hubXMinM": -0.0714375,
+  "hubXMaxM": 0.0714375,
+  "rotorXMinM": -0.2286,
+  "rotorXMaxM": 0.2286,
+  "axialMarginM": 0.015,
+  "radialMarginM": 0.003,
+  "tipBandM": 0.01,
+  "openPropExpectedTorqueNm": 2.0831950809779127,
+  "steps": [
+    {
+      "name": "launch_fluent_solver",
+      "ok": true,
+      "value": "<ansys.fluent.core.session_solver.Solver object at 0x0000029DBEBE12B0>"
+    },
+    {
+      "name": "get_fluent_version",
+      "ok": true,
+      "value": "None"
+    },
+    {
+      "name": "read_existing_case_data",
+      "ok": true,
+      "value": "None"
+    },
+    {
+      "name": "mesh_check_after_read_case_data",
+      "ok": true,
+      "value": "None"
+    },
+    {
+      "name": "native_pressure_force",
+      "ok": true,
+      "optional": true,
+      "value": "(45.32738212877845, 17.47017288958667, 62.52929093283272)"
+    },
+    {
+      "name": "native_viscous_force",
+      "ok": true,
+      "optional": true,
+      "value": "(0.4346553763022106, -0.427866425148571, -0.0701640217473655)"
+    },
+    {
+      "name": "native_total_force",
+      "ok": true,
+      "optional": true,
+      "value": "(45.76203750508066, 17.04230646443811, 62.45912691108535)"
+    },
+    {
+      "name": "native_moment_x_report",
+      "ok": true,
+      "optional": true,
+      "value": "{'name': 'prop_wall_probe_moment_x', 'category': 'moment', 'state': {'zones': ['prop_solid_blade_01_side_split-solid-prop_solid_hub-solid', 'prop_solid_blade_01_side_split-solid-rotating_fluid-solid', 'prop_solid_hub-solid-rotating_fluid-solid', 'prop_solid_hub-solid:1'], 'mom_center': [0.0, 0.0, 0.0], 'mom_axis': [1.0, 0.0, 0.0], 'report_output_type': 'Moment'}, 'compute': [{'prop_wall_probe_moment_x': [-3.220812174411893, 'N m']}], 'value': [-3.220812174411893, 'N m']}"
+    },
+    {
+      "name": "native_results_force_moment_queries",
+      "ok": true,
+      "optional": true,
+      "value": "{'forces_x': {'direction-vector': [1.0, 0.0, 0.0], 'net': {'net-pressure-force': [45.32738212877844, 17.470172889586678, 62.529290932832716], 'net-total-coeff-of-pressure-force': [74.00388918984234, 28.52273124830478, 102.08863825768606], 'net-total-coeff-of-viscous-force': [0.7096414306974868, -0.6985574288139934, -0.11455350489365795], 'net-total-force': [45.76203750508065, 17.042306464438106, 62.45912691108535], 'net-total-force-coeff': [74.71353062053983, 27.824173819490785, 101.9740847527924], 'net-viscous-force': [0.4346553763022107, -0.427866425148571, -0.0701640217473655]}, 'net-along-direction': {'net-coeff-of-pressure-force-along-direction': 74.00388918984234, 'net-coeff-of-viscous-force-long-direction': 0.7096414306974868, 'net-pressure-force-along-direction': 45.32738212877844, 'net-total-force-along-direction': 45.76203750508065, 'net-total-force-coeff-along-direction': 74.71353062053983, 'net-viscous-force-along-direction': 0.4346553763022107}, 'prop_solid_blade_01_side_split-solid-prop_solid_hub-solid': {'coeff-of-pressure-force': [0.0, 0.0, 0.0], 'coeff-of-pressure-force-along-direction': 0.0, 'coeff-of-viscous-force': [0.0, 0.0, 0.0], 'coeff-of-viscous-force-along-direction': 0.0, 'pressure-force': [0.0, 0.0, 0.0], 'pressure-force-along-direction': 0.0, 'total-force': [0.0, 0.0, 0.0], 'total-force-along-direction': 0.0, 'total-force-coeff': [0.0, 0.0, 0.0], 'total-force-coeff-along-direction': 0.0, 'viscous-force': [0.0, 0.0, 0.0], 'viscous-force-along-direction': 0.0}, 'prop_solid_blade_01_side_split-solid-rotating_fluid-solid': {'coeff-of-pressure-force': [55.598856856786526, 38.31056401616681, -2.581882356212274], 'coeff-of-pressure-force-along-direction': 55.598856856786526, 'coeff-of-viscous-force': [0.3439350161837239, -0.39663577777820763, -0.1184444154462435], 'coeff-of-viscous-force-along-direction': 0.3439350161837239, 'pressure-force': [34.05429982478175, 23.46522045990217, -1.581402943180018], 'pressure-force-along-direction': 34.05429982478175, 'total-force': [34.26496002219428, 23.222281046013016, -1.6539501476408422], 'total-force-along-direction': 34.26496002219428, 'total-force-coeff': [55.94279187297025, 37.9139282383886, -2.7003267716585175], 'total-force-coeff-along-direction': 55.94279187297025, 'viscous-force': [0.2106601974125309, -0.2429394138891522, -0.07254720446082415], 'viscous-force-along-direction': 0.2106601974125309}, 'prop_solid_hub-solid-rotating_fluid-solid': {'coeff-of-pressure-force': [18.405032333055818, -9.787832767862026, 104.67052061389833], 'coeff-of-pressure-force-along-direction': 18.405032333055818, 'coeff-of-viscous-force': [0.3657064145137629, -0.3019216510357858, 0.0038909105525855507], 'coeff-of-viscous-force-along-direction': 0.3657064145137629, 'pressure-force': [11.27308230399669, -5.995047570315491, 64.11069387601273], 'pressure-force-along-direction': 11.27308230399669, 'total-force': [11.49707748288637, -6.1799745815749105, 64.11307705872619], 'total-force-along-direction': 11.49707748288637, 'total-force-coeff': [18.77073874756958, -10.089754418897812, 104.67441152445092], 'total-force-coeff-along-direction': 18.77073874756958, 'viscous-force': [0.2239951788896798, -0.1849270112594188, 0.00238318271345865], 'viscous-force-along-direction': 0.2239951788896798}, 'prop_solid_hub-solid:1': {'coeff-of-pressure-force': [0.0, 0.0, 0.0], 'coeff-of-pressure-force-along-direction': 0.0, 'coeff-of-viscous-force': [0.0, 0.0, 0.0], 'coeff-of-viscous-force-along-direction': 0.0, 'pressure-force': [0.0, 0.0, 0.0], 'pressure-force-along-direction': 0.0, 'total-force': [0.0, 0.0, 0.0], 'total-force-along-direction': 0.0, 'total-force-coeff': [0.0, 0.0, 0.0], 'total-force-coeff-along-direction': 0.0, 'viscous-force': [0.0, 0.0, 0.0], 'viscous-force-along-direction': 0.0}}, 'moments_x': {'moment-axis': [1, 0, 0], 'moment-center': [0.0, 0.0, 0.0], 'net': {'net-pressure-moment': [-3.2541343099710986, 4.794938868085288, -0.5079897552690416], 'net-total-coeff-of-pressure-moment': [-5.312872342809957, 7.828471621363736, -0.8293710290106799], 'net-total-coeff-of-viscous-moment': [0.054403486627275004, 0.0461354447639895, 0.0019276525219837721], 'net-total-moment': [-3.2208121744118925, 4.823196828003232, -0.5068090680993265], 'net-total-moment-coeff': [-5.258468856182682, 7.874607066127726, -0.8274433764886961], 'net-viscous-moment': [0.03332213555920594, 0.02825795991794357, 0.0011806871697150603]}, 'net-along-direction': {'net-coeff-of-pressure-moment-along-axis': -5.312872342809957, 'net-coeff-of-viscous-moment-along-axis': 0.054403486627275004, 'net-pressure-moment-along-axis': -3.2541343099710986, 'net-total-moment-along-axis': -3.2208121744118925, 'net-total-moment-coeff-along-axis': -5.258468856182682, 'net-viscous-moment-along-axis': 0.03332213555920594}, 'prop_solid_blade_01_side_split-solid-prop_solid_hub-solid': {'coeff-of-pressure-moment': [0.0, 0.0, 0.0], 'coeff-of-pressure-moment-along-axis': 0.0, 'coeff-of-viscous-moment': [0.0, 0.0, 0.0], 'coeff-of-viscous-moment-along-axis': 0.0, 'pressure-moment': [0.0, 0.0, 0.0], 'pressure-moment-along-axis': 0.0, 'total-moment': [0.0, 0.0, 0.0], 'total-moment-along-axis': 0.0, 'total-moment-coeff': [0.0, 0.0, 0.0], 'total-moment-coeff-along-axis': 0.0, 'viscous-moment': [0.0, 0.0, 0.0], 'viscous-moment-along-axis': 0.0}, 'prop_solid_blade_01_side_split-solid-rotating_fluid-solid': {'coeff-of-pressure-moment': [-5.3113222848933805, 7.154531064396345, -1.175942084713502], 'coeff-of-pressure-moment-along-axis': -5.3113222848933805, 'coeff-of-viscous-moment': [0.036263455358004244, 0.02898947018035657, -0.0012331535284905218], 'coeff-of-viscous-moment-along-axis': 0.036263455358004244, 'pressure-moment': [-3.253184899497196, 4.382150276942761, -0.72026452688702], 'pressure-moment-along-axis': -3.253184899497196, 'total-moment': [-3.230973533090418, 4.39990632742823, -0.7210198334232205], 'total-moment-along-axis': -3.230973533090418, 'total-moment-coeff': [-5.275058829535376, 7.183520534576701, -1.1771752382419927], 'total-moment-coeff-along-axis': -5.275058829535376, 'viscous-moment': [0.0222113664067776, 0.0177560504854684, -0.0007553065362004447], 'viscous-moment-along-axis': 0.0222113664067776}, 'prop_solid_hub-solid-rotating_fluid-solid': {'coeff-of-pressure-moment': [-0.0015500579165762154, 0.673940556967391, 0.34657105570282204], 'coeff-of-pressure-moment-along-axis': -0.0015500579165762154, 'coeff-of-viscous-moment': [0.01814003126927076, 0.01714597458363293, 0.003160806050474294], 'coeff-of-viscous-moment-along-axis': 0.01814003126927076, 'pressure-moment': [-0.000949410473902932, 0.412788591142527, 0.2122747716179785], 'pressure-moment-along-axis': -0.000949410473902932, 'total-moment': [0.010161358678525408, 0.42329050057500217, 0.21421076532389402], 'total-moment-along-axis': 0.010161358678525408, 'total-moment-coeff': [0.016589973352694545, 0.691086531551024, 0.34973186175329635], 'total-moment-coeff-along-axis': 0.016589973352694545, 'viscous-moment': [0.01111076915242834, 0.01050190943247517, 0.001935993705915505], 'viscous-moment-along-axis': 0.01111076915242834}, 'prop_solid_hub-solid:1': {'coeff-of-pressure-moment': [0.0, 0.0, 0.0], 'coeff-of-pressure-moment-along-axis': 0.0, 'coeff-of-viscous-moment': [0.0, 0.0, 0.0], 'coeff-of-viscous-moment-along-axis': 0.0, 'pressure-moment': [0.0, 0.0, 0.0], 'pressure-moment-along-axis': 0.0, 'total-moment': [0.0, 0.0, 0.0], 'total-moment-along-axis': 0.0, 'total-moment-coeff': [0.0, 0.0, 0.0], 'total-moment-coeff-along-axis': 0.0, 'viscous-moment': [0.0, 0.0, 0.0], 'viscous-moment-along-axis': 0.0}}}"
+    },
+    {
+      "name": "run_zero_iteration_wall_probe",
+      "ok": true,
+      "value": "None"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "fluentVersion": "Ansys Fluent 2025 R2",
+  "availableSurfaces": [
+    "sector_periodic",
+    "stationary_fluid-solid:1",
+    "prop_solid_hub-solid-rotating_fluid-solid-shadow",
+    "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid-shadow",
+    "prop_solid_blade_01_side_split-solid-rotating_fluid-solid-shadow",
+    "rotating_fluid-solid:1",
+    "prop_solid_blade_01_side_split-solid-rotating_fluid-solid",
+    "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid",
+    "prop_solid_hub-solid-rotating_fluid-solid",
+    "prop_solid_hub-solid:1",
+    "stationary_fluid-solid:1:006",
+    "stationary_fluid-solid:1:005",
+    "rotating_fluid-solid-stationary_fluid-solid_1",
+    "stationary_fluid-solid:1:011",
+    "stationary_fluid-solid:1:008",
+    "stationary_fluid-solid:1:007",
+    "stationary_fluid-solid:1:009"
+  ],
+  "selectedWallSurface": null,
+  "selectedWallSurfaces": [
+    "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid",
+    "prop_solid_blade_01_side_split-solid-rotating_fluid-solid",
+    "prop_solid_hub-solid-rotating_fluid-solid",
+    "prop_solid_hub-solid:1"
+  ],
+  "pressureField": "pressure",
+  "optionalScalarFields": [
+    "y-plus",
+    "y-star",
+    "cell-wall-distance",
+    "velocity-magnitude",
+    "rel-velocity-magnitude"
+  ],
+  "pressureLikeScalarFields": [
+    "absolute-pressure",
+    "dynamic-pressure",
+    "pressure",
+    "pressure-coefficient",
+    "pressure-hessian-indicator",
+    "rel-total-pressure",
+    "total-pressure"
+  ],
+  "yPlusLikeScalarFields": [
+    "y-plus",
+    "y-star"
+  ],
+  "nativeFluentReports": {
+    "pressureForceN": [
+      45.32738212877845,
+      17.47017288958667,
+      62.52929093283272
+    ],
+    "viscousForceN": [
+      0.4346553763022106,
+      -0.427866425148571,
+      -0.0701640217473655
+    ],
+    "totalForceN": [
+      45.76203750508066,
+      17.04230646443811,
+      62.45912691108535
+    ],
+    "momentXReport": {
+      "name": "prop_wall_probe_moment_x",
+      "category": "moment",
+      "state": {
+        "zones": [
+          "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid",
+          "prop_solid_blade_01_side_split-solid-rotating_fluid-solid",
+          "prop_solid_hub-solid-rotating_fluid-solid",
+          "prop_solid_hub-solid:1"
+        ],
+        "mom_center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mom_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "report_output_type": "Moment"
+      },
+      "compute": [
+        {
+          "prop_wall_probe_moment_x": [
+            -3.220812174411893,
+            "N m"
+          ]
+        }
+      ],
+      "value": [
+        -3.220812174411893,
+        "N m"
+      ]
+    },
+    "momentXNm": -3.220812174411893,
+    "resultsForceMomentQueries": {
+      "forces_x": {
+        "direction-vector": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "net": {
+          "net-pressure-force": [
+            45.32738212877844,
+            17.470172889586678,
+            62.529290932832716
+          ],
+          "net-total-coeff-of-pressure-force": [
+            74.00388918984234,
+            28.52273124830478,
+            102.08863825768606
+          ],
+          "net-total-coeff-of-viscous-force": [
+            0.7096414306974868,
+            -0.6985574288139934,
+            -0.11455350489365795
+          ],
+          "net-total-force": [
+            45.76203750508065,
+            17.042306464438106,
+            62.45912691108535
+          ],
+          "net-total-force-coeff": [
+            74.71353062053983,
+            27.824173819490785,
+            101.9740847527924
+          ],
+          "net-viscous-force": [
+            0.4346553763022107,
+            -0.427866425148571,
+            -0.0701640217473655
+          ]
+        },
+        "net-along-direction": {
+          "net-coeff-of-pressure-force-along-direction": 74.00388918984234,
+          "net-coeff-of-viscous-force-long-direction": 0.7096414306974868,
+          "net-pressure-force-along-direction": 45.32738212877844,
+          "net-total-force-along-direction": 45.76203750508065,
+          "net-total-force-coeff-along-direction": 74.71353062053983,
+          "net-viscous-force-along-direction": 0.4346553763022107
+        },
+        "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid": {
+          "coeff-of-pressure-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-pressure-force-along-direction": 0.0,
+          "coeff-of-viscous-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-viscous-force-along-direction": 0.0,
+          "pressure-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure-force-along-direction": 0.0,
+          "total-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-force-along-direction": 0.0,
+          "total-force-coeff": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-force-coeff-along-direction": 0.0,
+          "viscous-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "viscous-force-along-direction": 0.0
+        },
+        "prop_solid_blade_01_side_split-solid-rotating_fluid-solid": {
+          "coeff-of-pressure-force": [
+            55.598856856786526,
+            38.31056401616681,
+            -2.581882356212274
+          ],
+          "coeff-of-pressure-force-along-direction": 55.598856856786526,
+          "coeff-of-viscous-force": [
+            0.3439350161837239,
+            -0.39663577777820763,
+            -0.1184444154462435
+          ],
+          "coeff-of-viscous-force-along-direction": 0.3439350161837239,
+          "pressure-force": [
+            34.05429982478175,
+            23.46522045990217,
+            -1.581402943180018
+          ],
+          "pressure-force-along-direction": 34.05429982478175,
+          "total-force": [
+            34.26496002219428,
+            23.222281046013016,
+            -1.6539501476408422
+          ],
+          "total-force-along-direction": 34.26496002219428,
+          "total-force-coeff": [
+            55.94279187297025,
+            37.9139282383886,
+            -2.7003267716585175
+          ],
+          "total-force-coeff-along-direction": 55.94279187297025,
+          "viscous-force": [
+            0.2106601974125309,
+            -0.2429394138891522,
+            -0.07254720446082415
+          ],
+          "viscous-force-along-direction": 0.2106601974125309
+        },
+        "prop_solid_hub-solid-rotating_fluid-solid": {
+          "coeff-of-pressure-force": [
+            18.405032333055818,
+            -9.787832767862026,
+            104.67052061389833
+          ],
+          "coeff-of-pressure-force-along-direction": 18.405032333055818,
+          "coeff-of-viscous-force": [
+            0.3657064145137629,
+            -0.3019216510357858,
+            0.0038909105525855507
+          ],
+          "coeff-of-viscous-force-along-direction": 0.3657064145137629,
+          "pressure-force": [
+            11.27308230399669,
+            -5.995047570315491,
+            64.11069387601273
+          ],
+          "pressure-force-along-direction": 11.27308230399669,
+          "total-force": [
+            11.49707748288637,
+            -6.1799745815749105,
+            64.11307705872619
+          ],
+          "total-force-along-direction": 11.49707748288637,
+          "total-force-coeff": [
+            18.77073874756958,
+            -10.089754418897812,
+            104.67441152445092
+          ],
+          "total-force-coeff-along-direction": 18.77073874756958,
+          "viscous-force": [
+            0.2239951788896798,
+            -0.1849270112594188,
+            0.00238318271345865
+          ],
+          "viscous-force-along-direction": 0.2239951788896798
+        },
+        "prop_solid_hub-solid:1": {
+          "coeff-of-pressure-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-pressure-force-along-direction": 0.0,
+          "coeff-of-viscous-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-viscous-force-along-direction": 0.0,
+          "pressure-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure-force-along-direction": 0.0,
+          "total-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-force-along-direction": 0.0,
+          "total-force-coeff": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-force-coeff-along-direction": 0.0,
+          "viscous-force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "viscous-force-along-direction": 0.0
+        }
+      },
+      "moments_x": {
+        "moment-axis": [
+          1,
+          0,
+          0
+        ],
+        "moment-center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "net": {
+          "net-pressure-moment": [
+            -3.2541343099710986,
+            4.794938868085288,
+            -0.5079897552690416
+          ],
+          "net-total-coeff-of-pressure-moment": [
+            -5.312872342809957,
+            7.828471621363736,
+            -0.8293710290106799
+          ],
+          "net-total-coeff-of-viscous-moment": [
+            0.054403486627275004,
+            0.0461354447639895,
+            0.0019276525219837721
+          ],
+          "net-total-moment": [
+            -3.2208121744118925,
+            4.823196828003232,
+            -0.5068090680993265
+          ],
+          "net-total-moment-coeff": [
+            -5.258468856182682,
+            7.874607066127726,
+            -0.8274433764886961
+          ],
+          "net-viscous-moment": [
+            0.03332213555920594,
+            0.02825795991794357,
+            0.0011806871697150603
+          ]
+        },
+        "net-along-direction": {
+          "net-coeff-of-pressure-moment-along-axis": -5.312872342809957,
+          "net-coeff-of-viscous-moment-along-axis": 0.054403486627275004,
+          "net-pressure-moment-along-axis": -3.2541343099710986,
+          "net-total-moment-along-axis": -3.2208121744118925,
+          "net-total-moment-coeff-along-axis": -5.258468856182682,
+          "net-viscous-moment-along-axis": 0.03332213555920594
+        },
+        "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid": {
+          "coeff-of-pressure-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-pressure-moment-along-axis": 0.0,
+          "coeff-of-viscous-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-viscous-moment-along-axis": 0.0,
+          "pressure-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure-moment-along-axis": 0.0,
+          "total-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-moment-along-axis": 0.0,
+          "total-moment-coeff": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-moment-coeff-along-axis": 0.0,
+          "viscous-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "viscous-moment-along-axis": 0.0
+        },
+        "prop_solid_blade_01_side_split-solid-rotating_fluid-solid": {
+          "coeff-of-pressure-moment": [
+            -5.3113222848933805,
+            7.154531064396345,
+            -1.175942084713502
+          ],
+          "coeff-of-pressure-moment-along-axis": -5.3113222848933805,
+          "coeff-of-viscous-moment": [
+            0.036263455358004244,
+            0.02898947018035657,
+            -0.0012331535284905218
+          ],
+          "coeff-of-viscous-moment-along-axis": 0.036263455358004244,
+          "pressure-moment": [
+            -3.253184899497196,
+            4.382150276942761,
+            -0.72026452688702
+          ],
+          "pressure-moment-along-axis": -3.253184899497196,
+          "total-moment": [
+            -3.230973533090418,
+            4.39990632742823,
+            -0.7210198334232205
+          ],
+          "total-moment-along-axis": -3.230973533090418,
+          "total-moment-coeff": [
+            -5.275058829535376,
+            7.183520534576701,
+            -1.1771752382419927
+          ],
+          "total-moment-coeff-along-axis": -5.275058829535376,
+          "viscous-moment": [
+            0.0222113664067776,
+            0.0177560504854684,
+            -0.0007553065362004447
+          ],
+          "viscous-moment-along-axis": 0.0222113664067776
+        },
+        "prop_solid_hub-solid-rotating_fluid-solid": {
+          "coeff-of-pressure-moment": [
+            -0.0015500579165762154,
+            0.673940556967391,
+            0.34657105570282204
+          ],
+          "coeff-of-pressure-moment-along-axis": -0.0015500579165762154,
+          "coeff-of-viscous-moment": [
+            0.01814003126927076,
+            0.01714597458363293,
+            0.003160806050474294
+          ],
+          "coeff-of-viscous-moment-along-axis": 0.01814003126927076,
+          "pressure-moment": [
+            -0.000949410473902932,
+            0.412788591142527,
+            0.2122747716179785
+          ],
+          "pressure-moment-along-axis": -0.000949410473902932,
+          "total-moment": [
+            0.010161358678525408,
+            0.42329050057500217,
+            0.21421076532389402
+          ],
+          "total-moment-along-axis": 0.010161358678525408,
+          "total-moment-coeff": [
+            0.016589973352694545,
+            0.691086531551024,
+            0.34973186175329635
+          ],
+          "total-moment-coeff-along-axis": 0.016589973352694545,
+          "viscous-moment": [
+            0.01111076915242834,
+            0.01050190943247517,
+            0.001935993705915505
+          ],
+          "viscous-moment-along-axis": 0.01111076915242834
+        },
+        "prop_solid_hub-solid:1": {
+          "coeff-of-pressure-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-pressure-moment-along-axis": 0.0,
+          "coeff-of-viscous-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coeff-of-viscous-moment-along-axis": 0.0,
+          "pressure-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pressure-moment-along-axis": 0.0,
+          "total-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-moment-along-axis": 0.0,
+          "total-moment-coeff": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total-moment-coeff-along-axis": 0.0,
+          "viscous-moment": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "viscous-moment-along-axis": 0.0
+        }
+      }
+    }
+  },
+  "selectedWallSurfaceSummaries": [
+    {
+      "surface": "prop_solid_blade_01_side_split-solid-prop_solid_hub-solid",
+      "faceCount": 123,
+      "normalAreaM2": 0.0003239479955380663
+    },
+    {
+      "surface": "prop_solid_blade_01_side_split-solid-rotating_fluid-solid",
+      "faceCount": 20360,
+      "normalAreaM2": 0.013324495449841229
+    },
+    {
+      "surface": "prop_solid_hub-solid-rotating_fluid-solid",
+      "faceCount": 1030,
+      "normalAreaM2": 0.008292214554710945
+    },
+    {
+      "surface": "prop_solid_hub-solid:1",
+      "faceCount": 242,
+      "normalAreaM2": 0.006427186384286133
+    }
+  ],
+  "geometryClassificationLimits": {
+    "bodyXMinM": -0.0864375,
+    "bodyXMaxM": 0.0864375,
+    "hubLimitM": 0.06015,
+    "tipBandInnerM": 0.1805,
+    "blade50RadiusM": 0.09525,
+    "blade80RadiusM": 0.1524
+  },
+  "manualSurfaceIntegration": {
+    "pressureForcePlusNormalSectorN": [
+      15.262721508568992,
+      5.334903875362889,
+      22.318925323014426
+    ],
+    "pressureForceMinusNormalSectorN": [
+      -15.262721508568992,
+      -5.334903875362889,
+      -22.318925323014426
+    ],
+    "selectedPressureForceSectorN": [
+      15.262721508568992,
+      5.334903875362889,
+      22.318925323014426
+    ],
+    "selectedPressureMomentSectorNm": [
+      -1.0617202917215396,
+      1.6204213863245227,
+      -0.12323655142908907
+    ],
+    "selectedPressureForceFullEquivalentN": [
+      45.788164525706975,
+      16.004711626088664,
+      66.95677596904328
+    ],
+    "selectedPressureMomentFullEquivalentNm": [
+      -3.1851608751646188,
+      4.861264158973568,
+      -0.3697096542872672
+    ]
+  },
+  "categoryRows": [
+    {
+      "rowType": "category",
+      "name": "hub_wall_candidate",
+      "definition": null,
+      "faceCount": 1654,
+      "normalAreaM2": 0.015286599413466419,
+      "rMinM": 0.0005348083994042591,
+      "rMaxM": 0.06013478352104317,
+      "rMeanM": 0.05111951666541639,
+      "xMinM": -0.07143750041723251,
+      "xMaxM": 0.07143750041723251,
+      "xMeanM": -0.012345148180322858,
+      "pressureForceXN": 4.139930389078604,
+      "pressureForceYN": -2.3681033695348024,
+      "pressureForceZN": 22.731810877479305,
+      "pressureMomentXNm": 0.0022041290640096357,
+      "pressureMomentYNm": 0.19338212458097173,
+      "pressureMomentZNm": 0.08678962899910808,
+      "axialNormalAbsAreaPct": 17.815263153751314,
+      "radialNormalAbsAreaPct": 40.16944962349103,
+      "tangentialNormalAbsAreaPct": 44.74396781136627,
+      "pressureCount": 1654,
+      "pressureMin": -11400.244140625,
+      "pressureMax": 53.8495979309082,
+      "pressureMean": -2675.1790819710804,
+      "pressureStd": 2009.735444713879,
+      "pressureP05": -5419.227807617188,
+      "pressureP50": -3133.826904296875,
+      "pressureP95": 0.0,
+      "pressureAreaWeightedMean": -2317.838731748165,
+      "y_plus_Count": 1654,
+      "y_plus_Min": 0.0,
+      "y_plus_Max": 170.1138458251953,
+      "y_plus_Mean": 26.272806959868632,
+      "y_plus_Std": 32.55440493642803,
+      "y_plus_P05": 0.0,
+      "y_plus_P50": 14.325069427490234,
+      "y_plus_P95": 100.96411895751945,
+      "y_plus_AreaWeightedMean": 40.98753504845242,
+      "y_star_Count": 1654,
+      "y_star_Min": 0.0,
+      "y_star_Max": 174.20590209960938,
+      "y_star_Mean": 28.892934802365563,
+      "y_star_Std": 32.90150310695084,
+      "y_star_P05": 0.0,
+      "y_star_P50": 18.426335334777832,
+      "y_star_P95": 102.02021980285645,
+      "y_star_AreaWeightedMean": 43.70072235710481,
+      "cell_wall_distance_Count": 1654,
+      "cell_wall_distance_Min": 1.4173951058182865e-05,
+      "cell_wall_distance_Max": 0.003160818014293909,
+      "cell_wall_distance_Mean": 0.0004760841094835466,
+      "cell_wall_distance_Std": 0.000536703624408861,
+      "cell_wall_distance_P05": 5.575893464992987e-05,
+      "cell_wall_distance_P50": 0.0002898408129112795,
+      "cell_wall_distance_P95": 0.001693798118503764,
+      "cell_wall_distance_AreaWeightedMean": 0.001128934078288256,
+      "velocity_magnitude_Count": 1654,
+      "velocity_magnitude_Min": 0.0,
+      "velocity_magnitude_Max": 0.7936569452285767,
+      "velocity_magnitude_Mean": 0.5643489304479513,
+      "velocity_magnitude_Std": 0.31569657147016816,
+      "velocity_magnitude_P05": 0.0,
+      "velocity_magnitude_P50": 0.752579391002655,
+      "velocity_magnitude_P95": 0.7757821649312973,
+      "velocity_magnitude_AreaWeightedMean": 0.37891267706938736,
+      "rel_velocity_magnitude_Count": 1654,
+      "rel_velocity_magnitude_Min": 0.0,
+      "rel_velocity_magnitude_Max": 0.7936569452285767,
+      "rel_velocity_magnitude_Mean": 0.5643489304479513,
+      "rel_velocity_magnitude_Std": 0.31569657147016816,
+      "rel_velocity_magnitude_P05": 0.0,
+      "rel_velocity_magnitude_P50": 0.752579391002655,
+      "rel_velocity_magnitude_P95": 0.7757821649312973,
+      "rel_velocity_magnitude_AreaWeightedMean": 0.37891267706938736,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 0.0066123871920289075,
+      "absMomentShareOfAllPressureMomentPct": 0.20759978698680828,
+      "absMomentShareOfCategorySumPct": 0.20674139758480795
+    },
+    {
+      "rowType": "category",
+      "name": "blade_root_to_50R_candidate",
+      "definition": null,
+      "faceCount": 1521,
+      "normalAreaM2": 0.003480715143153888,
+      "rMinM": 0.06015235189394457,
+      "rMaxM": 0.09520602353067158,
+      "rMeanM": 0.07682353757333478,
+      "xMinM": -0.057192735373973846,
+      "xMaxM": 0.05781114101409912,
+      "xMeanM": -0.02802064745114975,
+      "pressureForceXN": 1.0076580812476963,
+      "pressureForceYN": 1.160625876670892,
+      "pressureForceZN": -0.3185682485948606,
+      "pressureMomentXNm": -0.09806495999636364,
+      "pressureMomentYNm": 0.051231791766867506,
+      "pressureMomentZNm": -0.05038617081287585,
+      "axialNormalAbsAreaPct": 63.6066463777496,
+      "radialNormalAbsAreaPct": 3.509180069926001,
+      "tangentialNormalAbsAreaPct": 76.39875387093193,
+      "pressureCount": 1521,
+      "pressureMin": -7141.73095703125,
+      "pressureMax": 283.4473876953125,
+      "pressureMean": -2837.844091349413,
+      "pressureStd": 1777.2603351394325,
+      "pressureP05": -4897.7900390625,
+      "pressureP50": -3710.6796875,
+      "pressureP95": 71.49765014648438,
+      "pressureAreaWeightedMean": -3599.737222806223,
+      "y_plus_Count": 1521,
+      "y_plus_Min": 1.3964897394180298,
+      "y_plus_Max": 153.46446228027344,
+      "y_plus_Mean": 18.359180748893742,
+      "y_plus_Std": 26.52131794087582,
+      "y_plus_P05": 2.176492691040039,
+      "y_plus_P50": 6.671741962432861,
+      "y_plus_P95": 79.76347351074219,
+      "y_plus_AreaWeightedMean": 70.25278351850969,
+      "y_star_Count": 1521,
+      "y_star_Min": 1.405651330947876,
+      "y_star_Max": 238.37742614746094,
+      "y_star_Mean": 21.223028061657967,
+      "y_star_Std": 30.676819667057384,
+      "y_star_P05": 2.3462026119232178,
+      "y_star_P50": 7.9967360496521,
+      "y_star_P95": 89.06173706054688,
+      "y_star_AreaWeightedMean": 82.66213646446444,
+      "cell_wall_distance_Count": 1521,
+      "cell_wall_distance_Min": 1.3730067621509079e-05,
+      "cell_wall_distance_Max": 0.001036589266732335,
+      "cell_wall_distance_Mean": 0.0001544822380430098,
+      "cell_wall_distance_Std": 0.00019102991084669573,
+      "cell_wall_distance_P05": 1.6172345567611046e-05,
+      "cell_wall_distance_P50": 6.799813127145171e-05,
+      "cell_wall_distance_P95": 0.0005702159251086414,
+      "cell_wall_distance_AreaWeightedMean": 0.0005336125908858892,
+      "velocity_magnitude_Count": 1521,
+      "velocity_magnitude_Min": 0.7936086654663086,
+      "velocity_magnitude_Max": 1.2559208869934082,
+      "velocity_magnitude_Mean": 1.0137931597538483,
+      "velocity_magnitude_Std": 0.13808256506199892,
+      "velocity_magnitude_P05": 0.8079342246055603,
+      "velocity_magnitude_P50": 1.009918451309204,
+      "velocity_magnitude_P95": 1.2308183908462524,
+      "velocity_magnitude_AreaWeightedMean": 1.0295416842936924,
+      "rel_velocity_magnitude_Count": 1521,
+      "rel_velocity_magnitude_Min": 0.7936086654663086,
+      "rel_velocity_magnitude_Max": 1.2559208869934082,
+      "rel_velocity_magnitude_Mean": 1.0137931597538483,
+      "rel_velocity_magnitude_Std": 0.13808256506199892,
+      "rel_velocity_magnitude_P05": 0.8079342246055603,
+      "rel_velocity_magnitude_P50": 1.009918451309204,
+      "rel_velocity_magnitude_P95": 1.2308183908462524,
+      "rel_velocity_magnitude_AreaWeightedMean": 1.0295416842936924,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -0.2941948799890909,
+      "absMomentShareOfAllPressureMomentPct": 9.236421377739234,
+      "absMomentShareOfCategorySumPct": 9.198230364452863
+    },
+    {
+      "rowType": "category",
+      "name": "blade_50_to_80R_candidate",
+      "definition": null,
+      "faceCount": 3254,
+      "normalAreaM2": 0.006368998587396943,
+      "rMinM": 0.0952702586201755,
+      "rMaxM": 0.15239667141985103,
+      "rMeanM": 0.12729557020266952,
+      "xMinM": -0.05623508617281914,
+      "xMaxM": 0.056743424385786057,
+      "xMeanM": -0.030711611020914693,
+      "pressureForceXN": 5.648889789815996,
+      "pressureForceYN": 4.091806234530784,
+      "pressureForceZN": -0.35985942701361295,
+      "pressureMomentXNm": -0.541677014694687,
+      "pressureMomentYNm": 0.6365182909924851,
+      "pressureMomentZNm": -0.1193887399391494,
+      "axialNormalAbsAreaPct": 78.9113520264701,
+      "radialNormalAbsAreaPct": 3.1722248784853964,
+      "tangentialNormalAbsAreaPct": 60.688395689126914,
+      "pressureCount": 3254,
+      "pressureMin": -7333.48095703125,
+      "pressureMax": 1795.697509765625,
+      "pressureMean": -1856.9564234816778,
+      "pressureStd": 1758.8096854232324,
+      "pressureP05": -4126.99501953125,
+      "pressureP50": -2516.106689453125,
+      "pressureP95": 1201.6031921386711,
+      "pressureAreaWeightedMean": -1656.5275350604072,
+      "y_plus_Count": 3254,
+      "y_plus_Min": 0.7512387037277222,
+      "y_plus_Max": 160.05029296875,
+      "y_plus_Mean": 17.583442704931826,
+      "y_plus_Std": 26.13410498524659,
+      "y_plus_P05": 1.449962502717972,
+      "y_plus_P50": 5.609167814254761,
+      "y_plus_P95": 78.51871604919431,
+      "y_plus_AreaWeightedMean": 75.2043991546233,
+      "y_star_Count": 3254,
+      "y_star_Min": 0.756474494934082,
+      "y_star_Max": 258.92645263671875,
+      "y_star_Mean": 22.793220214412926,
+      "y_star_Std": 36.28076430026872,
+      "y_star_P05": 1.4677142918109893,
+      "y_star_P50": 6.4564454555511475,
+      "y_star_P95": 101.50668601989746,
+      "y_star_AreaWeightedMean": 113.0093508808838,
+      "cell_wall_distance_Count": 3254,
+      "cell_wall_distance_Min": 8.290612640848849e-06,
+      "cell_wall_distance_Max": 0.0011347851250320673,
+      "cell_wall_distance_Mean": 0.0001501774418982713,
+      "cell_wall_distance_Std": 0.0002178286567192323,
+      "cell_wall_distance_P05": 1.1505950442369795e-05,
+      "cell_wall_distance_P50": 4.177578193775844e-05,
+      "cell_wall_distance_P95": 0.0006308145617367699,
+      "cell_wall_distance_AreaWeightedMean": 0.0006967045750016347,
+      "velocity_magnitude_Count": 3254,
+      "velocity_magnitude_Min": 1.2571038007736206,
+      "velocity_magnitude_Max": 2.0102224349975586,
+      "velocity_magnitude_Mean": 1.679269691515936,
+      "velocity_magnitude_Std": 0.21877349212464023,
+      "velocity_magnitude_P05": 1.3084785759449005,
+      "velocity_magnitude_P50": 1.6986827850341797,
+      "velocity_magnitude_P95": 1.9866622745990752,
+      "velocity_magnitude_AreaWeightedMean": 1.6424433643324652,
+      "rel_velocity_magnitude_Count": 3254,
+      "rel_velocity_magnitude_Min": 1.2571038007736206,
+      "rel_velocity_magnitude_Max": 2.0102224349975586,
+      "rel_velocity_magnitude_Mean": 1.679269691515936,
+      "rel_velocity_magnitude_Std": 0.21877349212464023,
+      "rel_velocity_magnitude_P05": 1.3084785759449005,
+      "rel_velocity_magnitude_P50": 1.6986827850341797,
+      "rel_velocity_magnitude_P95": 1.9866622745990752,
+      "rel_velocity_magnitude_AreaWeightedMean": 1.6424433643324652,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -1.625031044084061,
+      "absMomentShareOfAllPressureMomentPct": 51.018805886847844,
+      "absMomentShareOfCategorySumPct": 50.807851902204476
+    },
+    {
+      "rowType": "category",
+      "name": "blade_80R_to_tip_band_candidate",
+      "definition": null,
+      "faceCount": 4244,
+      "normalAreaM2": 0.002685913340807416,
+      "rMinM": 0.15242250487553616,
+      "rMaxM": 0.1804993053838969,
+      "rMeanM": 0.16975951892402072,
+      "xMinM": -0.0432964526116848,
+      "xMaxM": 0.04362446069717407,
+      "xMeanM": -0.0186765374342247,
+      "pressureForceXN": 3.58473144715163,
+      "pressureForceYN": 2.0083609786478727,
+      "pressureForceZN": 0.10308214744446875,
+      "pressureMomentXNm": -0.3414824471600938,
+      "pressureMomentYNm": 0.5786816738839622,
+      "pressureMomentZNm": -0.04033852412525701,
+      "axialNormalAbsAreaPct": 86.49566783920838,
+      "radialNormalAbsAreaPct": 5.005119212000814,
+      "tangentialNormalAbsAreaPct": 49.506358022930485,
+      "pressureCount": 4244,
+      "pressureMin": -4949.71337890625,
+      "pressureMax": 2269.95166015625,
+      "pressureMean": -1070.8816988153574,
+      "pressureStd": 1341.6810977107,
+      "pressureP05": -2743.552001953125,
+      "pressureP50": -1531.4057006835938,
+      "pressureP95": 1624.8068725585936,
+      "pressureAreaWeightedMean": -649.4307730993037,
+      "y_plus_Count": 4244,
+      "y_plus_Min": 0.43939074873924255,
+      "y_plus_Max": 75.19834899902344,
+      "y_plus_Mean": 9.127565371488817,
+      "y_plus_Std": 11.778517443994671,
+      "y_plus_P05": 0.8754081338644027,
+      "y_plus_P50": 4.341667652130127,
+      "y_plus_P95": 36.266844367980944,
+      "y_plus_AreaWeightedMean": 31.17457153840977,
+      "y_star_Count": 4244,
+      "y_star_Min": 0.4403992295265198,
+      "y_star_Max": 135.6022491455078,
+      "y_star_Mean": 12.16963707367757,
+      "y_star_Std": 16.806079784849008,
+      "y_star_P05": 0.8789081662893296,
+      "y_star_P50": 4.812792778015137,
+      "y_star_P95": 51.056455230712885,
+      "y_star_AreaWeightedMean": 49.736190499987664,
+      "cell_wall_distance_Count": 4244,
+      "cell_wall_distance_Min": 5.275638613966294e-06,
+      "cell_wall_distance_Max": 0.0008001202368177474,
+      "cell_wall_distance_Mean": 8.658639704848659e-05,
+      "cell_wall_distance_Std": 0.0001186343533118964,
+      "cell_wall_distance_P05": 7.275387110894371e-06,
+      "cell_wall_distance_P50": 2.9539123715949245e-05,
+      "cell_wall_distance_P95": 0.00034895088465418666,
+      "cell_wall_distance_AreaWeightedMean": 0.0003532692743074161,
+      "velocity_magnitude_Count": 4244,
+      "velocity_magnitude_Min": 2.010903835296631,
+      "velocity_magnitude_Max": 2.3812990188598633,
+      "velocity_magnitude_Mean": 2.239421919929206,
+      "velocity_magnitude_Std": 0.1065587536452721,
+      "velocity_magnitude_P05": 2.0425686717033384,
+      "velocity_magnitude_P50": 2.2611725330352783,
+      "velocity_magnitude_P95": 2.373531472682953,
+      "velocity_magnitude_AreaWeightedMean": 2.1897218113346653,
+      "rel_velocity_magnitude_Count": 4244,
+      "rel_velocity_magnitude_Min": 2.010903835296631,
+      "rel_velocity_magnitude_Max": 2.3812990188598633,
+      "rel_velocity_magnitude_Mean": 2.239421919929206,
+      "rel_velocity_magnitude_Std": 0.1065587536452721,
+      "rel_velocity_magnitude_P05": 2.0425686717033384,
+      "rel_velocity_magnitude_P50": 2.2611725330352783,
+      "rel_velocity_magnitude_P95": 2.373531472682953,
+      "rel_velocity_magnitude_AreaWeightedMean": 2.1897218113346653,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -1.0244473414802813,
+      "absMomentShareOfAllPressureMomentPct": 32.16312712705084,
+      "absMomentShareOfCategorySumPct": 32.030138129991784
+    },
+    {
+      "rowType": "category",
+      "name": "blade_tip_band_candidate",
+      "definition": null,
+      "faceCount": 11082,
+      "normalAreaM2": 0.0005456178995517007,
+      "rMinM": 0.18050408366937393,
+      "rMaxM": 0.19050001605889186,
+      "rMeanM": 0.18682106043186672,
+      "xMinM": -0.02701113186776638,
+      "xMaxM": 0.02732868492603302,
+      "xMeanM": -0.00037599946901946917,
+      "pressureForceXN": 0.8815118012749573,
+      "pressureForceYN": 0.44221415504811223,
+      "pressureForceZN": 0.16245997369912668,
+      "pressureMomentXNm": -0.08269999893441056,
+      "pressureMomentYNm": 0.16060750510023003,
+      "pressureMomentZNm": 8.725444908485764e-05,
+      "axialNormalAbsAreaPct": 86.26187164235007,
+      "radialNormalAbsAreaPct": 14.02278835545905,
+      "tangentialNormalAbsAreaPct": 44.265979409244956,
+      "pressureCount": 11082,
+      "pressureMin": -6593.86376953125,
+      "pressureMax": 2299.1201171875,
+      "pressureMean": -1167.5616633463499,
+      "pressureStd": 1595.780090645273,
+      "pressureP05": -3055.9473632812496,
+      "pressureP50": -1650.6072998046875,
+      "pressureP95": 1778.336376953124,
+      "pressureAreaWeightedMean": -477.6542352471263,
+      "y_plus_Count": 11082,
+      "y_plus_Min": 0.2448500394821167,
+      "y_plus_Max": 27.439828872680664,
+      "y_plus_Mean": 3.469091237638804,
+      "y_plus_Std": 2.7939473200872387,
+      "y_plus_P05": 0.668389829993248,
+      "y_plus_P50": 2.7724478244781494,
+      "y_plus_P95": 8.765053510665888,
+      "y_plus_AreaWeightedMean": 8.810669421301435,
+      "y_star_Count": 11082,
+      "y_star_Min": 0.24549846351146698,
+      "y_star_Max": 34.37016677856445,
+      "y_star_Mean": 4.092122477360784,
+      "y_star_Std": 4.029777553675267,
+      "y_star_P05": 0.6699757009744645,
+      "y_star_P50": 2.8323843479156494,
+      "y_star_P95": 12.161404323577873,
+      "y_star_AreaWeightedMean": 12.776015398417043,
+      "cell_wall_distance_Count": 11082,
+      "cell_wall_distance_Min": 3.930393631890183e-06,
+      "cell_wall_distance_Max": 0.0002222869370598346,
+      "cell_wall_distance_Mean": 2.3899660300452197e-05,
+      "cell_wall_distance_Std": 2.812477782777509e-05,
+      "cell_wall_distance_P05": 5.055962856204133e-06,
+      "cell_wall_distance_P50": 1.2718422567559173e-05,
+      "cell_wall_distance_P95": 8.278750501631267e-05,
+      "cell_wall_distance_AreaWeightedMean": 8.943425622793377e-05,
+      "velocity_magnitude_Count": 11082,
+      "velocity_magnitude_Min": 2.3809688091278076,
+      "velocity_magnitude_Max": 2.5132741928100586,
+      "velocity_magnitude_Mean": 2.4646667180304878,
+      "velocity_magnitude_Std": 0.03337273238704537,
+      "velocity_magnitude_P05": 2.39947692155838,
+      "velocity_magnitude_P50": 2.470508337020874,
+      "velocity_magnitude_P95": 2.5086750388145447,
+      "velocity_magnitude_AreaWeightedMean": 2.436476824556921,
+      "rel_velocity_magnitude_Count": 11082,
+      "rel_velocity_magnitude_Min": 2.3809688091278076,
+      "rel_velocity_magnitude_Max": 2.5132741928100586,
+      "rel_velocity_magnitude_Mean": 2.4646667180304878,
+      "rel_velocity_magnitude_Std": 0.03337273238704537,
+      "rel_velocity_magnitude_P05": 2.39947692155838,
+      "rel_velocity_magnitude_P50": 2.470508337020874,
+      "rel_velocity_magnitude_P95": 2.5086750388145447,
+      "rel_velocity_magnitude_AreaWeightedMean": 2.436476824556921,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -0.2480999968032317,
+      "absMomentShareOfAllPressureMomentPct": 7.789245395349431,
+      "absMomentShareOfCategorySumPct": 7.757038205766078
+    },
+    {
+      "rowType": "category",
+      "name": "rotor_axial_cap_candidate",
+      "definition": null,
+      "faceCount": 0,
+      "normalAreaM2": 0.0,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 0.0,
+      "absMomentShareOfAllPressureMomentPct": 0.0,
+      "absMomentShareOfCategorySumPct": 0.0
+    },
+    {
+      "rowType": "category",
+      "name": "rotor_outer_cylinder_candidate",
+      "definition": null,
+      "faceCount": 0,
+      "normalAreaM2": 0.0,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 0.0,
+      "absMomentShareOfAllPressureMomentPct": 0.0,
+      "absMomentShareOfCategorySumPct": 0.0
+    },
+    {
+      "rowType": "category",
+      "name": "unclassified_prop_wall_candidate",
+      "definition": null,
+      "faceCount": 0,
+      "normalAreaM2": 0.0,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 0.0,
+      "absMomentShareOfAllPressureMomentPct": 0.0,
+      "absMomentShareOfCategorySumPct": 0.0
+    }
+  ],
+  "rollupRows": [
+    {
+      "rowType": "rollup",
+      "name": "blade_hub_strict",
+      "definition": "Hub plus blade span below the configurable tip band; excludes rotor caps and outer cylinder.",
+      "faceCount": 10673,
+      "normalAreaM2": 0.027822226484824665,
+      "rMinM": 0.0005348083994042591,
+      "rMaxM": 0.1804993053838969,
+      "rMeanM": 0.1251831223617232,
+      "xMinM": -0.07143750041723251,
+      "xMaxM": 0.07143750041723251,
+      "xMeanM": -0.022696251006873308,
+      "pressureForceXN": 14.381209707294014,
+      "pressureForceYN": 4.892689720314763,
+      "pressureForceZN": 22.156465349315297,
+      "pressureMomentXNm": -0.9790202927871308,
+      "pressureMomentYNm": 1.4598138812242885,
+      "pressureMomentZNm": -0.12332380587817379,
+      "axialNormalAbsAreaPct": 44.16028914712656,
+      "radialNormalAbsAreaPct": 23.71902025371476,
+      "tangentialNormalAbsAreaPct": 52.813871898552506,
+      "pressureCount": 10673,
+      "pressureMin": -11400.244140625,
+      "pressureMax": 2269.95166015625,
+      "pressureMean": -1810.9683496959037,
+      "pressureStd": 1794.2802861998248,
+      "pressureP05": -4523.75478515625,
+      "pressureP50": -1798.43798828125,
+      "pressureP95": 1202.8663574218738,
+      "pressureAreaWeightedMean": -2165.760112732024,
+      "y_plus_Count": 10673,
+      "y_plus_Min": 0.0,
+      "y_plus_Max": 170.1138458251953,
+      "y_plus_Mean": 15.678201689228596,
+      "y_plus_Std": 23.75837190187365,
+      "y_plus_P05": 0.8481510400772094,
+      "y_plus_P50": 5.746292591094971,
+      "y_plus_P95": 66.88336486816407,
+      "y_plus_AreaWeightedMean": 51.53429640239423,
+      "y_star_Count": 10673,
+      "y_star_Min": 0.0,
+      "y_star_Max": 258.92645263671875,
+      "y_star_Mean": 19.29037929010416,
+      "y_star_Std": 29.226994105104357,
+      "y_star_P05": 0.8505170106887817,
+      "y_star_P50": 6.8028435707092285,
+      "y_star_P95": 80.26886749267574,
+      "y_star_AreaWeightedMean": 65.0236343092131,
+      "cell_wall_distance_Count": 10673,
+      "cell_wall_distance_Min": 5.275638613966294e-06,
+      "cell_wall_distance_Max": 0.003160818014293909,
+      "cell_wall_distance_Mean": 0.00017601055618476116,
+      "cell_wall_distance_Std": 0.0002954762141503062,
+      "cell_wall_distance_P05": 9.687448618933559e-06,
+      "cell_wall_distance_P50": 5.8383964642416686e-05,
+      "cell_wall_distance_P95": 0.0006836994434706866,
+      "cell_wall_distance_AreaWeightedMean": 0.0008806296494214611,
+      "velocity_magnitude_Count": 10673,
+      "velocity_magnitude_Min": 0.0,
+      "velocity_magnitude_Max": 2.3812990188598633,
+      "velocity_magnitude_Mean": 1.6343917109827528,
+      "velocity_magnitude_Std": 0.6448023683640688,
+      "velocity_magnitude_P05": 0.7372296214103699,
+      "velocity_magnitude_P50": 1.8191592693328857,
+      "velocity_magnitude_P95": 2.3598366737365724,
+      "velocity_magnitude_AreaWeightedMean": 0.9243670755514264,
+      "rel_velocity_magnitude_Count": 10673,
+      "rel_velocity_magnitude_Min": 0.0,
+      "rel_velocity_magnitude_Max": 2.3812990188598633,
+      "rel_velocity_magnitude_Mean": 1.6343917109827528,
+      "rel_velocity_magnitude_Std": 0.6448023683640688,
+      "rel_velocity_magnitude_P05": 0.7372296214103699,
+      "rel_velocity_magnitude_P50": 1.8191592693328857,
+      "rel_velocity_magnitude_P95": 2.3598366737365724,
+      "rel_velocity_magnitude_AreaWeightedMean": 0.9243670755514264,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -2.9370608783613923,
+      "absMomentShareOfAllPressureMomentPct": 92.21075460465073,
+      "absMomentShareOfCategorySumPct": 91.82947899906394
+    },
+    {
+      "rowType": "rollup",
+      "name": "blade_hub_with_tip_band",
+      "definition": "Hub plus blade span including the nominal blade-tip band.",
+      "faceCount": 21755,
+      "normalAreaM2": 0.028367844384376367,
+      "rMinM": 0.0005348083994042591,
+      "rMaxM": 0.19050001605889186,
+      "rMeanM": 0.15658149651448486,
+      "xMinM": -0.07143750041723251,
+      "xMaxM": 0.07143750041723251,
+      "xMeanM": -0.011326311795542752,
+      "pressureForceXN": 15.262721508568992,
+      "pressureForceYN": 5.334903875362889,
+      "pressureForceZN": 22.318925323014426,
+      "pressureMomentXNm": -1.0617202917215396,
+      "pressureMomentYNm": 1.6204213863245227,
+      "pressureMomentZNm": -0.12323655142908907,
+      "axialNormalAbsAreaPct": 44.97005730214006,
+      "radialNormalAbsAreaPct": 23.5325260805866,
+      "tangentialNormalAbsAreaPct": 52.64946451241435,
+      "pressureCount": 21755,
+      "pressureMin": -11400.244140625,
+      "pressureMax": 2299.1201171875,
+      "pressureMean": -1483.216894944088,
+      "pressureStd": 1726.2991543309286,
+      "pressureP05": -4184.54931640625,
+      "pressureP50": -1705.3511962890625,
+      "pressureP95": 1579.2917236328124,
+      "pressureAreaWeightedMean": -2133.2916329062714,
+      "y_plus_Count": 21755,
+      "y_plus_Min": 0.0,
+      "y_plus_Max": 170.1138458251953,
+      "y_plus_Mean": 9.458879141560562,
+      "y_plus_Std": 17.836843505795507,
+      "y_plus_P05": 0.6969087362289429,
+      "y_plus_P50": 3.7919108867645264,
+      "y_plus_P95": 44.81826133728026,
+      "y_plus_AreaWeightedMean": 50.71256404589933,
+      "y_star_Count": 21755,
+      "y_star_Min": 0.0,
+      "y_star_Max": 258.92645263671875,
+      "y_star_Mean": 11.548385173863199,
+      "y_star_Std": 22.024472257429935,
+      "y_star_P05": 0.6990216791629792,
+      "y_star_P50": 4.126316070556641,
+      "y_star_P95": 54.46211357116698,
+      "y_star_AreaWeightedMean": 64.01872058716847,
+      "cell_wall_distance_Count": 21755,
+      "cell_wall_distance_Min": 3.930393631890183e-06,
+      "cell_wall_distance_Max": 0.003160818014293909,
+      "cell_wall_distance_Mean": 9.852524484530302e-05,
+      "cell_wall_distance_Std": 0.00022139948072247715,
+      "cell_wall_distance_P05": 6.544096640936914e-06,
+      "cell_wall_distance_P50": 2.2705955416313373e-05,
+      "cell_wall_distance_P95": 0.0004459144693100823,
+      "cell_wall_distance_AreaWeightedMean": 0.000865412054361366,
+      "velocity_magnitude_Count": 21755,
+      "velocity_magnitude_Min": 0.0,
+      "velocity_magnitude_Max": 2.5132741928100586,
+      "velocity_magnitude_Mean": 2.057333914067239,
+      "velocity_magnitude_Std": 0.6138585531998285,
+      "velocity_magnitude_P05": 0.7536020874977112,
+      "velocity_magnitude_P50": 2.3883304595947266,
+      "velocity_magnitude_P95": 2.5043113231658936,
+      "velocity_magnitude_AreaWeightedMean": 0.9534505030394315,
+      "rel_velocity_magnitude_Count": 21755,
+      "rel_velocity_magnitude_Min": 0.0,
+      "rel_velocity_magnitude_Max": 2.5132741928100586,
+      "rel_velocity_magnitude_Mean": 2.057333914067239,
+      "rel_velocity_magnitude_Std": 0.6138585531998285,
+      "rel_velocity_magnitude_P05": 0.7536020874977112,
+      "rel_velocity_magnitude_P50": 2.3883304595947266,
+      "rel_velocity_magnitude_P95": 2.5043113231658936,
+      "rel_velocity_magnitude_AreaWeightedMean": 0.9534505030394315,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -3.1851608751646188,
+      "absMomentShareOfAllPressureMomentPct": 100.0,
+      "absMomentShareOfCategorySumPct": 99.58651720482985
+    },
+    {
+      "rowType": "rollup",
+      "name": "rotor_boundary_or_artifact_candidate",
+      "definition": "Faces outside the prop body axial/radial envelope; these should not be included in blade+hub torque.",
+      "faceCount": 0,
+      "normalAreaM2": 0.0,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 0.0,
+      "absMomentShareOfAllPressureMomentPct": 0.0,
+      "absMomentShareOfCategorySumPct": 0.0
+    },
+    {
+      "rowType": "rollup",
+      "name": "all_wall",
+      "definition": "All faces in the Fluent wall surface.",
+      "faceCount": 21755,
+      "normalAreaM2": 0.028367844384376367,
+      "rMinM": 0.0005348083994042591,
+      "rMaxM": 0.19050001605889186,
+      "rMeanM": 0.15658149651448486,
+      "xMinM": -0.07143750041723251,
+      "xMaxM": 0.07143750041723251,
+      "xMeanM": -0.011326311795542752,
+      "pressureForceXN": 15.262721508568992,
+      "pressureForceYN": 5.334903875362889,
+      "pressureForceZN": 22.318925323014426,
+      "pressureMomentXNm": -1.0617202917215396,
+      "pressureMomentYNm": 1.6204213863245227,
+      "pressureMomentZNm": -0.12323655142908907,
+      "axialNormalAbsAreaPct": 44.97005730214006,
+      "radialNormalAbsAreaPct": 23.5325260805866,
+      "tangentialNormalAbsAreaPct": 52.64946451241435,
+      "pressureCount": 21755,
+      "pressureMin": -11400.244140625,
+      "pressureMax": 2299.1201171875,
+      "pressureMean": -1483.216894944088,
+      "pressureStd": 1726.2991543309286,
+      "pressureP05": -4184.54931640625,
+      "pressureP50": -1705.3511962890625,
+      "pressureP95": 1579.2917236328124,
+      "pressureAreaWeightedMean": -2133.2916329062714,
+      "y_plus_Count": 21755,
+      "y_plus_Min": 0.0,
+      "y_plus_Max": 170.1138458251953,
+      "y_plus_Mean": 9.458879141560562,
+      "y_plus_Std": 17.836843505795507,
+      "y_plus_P05": 0.6969087362289429,
+      "y_plus_P50": 3.7919108867645264,
+      "y_plus_P95": 44.81826133728026,
+      "y_plus_AreaWeightedMean": 50.71256404589933,
+      "y_star_Count": 21755,
+      "y_star_Min": 0.0,
+      "y_star_Max": 258.92645263671875,
+      "y_star_Mean": 11.548385173863199,
+      "y_star_Std": 22.024472257429935,
+      "y_star_P05": 0.6990216791629792,
+      "y_star_P50": 4.126316070556641,
+      "y_star_P95": 54.46211357116698,
+      "y_star_AreaWeightedMean": 64.01872058716847,
+      "cell_wall_distance_Count": 21755,
+      "cell_wall_distance_Min": 3.930393631890183e-06,
+      "cell_wall_distance_Max": 0.003160818014293909,
+      "cell_wall_distance_Mean": 9.852524484530302e-05,
+      "cell_wall_distance_Std": 0.00022139948072247715,
+      "cell_wall_distance_P05": 6.544096640936914e-06,
+      "cell_wall_distance_P50": 2.2705955416313373e-05,
+      "cell_wall_distance_P95": 0.0004459144693100823,
+      "cell_wall_distance_AreaWeightedMean": 0.000865412054361366,
+      "velocity_magnitude_Count": 21755,
+      "velocity_magnitude_Min": 0.0,
+      "velocity_magnitude_Max": 2.5132741928100586,
+      "velocity_magnitude_Mean": 2.057333914067239,
+      "velocity_magnitude_Std": 0.6138585531998285,
+      "velocity_magnitude_P05": 0.7536020874977112,
+      "velocity_magnitude_P50": 2.3883304595947266,
+      "velocity_magnitude_P95": 2.5043113231658936,
+      "velocity_magnitude_AreaWeightedMean": 0.9534505030394315,
+      "rel_velocity_magnitude_Count": 21755,
+      "rel_velocity_magnitude_Min": 0.0,
+      "rel_velocity_magnitude_Max": 2.5132741928100586,
+      "rel_velocity_magnitude_Mean": 2.057333914067239,
+      "rel_velocity_magnitude_Std": 0.6138585531998285,
+      "rel_velocity_magnitude_P05": 0.7536020874977112,
+      "rel_velocity_magnitude_P50": 2.3883304595947266,
+      "rel_velocity_magnitude_P95": 2.5043113231658936,
+      "rel_velocity_magnitude_AreaWeightedMean": 0.9534505030394315,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": -3.1851608751646188,
+      "absMomentShareOfAllPressureMomentPct": 100.0,
+      "absMomentShareOfCategorySumPct": 99.58651720482985
+    },
+    {
+      "rowType": "rollup",
+      "name": "beyond_nominal_prop_radius",
+      "definition": "Faces with centroids beyond the nominal 15-inch propeller radius.",
+      "faceCount": 9,
+      "normalAreaM2": 1.926593291340102e-07,
+      "rMinM": 0.190500001557473,
+      "rMaxM": 0.19050001605889186,
+      "rMeanM": 0.190500009419084,
+      "xMinM": 0.0022956812754273415,
+      "xMaxM": 0.0030909304041415453,
+      "xMeanM": 0.0027284147993971906,
+      "pressureForceXN": -6.357958897726827e-08,
+      "pressureForceYN": -1.2408938373150925e-05,
+      "pressureForceZN": 0.00047320140045937586,
+      "pressureMomentXNm": 4.233500532974461e-09,
+      "pressureMomentYNm": -1.2371713266430837e-06,
+      "pressureMomentZNm": -3.292081176621317e-08,
+      "axialNormalAbsAreaPct": 0.0191797695677334,
+      "radialNormalAbsAreaPct": 99.99999444595235,
+      "tangentialNormalAbsAreaPct": 0.01716315956789685,
+      "pressureCount": 9,
+      "pressureMin": -4293.88134765625,
+      "pressureMax": -2323.11279296875,
+      "pressureMean": -2741.5571560329863,
+      "pressureStd": 735.5101244267065,
+      "pressureP05": -4144.36025390625,
+      "pressureP50": -2357.4892578125,
+      "pressureP95": -2325.39765625,
+      "pressureAreaWeightedMean": -2457.0158112321906,
+      "y_plus_Count": 9,
+      "y_plus_Min": 2.7817485332489014,
+      "y_plus_Max": 5.005700588226318,
+      "y_plus_Mean": 4.119150214725071,
+      "y_plus_Std": 0.6294485353930628,
+      "y_plus_P05": 3.153741407394409,
+      "y_plus_P50": 4.185164451599121,
+      "y_plus_P95": 4.962286281585693,
+      "y_plus_AreaWeightedMean": 4.419293246056616,
+      "y_star_Count": 9,
+      "y_star_Min": 3.0504939556121826,
+      "y_star_Max": 5.740611553192139,
+      "y_star_Mean": 4.550612105263604,
+      "y_star_Std": 0.7677214657309659,
+      "y_star_P05": 3.455719232559204,
+      "y_star_P50": 4.7301764488220215,
+      "y_star_P95": 5.636146068572998,
+      "y_star_AreaWeightedMean": 4.940092623992996,
+      "cell_wall_distance_Count": 9,
+      "cell_wall_distance_Min": 9.133831554208882e-06,
+      "cell_wall_distance_Max": 2.427231811452657e-05,
+      "cell_wall_distance_Mean": 1.7265657839339434e-05,
+      "cell_wall_distance_Std": 5.116610413081051e-06,
+      "cell_wall_distance_P05": 9.253438474843278e-06,
+      "cell_wall_distance_P50": 1.830159453675151e-05,
+      "cell_wall_distance_P95": 2.3539114772574975e-05,
+      "cell_wall_distance_AreaWeightedMean": 2.011225072847165e-05,
+      "velocity_magnitude_Count": 9,
+      "velocity_magnitude_Min": 2.5132739543914795,
+      "velocity_magnitude_Max": 2.5132741928100586,
+      "velocity_magnitude_Mean": 2.513274139828152,
+      "velocity_magnitude_Std": 9.912007084883429e-08,
+      "velocity_magnitude_P05": 2.5132739543914795,
+      "velocity_magnitude_P50": 2.5132741928100586,
+      "velocity_magnitude_P95": 2.5132741928100586,
+      "velocity_magnitude_AreaWeightedMean": 2.5132741790122832,
+      "rel_velocity_magnitude_Count": 9,
+      "rel_velocity_magnitude_Min": 2.5132739543914795,
+      "rel_velocity_magnitude_Max": 2.5132741928100586,
+      "rel_velocity_magnitude_Mean": 2.513274139828152,
+      "rel_velocity_magnitude_Std": 9.912007084883429e-08,
+      "rel_velocity_magnitude_P05": 2.5132739543914795,
+      "rel_velocity_magnitude_P50": 2.5132741928100586,
+      "rel_velocity_magnitude_P95": 2.5132741928100586,
+      "rel_velocity_magnitude_AreaWeightedMean": 2.5132741790122832,
+      "sectorRepeatCount": 3.0,
+      "fullEquivalentPressureMomentXNm": 1.2700501598923384e-08,
+      "absMomentShareOfAllPressureMomentPct": 3.987397213733194e-07,
+      "absMomentShareOfCategorySumPct": 3.970910012279314e-07
+    }
+  ],
+  "diagnostics": {
+    "sectorRepeatCount": 3.0,
+    "selectedPressureNormalSign": 1,
+    "normalSignSelection": {
+      "comparesSectorRepeatManualPressureForceToNativePressureForce": true,
+      "plusNormalFullEquivalentErrorN": 4.686418768953619,
+      "minusNormalFullEquivalentErrorN": 161.83093726849827
+    },
+    "allWallSectorPressureMomentXNm": -1.0617202917215396,
+    "allWallFullEquivalentPressureMomentXNm": -3.1851608751646188,
+    "strictBladeHubSectorPressureMomentXNm": -0.9790202927871308,
+    "strictBladeHubFullEquivalentPressureMomentXNm": -2.9370608783613923,
+    "bladeHubWithTipBandSectorPressureMomentXNm": -1.0617202917215396,
+    "bladeHubWithTipBandFullEquivalentPressureMomentXNm": -3.1851608751646188,
+    "rotorBoundaryArtifactMomentShareOfAllPct": 0.0,
+    "beyondNominalRadiusMomentShareOfAllPct": 3.987397213733194e-07,
+    "strictBladeHubFullEquivalentTorqueVsOpenProp": 1.4098827830289662,
+    "bladeHubWithTipBandFullEquivalentTorqueVsOpenProp": 1.5289786848332088,
+    "allWallFullEquivalentTorqueVsOpenProp": 1.5289786848332088,
+    "nativeMomentXNm": -3.220812174411893,
+    "nativeTotalForceN": [
+      45.76203750508066,
+      17.04230646443811,
+      62.45912691108535
+    ],
+    "nativePressureForceN": [
+      45.32738212877845,
+      17.47017288958667,
+      62.52929093283272
+    ],
+    "faceCountFinite": 21755
+  },
+  "files": [
+    {
+      "relativePath": "cleanup-fluent-CFD_Desktop-9140.bat",
+      "length": 931
+    },
+    {
+      "relativePath": "fluent-20260524-102835-672.trn",
+      "length": 6617
+    },
+    {
+      "relativePath": "openprop_sector_wall_isolation_probe.csv",
+      "length": 14336
+    },
+    {
+      "relativePath": "openprop_sector_wall_isolation_probe.stderr.txt",
+      "length": 1363
+    },
+    {
+      "relativePath": "openprop_sector_wall_isolation_probe.stdout.txt",
+      "length": 0
+    },
+    {
+      "relativePath": "run-openprop-sector-wall-isolation-probe.py",
+      "length": 31820
+    },
+    {
+      "relativePath": "run_openprop_sector_wall_isolation_probe.ps1",
+      "length": 5395
+    }
+  ]
+}

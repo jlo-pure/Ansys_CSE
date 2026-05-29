@@ -1,0 +1,71 @@
+{
+  "status": "pass",
+  "summary": "Full-360 STEP/Fluent Meshing gate passed; DOE/RSO remains blocked pending solver smoke.",
+  "diagnostics": {
+    "full360MeshGateAuditPass": true,
+    "full360GeometryRun": "openwater_domain_runs/op_0057_full360_tegap100_rootoverlap200_fusedcut_fluidsonly_20260526_1736",
+    "full360MeshRun": "pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740",
+    "failedNoVoidRun": "pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_allfluid_g30_v150_20260526_1738",
+    "meshMetrics": {
+      "cellCount": 620757,
+      "minOrthogonalQuality": 0.07,
+      "cellZones": 2,
+      "maxSurfaceSkewness": 0.77,
+      "processorCount": 6,
+      "frontClosureFailures": [
+        "be14685 (12.940502 -0.915995 57.142822)",
+        "be14685 (17.153040 -3.592749 57.036958)",
+        "e14830 (-5.708759 158.130463 -104.908480)"
+      ],
+      "fluidSolidRegions": 2,
+      "voids": 2
+    },
+    "full360ReadyForSolverSmoke": true,
+    "full360ReadyForDoeRso": false,
+    "recommendedNextStep": "full360_mrf_solver_smoke"
+  },
+  "rows": [
+    {
+      "check": "full360_step_geometry",
+      "status": "pass",
+      "finding": "The full 360-degree fused-cut STEP exported as two valid fluid bodies with preserved fluid names.",
+      "evidence": "{\"bladeRootOverlapMm\": 2.0, \"bladeSolidMode\": \"side-split\", \"domainMode\": \"full_prop_cutout\", \"outStepBytes\": 3698012, \"propCutShapeMode\": \"fused\", \"rotatingFaces\": 438, \"rotatingSolids\": 1, \"stationarySolids\": 1}",
+      "nextAction": "Use this STEP as the full-360 Fluent Meshing candidate; keep the older sector mesh only as diagnostic evidence."
+    },
+    {
+      "check": "fused_cut_audit_contract",
+      "status": "pass",
+      "finding": "The side-named domain audit now reads fused-cut sequencing as well as sequential-cut sequencing.",
+      "evidence": "{\"includeSideSurfaceBaffles\": false, \"propCutFusionSequenceLabels\": [\"hub\", \"blade_01_side_split\", \"blade_02_side_split\", \"blade_03_side_split\"], \"propCutHubFirst\": true}",
+      "nextAction": "Keep this regression-protected because full-360 uses the fused cut path."
+    },
+    {
+      "check": "void_branch_required",
+      "status": "pass",
+      "finding": "Fluent detects two voids in the full-360 STEP; the all-fluid/no-void Describe Geometry branch fails, while the void-aware branch passes.",
+      "evidence": "{\"failedError\": \"RuntimeError('Exception encountered in S_ExecuteTask: An error occured during task update\\\\n\\\\nAuto mesh failed.\\\\n\\\\nAn error occured during task update\\\\n\\\\nSome zones required for this computation are not in active domain.\\\\nActivate global domain to proceed\\\\n\\\\nSome zones required for this computation are not in active domain.\\\\nActivate global domain to proceed')\", \"failedFluidSolidRegions\": 2, \"failedRun\": \"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_allfluid_g30_v150_20260526_1738\", \"failedSetupType\": \"The geometry consists of only fluid regions with no voids\", \"failedVoids\": 2, \"passingFluidRegions\": [\"rotating_fluid-solid\", \"stationary_fluid-solid\"], \"passingRegionList\": [\"rotating_fluid-solid rotating_fluid-solid:1\", \"stationary_fluid-solid stationary_fluid-solid:1\"], \"passingSetupType\": \"The geometry consists of both fluid and solid regions and/or voids\"}",
+      "nextAction": "For this full-360 STEP family, run Fluent Meshing with the void-aware setup type."
+    },
+    {
+      "check": "full360_volume_mesh_gate",
+      "status": "pass",
+      "finding": "The full-360 nonconformal Fluent Meshing gate completed and wrote a 620757-cell two-zone volume mesh.",
+      "evidence": "{\"cellCount\": 620757, \"cellZones\": 2, \"durationSec\": 90.44, \"maxSurfaceSkewness\": 0.77, \"minOrthogonalQuality\": 0.07, \"processorCount\": 6, \"remoteRunDir\": \"C:\\\\Users\\\\ohara\\\\codex_cse_runs\\\\openprop_pyfluent_step_smoke\\\\openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\", \"run\": \"pyfluent_step_runs/openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\", \"surfaceMeshBytes\": 90709386, \"transcriptPath\": \"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\\\\fluent-20260526-174101-18928.trn\", \"volumeMeshBytes\": 90709386}",
+      "nextAction": "Promote this mesh to a solver smoke only after preserving the mesh-gate evidence."
+    },
+    {
+      "check": "mesh_quality_caution",
+      "status": "review",
+      "finding": "The volume mesh passes the coarse gate, but tessellation still reports three unclosed fronts near the hub/root region.",
+      "evidence": "{\"frontClosureFailures\": [\"be14685 (12.940502 -0.915995 57.142822)\", \"be14685 (17.153040 -3.592749 57.036958)\", \"e14830 (-5.708759 158.130463 -104.908480)\"], \"minimumOrthogonalQuality\": 0.07, \"transcriptPath\": \"C:\\\\AI_projects\\\\Ansys_CSE\\\\pyfluent_step_runs\\\\openprop_pyfluent_step_op0057_full360_rootoverlap200_nonconf_voidbranch_g30_v150_20260526_1740\\\\fluent-20260526-174101-18928.trn\", \"zeroCellsBelow005\": true}",
+      "nextAction": "Use it for a short MRF solver smoke, but do not begin DOE/RSO until torque, mass balance, and wall-lobe behavior are checked."
+    },
+    {
+      "check": "industry_standard_gate",
+      "status": "pass",
+      "finding": "The next industry-standard step is a steady MRF/RANS solver smoke on the full-360 mesh before any transient sliding-mesh or optimization work.",
+      "evidence": "{\"readyForDoeRso\": false, \"recommendedNextRun\": \"short full-360 MRF smoke with water, physical RPM, inlet velocity, mass imbalance, KT/KQ, and wall-lobe diagnostics\", \"why\": \"Full-360 removes the rejected sector-interface overlap ambiguity, but it has not yet proven solver convergence or open-water force scaling.\"}",
+      "nextAction": "Run a limited 6-core MRF smoke from op_0057_volume_mesh.msh.h5 and audit the same force and wall-pressure metrics."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "date": "2026-05-28",
+  "defaultOperatingPoint": "outboard_15x23_29mph_1520rpm",
+  "inputs": {
+    "pitchIn": 23.0,
+    "gearRatio": 2.5,
+    "engineRPM": 3800.0,
+    "actualSpeedMPH": 29.0,
+    "displayedSlipPct": 12.0,
+    "diameterIn": 15.0,
+    "diameterM": 0.381
+  },
+  "derived": {
+    "propRPM": 1520.0,
+    "nRevS": 25.3333333333333,
+    "omegaRadS": 159.174027781883,
+    "inletVelocityMS": 12.96416,
+    "advanceRatio": 1.34315789473684,
+    "computedSlipPctFromActualSpeed": 12.4027459954233
+  },
+  "validationPoint": {
+    "name": "openprop_j125_validation",
+    "advanceRatio": 1.25,
+    "omegaRadS": 13.1930400151272,
+    "inletVelocityMS": 1.00000000000394,
+    "propRPM": 125.984251969
+  },
+  "editedFiles": [
+    "config/openprop-operating-points.json",
+    "tools/cfd-common.ps1",
+    "tools/invoke-openprop-pyfluent-mrf-smoke.ps1",
+    "tools/invoke-openprop-pyfluent-transient-probe.ps1",
+    "tools/invoke-openprop-sliding-mesh-feasibility.ps1",
+    "tools/invoke-openprop-internal-passage-probe.ps1",
+    "tools/run-openprop-pyfluent-mrf-smoke.py",
+    "tools/run-openprop-pyfluent-transient-probe.py",
+    "tools/run-openprop-sliding-mesh-feasibility.py",
+    "tools/run-openprop-internal-passage-probe.py",
+    "README.md",
+    "AGENTS.md",
+    "plans/OPENPROP_TO_ANSYS_PROP_CFD_WORKFLOW.md"
+  ],
+  "checks": [
+    "Get-OpenPropOperatingPoint loaded default and validation points",
+    "PowerShell scripts parsed with scriptblock creation",
+    "Python runners compiled with py_compile",
+    "git diff --check passed on touched paths"
+  ]
+}

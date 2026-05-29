@@ -1,0 +1,94 @@
+﻿{
+    "status":  "FIRST_ORDER_STABLE_HIGH_LOAD",
+    "createdLocal":  "2026-05-28T23:45:44",
+    "evidence":  {
+                     "localRunDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_baseline_negzaxis_to_x_firstorder_presto_ibf_mrf_it100_20260528_001",
+                     "remoteRunDir":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_baseline_negzaxis_to_x_firstorder_presto_ibf_mrf_it100_20260528_001",
+                     "sourceMesh":  "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_baseline_negzaxis_to_x_fluidonly_fixfh_meshdiag_20260528_001\\op_0057_volume_mesh.msh.h5",
+                     "summary":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_baseline_negzaxis_to_x_firstorder_presto_ibf_mrf_it100_20260528_001\\openprop_pyfluent_mrf_summary.json",
+                     "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_CORRECTED_AXIS_SOLVER_STABILITY_GATE_20260528.csv"
+                 },
+    "settings":  {
+                     "operatingPoint":  "outboard_15x23_29mph_1520rpm",
+                     "sourceMode":  "mesh_setup",
+                     "iterations":  100,
+                     "chunkIterations":  25,
+                     "processorCount":  5,
+                     "elementCount":  354354,
+                     "coreRule":  "floor(354354 / 60000) = 5, capped below 12",
+                     "axialFlowDirection":  "minus-x-to-plus-x",
+                     "velocityFormulation":  "absolute",
+                     "pressureScheme":  "presto",
+                     "momentumScheme":  "first-order-upwind",
+                     "implicitBodyforceTreatment":  "enable",
+                     "propWallMode":  "relative-zero",
+                     "viscousModel":  "sst",
+                     "inletVelocityMS":  12.96416,
+                     "omegaRadS":  159.174027781883,
+                     "diameterM":  0.381,
+                     "rho":  998.2
+                 },
+    "monitor":  [
+                    {
+                        "iteration":  25,
+                        "Fx_N":  24994.1979128387,
+                        "Fy_N":  2.4817658111282981,
+                        "Fz_N":  39.051775763709877,
+                        "Mx_Nm":  -1420.9584719713739,
+                        "KT_abs":  1.8515568922970973,
+                        "KQ_abs":  0.27628306587592139,
+                        "eta0_abs":  1.4326166528044837,
+                        "mass_imbalance_pct":  0.0037333962733883692,
+                        "pressure_mean_Pa":  -466381.38089473144,
+                        "pressure_range_Pa":  2263113.859375,
+                        "lateral_force_ratio":  0.0015655855553616393
+                    },
+                    {
+                        "iteration":  50,
+                        "Fx_N":  31965.688025990719,
+                        "Fy_N":  -76.053625522699122,
+                        "Fz_N":  43.520673619698748,
+                        "Mx_Nm":  -1791.169675089473,
+                        "KT_abs":  2.368001173229882,
+                        "KQ_abs":  0.34826482201913855,
+                        "eta0_abs":  1.4535149568130463,
+                        "mass_imbalance_pct":  0.0014000920334047023,
+                        "pressure_mean_Pa":  -422696.575512644,
+                        "pressure_range_Pa":  2738271.5625,
+                        "lateral_force_ratio":  0.0027412316536589488
+                    },
+                    {
+                        "iteration":  75,
+                        "Fx_N":  28572.918595763251,
+                        "Fy_N":  -74.382672407446535,
+                        "Fz_N":  31.670828441399859,
+                        "Mx_Nm":  -1635.9595822508679,
+                        "KT_abs":  2.1166666177294733,
+                        "KQ_abs":  0.31808665625976645,
+                        "eta0_abs":  1.4225063391889283,
+                        "mass_imbalance_pct":  0.0034329011852102468,
+                        "pressure_mean_Pa":  -360655.33330230985,
+                        "pressure_range_Pa":  2536155.59375,
+                        "lateral_force_ratio":  0.002829407811443382
+                    },
+                    {
+                        "iteration":  100,
+                        "Fx_N":  25531.731009311261,
+                        "Fy_N":  27.391761978151859,
+                        "Fz_N":  -62.870241496744711,
+                        "Mx_Nm":  -1511.8236164679031,
+                        "KT_abs":  1.8913770582845135,
+                        "KQ_abs":  0.29395036664364255,
+                        "eta0_abs":  1.375470598163143,
+                        "mass_imbalance_pct":  0.00037487045174488067,
+                        "pressure_mean_Pa":  -294865.54972527735,
+                        "pressure_range_Pa":  2108946.59375,
+                        "lateral_force_ratio":  0.0026860006653655192
+                    }
+                ],
+    "decision":  {
+                     "numericalStability":  "pass: mass imbalance stayed below 0.004% and lateral force ratio stayed below 0.003 through 100 iterations",
+                     "physicalValidity":  "fail: KT stayed about 1.89-2.37, KQ about 0.276-0.348, and eta0 stayed above 1.0, so this is not a plausible open-water propeller baseline",
+                     "interpretation":  "first-order numerics removed the immediate divergence but did not recover physical loading; next gate should audit geometry pitch/rotation/advance convention before more solver tuning or DOE"
+                 }
+}

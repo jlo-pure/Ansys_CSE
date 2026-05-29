@@ -1,0 +1,3 @@
+label,parameter,CAMBER_VALUE,CHORD_AT_HUB,PITCH_DELTA,SKEW_TIP,step_status,domain_status,mesh_status,mrf_status,cells,min_orthogonal_quality,invalid_dihedral_faces,bl_stair_step_locations,Fx_N,Mx_Nm,KT,KQ,eta0,mass_imbalance_pct,decision
+MICRO_CHORD_HUB_LOW_010,CHORD_AT_HUB,0.030,0.310,0.225918,0.200,pass,pass,pass_marginal,fail_smoke,813402,0.08,38,21,-1438.449428,-3.614073,-15.511261,-0.102288,30.168436,0.003051,reject_mesh_and_mrf_smoke
+MICRO_CHORD_HUB_LOW_005,CHORD_AT_HUB,0.030,0.315,0.225918,0.200,pass,pass,pass,fail_smoke,634779,0.12,36,4,246.435535,-0.738137,2.657393,-0.020891,-25.305891,0.000326,reject_mrf_smoke_physics

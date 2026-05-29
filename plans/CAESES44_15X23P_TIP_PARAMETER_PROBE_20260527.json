@@ -1,0 +1,130 @@
+{
+  "generatedAtLocal": "2026-05-27T17:21:00-07:00",
+  "purpose": "Find and test the hidden CAESES 4.4 blade-tip parameter suspected in the 15x23p sample propeller.",
+  "hiddenParameter": {
+    "path": "|02_solid|tip|TIP_PARAMETER",
+    "typeName": "FParameter",
+    "baselineValue": 0.05,
+    "owningFeature": "|02_solid|tip|surface",
+    "owningFeatureTypeName": "FFeature::propellertip",
+    "clients": [
+      "|02_solid|blade_all",
+      "|02_solid|tip|blade_with_TE",
+      "|02_solid|final",
+      "|02_solid|blade|TE",
+      "|02_solid|blade|blade_scaled",
+      "|02_solid|blade|blade",
+      "|02_solid|tip|surface"
+    ]
+  },
+  "exporterUpdate": {
+    "script": "tools\\invoke-caeses44-propeller-batch-export.ps1",
+    "newParameter": "-TipParameter",
+    "behavior": "Optional. Existing exports are unchanged unless supplied."
+  },
+  "sweep": [
+    {
+      "tipParameter": 0.025,
+      "valid": true,
+      "edgesLt0p1": 6,
+      "volumeDeltaPctVs0p05": 0.0141,
+      "areaDeltaPctVs0p05": 0.00144,
+      "xMaxDeltaMmVs0p05": -0.3477,
+      "decision": "reject_worse_short_edge_count"
+    },
+    {
+      "tipParameter": 0.05,
+      "valid": true,
+      "edgesLt0p1": 3,
+      "volumeDeltaPctVs0p05": 0.0,
+      "areaDeltaPctVs0p05": 0.0,
+      "xMaxDeltaMmVs0p05": 0.0,
+      "decision": "baseline"
+    },
+    {
+      "tipParameter": 0.075,
+      "valid": true,
+      "edgesLt0p1": 3,
+      "volumeDeltaPctVs0p05": -0.0275,
+      "areaDeltaPctVs0p05": -0.00405,
+      "xMaxDeltaMmVs0p05": 0.6228,
+      "decision": "first_mesh_repair_candidate"
+    },
+    {
+      "tipParameter": 0.1,
+      "valid": true,
+      "edgesLt0p1": 3,
+      "volumeDeltaPctVs0p05": -0.0576,
+      "areaDeltaPctVs0p05": -0.0123,
+      "xMaxDeltaMmVs0p05": 1.1822,
+      "decision": "possible_larger_repair_candidate"
+    },
+    {
+      "tipParameter": 0.15,
+      "valid": true,
+      "edgesLt0p1": 3,
+      "volumeDeltaPctVs0p05": -0.1529,
+      "areaDeltaPctVs0p05": -0.0432,
+      "xMaxDeltaMmVs0p05": 2.0285,
+      "decision": "larger_geometry_delta"
+    }
+  ],
+  "candidate": {
+    "label": "MICRO_SKEW_LOW_005_TIP075",
+    "parameters": {
+      "CAMBER_VALUE": 0.03,
+      "CHORD_AT_HUB": 0.32,
+      "PITCH_DELTA": 0.225918,
+      "SKEW_TIP": 0.195,
+      "TIP_PARAMETER": 0.075,
+      "RADIUS": 190.5,
+      "NOB": 3,
+      "RADIUS_HUB_NORMALIZED": 0.3
+    },
+    "stepExport": {
+      "run": "caeses_runs\\caeses44_15x23p_micro_skew_low005_tip075_step_20260527_1707",
+      "status": "pass",
+      "bytes": 3996425
+    },
+    "openWaterDomain": {
+      "run": "openwater_domain_runs\\caeses44_15x23p_micro_skew_low005_tip075_openwater_20260527_1708",
+      "status": "pass",
+      "bytes": 3755646,
+      "propVolumeMm3": 1188697.0310014489,
+      "propAreaMm2": 158684.45569024046,
+      "rotatingFluidVolumeMm3": 86902477.42279173
+    },
+    "meshGate": {
+      "run": "pyfluent_step_runs\\caeses44_15x23p_micro_skew_low005_tip075_bl2fh015_mesh_gate_20260527_1709",
+      "status": "pass",
+      "processorCount": 10,
+      "cells": 634329,
+      "minOrthogonalQuality": 0.18,
+      "cellsBelow005": 0,
+      "invalidDihedralFaces": 64,
+      "boundaryLayerStairStepLocations": 3,
+      "volumeMeshBytes": 88460372
+    },
+    "mrfSmoke25": {
+      "run": "pyfluent_mrf_runs\\caeses44_15x23p_micro_skew_low005_tip075_bl2fh015_mrf_it25_fastscreen_20260527_1712",
+      "status": "fail_response_sanity",
+      "processorCount": 10,
+      "runtimeSec": 1041.61,
+      "Fx_N": 250.0084104518228,
+      "Mx_Nm": -0.7432496656012841,
+      "KT": 2.6959207909298946,
+      "KQ": 0.02103595610607931,
+      "eta0": 25.496174139709385,
+      "massFlowImbalancePctOfInlet": 0.01487107195124023,
+      "caseBytes": 79445531,
+      "dataBytes": 90489290
+    }
+  },
+  "baselineComparison": {
+    "acceptedBaselineKT": 0.182015,
+    "acceptedBaselineKQ": 0.205983,
+    "acceptedBaselineFx_N": -16.879,
+    "acceptedBaselineMx_Nm": -7.27785
+  },
+  "industryStandardDecision": "TIP_PARAMETER is the hidden blade-tip adjustment and TIP_PARAMETER=0.075 fixes the low-skew mesh failure, but the 25-iteration MRF response is still nonphysical. Do not promote TIP_PARAMETER or SKEW_TIP to DOE/RSO yet; first rebuild the baseline with TIP_PARAMETER=0.075 and prove topology, mesh, and MRF sanity."
+}

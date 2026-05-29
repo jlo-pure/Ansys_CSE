@@ -1,0 +1,120 @@
+{
+  "generatedAtLocal": "2026-05-27T10:07:00-07:00",
+  "purpose": "Test smaller one-factor lower-pitch CAESES DOE bounds around the accepted 15x23p BL2/0.15 baseline.",
+  "baseline": {
+    "CAMBER_VALUE": 0.030,
+    "CHORD_AT_HUB": 0.320,
+    "PITCH_DELTA": 0.225918,
+    "SKEW_TIP": 0.200,
+    "RADIUS": 190.5,
+    "NOB": 3,
+    "RADIUS_HUB_NORMALIZED": 0.3,
+    "KT_300": 0.182015,
+    "KQ_300": 0.205983
+  },
+  "candidates": [
+    {
+      "label": "MICRO_PITCH_LOW_005",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.320,
+        "PITCH_DELTA": 0.220918,
+        "SKEW_TIP": 0.200,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_pitch_low005_step_20260527_1637",
+        "status": "pass",
+        "bytes": 4000226
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_pitch_low005_openwater_20260527_1638",
+        "status": "pass",
+        "bytes": 3759136,
+        "propVolumeMm3": 1188965.6997768655,
+        "propAreaMm2": 158690.75935244502
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_pitch_low005_bl2fh015_mesh_gate_20260527_1639",
+        "status": "fail_surface_mesh",
+        "error": "Free faces still exist on rotating_fluid-solid; Fluent reported surface meshing was not successful before BL or volume meshing."
+      },
+      "decision": "reject_mesh_robustness"
+    },
+    {
+      "label": "MICRO_PITCH_LOW_0025",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.320,
+        "PITCH_DELTA": 0.223418,
+        "SKEW_TIP": 0.200,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_pitch_low0025_step_20260527_1640",
+        "status": "pass",
+        "bytes": 3996882
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_pitch_low0025_openwater_20260527_1640",
+        "status": "pass",
+        "bytes": 3756020,
+        "propVolumeMm3": 1188980.6630566707,
+        "propAreaMm2": 158690.28787378885
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_pitch_low0025_bl2fh015_mesh_gate_20260527_1641",
+        "status": "pass",
+        "cells": 633923,
+        "minOrthogonalQuality": 0.14,
+        "invalidDihedralFaces": 32,
+        "boundaryLayerStairStepLocations": 4,
+        "volumeMeshBytes": 88367102
+      },
+      "mrfGate": {
+        "status": "fail_physics",
+        "initialRun": "pyfluent_mrf_runs\\caeses44_15x23p_micro_pitch_low0025_bl2fh015_mrf_it25_fastscreen_20260527_1643",
+        "continuationRun": "pyfluent_mrf_runs\\caeses44_15x23p_micro_pitch_low0025_bl2fh015_mrf_it300_fastscreen_20260527_1655",
+        "finalCumulativeIteration": 300,
+        "finalResiduals": {
+          "continuity": 0.050022,
+          "xVelocity": 0.000038999,
+          "yVelocity": 0.000035273,
+          "zVelocity": 0.000036877,
+          "k": 0.0065031,
+          "omega": 0.00060174
+        },
+        "finalReports": {
+          "Fx_N": 96.92281598277222,
+          "Mx_Nm": -10.33902892208688,
+          "KT": 1.045149778166284,
+          "KQ": -0.2926222084587889,
+          "eta0": -0.7105610436348185,
+          "absKQ": 0.2926222084587889,
+          "absEta0": 0.7105610436348185,
+          "massFlowImbalancePctOfInlet": 0.00032727363062999944
+        },
+        "monitorSamples": [
+          {"cumulativeIteration": 25, "Fx_N": 472.877132, "Mx_Nm": 1.087651, "KT": 5.099186, "KQ": 0.030783, "eta0": 32.954446, "massFlowImbalancePctOfInlet": 0.017706},
+          {"cumulativeIteration": 50, "Fx_N": 357.944257, "Mx_Nm": -0.777734, "KT": 3.859828, "KQ": -0.022012, "eta0": -34.885043, "massFlowImbalancePctOfInlet": 0.010009},
+          {"cumulativeIteration": 75, "Fx_N": 413.064680, "Mx_Nm": -3.173689, "KT": 4.454209, "KQ": -0.089824, "eta0": -9.865268, "massFlowImbalancePctOfInlet": 0.007285},
+          {"cumulativeIteration": 100, "Fx_N": 426.827199, "Mx_Nm": -6.038409, "KT": 4.602614, "KQ": -0.170903, "eta0": -5.357778, "massFlowImbalancePctOfInlet": 0.000778},
+          {"cumulativeIteration": 125, "Fx_N": 363.607314, "Mx_Nm": -7.917742, "KT": 3.920894, "KQ": -0.224093, "eta0": -3.480859, "massFlowImbalancePctOfInlet": 0.000445},
+          {"cumulativeIteration": 150, "Fx_N": 286.409968, "Mx_Nm": -8.665135, "KT": 3.088450, "KQ": -0.245247, "eta0": -2.505347, "massFlowImbalancePctOfInlet": 0.000814},
+          {"cumulativeIteration": 175, "Fx_N": 231.634647, "Mx_Nm": -10.074746, "KT": 2.497791, "KQ": -0.285142, "eta0": -1.742708, "massFlowImbalancePctOfInlet": 0.001016},
+          {"cumulativeIteration": 200, "Fx_N": 195.500382, "Mx_Nm": -11.001179, "KT": 2.108143, "KQ": -0.311363, "eta0": -1.346987, "massFlowImbalancePctOfInlet": 0.000750},
+          {"cumulativeIteration": 225, "Fx_N": 155.924357, "Mx_Nm": -11.433971, "KT": 1.681382, "KQ": -0.323612, "eta0": -1.033646, "massFlowImbalancePctOfInlet": 0.000753},
+          {"cumulativeIteration": 250, "Fx_N": 124.116571, "Mx_Nm": -11.529574, "KT": 1.338389, "KQ": -0.326318, "eta0": -0.815965, "massFlowImbalancePctOfInlet": 0.000041},
+          {"cumulativeIteration": 275, "Fx_N": 111.086288, "Mx_Nm": -10.668295, "KT": 1.197879, "KQ": -0.301941, "eta0": -0.789261, "massFlowImbalancePctOfInlet": 0.000096},
+          {"cumulativeIteration": 300, "Fx_N": 96.922816, "Mx_Nm": -10.339029, "KT": 1.045150, "KQ": -0.292622, "eta0": -0.710561, "massFlowImbalancePctOfInlet": 0.000327}
+        ]
+      },
+      "decision": "reject_mrf_physics"
+    }
+  ],
+  "industryStandardDecision": "Do not launch reduced lower-pitch DOE or RSO from these bounds. MICRO_PITCH_LOW_005 is not mesh-robust under the fixed screening recipe. MICRO_PITCH_LOW_0025 meshes and conserves mass but produces nonlocal, sign-reversed torque and KT about 5.7x the accepted baseline. The next safe executable gate is either an even smaller one-factor pitch perturbation or a different one-factor parameter such as chord/skew, with the same per-design mesh and MRF monitor checks."
+}

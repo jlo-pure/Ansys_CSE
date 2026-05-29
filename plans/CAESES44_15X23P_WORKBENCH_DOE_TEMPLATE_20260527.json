@@ -1,0 +1,52 @@
+{
+  "status": "pass",
+  "decision": "input_side_doe_screening_template_ready",
+  "workbenchProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_doe_screening_20260527_1255\\CAESES44_PROPELLER_15X23P_DOE_SCREENING.wbpj",
+  "localRunDir": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_15x23p_doe_template_copy_20260527_1255",
+  "remoteRunDir": "C:\\Users\\ohara\\codex_cse_runs\\caeses_workbench_doe_template\\caeses44_15x23p_doe_template_copy_20260527_1255",
+  "designPointCount": 11,
+  "createdDesignPoints": [
+    "DP_BASE_15X23P",
+    "DP_CAMBER_LOW",
+    "DP_CAMBER_HIGH",
+    "DP_CHORD_HUB_LOW",
+    "DP_CHORD_HUB_HIGH",
+    "DP_PITCH_LOW",
+    "DP_PITCH_HIGH",
+    "DP_SKEW_LOW",
+    "DP_SKEW_HIGH",
+    "DP_BALANCED_LIGHT",
+    "DP_BALANCED_HEAVY"
+  ],
+  "lockedParameters": {
+    "RADIUS": 190.5,
+    "NOB": 3,
+    "RADIUS_HUB_NORMALIZED": 0.3
+  },
+  "variableParameters": [
+    "CAMBER_VALUE",
+    "CHORD_AT_HUB",
+    "PITCH_DELTA",
+    "SKEW_TIP"
+  ],
+  "screeningMesh": {
+    "name": "CAESES BL2/0.15 baseline",
+    "cellCount": 594043,
+    "minOrthogonalQuality": 0.13,
+    "surfaceMaxSizeMm": 45,
+    "surfaceMinSizeMm": 0.8,
+    "volumeMaxCellLengthMm": 160
+  },
+  "industryStandardUse": {
+    "screeningDoeReady": true,
+    "productionValidationReady": false,
+    "requiredPerDesignGates": [
+      "case/data write",
+      "prop-wall reporting",
+      "mass imbalance under 0.01%",
+      "y+ p95 under 80",
+      "force/torque monitor stability"
+    ],
+    "requiredFinalValidation": "fine-grid rerun of optimized candidates"
+  }
+}

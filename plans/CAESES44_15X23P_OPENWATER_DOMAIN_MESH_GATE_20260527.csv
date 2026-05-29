@@ -1,0 +1,7 @@
+zone,role,faces,areaM2,xMinM,xMaxM,radiusP50M,radiusP95M,radiusMaxM
+origin-stationary_fluid-solid,stationary_farfield_or_open_boundary,760,41.218672445,-1.143,1.524,1.521145,1.523592,1.523592
+origin-rotating_fluid-solid,rotating_side_rotor_interface,14697,1.255108848,-0.2286,0.2286,0.064602,0.176766,0.247584
+rotating_fluid-solid:1,rotating_side_rotor_interface,2624,1.0917236,-0.2286,0.2286,0.246303,0.24746,0.247565
+rotating_fluid-solid:16,prop_wall_cutout,54886,0.158340539,-0.133166,0.189514,0.065231,0.166212,0.183966
+stationary_fluid-solid:1,stationary_farfield_or_open_boundary,46628,40.125795272,-1.143,1.524,1.523775,1.523883,1.523901
+stationary_fluid-solid:15,stationary_side_rotor_interface,2620,1.091916067,-0.2286,0.2286,0.246291,0.247454,0.247563

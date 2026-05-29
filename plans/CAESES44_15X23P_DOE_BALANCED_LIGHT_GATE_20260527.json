@@ -1,0 +1,70 @@
+{
+  "audit": "CAESES44_15X23P_DOE_BALANCED_LIGHT_GATE_20260527",
+  "date": "2026-05-27",
+  "candidate": {
+    "label": "DP_BALANCED_LIGHT",
+    "parameters": {
+      "CAMBER_VALUE": 0.027,
+      "CHORD_AT_HUB": 0.300,
+      "PITCH_DELTA": 0.215918,
+      "SKEW_TIP": 0.175,
+      "RADIUS": 190.5,
+      "NOB": 3,
+      "RADIUS_HUB_NORMALIZED": 0.3
+    }
+  },
+  "status": "reject_for_doe_ranking",
+  "geometry": {
+    "workbench_run": "workbench_runs/caeses44_15x23p_dp_balanced_light_wb_update_20260527_1527",
+    "copied_project": "C:/ansys_projects/caeses44_propeller_15x23p_dp_balanced_light_gate_20260527_1527/CAESES44_PROPELLER_15X23P_DP_GATE.wbpj",
+    "selected_design_point_index": 9,
+    "sat_bytes": 2767171,
+    "sat_sha256": "39039661619fe5e4b666b2d8081948ac051209a0cb38b37d4e7e752882a8fc13",
+    "step_path": "caeses_runs/caeses44_15x23p_dp_balanced_light_step_20260527_1528/dp_balanced_light_final.step",
+    "step_bytes": 3846762,
+    "domain_step_path": "openwater_domain_runs/caeses44_15x23p_dp_balanced_light_openwater_20260527_1529/caeses44_15x23p_openwater_domain.step",
+    "domain_step_bytes": 3612444
+  },
+  "mesh": {
+    "run": "pyfluent_step_runs/caeses44_15x23p_dp_balanced_light_bl2fh015_mesh_gate_20260527_1530",
+    "remote_volume_mesh": "C:/Users/ohara/codex_cse_runs/openprop_pyfluent_step_smoke/caeses44_15x23p_dp_balanced_light_bl2fh015_mesh_gate_20260527_1530/op_0057_volume_mesh.msh.h5",
+    "success": true,
+    "cells": 631531,
+    "min_orthogonal_quality": 0.19,
+    "invalid_dihedral_faces": 22,
+    "boundary_layer_stair_step_locations": 3,
+    "volume_mesh_bytes": 87655410
+  },
+  "mrf": {
+    "setup_25_run": "pyfluent_mrf_runs/caeses44_15x23p_dp_balanced_light_bl2fh015_mrf_it25_fastscreen_20260527_1532",
+    "continuation_300_run": "pyfluent_mrf_runs/caeses44_15x23p_dp_balanced_light_bl2fh015_mrf_it300_fastscreen_20260527_1541",
+    "success": true,
+    "cumulative_iterations": 300,
+    "Fx_N": 145.5729465391716,
+    "Mx_Nm": 0.5235926759863838,
+    "KT_abs": 1.5697597231334157,
+    "KQ_abs": 0.014819075015127928,
+    "eta_abs": 21.073769714726307,
+    "mass_imbalance_pct": 0.03430584531892502,
+    "continuity_residual": 0.0050974,
+    "monitor_samples": [
+      {"iteration": 25, "Fx_N": -470.6444402015668, "Mx_Nm": -0.5726142763747843, "KT_abs": 5.075109790034323, "KQ_abs": 0.016206517595658262, "mass_imbalance_pct": 0.09078680245147411},
+      {"iteration": 50, "Fx_N": -2611.777600136089, "Mx_Nm": 0.8335286514746563, "KT_abs": 28.163634658397665, "KQ_abs": 0.023591093191270257, "mass_imbalance_pct": 0.37882652479794054},
+      {"iteration": 75, "Fx_N": -1083.223522682297, "Mx_Nm": 3.629956575457439, "KT_abs": 11.680746302677965, "KQ_abs": 0.10273749282688507, "mass_imbalance_pct": 0.3742161917497938},
+      {"iteration": 100, "Fx_N": -244.4566247948619, "Mx_Nm": 7.019369933229842, "KT_abs": 2.6360541074357746, "KQ_abs": 0.19866696837098544, "mass_imbalance_pct": 0.2627857052498967},
+      {"iteration": 125, "Fx_N": 83.4263286152489, "Mx_Nm": 5.132170209515349, "KT_abs": 0.8996128306977094, "KQ_abs": 0.14525416189586002, "mass_imbalance_pct": 0.11159064859615106},
+      {"iteration": 150, "Fx_N": 263.2105576609483, "Mx_Nm": 2.084288308281348, "KT_abs": 2.8382837741658413, "KQ_abs": 0.05899094126056609, "mass_imbalance_pct": 0.07722014422981559},
+      {"iteration": 175, "Fx_N": 278.9361993669681, "Mx_Nm": 0.7388122663734845, "KT_abs": 3.007858407072611, "KQ_abs": 0.02091036582370007, "mass_imbalance_pct": 0.039528252770313604},
+      {"iteration": 200, "Fx_N": 252.4258553274721, "Mx_Nm": 0.1754454732107142, "KT_abs": 2.7219888735572417, "KQ_abs": 0.0049655767695302964, "mass_imbalance_pct": 0.046131854305383704},
+      {"iteration": 225, "Fx_N": 218.9808976464744, "Mx_Nm": 0.0630507567138, "KT_abs": 2.361341179341582, "KQ_abs": 0.0017845052773936838, "mass_imbalance_pct": 0.048989480830468266},
+      {"iteration": 250, "Fx_N": 177.9131898479615, "Mx_Nm": 0.3259056527339987, "KT_abs": 1.918494928330439, "KQ_abs": 0.009224002812149638, "mass_imbalance_pct": 0.0356325820900335},
+      {"iteration": 300, "Fx_N": 145.5729465391716, "Mx_Nm": 0.5235926759863838, "KT_abs": 1.5697597231334157, "KQ_abs": 0.014819075015127928, "mass_imbalance_pct": 0.03430584531892502}
+    ]
+  },
+  "baseline_reference": {
+    "KT_abs": 0.18201510502681514,
+    "KQ_abs": 0.2059825054431825,
+    "source": "pyfluent_mrf_runs/caeses44_15x23p_openwater_bl2fh015_mrf_cont25_from275_20260527_1115"
+  },
+  "industry_standard_decision": "Reject DP_BALANCED_LIGHT for DOE ranking. The setup and mesh are executable, but the MRF loading is not a plausible nearby perturbation of the baseline; use smaller one-factor perturbations or reduced bounds before full DOE/RSO."
+}

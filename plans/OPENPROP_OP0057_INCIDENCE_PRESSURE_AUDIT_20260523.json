@@ -1,0 +1,21 @@
+﻿{
+    "generatedAtLocal":  "2026-05-23T11:10:18",
+    "sourceSummary":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\openprop_pyfluent_mrf_op_0057_velocity_incidence_probe_it0_20260523\\openprop_pyfluent_mrf_summary.json",
+    "sourcePitchAudit":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\openprop_op0057_section_pitch_audit_latest.json",
+    "omegaRadS":  13.1930400151272,
+    "inletVelocityMS":  1.0000000000039382,
+    "radiusM":  0.1905,
+    "sampleCount":  41,
+    "midspanSampleCount":  19,
+    "pitchMinusFlowDegMean_50_90R":  5.6914711182031814,
+    "pitchMinusFlowDegMin_50_90R":  5.1492167565422129,
+    "pitchMinusFlowDegMax_50_90R":  6.1711069361841311,
+    "wallSpeedRatioMean":  1.0207105255754165,
+    "wallSpeedRatioMin":  0.9098616173444403,
+    "wallSpeedRatioMax":  1.1819008770865815,
+    "finalMomentXNm":  -0.03156575575613831,
+    "finalKQ":  -0.0008933954272339449,
+    "finalPressureMomentXNm":  -0.01905112446983412,
+    "finalViscousMomentXNm":  -0.012514631286304194,
+    "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\OPENPROP_OP0057_INCIDENCE_PRESSURE_AUDIT_20260523.csv"
+}

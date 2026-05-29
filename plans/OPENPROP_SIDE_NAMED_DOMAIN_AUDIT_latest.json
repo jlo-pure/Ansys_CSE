@@ -1,0 +1,545 @@
+{
+  "status": "fail",
+  "checkCount": 6,
+  "failedCount": 2,
+  "summary": "OpenProp side-named domain audit failed: summary_success, step_product_names",
+  "sourceSummary": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\op_0057_sector_namedwall_imprint_tegap100_rootoverlap200_fusedcut_20260526_2110\\op_0057_side_named_openwater_domain_summary.json",
+  "checks": [
+    {
+      "name": "summary_success",
+      "status": "fail",
+      "summary": "Side-named domain summary reports a written STEP artifact.",
+      "details": {
+        "summaryPath": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\op_0057_sector_namedwall_imprint_tegap100_rootoverlap200_fusedcut_20260526_2110\\op_0057_side_named_openwater_domain_summary.json",
+        "stepPath": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\op_0057_sector_namedwall_imprint_tegap100_rootoverlap200_fusedcut_20260526_2110\\op_0057_side_named_openwater_domain.step",
+        "outStepBytes": null
+      }
+    },
+    {
+      "name": "domain_mode",
+      "status": "pass",
+      "summary": "Domain is either the full three-blade cutout or the explicit 120-degree sector cutout.",
+      "details": {
+        "domainMode": "sector_periodic_cutout",
+        "includeSideSurfaceBaffles": true,
+        "bladeSolidMode": "side-split",
+        "bladeCount": 3
+      }
+    },
+    {
+      "name": "sector_periodic_definition",
+      "status": "pass",
+      "summary": "Sector summary records the two rotational periodic planes for a 120-degree pitch.",
+      "details": {
+        "sector": {
+          "centerDeg": 90.32669370762943,
+          "angleDeg": 120.0,
+          "lowAngleDeg": 30.32669370762943,
+          "highAngleDeg": 150.32669370762943,
+          "xMinMm": -1143.0,
+          "xMaxMm": 1524.0,
+          "radiusMm": 1905.0,
+          "periodicBoundaryPlanes": [
+            {
+              "name": "periodic_low",
+              "angleDeg": 30.32669370762943,
+              "radialDirectionYz": [
+                0.8631604009800368,
+                0.5049298190639785
+              ],
+              "normalDirectionYz": [
+                -0.5049298190639785,
+                0.8631604009800368
+              ]
+            },
+            {
+              "name": "periodic_high",
+              "angleDeg": 150.32669370762943,
+              "radialDirectionYz": [
+                -0.868862250927704,
+                0.49505392525748504
+              ],
+              "normalDirectionYz": [
+                0.49505392525748504,
+                0.868862250927704
+              ]
+            }
+          ],
+          "centerSource": "blade_01_centroid",
+          "minRetainedFraction": 0.02,
+          "wedge": {
+            "isValid": true,
+            "volume": 4190960925.9319253,
+            "solids": 1,
+            "faces": 5,
+            "edges": 9,
+            "bbox": {
+              "x": [
+                -1143.0,
+                1524.0
+              ],
+              "y": [
+                -1655.182588017276,
+                1644.3205638669701
+              ],
+              "z": [
+                0.0,
+                961.891305316879
+              ],
+              "dx": 2667.0,
+              "dy": 3299.503151884246,
+              "dz": 961.891305316879
+            }
+          },
+          "outerBase": {
+            "isValid": true,
+            "volume": 3960785805.5879087,
+            "solids": 1,
+            "faces": 7,
+            "edges": 15,
+            "bbox": {
+              "x": [
+                -1143.0,
+                1524.0
+              ],
+              "y": [
+                -1324.146070413847,
+                1315.4564510935784
+              ],
+              "z": [
+                0.0,
+                959.2678483739157
+              ],
+              "dx": 2667.0,
+              "dy": 2639.602521507425,
+              "dz": 959.2678483739157
+            }
+          },
+          "rotorBase": {
+            "isValid": true,
+            "volume": 29363749.084447935,
+            "solids": 1,
+            "faces": 5,
+            "edges": 11,
+            "bbox": {
+              "x": [
+                -228.60000000000002,
+                228.6
+              ],
+              "y": [
+                -215.17373644224594,
+                213.76167330270616
+              ],
+              "z": [
+                -1.7053025658242404e-13,
+                247.65
+              ],
+              "dx": 457.20000000000005,
+              "dy": 428.9354097449521,
+              "dz": 247.65000000000018
+            }
+          },
+          "cutRecordRows": [
+            {
+              "name": "blade_01_side_split",
+              "label": "blade_01_side_split",
+              "originalVolume": 41726.55814724852,
+              "clippedVolume": 41726.55814724852,
+              "retainedFraction": 1.0,
+              "shape": {
+                "isValid": true,
+                "volume": 41726.55814724852,
+                "solids": 1,
+                "faces": 125,
+                "edges": 249,
+                "bbox": {
+                  "x": [
+                    -61.5671517248365,
+                    68.46707804709446
+                  ],
+                  "y": [
+                    -68.3425291068,
+                    67.77106740361624
+                  ],
+                  "z": [
+                    40.31493973589463,
+                    190.533749979113
+                  ],
+                  "dx": 130.03422977193097,
+                  "dy": 136.11359651041624,
+                  "dz": 150.21881024321837
+                }
+              }
+            },
+            {
+              "name": "blade_02_side_split",
+              "label": "blade_02_side_split",
+              "originalVolume": 41726.44535757233,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            },
+            {
+              "name": "blade_03_side_split",
+              "label": "blade_03_side_split",
+              "originalVolume": 41726.379551773585,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            },
+            {
+              "name": "Part__Feature003",
+              "label": "hub",
+              "originalVolume": 1466015.5792901132,
+              "clippedVolume": 488671.85976337304,
+              "retainedFraction": 0.3333333333333347,
+              "shape": {
+                "isValid": true,
+                "volume": 488671.85976337304,
+                "solids": 1,
+                "faces": 5,
+                "edges": 11,
+                "bbox": {
+                  "x": [
+                    -71.4375,
+                    71.4375
+                  ],
+                  "y": [
+                    -49.655477640518384,
+                    49.32961691600914
+                  ],
+                  "z": [
+                    -1.7053025658242404e-13,
+                    57.15
+                  ],
+                  "dx": 142.875,
+                  "dy": 98.98509455652751,
+                  "dz": 57.15000000000017
+                }
+              }
+            }
+          ],
+          "sideSurfaceRows": [
+            {
+              "name": "blade_01_side_a",
+              "label": "blade_01_side_a",
+              "originalVolume": 48492.77262052283,
+              "clippedVolume": 48492.77262052283,
+              "retainedFraction": 1.0,
+              "shape": {
+                "isValid": true,
+                "volume": -48492.77262052283,
+                "solids": 0,
+                "faces": 1,
+                "edges": 4,
+                "bbox": {
+                  "x": [
+                    -56.99520951005235,
+                    57.9956183342267
+                  ],
+                  "y": [
+                    -68.41467179846111,
+                    67.66596900946492
+                  ],
+                  "z": [
+                    46.8935380744,
+                    190.50035951551655
+                  ],
+                  "dx": 114.99082784427904,
+                  "dy": 136.08064080792604,
+                  "dz": 143.60682144111655
+                }
+              }
+            },
+            {
+              "name": "blade_01_side_b",
+              "label": "blade_01_side_b",
+              "originalVolume": 14318.252889048901,
+              "clippedVolume": 14318.252889048901,
+              "retainedFraction": 1.0,
+              "shape": {
+                "isValid": true,
+                "volume": -14318.252889048901,
+                "solids": 0,
+                "faces": 1,
+                "edges": 4,
+                "bbox": {
+                  "x": [
+                    -57.30416361061959,
+                    57.99561618609697
+                  ],
+                  "y": [
+                    -68.41466836524037,
+                    67.49912724071032
+                  ],
+                  "z": [
+                    46.8935380744,
+                    190.50035127582473
+                  ],
+                  "dx": 115.29977979671656,
+                  "dy": 135.9137956059507,
+                  "dz": 143.60681320142473
+                }
+              }
+            },
+            {
+              "name": "blade_02_side_a",
+              "label": "blade_02_side_a",
+              "originalVolume": 48492.77262007806,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            },
+            {
+              "name": "blade_02_side_b",
+              "label": "blade_02_side_b",
+              "originalVolume": 14318.25294913215,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            },
+            {
+              "name": "blade_03_side_a",
+              "label": "blade_03_side_a",
+              "originalVolume": 48492.77262093506,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            },
+            {
+              "name": "blade_03_side_b",
+              "label": "blade_03_side_b",
+              "originalVolume": 14318.253007986372,
+              "clippedVolume": 0.0,
+              "retainedFraction": 0.0,
+              "shape": {
+                "isValid": true,
+                "volume": 0.0,
+                "solids": 0,
+                "faces": 0,
+                "edges": 0,
+                "bbox": {
+                  "x": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "y": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "z": [
+                    1.7976931348623157e+308,
+                    -1.7976931348623157e+308
+                  ],
+                  "dx": -Infinity,
+                  "dy": -Infinity,
+                  "dz": -Infinity
+                }
+              }
+            }
+          ],
+          "keptCutLabels": [
+            "blade_01_side_split",
+            "hub"
+          ],
+          "keptSideLabels": [
+            "blade_01_side_a",
+            "blade_01_side_b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "sector_cut_records",
+      "status": "pass",
+      "summary": "Sector cut keeps the hub plus one blade in the one-pitch wedge.",
+      "details": {
+        "keptCutLabels": [
+          "blade_01_side_split",
+          "hub"
+        ]
+      }
+    },
+    {
+      "name": "sector_fluid_bodies",
+      "status": "pass",
+      "summary": "Sector domain keeps one valid rotating fluid and one valid stationary fluid body.",
+      "details": {
+        "rotatingFluid": {
+          "isValid": false,
+          "volume": 28922909.666642215,
+          "solids": 1,
+          "faces": 198,
+          "edges": 349,
+          "bbox": {
+            "x": [
+              -228.60000000000002,
+              228.6
+            ],
+            "y": [
+              -215.17373644224594,
+              213.76167330270616
+            ],
+            "z": [
+              -1.7053025658242404e-13,
+              247.65
+            ],
+            "dx": 457.20000000000005,
+            "dy": 428.9354097449521,
+            "dz": 247.65000000000018
+          }
+        },
+        "stationaryFluid": {
+          "isValid": true,
+          "volume": 3931422056.503461,
+          "solids": 1,
+          "faces": 10,
+          "edges": 26,
+          "bbox": {
+            "x": [
+              -1143.0,
+              1524.0
+            ],
+            "y": [
+              -1324.146070413847,
+              1315.4564510935784
+            ],
+            "z": [
+              -1.7053025658242404e-13,
+              959.2678483739157
+            ],
+            "dx": 2667.0,
+            "dy": 2639.602521507425,
+            "dz": 959.267848373916
+          }
+        }
+      }
+    },
+    {
+      "name": "step_product_names",
+      "status": "fail",
+      "summary": "STEP product names preserve sector fluid labels.",
+      "details": {
+        "missingNames": [
+          "stationary_fluid",
+          "rotating_fluid"
+        ]
+      }
+    }
+  ]
+}

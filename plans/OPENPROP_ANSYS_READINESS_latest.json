@@ -1,0 +1,80 @@
+{
+    "Timestamp":  "2026-05-22T10:41:06.1942147-07:00",
+    "ComputerName":  "CFD_DESKTOP",
+    "User":  "WORKGROUP\\cfd_user",
+    "Rows":  [
+                 {
+                     "Name":  "remoteRunRoot",
+                     "Path":  "C:\\Users\\ohara\\codex_cse_runs",
+                     "Exists":  true,
+                     "Type":  "directory",
+                     "Length":  null,
+                     "LastWriteTime":  "\/Date(1779471665474)\/"
+                 },
+                 {
+                     "Name":  "ansysProjectsRoot",
+                     "Path":  "C:\\ansys_projects",
+                     "Exists":  true,
+                     "Type":  "directory",
+                     "Length":  null,
+                     "LastWriteTime":  "\/Date(1779434978219)\/"
+                 },
+                 {
+                     "Name":  "Workbench",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\RunWB2.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  638184,
+                     "LastWriteTime":  "\/Date(1747661025067)\/"
+                 },
+                 {
+                     "Name":  "CFDPost",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\CFD-Post\\bin\\cfdpost.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  85528,
+                     "LastWriteTime":  "\/Date(1748612276709)\/"
+                 },
+                 {
+                     "Name":  "CFXPre",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5pre.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  85528,
+                     "LastWriteTime":  "\/Date(1748612277819)\/"
+                 },
+                 {
+                     "Name":  "CFXSolve",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5solve.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  85528,
+                     "LastWriteTime":  "\/Date(1748612276709)\/"
+                 },
+                 {
+                     "Name":  "TurboGrid",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  85528,
+                     "LastWriteTime":  "\/Date(1748612415638)\/"
+                 },
+                 {
+                     "Name":  "Fluent",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\fluent\\ntbin\\win64\\fluent.exe",
+                     "Exists":  true,
+                     "Type":  "file",
+                     "Length":  801096,
+                     "LastWriteTime":  "\/Date(1750105343590)\/"
+                 },
+                 {
+                     "Name":  "SpaceClaim",
+                     "Path":  "C:\\Program Files\\ANSYS Inc\\v252\\scdm\\SpaceClaim.exe",
+                     "Exists":  false,
+                     "Type":  "missing",
+                     "Length":  null,
+                     "LastWriteTime":  null
+                 }
+             ],
+    "RequiredOk":  true
+}

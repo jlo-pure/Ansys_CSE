@@ -1,0 +1,113 @@
+{
+  "diagnostics": {
+    "auditGeneratedUtc": "2026-05-27T09:21:27.733005+00:00",
+    "satPath": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_propeller_15x23p_regen_base_20260527_015824\\propeller_final.sat",
+    "surfaceRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_sat_fluent_surface_label_probe_20260527_0215",
+    "colorSizingRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_sat_fluent_color_label_sizing_probe_20260527_0220",
+    "directSatImportPassed": true,
+    "surfaceMeshSuccess": true,
+    "surfaceMeshWarnings": [
+      "During Surface mesh, 9 folded/self-intersecting faces were identified",
+      "Smoothing resolved self-intersections. This might have locally deformed the geometry.",
+      "To improve the quality, insert the 'Improve Surface Mesh' task\n",
+      "During Surface mesh, failed faces were identified and automatically repaired."
+    ],
+    "satColorAttributeCounts": {
+      "160.220.50": 12,
+      "169.169.169": 3,
+      "192.192.192": 13
+    },
+    "processedColorNamedSelections": [
+      "Color:160.220.50",
+      "Color:169.169.169",
+      "Color:192.192.192"
+    ],
+    "colorCollectionsRemoved": true,
+    "removedColorCollectionLines": [
+      "'Color:169.169.169' 'Color:192.192.192' 'Color:160.220.50'"
+    ],
+    "surfaceOriginalZones": [
+      "solid"
+    ],
+    "genericZoneOnly": true,
+    "colorLabelSizingProbeSuccess": false,
+    "colorLabelsObservedInGeometryTasks": false,
+    "colorLabelHits": {
+      "Color:160.220.50": {
+        "exactSources": [],
+        "solidSources": []
+      },
+      "Color:169.169.169": {
+        "exactSources": [],
+        "solidSources": []
+      },
+      "Color:192.192.192": {
+        "exactSources": [],
+        "solidSources": []
+      }
+    },
+    "colorLabelSizingError": "RuntimeError('Exception encountered in S_ExecuteTask: Scoped sizing controls for (rotating_surface_refine), does not evaluate to valid zone(s).')",
+    "colorLabelsInvalidForSizing": true,
+    "meshQualityTranscriptEvidence": [
+      "---- Warning--- During Surface mesh, 9 folded/self-intersecting faces were identified",
+      "---- Warning--- Smoothing resolved self-intersections. This might have locally deformed the geometry.",
+      "---------------- Surface Meshing of propeller_final complete in  0.20 minutes, with a maximum skewness of  1.00.",
+      "Warning: non-positive areas exist.",
+      "WARNING: Grid check failed.",
+      "Warning: Mesh check failed."
+    ],
+    "readyForMrfSmoke": false,
+    "readyForDoeRso": false,
+    "caesesSatWallLabelAuditPass": false,
+    "recommendedNextStep": "create_custom_named_caeses_colors_or_separate_exported_wall_objects_then_repeat_fluent_surface_label_probe",
+    "industryStandardDecision": "The geometry can regenerate and import, but CFD boundary identity is not preserved. Do not run MRF, sliding mesh, DOE, or RSO until blade and hub wall labels survive into a mesh-readable path.",
+    "referenceNotes": [
+      "CAESES BRep documentation says custom color names transfer as identifiers to external CAE tools.",
+      "CAESES batch documentation says individual geometry objects or scopes can be exported from an FSC script."
+    ]
+  },
+  "rows": [
+    {
+      "gate": "caeses_sat_color_source",
+      "status": "PASS",
+      "evidence": "160.220.50=12, 169.169.169=3, 192.192.192=13",
+      "decision": "The source SAT has RGB color metadata, but it is generic color naming, not explicit blade/hub identifiers."
+    },
+    {
+      "gate": "fluent_sat_surface_import",
+      "status": "PASS",
+      "evidence": "import=True, surfaceMesh=True",
+      "decision": "The SAT is mesh-readable as a prop-only surface import."
+    },
+    {
+      "gate": "color_named_selection_preservation",
+      "status": "FAIL",
+      "evidence": "Color:160.220.50; Color:169.169.169; Color:192.192.192",
+      "decision": "Fluent CAD conversion processed the color collections, then removed them before meshing."
+    },
+    {
+      "gate": "mesh_zone_identity",
+      "status": "FAIL",
+      "evidence": "solid",
+      "decision": "The surface mesh exposes generic solid zones only, not blade/hub wall partitions."
+    },
+    {
+      "gate": "color_label_sizing_scope",
+      "status": "FAIL",
+      "evidence": "RuntimeError('Exception encountered in S_ExecuteTask: Scoped sizing controls for (rotating_surface_refine), does not evaluate to valid zone(s).')",
+      "decision": "The RGB color collection names are not valid zones/labels for Fluent local sizing or boundary-layer scoping."
+    },
+    {
+      "gate": "surface_mesh_quality",
+      "status": "FAIL",
+      "evidence": "---- Warning--- During Surface mesh, 9 folded/self-intersecting faces were identified | ---- Warning--- Smoothing resolved self-intersections. This might have locally deformed the geometry. | ---------------- Surface Meshing of propeller_final complete in  0.20 minutes, with a maximum skewness of  1.00. | Warning: non-positive areas exist.",
+      "decision": "The prop-only SAT surface import is not a final CFD geometry gate because meshing repaired folded/self-intersecting faces."
+    },
+    {
+      "gate": "industry_standard_handoff",
+      "status": "FAIL",
+      "evidence": "The geometry can regenerate and import, but CFD boundary identity is not preserved. Do not run MRF, sliding mesh, DOE, or RSO until blade and hub wall labels survive into a mesh-readable path.",
+      "decision": "create_custom_named_caeses_colors_or_separate_exported_wall_objects_then_repeat_fluent_surface_label_probe"
+    }
+  ]
+}

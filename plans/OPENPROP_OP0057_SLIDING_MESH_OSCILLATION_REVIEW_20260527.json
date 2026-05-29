@@ -1,0 +1,103 @@
+{
+  "diagnostics": {
+    "oscillationReviewPass": true,
+    "readyForDoeRso": false,
+    "periodicityAcceptedForDoeRso": false,
+    "primaryRootCauseCandidate": "rotor_stator_interface_overlap",
+    "blockerCount": 3,
+    "reviewCount": 2,
+    "phaseErrorIsCurrentRootCause": false,
+    "grossMassConservationIsCurrentRootCause": false,
+    "blindSectorExtensionRecommended": false,
+    "interfaceProbeRecommended": true,
+    "full360OrNativeBladeEditorFallbackRecommendedIfInterfaceFails": true,
+    "recommendedNextProbe": {
+      "sourceCaseData": "C:\\Users\\ohara\\codex_cse_runs\\openprop_sliding_mesh_feasibility\\openprop_sliding_mesh_second_order_op0057_from1440deg_dt00049609375_n320_20260526_1614\\op_0057_sliding_mesh_feasibility.cas.h5",
+      "sourceData": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\openprop_sliding_mesh_second_order_op0057_from1440deg_dt00049609375_n320_20260526_1614\\op_0057_sliding_mesh_feasibility.dat.h5",
+      "runType": "no_iterate_interface_overlap_probe",
+      "targetZones": [
+        "rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:",
+        "rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:",
+        "rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:"
+      ],
+      "measure": [
+        "interface child-zone/non-overlap names and areas",
+        "rotor/stator pair area and centroid deltas",
+        "local pressure jump across each rotor/stator pair",
+        "theta/radial overlap with 50-90%R wall-lobe bins"
+      ],
+      "successGate": "Either prove interface non-overlap/interpolation is not spatially tied to the wall-lobe, or repair the interface before the next transient sector."
+    },
+    "industryStandardBasis": [
+      {
+        "source": "Ansys Fluent User's Guide, Using Sliding Meshes",
+        "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_sec_slide_set_solve.html",
+        "usedFor": "interface overlap, pressure oscillation, time-periodic comparison, time averaging after periodicity"
+      },
+      {
+        "source": "ITTC Recommended Procedures 7.5-03-03-01, Practical Guidelines for Ship Self-Propulsion CFD",
+        "url": "https://ittc.info/media/11964/75-03-03-01.pdf",
+        "usedFor": "open-water sector domain, boundary distances, KT/KQ integration, mesh/layer expectations"
+      }
+    ],
+    "conclusion": "Stop blind sector extensions. The exact-phase, second-order half-step run sequence is stable enough to diagnose, but not periodic enough for DOE/RSO. The leading root-cause candidate is the nonmatching rotor/stator sliding interface and its non-overlap/interpolation behavior, not coefficient scaling, the old phase error, or gross mass conservation."
+  },
+  "rows": [
+    {
+      "check": "industry_standard_gate",
+      "status": "fail",
+      "finding": "The latest same-numerics periods do not provide a repeatable time-periodic baseline, so the case should not feed DesignXplorer, RSO, or prop ranking yet.",
+      "evidence": "{\"secondOrder1200EndpointAbsKQ\": 0.08990359775529437, \"secondOrder1560EndpointAbsKQDeltaPctVs1200\": 2.5941208658038395, \"secondOrder1560PeriodMeanAbsKQDeltaPctVs1200\": 5.4909022915043515, \"secondOrder1560WallLobe\": 1.6144932312813949, \"secondOrder1560WallLobeDeltaPctVs1200\": 2.2627158251575796, \"wallLobeGate\": 1.25}",
+      "nextAction": "Keep DOE/RSO blocked until two adjacent same-numerics 120-degree periods repeat by coefficient and wall-loading gates."
+    },
+    {
+      "check": "phase_sampling",
+      "status": "pass",
+      "finding": "The original phase-lock error has been corrected; the remaining oscillation is not explained by the old 0.001 s, 160-step phase drift.",
+      "evidence": "{\"endpointRotationsDeg\": [1200.0000000018904, 1320.0000000018906, 1440.0000000018906, 1560.0000000018904], \"oldSetupReviewPhaseStatus\": \"fail\", \"timeStepCount\": 320, \"timeStepSizeS\": 0.0004960937499980464}",
+      "nextAction": "Retain exact 120-degree period sampling for all future transient comparisons."
+    },
+    {
+      "check": "time_order_sensitivity",
+      "status": "review",
+      "finding": "Half timestep and second-order time integration reduced the rejected 1200-degree result, but did not remove the high-low-high/climbing pattern.",
+      "evidence": "{\"halfDtEndpointKQDeltaPctVsFullDt1200\": -5.924192171767928, \"secondOrderEndpointKQDeltaPctVsHalfDt1200\": -2.77244482710981, \"secondOrderWallLobeDeltaPctVsHalfDt1200\": -2.9526002957883435, \"secondOrderWallLobes1200To1560\": [1.5787701492709765, 1.0229202832087096, 1.4099227017901923, 1.6144932312813949]}",
+      "nextAction": "Do not spend another long run on timestep/order until the interface and mesh evidence is checked."
+    },
+    {
+      "check": "mass_conservation",
+      "status": "pass",
+      "finding": "Endpoint mass-flow imbalance is small across the second-order half-step sequence, so gross inlet/outlet conservation is not the leading explanation.",
+      "evidence": "{\"endpointMassFlowImbalancePct1200To1560\": [2.5865481720056186e-05, 2.522719843195245e-06, 5.3478589316884624e-05, 1.2063805347828754e-05], \"latestEndpointMassFlowImbalancePct\": 1.2063805347828754e-05, \"maxEndpointMassFlowImbalancePct\": 5.3478589316884624e-05}",
+      "nextAction": "Keep mass conservation as a health check, but focus root-cause effort on local interface and wall-loading behavior."
+    },
+    {
+      "check": "wall_lobe_repeatability",
+      "status": "fail",
+      "finding": "The wall-lobe metric tracks the period-to-period torque oscillation and returns above the provisional OpenProp-scale gate at 1440 and 1560 degrees.",
+      "evidence": "{\"endpointAbsKQValues1200To1560\": [0.08990359775529437, 0.06447775138189622, 0.08482061895364365, 0.09223580574377281], \"endpointKQRangePct\": 43.05059306033798, \"periodMeanAbsKQValues1200To1560\": [0.08467514695002468, 0.07211736553267384, 0.07511912989235829, 0.08932457653423827], \"periodMeanKQRangePct\": 23.860010518227327, \"wallLobeRangePct\": 57.83177416494583, \"wallLobeValues1200To1560\": [1.5787701492709765, 1.0229202832087096, 1.4099227017901923, 1.6144932312813949]}",
+      "nextAction": "Use a targeted wall/interface diagnostic instead of relying on another sector average."
+    },
+    {
+      "check": "rotor_stator_interface_overlap",
+      "status": "fail",
+      "finding": "The latest case still uses three nonmatching rotor/stator sliding interfaces and the transcript still reports non-overlapping interface child zones.",
+      "evidence": "{\"latestInterfaceMetrics\": {\"interfaceSelectionMode\": \"stationary_area_match\", \"matchingSectorPeriodicInterfaceCount\": 2, \"maxRotorStatorPairAreaDelta\": 7.557154360046464e-05, \"maxRotorStatorPairCentroidDistanceM\": 1.9005579896117408e-05, \"nonMatchingRotorStatorInterfaceCount\": 3, \"nonMatchingRotorStatorInterfaces\": [\"rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\"], \"rotorStatorInterfaceCount\": 3, \"rotorStatorInterfacePairCount\": 3, \"rotorStatorPairs\": [{\"areaDelta\": 7.557154360046464e-05, \"centroidDistance\": 1.9005579896117408e-05, \"rotating\": \"rotating_fluid-solid:1:022\", \"rotatingArea\": 0.236621183765397, \"stationary\": \"stationary_fluid-solid:1:008\", \"stationaryArea\": 0.2366033019372913}, {\"areaDelta\": 5.598862025556411e-13, \"centroidDistance\": 4.326350210432569e-12, \"rotating\": \"rotating_fluid-solid:1:021\", \"rotatingArea\": 0.06370207821390043, \"stationary\": \"stationary_fluid-solid:1:007\", \"stationaryArea\": 0.06370207821386477}, {\"areaDelta\": 6.840688390568805e-14, \"centroidDistance\": 4.484539197838477e-12, \"rotating\": \"rotating_fluid-solid:1:023\", \"rotatingArea\": 0.06370156222378526, \"stationary\": \"stationary_fluid-solid:1:009\", \"stationaryArea\": 0.06370156222378962}], \"sectorPeriodicInterfaceCount\": 2}, \"priorSetupEvidence\": \"{\\\"massFlowImbalancePct\\\": 2.5334808560181064e-05, \\\"nonMatchingInterfaces\\\": [\\\"rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\", \\\"rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\", \\\"rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\"], \\\"nonOverlappingZoneMentions\\\": 6, \\\"rotorStatorInterfaces\\\": [\\\"rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\", \\\"rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\", \\\"rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\\\"]}\", \"priorSetupFinding\": \"Three rotor/stator interfaces are nonconformal and nonmatching; Ansys warns that non-overlap becomes wall and interface interpolation can cause local pressure oscillation.\"}",
+      "nextAction": "Run a no-iterate interface-overlap diagnostic on the latest case/data to quantify non-overlap area, child-zone names, local pressure jumps, and whether those zones align with the 50-90%R wall lobe."
+    },
+    {
+      "check": "domain_and_coefficients",
+      "status": "pass",
+      "finding": "The sector domain and coefficient bookkeeping still match standard open-water practice; that points away from a simple domain-size or KT/KQ scaling error.",
+      "evidence": "{\"coefficientRowStatus\": \"pass\", \"domainEvidence\": \"{\\\"bladeCount\\\": 3, \\\"domainModeRequest\\\": \\\"sector\\\", \\\"downstreamDiameters\\\": 4.0, \\\"errors\\\": [], \\\"includePropSolidBodies\\\": true, \\\"outerRadiusDiameters\\\": 4.0, \\\"rotorRadiusDiameters\\\": 0.65, \\\"upstreamDiameters\\\": 3.0}\", \"domainFinding\": \"The solid-label 120-degree sector uses 1/Z periodic geometry with 3D upstream, 4D downstream, and 4D radial boundary placement.\", \"geometryRowStatus\": \"pass\"}",
+      "nextAction": "Keep the current coefficient reference convention while the interface diagnostic is run."
+    },
+    {
+      "check": "mesh_resolution_for_final_vv",
+      "status": "review",
+      "finding": "The current unstructured Fluent mesh is adequate for diagnosing the setup, but it is not a final verification mesh: grid independence and a stronger near-wall/layer strategy are still missing.",
+      "evidence": "{\"currentPathIsAcceptedFeasibilityMesh\": true, \"latestWallYPlusAreaWeighted\": 88.07427554122127, \"readyForGridIndependenceStudy\": false}",
+      "nextAction": "After interface repair, rerun periodicity first, then plan a mesh/time-step uncertainty sweep."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "status": "pass",
+  "decision": "CAESES STEP open-water geometry is ready for a refined Fluent MRF setup gate.",
+  "domain": {
+    "diameterMm": 381.0,
+    "upstreamMm": 1143.0,
+    "downstreamMm": 1524.0,
+    "outerRadiusMm": 1524.0,
+    "rotorRadiusMm": 247.65,
+    "rotorXMinMm": -228.6,
+    "rotorXMaxMm": 228.6,
+    "propAreaM2": 0.158689983,
+    "stepPath": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\caeses44_15x23p_full_openwater_20260527_1009\\caeses44_15x23p_openwater_domain.step",
+    "stepBytes": 3755637
+  },
+  "fluent": {
+    "version": "Ansys Fluent 2025 R2",
+    "importSuccess": true,
+    "surfaceMeshSuccess": true,
+    "volumeMeshSuccess": true,
+    "surfaceMaxSize": 45.0,
+    "surfaceMinSize": 0.8,
+    "volumeMaxCellLength": null,
+    "processorCount": 6,
+    "totalCells": 497028,
+    "minOrthogonalQuality": 0.21,
+    "cellZones": [
+      {
+        "name": "rotating_fluid-solid",
+        "id": 10734,
+        "cellsBelow005": 0,
+        "minOrthogonalQuality": 0.20562562,
+        "cellCount": 328490
+      },
+      {
+        "name": "stationary_fluid-solid",
+        "id": 10663,
+        "cellsBelow005": 0,
+        "minOrthogonalQuality": 0.3655272,
+        "cellCount": 168538
+      }
+    ]
+  },
+  "zoneRoles": [
+    {
+      "zone": "origin-stationary_fluid-solid",
+      "role": "stationary_farfield_or_open_boundary",
+      "faces": 760,
+      "areaM2": 41.218672445,
+      "xMinM": -1.143,
+      "xMaxM": 1.524,
+      "radiusP50M": 1.521145,
+      "radiusP95M": 1.523592,
+      "radiusMaxM": 1.523592
+    },
+    {
+      "zone": "origin-rotating_fluid-solid",
+      "role": "rotating_side_rotor_interface",
+      "faces": 14697,
+      "areaM2": 1.255108848,
+      "xMinM": -0.2286,
+      "xMaxM": 0.2286,
+      "radiusP50M": 0.064602,
+      "radiusP95M": 0.176766,
+      "radiusMaxM": 0.247584
+    },
+    {
+      "zone": "rotating_fluid-solid:1",
+      "role": "rotating_side_rotor_interface",
+      "faces": 2624,
+      "areaM2": 1.0917236,
+      "xMinM": -0.2286,
+      "xMaxM": 0.2286,
+      "radiusP50M": 0.246303,
+      "radiusP95M": 0.24746,
+      "radiusMaxM": 0.247565
+    },
+    {
+      "zone": "rotating_fluid-solid:16",
+      "role": "prop_wall_cutout",
+      "faces": 54886,
+      "areaM2": 0.158340539,
+      "xMinM": -0.133166,
+      "xMaxM": 0.189514,
+      "radiusP50M": 0.065231,
+      "radiusP95M": 0.166212,
+      "radiusMaxM": 0.183966
+    },
+    {
+      "zone": "stationary_fluid-solid:1",
+      "role": "stationary_farfield_or_open_boundary",
+      "faces": 46628,
+      "areaM2": 40.125795272,
+      "xMinM": -1.143,
+      "xMaxM": 1.524,
+      "radiusP50M": 1.523775,
+      "radiusP95M": 1.523883,
+      "radiusMaxM": 1.523901
+    },
+    {
+      "zone": "stationary_fluid-solid:15",
+      "role": "stationary_side_rotor_interface",
+      "faces": 2620,
+      "areaM2": 1.091916067,
+      "xMinM": -0.2286,
+      "xMaxM": 0.2286,
+      "radiusP50M": 0.246291,
+      "radiusP95M": 0.247454,
+      "radiusMaxM": 0.247563
+    }
+  ],
+  "nextGate": "Run a refined boundary-layer mesh and then apply MRF physics with thrust, torque, y+, and mass-balance checks."
+}

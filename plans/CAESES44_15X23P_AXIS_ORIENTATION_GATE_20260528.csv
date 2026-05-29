@@ -1,0 +1,12 @@
+artifact,run,status,cells,cores,metric,value,decision
+domain,caeses44_rake_zaxis_to_x_fluidonly_domain_20260528_001,pass,,,"sourceAxis","Z rotated to solver +X","Use -PropAxis Z for CAESES prop STEP domains"
+domain,caeses44_rake_zaxis_to_x_fluidonly_domain_20260528_001,pass,,,"exportedObjects","stationary_fluid; rotating_fluid","Fluid-only domain is the CFD baseline path"
+mesh,caeses44_rake_zaxis_to_x_fluidonly_fixfh_improve_mesh_20260528_001,pass,359847,6,"volumeMesh","success","Use solver mesh check before MRF"
+mesh_check,caeses44_rake_zaxis_to_x_fluidonly_meshcheck_diag_20260528_001,pass,359847,6,"tinyFaceWarning","false","Previous tiny-face blocker is cleared on corrected fluid-only mesh"
+mesh_check,caeses44_rake_zaxis_to_x_fluidonly_meshcheck_diag_20260528_001,diagnostic,359847,6,"minFaceAreaM2","4.985149e-14","Accept for smoke; monitor low-OQ cells"
+mesh_check,caeses44_rake_zaxis_to_x_fluidonly_meshcheck_diag_20260528_001,diagnostic,359847,6,"lowOQCellsBelow0p043457","389","Not a DOE/final mesh gate yet"
+mrf,caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001,smoke,359847,5,"FxN","22761.66288068698","Setup passes but loading is not validated"
+mrf,caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001,smoke,359847,5,"MxNm","-1363.210549687484","Run sign/direction sanity before convergence"
+mrf,caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001,smoke,359847,5,"KT","1.6861718841247844","Not DOE-ready"
+mrf,caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001,smoke,359847,5,"KQ","0.2650548890282035","Not DOE-ready"
+mrf,caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001,smoke,359847,5,"continuityResidual","0.40319","Continue only after sign sanity check"

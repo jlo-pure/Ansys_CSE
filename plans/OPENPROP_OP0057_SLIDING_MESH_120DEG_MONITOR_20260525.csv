@@ -1,0 +1,2 @@
+case,localTimeStep,cumulativeTimeStep,cumulativeFlowTimeS,cumulativeApproxRotationDeg,forceXN,momentXNm,momentFallbackUsed,absKQ,absKT,massFlowImbalancePctOfInlet,yPlusAreaWeighted
+sliding_mesh_extension_120deg,80,160,0.16,120.94488189024005,29.57299918536466,-2.3906732082122875,False,0.06766245448795342,0.3188951252075613,5.45480278554026e-05,139.65709272659078

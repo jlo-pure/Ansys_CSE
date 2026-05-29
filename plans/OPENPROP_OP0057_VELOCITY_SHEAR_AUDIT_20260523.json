@@ -1,0 +1,13 @@
+﻿{
+    "generatedAtLocal":  "2026-05-23T11:10:45",
+    "sourceSummary":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\openprop_pyfluent_mrf_op_0057_velocity_incidence_probe_it0_20260523\\openprop_pyfluent_mrf_summary.json",
+    "wallSpeedRatioMean":  1.0207105255754165,
+    "wallSpeedRatioMin":  0.9098616173444403,
+    "wallSpeedRatioMax":  1.1819008770865815,
+    "tangentialShearMomentXNm_estimatedFromScalarWallShear":  -0.00452786017152299,
+    "nativeViscousMomentXNm":  -0.012514631286304194,
+    "nativePressureMomentXNm":  -0.01905112446983412,
+    "nativeTotalMomentXNm":  -0.03156575575613831,
+    "finalKQ":  -0.0008933954272339449,
+    "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\OPENPROP_OP0057_VELOCITY_SHEAR_AUDIT_20260523.csv"
+}

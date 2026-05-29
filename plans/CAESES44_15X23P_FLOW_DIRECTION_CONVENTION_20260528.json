@@ -1,0 +1,94 @@
+{
+  "title": "CAESES 15x23p flow direction convention probe",
+  "date": "2026-05-28",
+  "codeChanges": {
+    "tools/run-openprop-pyfluent-mrf-smoke.py": [
+      "Added --axial-flow-direction with choices minus-x-to-plus-x and plus-x-to-minus-x.",
+      "Boundary selection now records explicit min-X/max-X inlet/outlet evidence.",
+      "Coefficient output now includes expected thrust direction fields for convention diagnostics."
+    ],
+    "tools/invoke-openprop-pyfluent-mrf-smoke.ps1": [
+      "Added -AxialFlowDirection and forwards it to the remote PyFluent runner."
+    ]
+  },
+  "industryStandardCheck": {
+    "decision": "blocked_for_doe_rso",
+    "reason": "A propeller open-water setup must prove the intended advance-flow direction and rotation convention before coefficient ranking. A valid setup smoke should not require final convergence, but it should not produce a mirrored high-load response far outside the accepted baseline order of magnitude."
+  },
+  "mesh": {
+    "run": "caeses44_rake_zaxis_to_x_fluidonly_fixfh_improve_mesh_20260528_001",
+    "remotePath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_rake_zaxis_to_x_fluidonly_fixfh_improve_mesh_20260528_001\\op_0057_volume_mesh.msh.h5",
+    "cells": 359847,
+    "solveCores": 5,
+    "axisAlignment": "source +Z to solver +X"
+  },
+  "cases": [
+    {
+      "run": "caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001",
+      "axialFlowDirection": "minus-x-to-plus-x",
+      "omegaRadS": 159.174027781883,
+      "continuityResidual": 0.40319,
+      "FxN": 22761.66288068698,
+      "MxNm": -1363.210549687484,
+      "KTAbs": 1.6861718841247844,
+      "KQAbs": 0.2650548890282035,
+      "eta0Abs": 1.3599195739520247,
+      "massImbalancePct": 0.0004513266680440645
+    },
+    {
+      "run": "caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_negomega_20260528_001",
+      "axialFlowDirection": "minus-x-to-plus-x",
+      "omegaRadS": -159.174027781883,
+      "continuityResidual": 0.35149,
+      "FxN": 12050.42388909166,
+      "MxNm": -668.782616631743,
+      "KTAbs": 0.8926889946521664,
+      "KQAbs": 0.13003427994006944,
+      "eta0Abs": 1.4675385702062111,
+      "massImbalancePct": 0.001622739510350732
+    },
+    {
+      "run": "caeses44_rake_zaxis_to_x_flow_reverse_mrf_it25_20260528_001",
+      "axialFlowDirection": "plus-x-to-minus-x",
+      "omegaRadS": 159.174027781883,
+      "continuityResidual": 0.40788,
+      "FxN": -14074.87942265982,
+      "MxNm": 779.6101498191492,
+      "KTAbs": 1.0426595842025395,
+      "KQAbs": 0.1515829537799189,
+      "expectedDirectionKT": -1.0426595842025395,
+      "eta0Abs": 1.4704131392732827,
+      "massImbalancePct": 0.0029579474002065643,
+      "inlet": "stationary_fluid-solid:1:001",
+      "outlet": "stationary_fluid-solid:1:002"
+    },
+    {
+      "run": "caeses44_rake_zaxis_to_x_flow_reverse_mrf_it25_negomega_20260528_001",
+      "axialFlowDirection": "plus-x-to-minus-x",
+      "omegaRadS": -159.174027781883,
+      "continuityResidual": 0.44857,
+      "FxN": -25066.60612855389,
+      "MxNm": 1428.353501124138,
+      "KTAbs": 1.8569208544187834,
+      "KQAbs": 0.2777209131929742,
+      "expectedDirectionKT": -1.8569208544187834,
+      "eta0Abs": 1.4293283564842918,
+      "massImbalancePct": 0.0025526677561098676,
+      "inlet": "stationary_fluid-solid:1:001",
+      "outlet": "stationary_fluid-solid:1:002"
+    }
+  ],
+  "decision": {
+    "status": "stop_before_doe_rso",
+    "acceptedFor": [
+      "flow-direction convention debugging",
+      "repeatable PyFluent runner control"
+    ],
+    "rejectedFor": [
+      "DOE ranking",
+      "RSO training",
+      "long convergence on the swept/rake corrected-axis branch"
+    ],
+    "nextGate": "Return to the accepted non-rake 15x23p baseline geometry, rebuild it with the explicit Z-to-X axis and explicit flow-direction runner, and prove it reproduces the previously accepted real-operating-point KT/KQ order of magnitude before reapplying swept/rake geometry changes."
+  }
+}

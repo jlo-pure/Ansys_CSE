@@ -1,0 +1,116 @@
+{
+  "sourceSummary": "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_sector_periodic120_restart150_chunk25_20260523_2220\\openprop_pyfluent_mrf_summary.json",
+  "geometrySummary": "openwater_domain_runs\\op_0057_sector_periodic_120_20260523_212059\\op_0057_side_named_openwater_domain_summary.json",
+  "sectorAngleDeg": 120.0,
+  "sectorRepeatCount": 3.0,
+  "diameterM": 0.381,
+  "propRadiusM": 0.1905,
+  "hubRadiusM": 0.05715,
+  "rotorRadiusM": 0.24765,
+  "maxPressureBinRadiusM": 0.24045699108958343,
+  "openPropTarget": {
+    "KT": 0.2147571358104794,
+    "KQ": 0.05896,
+    "expectedThrustN": 19.91567791524198,
+    "expectedTorqueNm": 2.0831950809779127
+  },
+  "nativeFluentReport": {
+    "forceXN": 47.73935260703176,
+    "momentXNm": -58.50394753216508,
+    "KT": 0.5147887345319179,
+    "KQ": -1.6558184002994125,
+    "absKT": 0.5147887345319179,
+    "absKQ": 1.6558184002994125,
+    "pressureForceXN": 45.69151158798771,
+    "pressureMomentXNm": -58.54037493602249,
+    "viscousForceXN": 2.047841019044055,
+    "viscousMomentXNm": 0.03642740385741829,
+    "thrustVsOpenProp": 2.3970739439653026,
+    "torqueVsOpenProp": 28.08375848540388
+  },
+  "sectorOnlyNativeEquivalent": {
+    "forceXN": 15.913117535677253,
+    "momentXNm": -19.501315844055025,
+    "KT": 0.17159624484397262,
+    "KQ": -0.5519394667664709,
+    "absKT": 0.17159624484397262,
+    "absKQ": 0.5519394667664709,
+    "thrustVsOpenProp": 0.7990246479884341,
+    "torqueVsOpenProp": 9.36125282846796
+  },
+  "manualSurfacePressureIntegration": {
+    "sectorPressureForceXN": 14.626272673722859,
+    "sectorPressureMomentXNm": -19.924850357600672,
+    "fullEquivalentPressureForceXN": 43.87881802116858,
+    "fullEquivalentPressureMomentXNm": -59.77455107280201,
+    "nativePressureForceToManualSectorRatio": 3.1239340744737905,
+    "nativePressureMomentToManualSectorRatio": 2.9380584488902457,
+    "nativePressureRatioMatchesSectorRepeat": true
+  },
+  "radialMomentCategories": [
+    {
+      "category": "hub_or_root",
+      "binCount": 2,
+      "faceCount": 1522,
+      "normalAreaM2": 0.02413474989532617,
+      "sectorPressureMomentXNm": -0.3573652930660094,
+      "minR": 0.0015434115695858763,
+      "maxR": 0.06127180644958526,
+      "fullEquivalentPressureMomentXNm": -1.0720958791980282,
+      "absMomentSharePct": 1.7935657565914183
+    },
+    {
+      "category": "blade_root_to_50R",
+      "binCount": 1,
+      "faceCount": 1460,
+      "normalAreaM2": 0.011921834231832754,
+      "sectorPressureMomentXNm": -0.8075590163967009,
+      "minR": 0.06127180644958526,
+      "maxR": 0.09113600388958495,
+      "fullEquivalentPressureMomentXNm": -2.422677049190103,
+      "absMomentSharePct": 4.053024248127622
+    },
+    {
+      "category": "blade_50_to_80R",
+      "binCount": 2,
+      "faceCount": 3478,
+      "normalAreaM2": 0.023965763628590854,
+      "sectorPressureMomentXNm": -4.200252348163344,
+      "minR": 0.09113600388958495,
+      "maxR": 0.15086439876958435,
+      "fullEquivalentPressureMomentXNm": -12.600757044490033,
+      "absMomentSharePct": 21.080471234560992
+    },
+    {
+      "category": "blade_80_to_100R",
+      "binCount": 1,
+      "faceCount": 4461,
+      "normalAreaM2": 0.011373573550245122,
+      "sectorPressureMomentXNm": -3.394146729965673,
+      "minR": 0.15086439876958435,
+      "maxR": 0.18072859620958404,
+      "fullEquivalentPressureMomentXNm": -10.182440189897019,
+      "absMomentSharePct": 17.03474138600448
+    },
+    {
+      "category": "beyond_nominal_radius_by_midpoint",
+      "binCount": 2,
+      "faceCount": 11200,
+      "normalAreaM2": 0.023732872850590395,
+      "sectorPressureMomentXNm": -11.165526970009001,
+      "minR": 0.18072859620958404,
+      "maxR": 0.24045699108958343,
+      "fullEquivalentPressureMomentXNm": -33.496580910027006,
+      "absMomentSharePct": 56.03819737471548
+    }
+  ],
+  "diagnostics": {
+    "midpointBeyondNominalRadiusMomentSharePct": 56.03819737471548,
+    "fullyBeyondNominalRadiusMomentSharePct": 35.27400644628171,
+    "maxPressureBinRadiusOverPropRadius": 1.2622414230424328,
+    "maxPressureBinRadiusOverRotorRadius": 0.9709549408018713,
+    "pressureMomentDominatesNativeTorque": 1.0006226486484076,
+    "simpleSectorScalingDoesNotFixTorque": true
+  },
+  "finding": "Native Fluent reports appear full-sector-periodic scaled, but even sector-only torque remains far above OpenProp. The radial pressure moment is dominated by outer/tip and beyond-nominal-radius faces, not by the hub/core."
+}

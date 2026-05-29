@@ -1,0 +1,10 @@
+object,status,satCount,bytes,bodyEntityCount,faceEntityCount,rgbAttribCount,rMax,colors,decision
+|02_solid|final,PASS,1,2880944,1,27,28,190.79281536392952,160.220.50=12; 169.169.169=3; 192.192.192=13,Full 15x23p final prop SAT; still lacks preserved Fluent wall labels.
+|02_solid|hub,INFO,1,24370,4,6,8,94.61643869171291,169.169.169=4; 192.192.192=4,Hub is separately exportable and may be useful for multipart wall identity repair.
+|02_solid|periodic_BRep,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.
+|01_blade|blade,INFO,1,286889,1,1,2,1.0046228368468013,192.192.192=2,"Single blade surface is exportable but appears normalized, not the finished full-scale blade assembly."
+|01_blade|blade_all,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.
+|01_blade|blade_scaled,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.
+|01_blade|blade_with_TE,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.
+|01_blade|surface,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.
+|01_blade|propellertip,FAIL,0,,,,,,,Object path did not resolve or produced no SAT.

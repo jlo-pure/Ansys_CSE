@@ -1,0 +1,177 @@
+{
+  "status": "TIP_REPAIR_GATE_REJECTED",
+  "date": "2026-05-28",
+  "operatingPoint": {
+    "name": "outboard_15x23_29mph_1520rpm",
+    "diameterM": 0.381,
+    "pitchIn": 23.0,
+    "gearRatio": 2.5,
+    "engineRpm": 3800.0,
+    "propRpm": 1520.0,
+    "advanceSpeedMph": 29.0,
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "advanceRatioJ": 1.34315789473684
+  },
+  "baselineReference": {
+    "runId": "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "cells": 594043,
+    "absKT": 0.169453184,
+    "absKQ": 0.207126158,
+    "absEta0": 0.174888795,
+    "forceXN": -2287.451407,
+    "momentXNm": -1065.275816,
+    "massImbalancePctOfInlet": 0.000008196,
+    "continuityResidual": 0.4068
+  },
+  "cases": [
+    {
+      "caseId": "baseline_tip075",
+      "parameters": {
+        "SKEW_TIP": 0.2,
+        "TIP_PARAMETER": 0.075,
+        "CAMBER_VALUE": 0.03,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3,
+        "CHORD_AT_HUB": 0.32,
+        "PITCH_DELTA": 0.225918
+      },
+      "caesesStep": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip075_step_20260527_1928",
+        "localPath": "caeses_runs\\caeses44_15x23p_baseline_tip075_step_20260527_1928\\baseline_tip075_final.step",
+        "remotePath": "C:\\Users\\ohara\\codex_cse_runs\\caeses_propeller_batch\\caeses44_15x23p_baseline_tip075_step_20260527_1928\\propeller\\manual_results\\baseline\\input\\baseline_tip075_final.step",
+        "bytes": 3996920,
+        "durationSec": 6.12
+      },
+      "domain": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip075_openwater_20260527_1928",
+        "localPath": "openwater_domain_runs\\caeses44_15x23p_baseline_tip075_openwater_20260527_1928\\caeses44_15x23p_openwater_domain.step",
+        "bytes": 3755678,
+        "propVolumeMm3": 1188644.1485648814,
+        "propAreaMm2": 158683.55603950063,
+        "propXMaxMm": 190.904027365919,
+        "rotatingFluidVolumeMm3": 86902547.49012694
+      },
+      "topologyAudit": {
+        "source": "plans\\CAESES44_15X23P_BASELINE_TIP075_TOPOLOGY_AUDIT_20260528.csv",
+        "edgesLt0p1": 3,
+        "minTipEdgeLengthMm": 8.737305825796155e-15,
+        "closestEdgeDistanceToProbeMm": 0.12373494709658535,
+        "closestFaceDistanceToProbeMm": 0.04553847857932519,
+        "interpretation": "Near-zero tip edges remain; the closest tip face is still extremely close to the Fluent overlap probe."
+      },
+      "meshGate": {
+        "success": false,
+        "runId": "caeses44_15x23p_baseline_tip075_bl2fh015_mesh_gate_20260527_1930",
+        "exitCode": 1,
+        "durationSec": 38.8,
+        "fatalStep": "describe_geometry_execute",
+        "boundaryLayerCount": 2,
+        "boundaryLayerFirstHeightMm": 0.15,
+        "failureSignature": [
+          "Duplicate front Edge at (-68.089585 -175.527122 28.538631)",
+          "Duplicate front Edge at (-55.324567 -179.854927 33.840595)",
+          "Front could not be closed at e3891 (188.250438 3.421337 20.523936)",
+          "Front could not be closed at e3690 (187.714223 14.347693 24.396106)",
+          "Failed to remesh 2 area(s)",
+          "Found overlapping faces sharing edge bn68482-bn68050 (186.462782 35.502772 31.284744)",
+          "Fix the overlaps along multi-connections at (186.462782 35.502772 31.284744) and try again"
+        ]
+      },
+      "decision": "REJECTED_MESH_GATE"
+    },
+    {
+      "caseId": "baseline_tip100",
+      "parameters": {
+        "SKEW_TIP": 0.2,
+        "TIP_PARAMETER": 0.1,
+        "CAMBER_VALUE": 0.03,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3,
+        "CHORD_AT_HUB": 0.32,
+        "PITCH_DELTA": 0.225918
+      },
+      "caesesStep": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip100_step_20260527_1931",
+        "localPath": "caeses_runs\\caeses44_15x23p_baseline_tip100_step_20260527_1931\\baseline_tip100_final.step",
+        "remotePath": "C:\\Users\\ohara\\codex_cse_runs\\caeses_propeller_batch\\caeses44_15x23p_baseline_tip100_step_20260527_1931\\propeller\\manual_results\\baseline\\input\\baseline_tip100_final.step",
+        "bytes": 3997032,
+        "durationSec": 5.87
+      },
+      "domain": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip100_openwater_20260527_1932",
+        "localPath": "openwater_domain_runs\\caeses44_15x23p_baseline_tip100_openwater_20260527_1932\\caeses44_15x23p_openwater_domain.step",
+        "bytes": 3755644,
+        "propVolumeMm3": 1188286.878420646,
+        "propAreaMm2": 158670.45012003006,
+        "propXMaxMm": 191.463356385246,
+        "rotatingFluidVolumeMm3": 86902793.59402299
+      },
+      "meshGate": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip100_bl2fh015_mesh_gate_20260527_1932",
+        "exitCode": 0,
+        "durationSec": 74.31,
+        "cells": 594717,
+        "rotatingZoneCells": 386172,
+        "stationaryZoneCells": 208545,
+        "cellZones": 2,
+        "minOrthogonalQuality": 0.10834562,
+        "cellsBelowOq0p05": 0,
+        "invalidDihedralFaces": 33,
+        "boundaryLayerCount": 2,
+        "boundaryLayerFirstHeightMm": 0.15,
+        "boundaryLayerStairStepLocations": 5,
+        "maxSurfaceSkewness": 0.8,
+        "volumeMeshPath": "pyfluent_step_runs\\caeses44_15x23p_baseline_tip100_bl2fh015_mesh_gate_20260527_1932\\op_0057_volume_mesh.msh.h5",
+        "volumeMeshBytes": 75085521
+      },
+      "mrfSmoke": {
+        "success": true,
+        "runId": "caeses44_15x23p_baseline_tip100_outboard29_bl2fh015_mrf_it25_fastscreen_20260527_1935",
+        "exitCode": 0,
+        "durationSec": 108.89,
+        "iterations": 25,
+        "chunkIterations": 5,
+        "processorCount": 9,
+        "cpuRule": "floor(594717 / 60000) = 9, clamped below max 12",
+        "caseDataPath": "pyfluent_mrf_runs\\caeses44_15x23p_baseline_tip100_outboard29_bl2fh015_mrf_it25_fastscreen_20260527_1935\\op_0057_mrf_smoke.cas.h5",
+        "forceXN": 4959.863638245253,
+        "momentXNm": -16.45686705969317,
+        "absKT": 0.36742406122700616,
+        "absKQ": 0.0031997794275131263,
+        "absEta0": 24.546792538857684,
+        "massFlowInletKgS": 94379.6411363229,
+        "massFlowOutletKgS": -94374.91648807516,
+        "massImbalancePctOfInlet": 0.005006003615663835,
+        "continuityResidual": 0.54401,
+        "monitorSamples": [
+          {"iteration": 5, "forceXN": 2272.3856, "momentXNm": 145.51924},
+          {"iteration": 10, "forceXN": 3679.198, "momentXNm": 184.92832},
+          {"iteration": 15, "forceXN": 4651.952, "momentXNm": 159.38372},
+          {"iteration": 20, "forceXN": 5039.9795, "momentXNm": 88.596709},
+          {"iteration": 25, "forceXN": 4959.863638245253, "momentXNm": -16.45686705969317}
+        ]
+      },
+      "comparisonVsAcceptedBaseline": {
+        "ktRatio": 2.1682924602172489,
+        "kqRatio": 0.015448456430660612,
+        "eta0Ratio": 140.35657652542966,
+        "ktDeltaPct": 116.82924602172488,
+        "kqDeltaPct": -98.45515435693393
+      },
+      "decision": "REJECTED_RESPONSE_SANITY"
+    }
+  ],
+  "decision": {
+    "summary": "TIP_PARAMETER=0.075 does not repair the baseline mesh gate. TIP_PARAMETER=0.100 clears the volume mesh but fails the real operating-point MRF response sanity gate.",
+    "industryStandardQualification": "A geometry perturbation that either fails robust meshing or produces nonlocal thrust/torque response must be rejected before DOE/RSO. Meshability alone is not sufficient.",
+    "nextGate": "Do not continue TIP_PARAMETER=0.100 and do not promote TIP_PARAMETER to a DOE knob. Repair the source CAESES tip/topology or prove an explicit finite-tip STEP repair while preserving the accepted baseline loading."
+  }
+}

@@ -1,0 +1,12 @@
+metric,value,units,status,interpretation
+wallLobeGeometryNormalAuditPass,true,,pass,Overall gate for rejecting side-normal bookkeeping as the pressure-lobe cause.
+highSideNegativeNThetaCount,12,bins,pass,Every 50-90%R angular bin has the same high-pressure side.
+sameSignSideMomentBinCount,11,bins,pass,Pressure and suction side moments mostly add instead of canceling.
+netNegativeMomentBinCount,12,bins,pass,Every angular bin contributes the same shaft-moment sign.
+preferredNetToFaceAbsMomentRatio,0.9685868308400803,ratio,pass,Near-one means low cancellation between individual face moment contributions.
+positiveNegativeAreaBalance,0.9931590218239346,ratio,pass,"The tangential-normal split is area-balanced, not a one-sided sampling artifact."
+surface50To90Names,rotating_fluid-solid:1,,pass,"The lobe is on the main blade wall zone, not hub/cap/interface remnants."
+geometryConventionPass,true,,pass,"Clean STEP/NDF pitch, camber, thickness, scale, and handedness remain cleared."
+domainDeltaPass,true,,pass,Accepted CFD-domain root-overlap geometry is bounded against the clean source geometry.
+acceptedMeanBladeAreaVsCleanRatio,1.017814769033362,ratio,pass,Area delta is small enough that hidden scale/area inflation is not the lobe explanation.
+highestPressureDelta,6232.10406630871,Pa,pass,Peak side gap remains on negative_nTheta near theta 104.21557577105368 deg.

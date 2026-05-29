@@ -1,0 +1,185 @@
+{
+  "source": {
+    "baselineAudit": "plans\\OPENPROP_OP0057_PASSAGE_FIELD_AUDIT_20260525.json",
+    "perturbedAudit": "plans\\OPENPROP_OP0057_PASSAGE_FIELD_AUDIT_OMEGA90_20260525.json",
+    "baselineSummary": "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_rootoverlap200_passage_it0_20260525_1250\\openprop_pyfluent_mrf_summary.json",
+    "perturbedSummary": "pyfluent_mrf_runs\\openprop_pyfluent_mrf_op0057_rootoverlap200_omega90_va100_j1389_it25_chunk5_20260525_1308\\openprop_pyfluent_mrf_summary.json"
+  },
+  "diagnostics": {
+    "baselineAuditPass": true,
+    "perturbedAuditGenerated": true,
+    "perturbedRunSuccess": true,
+    "perturbedErrors": [],
+    "perturbedWarnings": [],
+    "perturbedIterations": 25,
+    "perturbedProcessorCount": 6,
+    "perturbedInletVelocityMS": 1.0,
+    "perturbedAdvanceRatio": 1.388888888888889,
+    "perturbedOmegaRadS": 11.873736013614481,
+    "preferredBetaDeltaChangeDeg": -0.11450281672877693,
+    "worstBinBetaImprovementDeg": 1.1978244656814105,
+    "areaMoreThan10DegBelowOpenPropDelta": 0.1721070799188229,
+    "areaMoreThan15DegBelowOpenPropDelta": -0.06154884053933096,
+    "absKQDeltaPct": -5.602524955213059,
+    "comparisonPass": true
+  },
+  "metricRows": [
+    {
+      "metric": "preferredRelativeFlowAngleBeta",
+      "units": "deg",
+      "baseline": 22.634223625672284,
+      "perturbed": 22.519720808943507,
+      "delta": -0.11450281672877693,
+      "deltaPct": -0.505883562089159,
+      "interpretation": "Negative delta means the main 50-90R interface beta moved farther from OpenProp."
+    },
+    {
+      "metric": "preferredBetaDeltaVsOpenProp",
+      "units": "deg",
+      "baseline": -12.324175127662151,
+      "perturbed": -12.438677944390928,
+      "delta": -0.11450281672877693,
+      "deltaPct": -0.9290911200358581,
+      "interpretation": "Values near zero would indicate recovery toward OpenProp section beta."
+    },
+    {
+      "metric": "preferredAxialPositiveAreaFraction",
+      "units": "fraction",
+      "baseline": 0.8433852416235296,
+      "perturbed": 0.9237460531796587,
+      "delta": 0.08036081155612917,
+      "deltaPct": 9.528363503425004,
+      "interpretation": "Higher means less reversed axial flow in the aggregate 50-90R interface sample."
+    },
+    {
+      "metric": "lowestBetaBinRelativeFlowAngleBeta",
+      "units": "deg",
+      "baseline": 13.914189133545824,
+      "perturbed": 15.112013599227234,
+      "delta": 1.1978244656814105,
+      "deltaPct": 8.60865447626816,
+      "interpretation": "Higher means the worst local low-beta pocket improved."
+    },
+    {
+      "metric": "lowestBetaBinAxialPositiveAreaFraction",
+      "units": "fraction",
+      "baseline": 0.5699959563527934,
+      "perturbed": 1.0,
+      "delta": 0.43000404364720657,
+      "deltaPct": 75.43984108214616,
+      "interpretation": "Higher means the worst local bin no longer has partial axial reversal."
+    },
+    {
+      "metric": "areaMoreThan10DegBelowOpenProp",
+      "units": "fraction",
+      "baseline": 0.5878073345060093,
+      "perturbed": 0.7599144144248322,
+      "delta": 0.1721070799188229,
+      "deltaPct": 29.279505343950998,
+      "interpretation": "Lower is better; this measures broad beta-deficit area."
+    },
+    {
+      "metric": "areaMoreThan15DegBelowOpenProp",
+      "units": "fraction",
+      "baseline": 0.5203751421447055,
+      "perturbed": 0.4588263016053745,
+      "delta": -0.06154884053933096,
+      "deltaPct": -11.827782604230451,
+      "interpretation": "Lower is better; this measures severe beta-deficit area."
+    },
+    {
+      "metric": "forceX",
+      "units": "N",
+      "baseline": 73.34451315528993,
+      "perturbed": 60.32784927397722,
+      "delta": -13.01666388131271,
+      "deltaPct": -17.747290589758165,
+      "interpretation": ""
+    },
+    {
+      "metric": "momentX",
+      "units": "N m",
+      "baseline": -6.256133994301011,
+      "perturbed": -4.783562346091371,
+      "delta": 1.4725716482096392,
+      "deltaPct": 23.53804521372256,
+      "interpretation": ""
+    },
+    {
+      "metric": "absKT",
+      "units": "",
+      "baseline": 0.7908973844465144,
+      "perturbed": 0.8031290461259193,
+      "delta": 0.012231661679404926,
+      "deltaPct": 1.5465548274590495,
+      "interpretation": ""
+    },
+    {
+      "metric": "absKQ",
+      "units": "",
+      "baseline": 0.1770653472025448,
+      "perturbed": 0.16714521693848758,
+      "delta": -0.00992013026405722,
+      "deltaPct": -5.602524955213059,
+      "interpretation": ""
+    },
+    {
+      "metric": "massFlowImbalancePct",
+      "units": "%",
+      "baseline": 2.0111823526413832e-05,
+      "perturbed": 0.0013973639622086608,
+      "delta": 0.001377252138682247,
+      "deltaPct": 6847.972471881702,
+      "interpretation": ""
+    }
+  ],
+  "monitorRows": [
+    {
+      "case": "omega90_va100_j1389",
+      "iteration": 5,
+      "forceXN": 63.69052205072517,
+      "momentXNm": -5.254460996130838,
+      "absKT": 0.8478954386316127,
+      "absKQ": 0.1835991588592404,
+      "massFlowImbalancePct": 0.0021462336646262256
+    },
+    {
+      "case": "omega90_va100_j1389",
+      "iteration": 10,
+      "forceXN": 65.19986526325663,
+      "momentXNm": -5.254400325848505,
+      "absKT": 0.867988934241772,
+      "absKQ": 0.18359703894383667,
+      "massFlowImbalancePct": 0.00035062802962870733
+    },
+    {
+      "case": "omega90_va100_j1389",
+      "iteration": 15,
+      "forceXN": 64.5037722863703,
+      "momentXNm": -5.122259174816628,
+      "absKT": 0.8587220285710139,
+      "absKQ": 0.17897981860515508,
+      "massFlowImbalancePct": 0.0023056367919305847
+    },
+    {
+      "case": "omega90_va100_j1389",
+      "iteration": 20,
+      "forceXN": 62.53683790832672,
+      "momentXNm": -4.946480877179892,
+      "absKT": 0.8325367401869336,
+      "absKQ": 0.1728378475037275,
+      "massFlowImbalancePct": 0.0026762026732418463
+    },
+    {
+      "case": "omega90_va100_j1389",
+      "iteration": 25,
+      "forceXN": 60.32784927397722,
+      "momentXNm": -4.783562346091371,
+      "absKT": 0.8031290461259193,
+      "absKQ": 0.16714521693848758,
+      "massFlowImbalancePct": 0.0013973639622086608
+    }
+  ],
+  "finding": "The -10% omega perturbation removed the localized partially reversed axial-flow bin and reached much better mass balance than the +10% inlet-speed perturbation, but it still did not recover the overall passage beta. Preferred 50-90%R rotating-interface beta changed from 22.63 deg to 22.52 deg, and the area more than 10 deg below OpenProp increased from 58.8% to 76.0%. Severe deficit area above 15 deg improved from 52.0% to 45.9%, while absKQ fell about 5.6%. This argues the broad low-beta passage field is not fixed by modest omega reduction alone.",
+  "nextAction": "Do not run DOE/RSO yet. Since both VA +10% and omega -10% fail to recover aggregate beta, the next useful diagnostic is a mesh/model blockage check: compare passage-field bins against local cell/face geometry quality and rotor-interface proximity, or run a short lower-y+/finer interface mesh probe if the geometry audit points to blockage."
+}

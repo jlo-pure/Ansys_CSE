@@ -1,0 +1,7 @@
+case,type,cumulative_iteration,Fx_N,Fy_N,Fz_N,lateral_force_over_abs_Fx,Mx_Nm,My_Nm,Mz_Nm,lateral_moment_over_abs_Mx,KT_from_Fx,KQ_from_Mx,eta0,mass_imbalance_pct,decision
+accepted_baseline_grid,old_accepted_reference,,-2287.451407,1612.006081,569.467416,0.747398,-1065.275816,165.520981,-31.659268,0.158195,0.169453184,0.207126158,0.174888795,0.000008196,historical_only_axis_contaminated_force_vector
+accepted_fine_grid,old_accepted_reference,,-2271.602449,1580.201678,586.831318,0.742052,-1056.313068,165.521129,-34.457248,0.160056,0.168279102,0.205383492,0.175150690,0.000001772,historical_only_axis_contaminated_force_vector
+corrected_axis_baseline_initial,corrected_axis_baseline,25,24319.589635,-29.877979,1.081705,0.001229,-1378.780729,-1.895179,2.061782,0.002031,1.801582270,0.268082266,1.436591241,0.000519000,rejected_high_load
+corrected_axis_baseline_restart_plus25,corrected_axis_baseline_continuation,50,35145.104861,-38.752582,78.295267,0.002489,-1947.548002,-6.638675,-6.410212,0.004737,2.603530870,0.378669934,1.469767759,0.001387315,rejected_high_load
+corrected_axis_baseline_restart_plus50,corrected_axis_baseline_continuation,75,29058.008315,-129.023530,218.522323,0.008734,-1564.668329,-18.030293,-20.236212,0.017318,2.152602197,0.304224917,1.512571423,0.000203236,rejected_high_load
+corrected_axis_baseline_restart_plus75,corrected_axis_baseline_continuation,100,-207472.258427,-198877.821533,84551.044012,1.039827,8865.957584,-10219.470171,2243.719125,1.181671,15.369434594,1.723846257,1.905928313,46.608913064,rejected_diverged_reversed_outlet_flow

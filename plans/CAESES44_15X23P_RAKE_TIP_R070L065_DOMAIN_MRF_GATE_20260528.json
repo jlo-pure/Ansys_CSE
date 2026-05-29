@@ -1,0 +1,65 @@
+{
+  "status": "r070_l065_domain_rejected_for_doe",
+  "decision": "The conservative larger MRF-interface domain improves the Fluent Meshing volume-quality metric, but it does not clear the solver-read tiny-face failure or the near-wall/loading sanity gate. Do not promote the R070/L065 domain to baseline.",
+  "geometry": {
+    "propStep": "C:/AI_projects/Ansys_CSE/caeses_runs/caeses44_apply_rake_tip_inplace_20260528_0001/swept_skew030_with_rake_tip_param_final.step",
+    "domainStepLocal": "C:/AI_projects/Ansys_CSE/openwater_domain_runs/caeses44_rake_domain_r070_l065_20260528_001/caeses44_15x23p_openwater_domain.step",
+    "domainStepRemote": "C:/Users/ohara/codex_cse_runs/caeses_propeller_candidates/caeses44_rake_domain_r070_l065_20260528_001/caeses44_15x23p_openwater_domain.step",
+    "rotorRadiusDiameters": 0.70,
+    "rotorHalfLengthDiameters": 0.65,
+    "stationaryMinFaceAreaMm2": 223457.9982819965,
+    "stationaryFacesLt1Mm2": 0,
+    "rotatingMinFaceAreaMm2": 69.90379494246622,
+    "rotatingFacesLt1Mm2": 0
+  },
+  "meshGate": {
+    "run": "caeses44_rake_r070l065_fixfh_improve_mesh_20260528_001",
+    "cells": 356553,
+    "settings": "nonconformal g60/v220, uniform BL2 FH0.10, fix-first-height growth options, ImproveVolumeMesh Orthogonal target 0.04 with feature-ignore enabled",
+    "preImprove": {
+      "minOrthogonalQuality": 0.0091288666,
+      "lowQualityCells": 1529
+    },
+    "postImprove": {
+      "minOrthogonalQuality": 0.040000189,
+      "lowQualityCellsBelow0p04": 0
+    },
+    "stairStepLocations": 45,
+    "meshingMeshCheckTinyFaceWarning": false
+  },
+  "mrfSmoke": {
+    "run": "caeses44_rake_r070l065_fixfh_improve_mrf_it25_20260528_001",
+    "iterations": 25,
+    "cores": 6,
+    "recommendedCoresStrictRule": 5,
+    "coreRule": "Run used 6 cores, but strict shared-host rule is floor(356553 / 60000) = 5, clamped to 12. Future reruns should use 5 unless explicitly overridden.",
+    "operatingPoint": "outboard_15x23_29mph_1520rpm",
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "advanceRatio": 1.34315789473684,
+    "solverMeshCheckTinyFaceWarning": true,
+    "solverMinFaceAreaM2": 8.067545e-15,
+    "solverImproveLowQualityCells": 381,
+    "solverImproveQualityThreshold": 0.043457,
+    "interfaceAreaPairingPct": "100.02 / 99.91",
+    "FxN": 5215.732579,
+    "MxNm": 28.834974,
+    "KT": 0.3863786963,
+    "KQ": 0.005606508,
+    "eta0": 14.732210997,
+    "massImbalancePctOfInlet": 0.0052907768,
+    "yPlus": {
+      "min": 7.260473728,
+      "mean": 232.324204189,
+      "p95": 623.427532959,
+      "max": 1611.879272461,
+      "areaWeightedMean": 476.991955897
+    }
+  },
+  "industryStandardCheck": [
+    "An MRF domain envelope change must not be accepted only because the meshing task reaches an OQ threshold; the solver-read mesh check and wall-treatment evidence are part of the CFD gate.",
+    "The larger 0.70D/0.65D rotor interface changes the domain enough to require later interface-domain sensitivity even if it eventually meshes cleanly.",
+    "Since the solver still sees a non-positive/tiny face and y+ worsens, this branch is diagnostic-only."
+  ],
+  "nextStep": "Run targeted Fluent mesh-check verbosity or repair-location diagnostics on the 0.70D/0.65D and 0.65D/0.60D meshes before changing geometry again."
+}

@@ -1,0 +1,7 @@
+case,tip_parameter,skew_tip,stage,status,cells,min_orthogonal_quality,invalid_dihedral_faces,bl_stair_steps,Fx_N,Mx_Nm,KT,KQ,eta0,mass_imbalance_pct,decision
+TIP_SWEEP_0025,0.025,0.200,topology,fail,,,,,,,,,,reject_worse_short_edge_count
+TIP_SWEEP_0050,0.050,0.200,topology,baseline,,,,,,,,,,baseline
+TIP_SWEEP_0075,0.075,0.200,topology,pass,,,,,,,,,,first_mesh_repair_candidate
+MICRO_SKEW_LOW_005,0.050,0.195,mesh,fail_update_boundaries,,,,,,,,,,reject_mesh_topology
+MICRO_SKEW_LOW_005_TIP075,0.075,0.195,mesh,pass,634329,0.18,64,3,,,,,,mesh_failure_fixed
+MICRO_SKEW_LOW_005_TIP075,0.075,0.195,mrf25,fail_response_sanity,634329,0.18,64,3,250.008410,-0.743250,2.695921,0.021036,25.496174,0.014871,reject_for_doe_rso

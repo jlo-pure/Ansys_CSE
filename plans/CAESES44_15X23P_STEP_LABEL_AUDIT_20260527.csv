@@ -1,0 +1,6 @@
+gate,status,evidence,decision
+caeses_step_export,PASS,exportStep command produced a 15x23p STEP from the CAESES 4.4 file.,STEP is the cleaner geometry handoff than SAT for this target.
+fluent_step_import_surface_mesh,PASS,"import=True; surfaceMesh=True; originalZones=['s02_solid_final', 's02_solid_final.1']",Direct Fluent Meshing can import and surface-mesh the CAESES STEP.
+post_mesh_wall_identity,PASS,"origin-final_exportstep-02_solid_final=hub_like, rMax=0.067828 m, faces=1312; origin-final_exportstep-02_solid_final.1=blade_or_mixed_prop_like, rMax=0.183951 m, faces=16752",The resulting Fluent surface mesh has a hub-like wall and a blade/mixed-prop wall.
+pre_surface_scoped_sizing,FAIL,"Original zone names, full HDF5 zone names, and injected STEP color names all failed Fluent local-sizing scope before surface mesh.","Use global surface sizing for this direct STEP path, or create true Ansys named selections/groups before Fluent Meshing if scoped local sizing is mandatory."
+cfd_ready_geometry,FAIL,"This is still a prop-solid geometry gate only; no enclosure, rotating fluid region, interfaces, or volume mesh has passed yet.",Do not start DOE/RSO or solver optimization from this artifact until the open-water fluid-domain gate passes.

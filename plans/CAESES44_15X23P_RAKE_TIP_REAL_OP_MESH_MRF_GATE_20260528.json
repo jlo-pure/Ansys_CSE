@@ -1,0 +1,166 @@
+{
+  "status": "mesh_pass_solver_not_doe_ready",
+  "decision": "Use the nonconformal rake-tip CAESES mesh as the current geometry handoff, but do not start DOE/RSO until the Fluent boundary-layer/near-wall-spacing control is fixed and the real 1520 rpm operating point passes y+ and convergence gates.",
+  "activeCaesesFile": "C:/ansys_projects/caeses44_propeller_15x23p_swept_skew030_view_20260528_001/propeller.fdb",
+  "activeStep": "C:/AI_projects/Ansys_CSE/caeses_runs/caeses44_apply_rake_tip_inplace_20260528_0001/swept_skew030_with_rake_tip_param_final.step",
+  "domainStep": "C:/AI_projects/Ansys_CSE/openwater_domain_runs/caeses44_15x23p_rake_tip_inplace_openwater_20260528_0001/caeses44_15x23p_openwater_domain.step",
+  "meshGate": {
+    "run": "caeses44_15x23p_rake_tip_inplace_bl2fh015_coarse_g60v220_nonconf_mesh_gate_20260528_0001",
+    "success": true,
+    "importSuccess": true,
+    "surfaceMeshSuccess": true,
+    "volumeMeshSuccess": true,
+    "surfaceMaxSizeMm": 60.0,
+    "surfaceMinSizeMm": 1.0,
+    "boundaryLayerCount": 2,
+    "boundaryLayerFirstHeightMm": 0.15,
+    "boundaryLayerScopedZoneCount": 1,
+    "boundaryLayerScopedZones": [
+      "rotating_fluid-solid:16"
+    ],
+    "volumeMeshBytes": 54738829,
+    "transcript": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_rake_tip_inplace_bl2fh015_coarse_g60v220_nonconf_mesh_gate_20260528_0001\\fluent-20260527-215527-18896.trn",
+    "cells": 421613,
+    "minOrthogonalQuality": 0.13,
+    "errors": []
+  },
+  "firstHeightProbe": {
+    "run": "caeses44_15x23p_rake_tip_inplace_bl2fh0020_coarse_g60v220_nonconf_mesh_gate_20260528_0001",
+    "success": true,
+    "importSuccess": true,
+    "surfaceMeshSuccess": true,
+    "volumeMeshSuccess": true,
+    "surfaceMaxSizeMm": 60.0,
+    "surfaceMinSizeMm": 1.0,
+    "boundaryLayerCount": 2,
+    "boundaryLayerFirstHeightMm": 0.02,
+    "boundaryLayerScopedZoneCount": 1,
+    "boundaryLayerScopedZones": [
+      "rotating_fluid-solid:16"
+    ],
+    "volumeMeshBytes": 54738831,
+    "transcript": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_15x23p_rake_tip_inplace_bl2fh0020_coarse_g60v220_nonconf_mesh_gate_20260528_0001\\fluent-20260527-220048-24816.trn",
+    "cells": 421613,
+    "minOrthogonalQuality": 0.13,
+    "errors": []
+  },
+  "mrfSmoke": {
+    "run": "caeses44_15x23p_rake_tip_inplace_bl2fh015_coarse_g60v220_nonconf_mrf_it25_20260528_0001",
+    "success": true,
+    "processorCount": 7,
+    "iterations": 25,
+    "operatingPointName": "outboard_15x23_29mph_1520rpm",
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "nRevS": 25.33333333333336,
+    "propWalls": [
+      "rotating_fluid-solid:16"
+    ],
+    "forceXN": 4875.732936681223,
+    "momentXNm": -50.822225918985,
+    "absKT": 0.36119170358632924,
+    "absKQ": 0.009881583922755741,
+    "absEta0": 7.813730058608258,
+    "massImbalancePctOfInlet": 0.004262337036128969,
+    "yPlusMean": 139.36764148690077,
+    "yPlusP95": 484.8841781616208,
+    "yPlusMax": 1340.5582275390625,
+    "continuityResidual": null,
+    "errors": []
+  },
+  "firstHeightProbeMrf": {
+    "run": "caeses44_15x23p_rake_tip_inplace_bl2fh0020_coarse_g60v220_nonconf_mrf_it25_20260528_0001",
+    "success": true,
+    "processorCount": 7,
+    "iterations": 25,
+    "operatingPointName": "outboard_15x23_29mph_1520rpm",
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "nRevS": 25.33333333333336,
+    "propWalls": [
+      "rotating_fluid-solid:16"
+    ],
+    "forceXN": 4875.732936681223,
+    "momentXNm": -50.822225918985,
+    "absKT": 0.36119170358632924,
+    "absKQ": 0.009881583922755741,
+    "absEta0": 7.813730058608258,
+    "massImbalancePctOfInlet": 0.004262337036128969,
+    "yPlusMean": 139.36764148690077,
+    "yPlusP95": 484.8841781616208,
+    "yPlusMax": 1340.5582275390625,
+    "continuityResidual": null,
+    "errors": []
+  },
+  "firstHeightProbeIdenticalResult": {
+    "sameCellCount": true,
+    "sameMinOrthogonalQuality": true,
+    "sameForceX": true,
+    "sameMomentX": true,
+    "sameYPlusP95": true
+  },
+  "zoneFocus": [
+    {
+      "zone": "origin-stationary_fluid-solid",
+      "faces": 760,
+      "areaM2": 41.21867244476103,
+      "xMinM": -1.143,
+      "xMaxM": 1.524,
+      "radiusMaxM": 1.523592051825648,
+      "classification": "blade_or_mixed_prop_like"
+    },
+    {
+      "zone": "origin-rotating_fluid-solid",
+      "faces": 14555,
+      "areaM2": 1.2558425298034264,
+      "xMinM": -0.22860000610351563,
+      "xMaxM": 0.22860000610351563,
+      "radiusMaxM": 0.24758370721874037,
+      "classification": "blade_or_mixed_prop_like"
+    },
+    {
+      "zone": "rotating_fluid-solid:1",
+      "faces": 2530,
+      "areaM2": 1.0925091067306187,
+      "xMinM": -0.22860000610351563,
+      "xMaxM": 0.22860000610351563,
+      "radiusMaxM": 0.24757057520622058,
+      "classification": "blade_or_mixed_prop_like"
+    },
+    {
+      "zone": "rotating_fluid-solid:16",
+      "faces": 44932,
+      "areaM2": 0.15902603876094684,
+      "xMinM": -0.13886542443477523,
+      "xMaxM": 0.1887037081239197,
+      "radiusMaxM": 0.18965759733381013,
+      "classification": "blade_or_mixed_prop_like"
+    },
+    {
+      "zone": "stationary_fluid-solid:1",
+      "faces": 25724,
+      "areaM2": 40.119577941441044,
+      "xMinM": -1.143,
+      "xMaxM": 1.524,
+      "radiusMaxM": 1.52380734983016,
+      "classification": "blade_or_mixed_prop_like"
+    },
+    {
+      "zone": "stationary_fluid-solid:15",
+      "faces": 2528,
+      "areaM2": 1.0922920443814848,
+      "xMinM": -0.22860000610351563,
+      "xMaxM": 0.22860000610351563,
+      "radiusMaxM": 0.247599198281241,
+      "classification": "blade_or_mixed_prop_like"
+    }
+  ],
+  "industryStandardCheck": [
+    "Open-water prop CFD should use a rotating/stationary MRF domain with an isolated prop wall and interface pair before any optimization.",
+    "The nonconformal mesh satisfies that geometry/setup gate better than the default share-topology run because it keeps prop wall selection compact.",
+    "At the real 29 mph / 1520 prop-rpm operating point, SST near-wall evidence is not acceptable yet: y+ p95 is about 485 and max is about 1341.",
+    "The 0.02 mm FirstHeight probe produced an identical mesh and identical 25-iteration solution, so the current Fluent Meshing Add Boundary Layers path is not enforcing the requested first-layer height.",
+    "DOE/RSO should wait until near-wall controls are proven by mesh-layer evidence plus a converged baseline with credible KT/KQ, mass balance, and grid checks."
+  ],
+  "nextStep": "Debug/enforce Fluent boundary-layer first-height control on the nonconformal CAESES open-water mesh, then rerun a 25-iteration real-operating-point MRF y+ gate before extending to 100-300 iterations."
+}

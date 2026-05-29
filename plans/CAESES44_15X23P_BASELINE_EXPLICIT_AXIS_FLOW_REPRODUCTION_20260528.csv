@@ -1,0 +1,7 @@
+case,flow_direction,omega_rad_s,fx_n,mx_n_m,abs_kt,abs_kq,eta0,mass_imbalance_pct,run_id,decision
+accepted_baseline_grid,minus-x-to-plus-x,159.174027781883,-2287.451407,-1065.275816,0.169453184,0.207126158,0.174888795,0.000008196,caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846,reference_only
+accepted_fine_grid,minus-x-to-plus-x,159.174027781883,-2271.602449,-1056.313068,0.168279102,0.205383492,0.175150690,0.000001772,caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911,reference_only
+explicit_axis_default_plusomega,minus-x-to-plus-x,159.174027781883,24319.590,-1378.781,1.801582,0.268082,1.436591,0.000519,caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_20260528_001,rejected
+explicit_axis_reverse_plusomega,plus-x-to-minus-x,159.174027781883,-12798.150,715.634,0.948080,0.139144,1.456559,0.000601,caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_20260528_001,rejected
+explicit_axis_default_negomega,minus-x-to-plus-x,-159.174027781883,13592.178,-747.105,1.006901,0.145263,1.481766,0.000034,caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_negomega_20260528_001,rejected
+explicit_axis_reverse_negomega,plus-x-to-minus-x,-159.174027781883,-23770.978,1436.169,1.760941,0.279240,1.348074,0.000148,caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_negomega_20260528_001,rejected

@@ -1,0 +1,59 @@
+{
+  "audit": "CAESES44_15X23P_DOE_FIRST_CANDIDATE_GATE_20260527",
+  "date": "2026-05-27",
+  "baseline_policy": "Use BL2/0.15 CAESES STEP open-water baseline only for DOE screening with per-design monitor gates and fine-grid validation on promoted candidates.",
+  "industry_standard_decision": "Do not launch blind DOE/RSO from geometry regeneration alone. Each regenerated design point must pass geometry update, STEP/open-water-domain, volume mesh, and MRF monitor sanity.",
+  "candidates": [
+    {
+      "label": "DP_PITCH_HIGH",
+      "geometry_update": "pass",
+      "mesh_gate": "fail",
+      "mrf_gate": "not_run",
+      "decision": "reject_before_solver",
+      "workbench_run": "workbench_runs/caeses44_15x23p_dp_pitch_high_wb_update_20260527_1301",
+      "copied_project": "C:/ansys_projects/caeses44_propeller_15x23p_dp_pitch_high_gate_20260527_1301/CAESES44_PROPELLER_15X23P_DP_GATE.wbpj",
+      "sat_bytes": 2775470,
+      "sat_sha256": "3d03416e19957880408371cecca0a5f39252f829289fae5ea335db5098f793da",
+      "step_path": "caeses_runs/caeses44_15x23p_dp_pitch_high_step_20260527_1302/dp_pitch_high_final.step",
+      "step_bytes": 3857359,
+      "domain_step_path": "openwater_domain_runs/caeses44_15x23p_dp_pitch_high_openwater_20260527_1302/caeses44_15x23p_openwater_domain.step",
+      "domain_step_bytes": 3624421,
+      "mesh_run": "pyfluent_step_runs/caeses44_15x23p_dp_pitch_high_bl2fh015_mesh_gate_20260527_1302",
+      "mesh_failure": "Front could not be closed; overlapping faces sharing an edge near (-49.393647, -173.955476, 35.363046). Nonconformal fallback rejected surface mesh quality/sharp trailing edge cleanup."
+    },
+    {
+      "label": "DP_CAMBER_HIGH",
+      "geometry_update": "pass",
+      "mesh_gate": "pass",
+      "mrf_gate": "fail",
+      "decision": "reject_for_doe_ranking",
+      "workbench_run": "workbench_runs/caeses44_15x23p_dp_camber_high_wb_update_20260527_1308",
+      "copied_project": "C:/ansys_projects/caeses44_propeller_15x23p_dp_camber_high_gate_20260527_1308/CAESES44_PROPELLER_15X23P_DP_GATE.wbpj",
+      "sat_bytes": 2882364,
+      "sat_sha256": "0e7bc4aeefae64427b1c4abdddd3f9772c8fd21b95a96e0bd54e541b619a4380",
+      "step_path": "caeses_runs/caeses44_15x23p_dp_camber_high_step_20260527_1309/dp_camber_high_final.step",
+      "step_bytes": 3998433,
+      "domain_step_path": "openwater_domain_runs/caeses44_15x23p_dp_camber_high_openwater_20260527_1309/caeses44_15x23p_openwater_domain.step",
+      "domain_step_bytes": 3756355,
+      "mesh_run": "pyfluent_step_runs/caeses44_15x23p_dp_camber_high_bl2fh015_mesh_gate_20260527_1309",
+      "mesh_cells": 633427,
+      "mesh_min_orthogonal_quality": 0.11,
+      "invalid_dihedral_faces": 28,
+      "boundary_layer_stair_step_locations": 3,
+      "mrf_25_run": "pyfluent_mrf_runs/caeses44_15x23p_dp_camber_high_bl2fh015_mrf_it25_fastscreen_20260527_1424",
+      "mrf_300_run": "pyfluent_mrf_runs/caeses44_15x23p_dp_camber_high_bl2fh015_mrf_it300_fastscreen_20260527_1436",
+      "mrf_final": {
+        "cumulative_iterations": 300,
+        "Fx_N": 0.5733902535392303,
+        "Mx_Nm": 0.01889573518410753,
+        "KT_abs": 0.0061830508143279304,
+        "KQ_abs": 0.0005347999122252115,
+        "eta_abs": 2.300073069370327,
+        "mass_imbalance_pct": 0.037583942485515255,
+        "continuity_residual": 0.0048315
+      },
+      "mrf_reject_reason": "Mass balance and residuals are acceptable for a screening continuation, but thrust/torque decay toward near-zero and change sign instead of stabilizing near the baseline loading."
+    }
+  ],
+  "next_step": "Gate DP_BALANCED_LIGHT or a reduced-bound nearby perturbation before launching the full 11-row DOE."
+}

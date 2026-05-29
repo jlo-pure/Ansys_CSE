@@ -1,0 +1,127 @@
+{
+  "title": "CAESES 15x23p rotation and sign sanity gate",
+  "date": "2026-05-28",
+  "operatingPoint": {
+    "name": "outboard_15x23_29mph_1520rpm",
+    "diameterM": 0.381,
+    "inletVelocityMS": 12.96416,
+    "omegaAbsRadS": 159.174027781883,
+    "advanceRatio": 1.34315789473684,
+    "rhoKgM3": 998.2
+  },
+  "industryStandardCheck": {
+    "decision": "blocked_for_doe_rso",
+    "reason": "Open-water propeller CFD must keep geometry shaft axis, inlet and outlet direction, MRF axis, wall relative motion, force vector, moment axis, and coefficient sign convention consistent before coefficient ranking.",
+    "screeningExpectation": "A short sign smoke does not need final residual convergence, but it must show physically plausible thrust and torque coefficient signs and magnitudes before long convergence or DOE spending."
+  },
+  "meshGate": {
+    "negativeZDomainRun": "caeses44_rake_negz_to_x_fluidonly_domain_20260528_001",
+    "negativeZMeshRun": "caeses44_rake_negz_to_x_fluidonly_fixfh_improve_mesh_20260528_001",
+    "negativeZMeshRemotePath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_rake_negz_to_x_fluidonly_fixfh_improve_mesh_20260528_001\\op_0057_volume_mesh.msh.h5",
+    "cells": 359756,
+    "solveCoresByRule": 5,
+    "diagnosticRun": "caeses44_rake_negz_to_x_fluidonly_meshcheck_diag_20260528_001",
+    "tinyFaceWarning": false,
+    "poorElementFaces": {
+      "tooSmallAreaFaces": 0,
+      "negativeVolumeAdjacentFaces": 0,
+      "badQualityAdjacentFaces": 0,
+      "leftHandedInterfaceFaces": 0
+    },
+    "minFaceAreaM2": 2.146645e-13,
+    "lowOQCellsBelow0p043457": 365
+  },
+  "matrix": [
+    {
+      "run": "caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_20260528_001",
+      "sourceAxis": "z",
+      "axisAlignment": "source +Z to solver +X",
+      "omegaRadS": 159.174027781883,
+      "cells": 359847,
+      "cores": 5,
+      "iterations": 25,
+      "continuityResidual": 0.40319,
+      "FxN": 22761.66288068698,
+      "MxNm": -1363.210549687484,
+      "KTAbs": 1.6861718841247844,
+      "KQAbs": 0.2650548890282035,
+      "eta0Abs": 1.3599195739520247,
+      "massImbalancePct": 0.0004513266680440645
+    },
+    {
+      "run": "caeses44_rake_zaxis_to_x_fluidonly_mrf_it25_negomega_20260528_001",
+      "sourceAxis": "z",
+      "axisAlignment": "source +Z to solver +X",
+      "omegaRadS": -159.174027781883,
+      "cells": 359847,
+      "cores": 5,
+      "iterations": 25,
+      "continuityResidual": 0.35149,
+      "FxN": 12050.42388909166,
+      "MxNm": -668.782616631743,
+      "KTAbs": 0.8926889946521664,
+      "KQAbs": 0.13003427994006944,
+      "eta0Abs": 1.4675385702062111,
+      "massImbalancePct": 0.001622739510350732
+    },
+    {
+      "run": "caeses44_rake_negz_to_x_fluidonly_mrf_it25_20260528_001",
+      "sourceAxis": "negativez",
+      "axisAlignment": "source -Z to solver +X",
+      "omegaRadS": 159.174027781883,
+      "cells": 359756,
+      "cores": 5,
+      "iterations": 25,
+      "continuityResidual": 0.46689,
+      "FxN": 25073.81506922772,
+      "MxNm": -1427.126028197741,
+      "KTAbs": 1.8574548889110019,
+      "KQAbs": 0.2774822503537189,
+      "eta0Abs": 1.4309691397530873,
+      "massImbalancePct": 0.0012330707292284647
+    },
+    {
+      "run": "caeses44_rake_negz_to_x_fluidonly_mrf_it25_negomega_20260528_001",
+      "sourceAxis": "negativez",
+      "axisAlignment": "source -Z to solver +X",
+      "omegaRadS": -159.174027781883,
+      "cells": 359756,
+      "cores": 5,
+      "iterations": 25,
+      "continuityResidual": 0.42268,
+      "FxN": 14096.81699226304,
+      "MxNm": -779.7044992357135,
+      "KTAbs": 1.0442847076948292,
+      "KQAbs": 0.15160129854268725,
+      "eta0Abs": 1.4725267664425774,
+      "massImbalancePct": 0.0015504914578841815
+    }
+  ],
+  "boundaryEvidence": {
+    "negativeZCase": {
+      "inlet": "stationary_fluid-solid:1:002",
+      "inletCentroidX": -1.142999999999997,
+      "outlet": "stationary_fluid-solid:1:001",
+      "outletCentroidX": 1.524000000000001,
+      "farfield": "stationary_fluid-solid:1",
+      "stationaryInterface": "stationary_fluid-solid:15",
+      "rotatingInterface": "rotating_fluid-solid:1",
+      "propWall": "rotating_fluid-solid:16",
+      "rotorStatorCoupling": "nonconformal_interface_pairs"
+    }
+  },
+  "decision": {
+    "status": "stop_before_doe_rso",
+    "acceptedFor": [
+      "geometry/mesh handoff evidence",
+      "scripted sign-convention diagnostic evidence"
+    ],
+    "rejectedFor": [
+      "DOE ranking",
+      "RSO training",
+      "long convergence from corrected-axis rake branch",
+      "performance comparison against the accepted baseline"
+    ],
+    "nextGate": "Add an explicit flow-direction or inlet-outlet convention probe to the PyFluent runner, then run a two-case short smoke from the Z-aligned mesh to check whether the real operating point returns to the accepted KT/KQ order of magnitude before any convergence spend."
+  }
+}

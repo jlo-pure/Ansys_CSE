@@ -1,0 +1,16 @@
+metric,units,baseline,prestoImplicitBodyforce,delta,deltaPct,ratio,interpretation
+mrfMomentXNm,N m,-6.256133994301011,-5.349124923556129,0.9070090707448815,14.49791631015442,0.8550208368984558,Final Fluent prop-wall shaft moment. Signed value stays negative for the accepted rotation convention.
+mrfAbsKQ,coefficient,0.1770653472025448,0.1513945613508355,-0.025670785851709288,-14.497916310154418,0.8550208368984559,Torque coefficient magnitude from the Fluent report.
+mrfAbsKT,coefficient,0.7908973844465143,0.7204439990087306,-0.07045338543778368,-8.908031158440151,0.9109196884155984,Thrust coefficient magnitude from the Fluent report.
+mrfForceX,N,73.34451315528992,66.81096107041046,-6.53355208487946,-8.90803115844015,0.9109196884155986,Axial prop-wall force from the Fluent report.
+massFlowImbalancePctOfInlet,%,2.011182358776731e-05,0.0006109205398866257,0.0005908087162988584,2937.618827654237,30.37618827654237,"Continuity health check; lower is better, but both are far below 0.01%."
+wallLobePressureMomentXNm,N m,-1.6009862644353396,-1.3084312238174673,0.2925550406178723,18.273426019745088,0.8172657398025491,50-90%R pressure moment from the wall-lobe postprocess.
+wallLobeAbsMomentVsOpenProp50To90Torque,ratio,3.3116476560178807,2.706496171560831,-0.6051514844570498,-18.27342601974509,0.8172657398025491,Pressure-lobe torque magnitude versus OpenProp 50-90%R sector torque.
+wallLobeNegativeMinusPositivePressurePa,Pa,4916.695963642911,4010.6256416881597,-906.0703219547513,-18.42843911144385,0.8157156088855615,Area-weighted pressure/suction side gap over 50-90%R.
+wallLobeHighestPressureDeltaPa,Pa,6232.10406630871,5064.154610523476,-1167.949455785234,-18.740852902300993,0.81259147097699,Largest angular-bin pressure-side gap in the 50-90%R band.
+wallLobeHighestPressureDeltaThetaDeg,deg,104.21557577105368,109.98732846619826,5.771752695144585,5.538282212079582,1.055382822120796,Theta location of the largest pressure-side gap.
+wallLobePreferredYPlusAreaWeighted,y+,122.42448813613854,111.2425657765814,-11.181922359557134,-9.133730130137533,0.9086626986986247,Area-weighted y+ for the same 50-90%R wall band.
+wallLobeHighestDeltaPositiveYPlus,y+,233.86831697636535,145.23610656097927,-88.63221041538608,-37.89834021183093,0.6210165978816907,Low-pressure-side y+ in the strongest angular lobe.
+wallLobeHighestDeltaNegativeYPlus,y+,51.156609171492875,46.971126764820035,-4.18548240667284,-8.18170413258197,0.9181829586741803,High-pressure-side y+ in the strongest angular lobe.
+wallLobeHighestDeltaPositiveOQMin,quality,0.5819339156150818,0.5887049436569214,0.0067710280418396,1.163538996465412,1.0116353899646542,Local minimum orthogonal quality on the low-pressure side.
+wallLobeHighestDeltaNegativeOQMin,quality,0.5930465459823608,0.5690434575080872,-0.02400308847427368,-4.047420668223167,0.9595257933177683,Local minimum orthogonal quality on the high-pressure side.

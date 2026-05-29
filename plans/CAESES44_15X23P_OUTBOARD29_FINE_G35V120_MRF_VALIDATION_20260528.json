@@ -1,0 +1,122 @@
+{
+  "status": "SCREENING_GRID_VALIDATION_PASS",
+  "date": "2026-05-28",
+  "operatingPoint": {
+    "name": "outboard_15x23_29mph_1520rpm",
+    "diameterM": 0.381,
+    "pitchIn": 23.0,
+    "gearRatio": 2.5,
+    "engineRpm": 3800.0,
+    "propRpm": 1520.0,
+    "advanceSpeedMph": 29.0,
+    "inletVelocityMS": 12.96416,
+    "omegaRadS": 159.174027781883,
+    "advanceRatioJ": 1.34315789473684
+  },
+  "cpuRule": {
+    "elementCount": 839202,
+    "rule": "floor(element_count / 60000), clamped to a maximum of 12 cores",
+    "rawFloor": 13,
+    "processorCount": 12
+  },
+  "baselineGridFreezeCandidate": {
+    "runId": "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+    "cells": 594043,
+    "processorCount": 9,
+    "fluentIteration": 525,
+    "newOperatingPointIterations": 225,
+    "forceXN": -2287.451407,
+    "momentXNm": -1065.275816,
+    "absKT": 0.169453184,
+    "absKQ": 0.207126158,
+    "absEta0": 0.174888795,
+    "massImbalancePctOfInlet": 0.000008196,
+    "continuityResidual": 0.4068,
+    "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846\\op_0057_mrf_smoke.cas.h5"
+  },
+  "fineGrid": {
+    "meshRunId": "caeses44_15x23p_openwater_bl2fh015_fine_g35v120_mesh_gate_20260527_1148",
+    "cells": 839202,
+    "minOrthogonalQuality": 0.18,
+    "invalidDihedralFaces": 6,
+    "surfaceMaxSize": 35.0,
+    "surfaceMinSize": 0.6,
+    "volumeMaxCellLength": 120.0,
+    "boundaryLayerCount": 2,
+    "boundaryLayerFirstHeightMm": 0.15
+  },
+  "fineGridContinuation": [
+    {
+      "runId": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from_low300_20260527_1857",
+      "startFineIteration": 300,
+      "endFineIteration": 350,
+      "processorCount": 12,
+      "forceXN": -2225.674594,
+      "momentXNm": -1039.340498,
+      "absKT": 0.164876791,
+      "absKQ": 0.202083442,
+      "absEta0": 0.174411852,
+      "massImbalancePctOfInlet": 0.067026822,
+      "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from_low300_20260527_1857\\op_0057_mrf_smoke.cas.h5"
+    },
+    {
+      "runId": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from50_20260527_1902",
+      "startFineIteration": 350,
+      "endFineIteration": 400,
+      "processorCount": 12,
+      "forceXN": -2322.068043,
+      "momentXNm": -1057.242891,
+      "absKT": 0.172017566,
+      "absKQ": 0.205564281,
+      "absEta0": 0.178884349,
+      "massImbalancePctOfInlet": 0.006834744,
+      "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from50_20260527_1902\\op_0057_mrf_smoke.cas.h5"
+    },
+    {
+      "runId": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from100_20260527_1905",
+      "startFineIteration": 400,
+      "endFineIteration": 450,
+      "processorCount": 12,
+      "forceXN": -2252.108284,
+      "momentXNm": -1056.31053,
+      "absKT": 0.166834984,
+      "absKQ": 0.205382998,
+      "absEta0": 0.17364802,
+      "massImbalancePctOfInlet": 0.000329111,
+      "continuityResidual": 0.54636,
+      "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from100_20260527_1905\\op_0057_mrf_smoke.cas.h5"
+    },
+    {
+      "runId": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911",
+      "startFineIteration": 450,
+      "endFineIteration": 500,
+      "processorCount": 12,
+      "forceXN": -2271.602449,
+      "momentXNm": -1056.313068,
+      "absKT": 0.168279102,
+      "absKQ": 0.205383492,
+      "absEta0": 0.17515069,
+      "massImbalancePctOfInlet": 0.000001772,
+      "continuityResidual": 0.3752,
+      "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911\\op_0057_mrf_smoke.cas.h5"
+    }
+  ],
+  "finalFineDeltaVsBaselinePct": {
+    "forceMagnitude": -0.692865,
+    "momentMagnitude": -0.841355,
+    "absKT": -0.692865,
+    "absKQ": -0.841355,
+    "absEta0": 0.149749
+  },
+  "finalFineMonitorMovementPct": {
+    "last10AbsKT": -0.166879,
+    "last10AbsKQ": -0.011974,
+    "last50AbsKT": 0.865596,
+    "last50AbsKQ": 0.00024
+  },
+  "decision": {
+    "summary": "Fine-grid coefficient shift is under 1% versus the baseline-grid freeze candidate, mass conservation is closed, residual trend is improving, and final fine-grid KQ is flat. This passes the real operating-point screening grid-validation gate.",
+    "industryStandardQualification": "This is a steady MRF RANS screening validation, not a production open-water validation. Keep MRF for DOE screening, require per-design monitor gates, and reserve fine-grid and transient/sliding/cavitation checks for promoted candidates.",
+    "nextGate": "Do not reopen the rejected broad DOE bounds. Use the validated baseline only as an anchor for a source-side CAESES tip/topology repair or a deliberately tiny one-factor perturbation gate."
+  }
+}

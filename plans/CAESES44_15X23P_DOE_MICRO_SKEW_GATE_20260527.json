@@ -1,0 +1,130 @@
+{
+  "generatedAtLocal": "2026-05-27T16:18:00-07:00",
+  "purpose": "Test tiny one-factor skew-tip CAESES DOE bounds around the accepted 15x23p BL2/0.15 baseline.",
+  "coreRule": {
+    "formula": "floor(element_count / 60000)",
+    "minCores": 1,
+    "maxCores": 12,
+    "example": {
+      "elementCount": 633923,
+      "recommendedCores": 10
+    }
+  },
+  "baseline": {
+    "CAMBER_VALUE": 0.030,
+    "CHORD_AT_HUB": 0.320,
+    "PITCH_DELTA": 0.225918,
+    "SKEW_TIP": 0.200,
+    "RADIUS": 190.5,
+    "NOB": 3,
+    "RADIUS_HUB_NORMALIZED": 0.3,
+    "KT_300": 0.182015,
+    "KQ_300": 0.205983,
+    "Fx_N_300": -16.879,
+    "Mx_Nm_300": -7.27785
+  },
+  "candidates": [
+    {
+      "label": "MICRO_SKEW_LOW_005",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.320,
+        "PITCH_DELTA": 0.225918,
+        "SKEW_TIP": 0.195,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_skew_low005_step_20260527_1559",
+        "status": "pass",
+        "bytes": 3996435
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_skew_low005_openwater_20260527_1559",
+        "status": "pass",
+        "bytes": 3755657,
+        "propVolumeMm3": 1188973.4577094174,
+        "propAreaMm2": 158691.0901531228,
+        "rotatingFluidVolumeMm3": 86902254.49690533
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_skew_low005_bl2fh015_mesh_gate_20260527_1600",
+        "status": "fail_update_boundaries",
+        "processorCount": 10,
+        "importSuccess": true,
+        "surfaceMeshSuccess": true,
+        "volumeMeshSuccess": false,
+        "error": "Fluent failed Update Boundaries after front-closure and overlap warnings near the blade tip.",
+        "evidence": [
+          "Front could not be closed at e4015 (188.260215 20.996324 25.829349).",
+          "Front could not be closed at e3195 (187.653082 25.480248 27.463777).",
+          "Found overlapping faces sharing edge near (188.525513 26.455306 28.158678)."
+        ]
+      },
+      "decision": "reject_mesh_topology"
+    },
+    {
+      "label": "MICRO_SKEW_HIGH_005",
+      "parameters": {
+        "CAMBER_VALUE": 0.030,
+        "CHORD_AT_HUB": 0.320,
+        "PITCH_DELTA": 0.225918,
+        "SKEW_TIP": 0.205,
+        "RADIUS": 190.5,
+        "NOB": 3,
+        "RADIUS_HUB_NORMALIZED": 0.3
+      },
+      "stepExport": {
+        "run": "caeses_runs\\caeses44_15x23p_micro_skew_high005_step_20260527_1603",
+        "status": "pass",
+        "bytes": 3996705
+      },
+      "openWaterDomain": {
+        "run": "openwater_domain_runs\\caeses44_15x23p_micro_skew_high005_openwater_20260527_1603",
+        "status": "pass",
+        "bytes": 3755626,
+        "propVolumeMm3": 1188979.4086369793,
+        "propAreaMm2": 158688.89164878646,
+        "rotatingFluidVolumeMm3": 86902241.1209147
+      },
+      "meshGate": {
+        "run": "pyfluent_step_runs\\caeses44_15x23p_micro_skew_high005_bl2fh015_mesh_gate_20260527_1603",
+        "status": "pass",
+        "processorCount": 10,
+        "cells": 634178,
+        "minOrthogonalQuality": 0.11,
+        "invalidDihedralFaces": 35,
+        "boundaryLayerStairStepLocations": 4,
+        "volumeMeshBytes": 88464752
+      },
+      "mrfGate": {
+        "status": "fail_smoke",
+        "run": "pyfluent_mrf_runs\\caeses44_15x23p_micro_skew_high005_bl2fh015_mrf_it25_fastscreen_20260527_1605",
+        "processorCount": 10,
+        "runtimeSec": 710.68,
+        "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_15x23p_micro_skew_high005_bl2fh015_mrf_it25_fastscreen_20260527_1605\\op_0057_mrf_smoke.cas.h5",
+        "caseDataBytes": 79482173,
+        "finalCumulativeIteration": 25,
+        "finalResiduals": {
+          "continuity": 0.14827,
+          "xVelocity": 0.00004313,
+          "yVelocity": 0.000042146,
+          "zVelocity": 0.000042279,
+          "k": 0.045786,
+          "omega": 0.035367
+        },
+        "finalReports": {
+          "Fx_N": 473.1616297901442,
+          "Mx_Nm": 1.085241351491437,
+          "KT": 5.102253451858715,
+          "KQ": 0.0307152367381255,
+          "eta0": 33.04747675780727,
+          "massFlowImbalancePctOfInlet": 0.019032415760144212
+        }
+      },
+      "decision": "reject_mrf_smoke_physics"
+    }
+  ],
+  "industryStandardDecision": "Do not open skew-tip DOE or RSO bounds. The low-skew side fails mesh topology near the tip. The high-skew side passes mesh but produces KT about 28x the accepted baseline by iteration 25, with torque coefficient scale inconsistent with the baseline. Rows that fail mesh robustness or local-response sanity should not be used to fit a DOE/RSO surface."
+}

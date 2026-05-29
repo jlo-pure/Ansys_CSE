@@ -1,0 +1,108 @@
+{
+  "diagnostics": {
+    "setupReviewPass": false,
+    "readyForDoeRso": false,
+    "primaryBlocker": "phase_locked_period_sampling",
+    "blockerCount": 2,
+    "reviewCount": 2,
+    "recommendedNextRun": {
+      "phaseCorrectionFromCurrentCheckpoint": {
+        "sourceCaseData": "C:\\Users\\ohara\\codex_cse_runs\\openprop_sliding_mesh_feasibility\\openprop_sliding_mesh_extend_op0057_restart250_dynmesh_fo_dt001_n160_from240deg_decim_20260525_2045\\op_0057_sliding_mesh_feasibility.cas.h5",
+        "timeStepSizeS": 0.001,
+        "timeStepCount": 155,
+        "expectedAdditionalRotationDeg": 117.16535433117006,
+        "expectedEndpointRotationDeg": 480.0000000018902
+      },
+      "phaseLockedValidationAfterCorrection": {
+        "timeStepSizeS": 0.0009921874999960928,
+        "timeStepCountPerSector": 160,
+        "sampleEverySteps": 40,
+        "checkpointEverySteps": 40,
+        "periodsToCompareBeforeDoe": 2
+      }
+    },
+    "industryStandardBasis": [
+      {
+        "source": "Ansys Fluent User's Guide 2025 R2, Using Sliding Meshes",
+        "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_sec_slide_set_solve.html",
+        "usedFor": "periodic-angle/orientation, time-periodic comparison, case-plus-data checkpointing"
+      },
+      {
+        "source": "Ansys Fluent Theory Guide, Sliding Mesh Theory",
+        "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_th/flu_th_sec_slide.html",
+        "usedFor": "sliding-interface contact/overlap interpretation"
+      },
+      {
+        "source": "ITTC Recommended Procedures 7.5-03-03-01, Practical Guidelines for Ship Self-Propulsion CFD",
+        "url": "https://ittc.info/media/11964/75-03-03-01.pdf",
+        "usedFor": "open-water propeller sector/domain/coefficient checks"
+      }
+    ],
+    "conclusion": "The current setup is not broken at the geometry, coefficient, or mesh-motion level. The first repair should be phase-locked sampling; continuing the existing 0.001 s, 160-step sector periods is not an industry-standard periodicity check because each sector endpoint is 0.9449 degrees late."
+  },
+  "rows": [
+    {
+      "check": "geometry_domain",
+      "status": "pass",
+      "finding": "The solid-label 120-degree sector uses 1/Z periodic geometry with 3D upstream, 4D downstream, and 4D radial boundary placement.",
+      "evidence": "{\"bladeCount\": 3, \"domainModeRequest\": \"sector\", \"downstreamDiameters\": 4.0, \"errors\": [], \"includePropSolidBodies\": true, \"outerRadiusDiameters\": 4.0, \"rotorRadiusDiameters\": 0.65, \"upstreamDiameters\": 3.0}",
+      "nextAction": "Keep current domain dimensions for the phase-aligned validation."
+    },
+    {
+      "check": "geometry_export",
+      "status": "pass",
+      "finding": "STEP/NDF geometry convention is clean: three blades, closed valid solids, 41 sections, positive pitch sign, and CamThk NDF errors below tolerance.",
+      "evidence": "{\"camThkChordErrorPct\": 0.11221945132878676, \"camThkPitchErrorDeg\": 4.635304650690841e-05, \"geometryConventionPass\": true, \"stepBladeCount\": 3}",
+      "nextAction": "No geometry-export reset is justified before the phase/timestep review."
+    },
+    {
+      "check": "coefficient_reference",
+      "status": "pass",
+      "finding": "OpenProp KT/KQ and Fluent native reports are being treated as full-prop equivalent coefficients.",
+      "evidence": "{\"latestSlidingAbsKQ\": 0.06160992478284065, \"latestSlidingAbsKT\": 0.2793284212865841, \"nativeReportIsPeriodicFullEquivalent\": true, \"openPropKQ\": 0.058963538367}",
+      "nextAction": "Keep coefficient scaling unchanged."
+    },
+    {
+      "check": "dynamic_mesh_motion",
+      "status": "pass",
+      "finding": "Rotor cell-zone mesh motion is enabled, frame motion is disabled, and the rotation axis/speed match the OpenProp target.",
+      "evidence": "{\"axisDirection\": [1.0, 0.0, 0.0], \"frameMotionEnabled\": false, \"meshMotionEnabled\": true, \"meshMotionOmegaRadS\": 13.1930400151272, \"mgridRelativeToThread\": \"absolute\"}",
+      "nextAction": "Keep MRF-to-mesh-motion conversion path."
+    },
+    {
+      "check": "sector_periodic_interfaces",
+      "status": "pass",
+      "finding": "The case still stores two matching sector-periodic mesh interfaces after conversion.",
+      "evidence": "{\"matchingInterfaceCount\": 2, \"sectorPeriodicInterfaces\": [\"sector_periodic\", \"sector_periodic_2\"], \"transcriptNameQueryWarnings\": 48}",
+      "nextAction": "Fix diagnostic queries to use interface child zones when area/centroid data are needed; do not treat these transcript warnings as a solver failure by themselves."
+    },
+    {
+      "check": "rotor_stator_nonconformal_overlap",
+      "status": "review",
+      "finding": "Three rotor/stator interfaces are nonconformal and nonmatching; Ansys warns that non-overlap becomes wall and interface interpolation can cause local pressure oscillation.",
+      "evidence": "{\"massFlowImbalancePct\": 2.5334808560181064e-05, \"nonMatchingInterfaces\": [\"rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\"], \"nonOverlappingZoneMentions\": 6, \"rotorStatorInterfaces\": [\"rotor_interface_2_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_3_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\", \"rotor_interface_manual_1:01:rotating_fluid-solid:1:02::stationary_fluid-solid:1:\"]}",
+      "nextAction": "After phase alignment, run a zero/short-step interface-overlap probe before changing CAD or meshing."
+    },
+    {
+      "check": "phase_locked_period_sampling",
+      "status": "fail",
+      "finding": "The current 0.001 s timestep does not land on a 120-degree sector period: 160 steps rotate 120.9449 degrees.",
+      "evidence": "{\"current160StepRotationDeg\": 120.94488189024007, \"currentDtHighPctVsExact160\": 0.7874015752000529, \"currentRotationPerStepDeg\": 0.7559055118140005, \"exactDtFor160StepsS\": 0.0009921874999960928, \"exactSectorPeriodS\": 0.15874999999937484, \"omegaRadS\": 13.1930400151272, \"sectorAngleDeg\": 120.0, \"sectorPhaseErrorDegPer160Steps\": 0.9448818902400689, \"sectorPhaseErrorPct\": 0.7874015752000529, \"stepsPerSectorAtCurrentDt\": 158.74999999937484, \"timeStepSizeS\": 0.001}",
+      "nextAction": "Do not run another identical 160-step period. First create a phase-aligned checkpoint, then use dt=0.0009921875 s for 160 steps per 120-degree sector."
+    },
+    {
+      "check": "time_integration_for_final_metrics",
+      "status": "review",
+      "finding": "The transient run uses first-order time integration and only five inner iterations per step; this is acceptable for stability probing, not DOE/RSO-grade final metrics.",
+      "evidence": "{\"lastContinuityResidual\": 0.022678, \"lastVelocityResidualMax\": 3.7231e-07, \"maxIterPerStep\": 5, \"solverTime\": null}",
+      "nextAction": "Once phase-locked first-order periods repeat, run a small supported second-order/finer-dt sensitivity before DOE/RSO."
+    },
+    {
+      "check": "periodicity_gate",
+      "status": "fail",
+      "finding": "The 120/240/360-degree KQ and wall-lobe trend is not periodic, so DOE/RSO promotion remains blocked.",
+      "evidence": "{\"endpointAbsKQValues\": [0.06766245448795342, 0.05474953237319643, 0.06160992478284065], \"latestEndpointAbsKQDeltaPctVsPrevious\": 12.530504119890606, \"latestPeriodMeanAbsKQDeltaPctVsPrevious\": 13.956545218085314, \"latestWallLobeDeltaPctVsPrevious\": 14.247502610671203, \"periodMeanAbsKQValues\": [0.06766245448795342, 0.049693446075900795, 0.05662893434790873], \"periodicityAcceptedForDoeRso\": false, \"recommendation\": \"Do not start DOE/RSO. The pressure-lobe magnitude is below the provisional OpenProp scale gate after the second endpoint, but KQ and wall-lobe trends are still oscillating rather than repeating. Use this trend to decide between one more transient period and a setup review.\", \"trendPass\": true, \"wallLobeBelowGateAllRecent\": true, \"wallLobeValues\": [1.1294578357193772, 0.8614360101294413, 0.9841691281618952]}",
+      "nextAction": "Use phase-locked period metrics before deciding whether one more period or setup repair is warranted."
+    }
+  ]
+}
