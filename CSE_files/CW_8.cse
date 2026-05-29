@@ -3,8 +3,8 @@
 #### =======================================================================
 ####
 #### DROP-IN SESSION FILE  -  Load via File > Load State in CFX-Post.
-#### Contains main report AND advanced analysis in a single file.
-#### No need to load a second file.
+#### Contains the main report and advanced analysis, with shared helper
+#### routines loaded from automotive_helpers.cse.
 #### No user editing required. All values auto-detected from solution.
 ####
 #### NEW IN v3:
@@ -131,120 +131,13 @@ END
 
 
 #### =======================================================================
-#### PERL HELPER SUBROUTINES
-#### Must be defined before the TABLE blocks that call them.
+#### AUTOMOTIVE REPORT HELPER SUBROUTINES
 #### =======================================================================
 
-#### -----------------------------------------------------------------------
-#### evalStatus  - evaluate a CEL expression and return (background_colour, status_text)
-####
-#### Arguments:
-####   $expr  - CEL expression name (string)
-####   $p1    - primary threshold (min value, max value, or gate limit)
-####   $p2    - secondary threshold (max value for range type; unused for others)
-####   $type  - one of: "min"   (value >= p1 required)
-####                     "max"   (value <= p1 required)
-####                     "range" (p1 <= value <= p2 required)
-####                     "gate"  (value <= p1 required; binary, no warning zone)
-####                     "info"  (no target; display only)
-####
-#### Returns: ($bg_hex_colour, $status_text)
-####   PASS / green  d4edda
-####   WARN / amber  fff3cd   (within ~5-10% of limit)
-####   FAIL / red    f8d7da
-####   OK   / green  (gates that pass)
-####   REJECT / red  (gates that fail)
-####   ---  / grey   f0f0f0   (info rows or undefined expressions)
-#### -----------------------------------------------------------------------
-
-! sub evalStatus {
-!   my ($expr, $p1, $p2, $type) = @_;
-!   my $PASS = "d4edda";  # Bootstrap success green
-!   my $WARN = "fff3cd";  # Bootstrap warning amber
-!   my $FAIL = "f8d7da";  # Bootstrap danger red
-!   my $GREY = "f0f0f0";  # Info / undefined grey
-!   
-!   return ($GREY, "---") if $type eq "info";
-!   return ($GREY, "N/A") unless exprExists($expr);
-!   
-!   my ($v, $u);
-!   eval { ($v, $u) = evaluate($expr); };
-!   return ($GREY, "N/A") if $@ || !defined($v);
-!   
-!   if ($type eq "min") {
-!     # value must be >= p1; warn zone is p1*(1-0.05) to p1
-!     my $w = $p1 * 0.95;
-!     return ($v >= $p1) ? ($PASS,"PASS") : ($v >= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "max") {
-!     # value must be <= limit; accept legacy calls that pass the max in p2
-!     my $limit = ($p1 != 0) ? $p1 : $p2;
-!     my $w = $limit * 1.05;
-!     return ($v <= $limit) ? ($PASS,"PASS") : ($v <= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "range") {
-!     # value must be between p1 and p2
-!     # warn zone extends 10% of range outside each boundary
-!     my $margin = ($p2 - $p1) * 0.10;
-!     my $lo = $p1 - $margin;
-!     my $hi = $p2 + $margin;
-!     return ($v >= $p1 && $v <= $p2) ? ($PASS,"PASS")
-!          : ($v >= $lo  && $v <= $hi) ? ($WARN,"WARN")
-!          : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "gate") {
-!     # binary convergence gate - no warning zone
-!     return ($v <= $p1) ? ($PASS,"OK") : ($FAIL,"REJECT");
-!   }
-!   elsif ($type eq "gate_warn") {
-!     # two-tier reliability gate: p1 = strict/caution, p2 = hard reject
-!     return ($v <= $p1) ? ($PASS,"OK")
-!          : ($v <= $p2) ? ($WARN,"CAUTION")
-!          : ($FAIL,"REJECT");
-!   }
-!   return ($GREY, "N/A");
-! }
-
-
-#### -----------------------------------------------------------------------
-#### optRow  - generate one coloured data row inside a TABLE CELLS block
-####
-#### Arguments:
-####   \$rowRef  - reference to current row counter (auto-incremented)
-####   $label    - text for column A (metric name)
-####   $expr     - CEL expression name for column B value
-####   $fmt      - printf format string for the value cell
-####   $p1, $p2  - thresholds passed to evalStatus
-####   $type     - check type passed to evalStatus
-####   $target   - target range description string for column D
-#### -----------------------------------------------------------------------
-
-! sub optRow {
-!   my ($rowRef, $label, $expr, $fmt, $p1, $p2, $type, $target) = @_;
-!   my ($bg, $st) = evalStatus($expr, $p1, $p2, $type);
-!   my $r = $$rowRef;
-!   my $valCell = exprExists($expr) ? "=$expr" : "$expr (undefined)";
-    A$r = "$label", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
-    B$r = "$valCell", False, False, False, Right, False, 0, Font Name, 1|1, $fmt, False, $bg, 000000, True
-    C$r = "$st", False, False, False, Center, False, 1, Font Name, 1|1, %s, True, $bg, 000000, True
-    D$r = "$target", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
-!   $$rowRef++;
-! }
-
-
-#### -----------------------------------------------------------------------
-#### sectionRow  - generate a shaded section-header row inside TABLE CELLS
-#### -----------------------------------------------------------------------
-
-! sub sectionRow {
-!   my ($rowRef, $label) = @_;
-!   my $r = $$rowRef;
-    A$r = "$label", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    B$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    C$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    D$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-!   $$rowRef++;
-! }
+#### Shared evalStatus, optRow, and sectionRow live in automotive_helpers.cse.
+#### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
+! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
+> readsession filename=$autoHelper
 
 
 #### =======================================================================
@@ -311,10 +204,13 @@ LIBRARY:
       #### CEL treats [J/kg] and [m^2/s^2] as different unit families even though equal
       #### Solution: strip all units, compute dimensionless ratio, reapply [m^2 s^-2] at end
       #### Hs = Cp * Tt_in * (PR^((gamma-1)/gamma) - 1)
-      #### Cp comp JkgK and gamma are explicit knobs. Defaults preserve dry-air
-      #### behavior; adjust if the working fluid is not air.
-      Cp comp JkgK = 1004.5 [J kg^-1 K^-1]
-      gamma = 1.4
+      #### Cp, Cv, and gamma are read from the inlet result so the report follows
+      #### the CFD material model instead of a hardcoded dry-air assumption.
+      Cp comp JkgK = massFlowAve(Specific Heat Capacity at Constant Pressure)@$regionInlet
+      Cv comp JkgK = massFlowAve(Specific Heat Capacity at Constant Volume)@$regionInlet
+      gamma = Cp comp JkgK / max(Cv comp JkgK, 1e-12 [J kg^-1 K^-1])
+      Cp comp Value JkgK INFO = Cp comp JkgK / (1 [J kg^-1 K^-1])
+      Cv comp Value JkgK INFO = Cv comp JkgK / (1 [J kg^-1 K^-1])
 
       Hs ideal raw INFO = (Cp comp JkgK / 1 [J kg^-1 K^-1]) * (Tt in / 1 [K]) * \
                      (max(OBJ Total Pressure Ratio TARGET, 1e-6)^((gamma-1)/gamma) - 1) * \
@@ -345,7 +241,7 @@ LIBRARY:
                        max(ln(max(Total Temperature Ratio, 1e-6)), 1e-6)
 
       #### Work and power
-      OBJ Input Power MIN W       = abs(mfr) * abs(Specific Work CFD)
+      OBJ Input Power MIN W       = abs(mfr) * Specific Work CFD
       Shaft Power All Walls INFO  = Shaft Power
       Shaft Power Blade Only INFO = abs(sum(Velocity in Stn Frame u * Force X + Velocity in Stn Frame v * Force Y + Velocity in Stn Frame w * Force Z)@$regionBlade) * numComponents
       Shaft Power Blade Hub INFO  = abs(sum(Velocity in Stn Frame u * Force X + Velocity in Stn Frame v * Force Y + Velocity in Stn Frame w * Force Z)@$regionRotorPowerWalls) * numComponents
@@ -643,7 +539,7 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "Isentropic Efficiency TT %",  "OBJ Effs out GE 74pct",              "%8.3f", 74, 100, "range", "CW_Obj_EfficiencyIsentropic  74-100%; >100% = setup/reference error");
 ! optRow(\$r2, "Eta TT Manual (cross-check)", "Eta TT Manual",         "%8.4f", 0, 0, "info", "Independent check - compare vs OBJ Effs out GE 74pct / 100");
 ! optRow(\$r2, "Specific Work CFD",           "Specific Work CFD",     "%8.1f", 0, 0, "info", "H_out - H_in  [J/kg]");
-! optRow(\$r2, "OBJ Input Power MIN W (enthalpy)",      "OBJ Input Power MIN W",           "%8.2f", 0, 0, "info", "abs(mfr) * abs(H_out - H_in)  [W]");
+! optRow(\$r2, "OBJ Input Power MIN W (enthalpy)",      "OBJ Input Power MIN W",           "%8.2f", 0, 0, "info", "abs(mfr) * (H_out - H_in); negative means reversed compressor work  [W]");
 ! optRow(\$r2, "Shaft Power (blade forces)",  "Shaft Power",           "%8.2f", 0, 0, "info", "From blade force integral  [W]");
 ! optRow(\$r2, "Tip Speed U_te",              "U te",                  "%8.2f", 0, 0, "info", "Auto-detected  [m/s]");
 ! optRow(\$r2, "Tip speed Mach SIM Mtip LE 1p25",                 "SIM Mtip LE 1p25",                  "%8.4f", 0, 1.25, "max", "CW_Sim_TipMach  <=1.25 hard limit; <=1.20 preferred");
@@ -1938,7 +1834,9 @@ END
 !   aiMetric("mass_flow_inlet_abs","CSE mfr inlet abs INFO"),
 !   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
 !   aiMetric("mass_flow_imbalance","GATE Mass Flow Imbalance LE 0p030"),
-!   aiMetric("cp_comp_jkgk","Cp comp JkgK"),
+!   aiMetric("cp_comp_jkgk","Cp comp Value JkgK INFO"),
+!   aiMetric("cv_comp_jkgk","Cv comp Value JkgK INFO"),
+!   aiMetric("gamma","gamma"),
 !   aiMetric("theta_inlet","Theta inlet"),
 !   aiMetric("delta_inlet","Delta inlet"),
 !   aiMetric("corrected_mass_flow_sae","Corrected Mass Flow SAE"),

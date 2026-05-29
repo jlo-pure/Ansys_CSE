@@ -3,8 +3,8 @@
 #### =======================================================================
 ####
 #### DROP-IN SESSION FILE  -  Load via File > Load State in CFX-Post.
-#### Contains main report AND advanced analysis in a single file.
-#### No need to load a second file.
+#### Contains the main report and advanced analysis, with shared helper
+#### routines loaded from automotive_helpers.cse.
 #### No user editing required. All values auto-detected from solution.
 ####
 #### KEY TURBINE DIFFERENCES vs COMPRESSOR:
@@ -140,70 +140,13 @@ END
 
 
 #### =======================================================================
-#### PERL HELPER SUBROUTINES
+#### AUTOMOTIVE REPORT HELPER SUBROUTINES
 #### =======================================================================
 
-#### evalStatus - evaluate a CEL expression against a target threshold
-#### Returns (background_hex_colour, status_text)
-
-! sub evalStatus {
-!   my ($expr, $p1, $p2, $type) = @_;
-!   my $PASS = "d4edda";
-!   my $WARN = "fff3cd";
-!   my $FAIL = "f8d7da";
-!   my $GREY = "f0f0f0";
-!   return ($GREY, "---") if $type eq "info";
-!   return ($GREY, "N/A") unless exprExists($expr);
-!   my ($v, $u);
-!   eval { ($v, $u) = evaluate($expr); };
-!   return ($GREY, "N/A") if $@ || !defined($v);
-!   if ($type eq "min") {
-!     my $w = $p1 * 0.95;
-!     return ($v >= $p1) ? ($PASS,"PASS") : ($v >= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "max") {
-!     # value must be <= limit; accept legacy calls that pass the max in p2
-!     my $limit = ($p1 != 0) ? $p1 : $p2;
-!     my $w = $limit * 1.05;
-!     return ($v <= $limit) ? ($PASS,"PASS") : ($v <= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "range") {
-!     my $margin = ($p2 - $p1) * 0.10;
-!     return ($v >= $p1 && $v <= $p2) ? ($PASS,"PASS")
-!          : ($v >= $p1-$margin && $v <= $p2+$margin) ? ($WARN,"WARN")
-!          : ($FAIL,"FAIL");
-!   }
-!   elsif ($type eq "gate") {
-!     return ($v <= $p1) ? ($PASS,"OK") : ($FAIL,"REJECT");
-!   }
-!   return ($GREY, "N/A");
-! }
-
-#### optRow - generate one coloured data row in a TABLE CELLS block
-
-! sub optRow {
-!   my ($rowRef, $label, $expr, $fmt, $p1, $p2, $type, $target) = @_;
-!   my ($bg, $st) = evalStatus($expr, $p1, $p2, $type);
-!   my $r = $$rowRef;
-!   my $valCell = exprExists($expr) ? "=$expr" : "$expr (undefined)";
-    A$r = "$label", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
-    B$r = "$valCell", False, False, False, Right, False, 0, Font Name, 1|1, $fmt, False, $bg, 000000, True
-    C$r = "$st", False, False, False, Center, False, 1, Font Name, 1|1, %s, True, $bg, 000000, True
-    D$r = "$target", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
-!   $$rowRef++;
-! }
-
-#### sectionRow - shaded section-header row
-
-! sub sectionRow {
-!   my ($rowRef, $label) = @_;
-!   my $r = $$rowRef;
-    A$r = "$label", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    B$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    C$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-    D$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
-!   $$rowRef++;
-! }
+#### Shared evalStatus, optRow, and sectionRow live in automotive_helpers.cse.
+#### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
+! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
+> readsession filename=$autoHelper
 
 
 #### =======================================================================
@@ -418,7 +361,7 @@ LIBRARY:
                                     @$regionBlade) * numComponents
 
       #### Thermodynamic power from enthalpy drop
-      OBJ Input Enthalpy Power W = abs(mfr) * abs(OBJ Specific Work Jkg INFO)
+      OBJ Input Enthalpy Power W = abs(mfr) * OBJ Specific Work Jkg INFO
 
       #### Expansion ratio (reciprocal of compressor PR - always > 1)
       OBJ Expansion Ratio TT TARGET = Pt turb in / Pt turb out safe INFO
@@ -429,18 +372,13 @@ LIBRARY:
       #### Strip units, compute dimensionless, reapply [m^2 s^-2] at end
       #### Hs_tt = Cp * Tt_in * (1 - (Pt_out/Pt_in)^((gamma-1)/gamma))
       #### Hs_ts = Cp * Tt_in * (1 - (P_out /Pt_in)^((gamma-1)/gamma))
-      #### Cp turb JkgK and gamma are explicit knobs. THESE MUST MATCH THE CFD
-      #### MATERIAL MODEL of the run being post-processed, or ideal head,
-      #### TS/TT efficiency, C0, velocity ratio, and similarity metrics will be biased.
-      ####   - Hot exhaust (in-service turbine):  Cp ~ 1150 J/kgK, gamma ~ 1.33
-      ####   - Dry-air cold-flow test rig:         Cp ~ 1004.5 J/kgK, gamma ~ 1.40
-      #### Default below is hot exhaust. For air-test validation, comment the two
-      #### hot-gas lines and uncomment the two air-test lines.
-      Cp turb JkgK = 1150.0 [J kg^-1 K^-1]
-      gamma = 1.33
-      #### Air-test validation alternative (uncomment to compare against cold-flow rig):
-      #### Cp turb JkgK = 1004.5 [J kg^-1 K^-1]
-      #### gamma = 1.4
+      #### Cp, Cv, and gamma are read from the inlet result so the report follows
+      #### the CFD material model instead of a hardcoded air or hot-gas assumption.
+      Cp turb JkgK = massFlowAve(Specific Heat Capacity at Constant Pressure)@$regionInlet
+      Cv turb JkgK = massFlowAve(Specific Heat Capacity at Constant Volume)@$regionInlet
+      gamma = Cp turb JkgK / max(Cv turb JkgK, 1e-12 [J kg^-1 K^-1])
+      Cp turb Value JkgK INFO = Cp turb JkgK / (1 [J kg^-1 K^-1])
+      Cv turb Value JkgK INFO = Cv turb JkgK / (1 [J kg^-1 K^-1])
 
       OBJ Hs tt Jkg INFO = max((Cp turb JkgK / 1 [J kg^-1 K^-1]) * (Tt turb in / 1 [K]) * \
                   (1 - (Pt turb out / Pt turb in safe INFO)^((gamma-1)/gamma)) * \
@@ -774,7 +712,7 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "Solver Expansion Efficiency [%]",   "OBJ Effs solver XCHECK",          "%8.3f", 72,   0,    "min",  "OBJ Effs solver XCHECK  cross-check - should match OBJ Effs ts MAX GE 72pct");
 ! optRow(\$r2, "Specific Work Turbine [J/kg]",      "OBJ Specific Work Jkg INFO","%8.1f", 0,    0,    "info", "OBJ Specific Work Jkg INFO  H_in - H_out  positive for turbine");
 ! optRow(\$r2, "Shaft Power [W]",                   "OBJ Shaft Power Turbine MAX W",  "%8.1f", 0,    0,    "info", "OBJ Shaft Power Turbine MAX W  from blade force integral  positive output");
-! optRow(\$r2, "Enthalpy Power [W]",                "OBJ Input Enthalpy Power W", "%8.1f", 0,    0,    "info", "abs(mfr) * abs(specific work)  compare vs shaft power for gate check");
+! optRow(\$r2, "Enthalpy Power [W]",                "OBJ Input Enthalpy Power W", "%8.1f", 0,    0,    "info", "abs(mfr) * specific work; negative means reversed turbine work  compare vs shaft power for gate check");
 ! optRow(\$r2, "Isentropic TS Head [J/kg]",         "OBJ Hs ts Jkg INFO",                "%8.1f", 0,    0,    "info", "OBJ Hs ts Jkg INFO  available TS work  used to compute C0 and Effs ts");
 ! optRow(\$r2, "Spouting Velocity C0 [m/s]",        "C0 spouting",              "%8.2f", 0,    0,    "info", "sqrt(2 * Hs_ts)  reference for velocity ratio");
 ! optRow(\$r2, "Rotor Inlet Blade Speed U [m/s]",   "U rotor in",               "%8.2f", 0,    0,    "info", "Auto-detected from tip speed at rotor LE");
@@ -1965,7 +1903,9 @@ END
 ! }
 ! my @ai_metrics = (
 !   aiMetric("mass_flow","mfr"),
-!   aiMetric("cp_turb_jkgk","Cp turb JkgK"),
+!   aiMetric("cp_turb_jkgk","Cp turb Value JkgK INFO"),
+!   aiMetric("cv_turb_jkgk","Cv turb Value JkgK INFO"),
+!   aiMetric("gamma","gamma"),
 !   aiMetric("theta_turb","Theta turb"),
 !   aiMetric("delta_turb","Delta turb"),
 !   aiMetric("corrected_mass_flow","Turb Corrected MFR"),

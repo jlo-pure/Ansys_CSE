@@ -45,10 +45,10 @@ function Invoke-HealthScript {
 }
 
 $cseCheck = Invoke-HealthScript -Name "cse_static" -ScriptBlock {
-  $output = & (Join-Path $PSScriptRoot "check-cse.ps1") -Files (Join-Path $cseRoot "CW_8.cse"), (Join-Path $cseRoot "TW_7.cse") 2>&1
+  $output = & (Join-Path $PSScriptRoot "check-cse.ps1") -Files (Join-Path $cseRoot "CW_8.cse"), (Join-Path $cseRoot "TW_7.cse"), (Join-Path $cseRoot "automotive_helpers.cse") 2>&1
   $exit = $LASTEXITCODE
   if ($exit -eq 0) {
-    Add-HealthCheck -Name "cse_static" -Status "pass" -Summary "CW_8.cse and TW_7.cse passed static checks." -Details ([ordered]@{ output = @($output | ForEach-Object { [string]$_ }) })
+    Add-HealthCheck -Name "cse_static" -Status "pass" -Summary "CW_8.cse, TW_7.cse, and automotive_helpers.cse passed static checks." -Details ([ordered]@{ output = @($output | ForEach-Object { [string]$_ }) })
   }
   else {
     Add-HealthCheck -Name "cse_static" -Status "fail" -Summary "CSE static check failed." -Details ([ordered]@{ exitCode = $exit; output = @($output | ForEach-Object { [string]$_ }) })

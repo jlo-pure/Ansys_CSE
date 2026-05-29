@@ -25,6 +25,12 @@ $remoteRunDir = Join-Path $config.remoteRunRoot ("cfdpost_" + $RunId)
 $localRunDir = Join-Path $OutputRoot $RunId
 Invoke-CfdRemotePowerShell -SshHost $config.sshHost -Script "New-Item -ItemType Directory -Force -Path '$remoteRunDir' | Out-Null" | Out-Null
 
+$helperCse = Join-Path $repoRoot "CSE_files\automotive_helpers.cse"
+if (-not (Test-Path -LiteralPath $helperCse)) {
+  throw "Missing automotive helper CSE: $helperCse"
+}
+Copy-CfdToRemote -SshHost $config.sshHost -LocalPath $helperCse -RemoteDirectory $remoteRunDir
+
 foreach ($case in $cases) {
   $localCse = Join-Path $repoRoot $case.cse
   Copy-CfdToRemote -SshHost $config.sshHost -LocalPath $localCse -RemoteDirectory $remoteRunDir
@@ -36,6 +42,8 @@ $remoteScript = @"
 `$payload = `$payloadJson | ConvertFrom-Json
 `$runDir = '$remoteRunDir'
 `$cfdPost = '$($config.cfdPostExe)'
+`$helperCse = Join-Path `$runDir 'automotive_helpers.cse'
+`$env:AUTOMOTIVE_HELPERS_CSE = (`$helperCse -replace '\\','/')
 `$summary = @()
 foreach (`$case in @(`$payload.cases)) {
   `$caseDir = Join-Path `$runDir `$case.key
@@ -52,12 +60,14 @@ foreach (`$case in @(`$payload.cases)) {
     "User: `$env:USERDOMAIN\`$env:USERNAME",
     "CFDPost: `$cfdPost",
     "CSE: `$remoteCse",
+    "AutomotiveHelpers: `$env:AUTOMOTIVE_HELPERS_CSE",
     "Result: `$(`$case.result)",
     "Work: `$(`$case.workDir)"
   ) | Set-Content -LiteralPath `$info -Encoding ASCII
   if (-not (Test-Path -LiteralPath `$cfdPost)) { `$exit = 9003 }
   elseif (-not (Test-Path -LiteralPath `$remoteCse)) { `$exit = 9004 }
   elseif (-not (Test-Path -LiteralPath `$case.result)) { `$exit = 9005 }
+  elseif (-not (Test-Path -LiteralPath `$helperCse)) { `$exit = 9006 }
   else {
     `$sw = [Diagnostics.Stopwatch]::StartNew()
     Push-Location `$case.workDir

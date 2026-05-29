@@ -72,7 +72,7 @@ README.md
   `C:\ansys_projects\codex_tt_650_67mm_rev4_r4bgd11_000_bladegen\CODEX_TT_650_67MM_4_R4BGD11_000_BLADEGEN.wbpj`.
 - Current active gate: guarded R4BGD11 high-Re k-epsilon setup/domain stabilization. The DesignModeler/BladeEditor visual gate is recorded as `pass`; direct CFX-Pre build and solve work. The controlled R50 outlet-extension mesh/setup is valid, but the completed mass-flow-outlet result is still DOE-rejected by outlet walling, mass-flow imbalance, power error, and low average high-Re k-epsilon y+.
 - Keep `README.md` current whenever workflow, scripts, active projects, solver policy, validation status, cleanup policy, or recommended next steps materially change.
-- Current CSE output-selection convention: `CSE_files\CW_8.cse` exposes compact Workbench aliases `A00...A42`, and `CSE_files\TW_7.cse` exposes compact aliases `B00...B46`. Treat `CSE_files` as the canonical working folder for active CW, TW, and Vista TF CSE files. Prefer these aliases for DOE/RSO output parameters. CW De Haller uses `A14` as the hard floor (`GE 0.71`), `A41` as the signed margin to the preferred `0.75` target, and `A42` as meanline info. TW incidence uses corrected CFD-Post `Velocity Flow Angle` diagnostics and outputs numeric degrees: use `B16`/`B17` for magnitude, `B18` for signed direction, and `B19`/`B20` to audit corrected versus raw beta.
+- Current CSE output-selection convention: `CSE_files\CW_8.cse` exposes compact Workbench aliases `A00...A42`, and `CSE_files\TW_7.cse` exposes compact aliases `B00...B46`. Treat `CSE_files` as the canonical working folder for active CW, TW, and Vista TF CSE files. `CW_8.cse` and `TW_7.cse` depend on `CSE_files\automotive_helpers.cse`; repository CFD-Post runners set `AUTOMOTIVE_HELPERS_CSE` to the copied helper path, and manual sessions must do the same or place the helper in the working directory. Prefer these aliases for DOE/RSO output parameters. CW De Haller uses `A14` as the hard floor (`GE 0.71`), `A41` as the signed margin to the preferred `0.75` target, and `A42` as meanline info. TW incidence uses corrected CFD-Post `Velocity Flow Angle` diagnostics and outputs numeric degrees: use `B16`/`B17` for magnitude, `B18` for signed direction, and `B19`/`B20` to audit corrected versus raw beta.
 - Current configured CSE baseline cases: `TW_BASELINE` uses `C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp1311\TFF\CFX\Turbomachinery Fluid Flow_012.res`; the old `dp710` turbine result path is stale. `CW_BASELINE` remains `C:\Users\ohara\OneDrive\Desktop\Ansys\CW_IE_HP_files\dp9894\CFX\CFX\CFX_cw3_125k_001.res`.
 
 ## Required Workflow
@@ -114,6 +114,7 @@ For narrower checks after CSE/script edits:
 
 ```powershell
 .\tools\check-cse.ps1 -Files .\CSE_files\CW_8.cse, .\CSE_files\TW_7.cse
+.\tools\check-cse.ps1 -Files .\CSE_files\automotive_helpers.cse
 .\tools\check-cse.ps1 -Files .\CSE_files\VistaTF_AutomotiveCW_OutputOverlay_1.cse
 .\tools\test-vista-tf-cse.ps1 -FailOnError
 python -m py_compile .\tools\run-pyturbogrid-yplus-mesh.py

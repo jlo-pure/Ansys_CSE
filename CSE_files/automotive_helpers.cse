@@ -1,0 +1,106 @@
+#### =======================================================================
+#### AUTOMOTIVE CFD-POST REPORT HELPER SUBROUTINES
+#### =======================================================================
+####
+#### Shared by CW_8.cse and TW_7.cse.
+#### Loaded through AUTOMOTIVE_HELPERS_CSE when run by repository automation.
+#### If loaded manually, keep this file in the CFX-Post working directory or
+#### set AUTOMOTIVE_HELPERS_CSE to its absolute path before loading the report.
+#### =======================================================================
+
+#### -----------------------------------------------------------------------
+#### evalStatus  - evaluate a CEL expression and return (background_colour, status_text)
+####
+#### Arguments:
+####   $expr  - CEL expression name (string)
+####   $p1    - primary threshold (min value, max value, or gate limit)
+####   $p2    - secondary threshold (max value for range type; unused for others)
+####   $type  - one of: "min"       (value >= p1 required)
+####                     "max"       (value <= p1 required)
+####                     "range"     (p1 <= value <= p2 required)
+####                     "gate"      (value <= p1 required; binary, no warning zone)
+####                     "gate_warn" (value <= p1 ok, <= p2 caution, > p2 reject)
+####                     "info"      (no target; display only)
+####
+#### Returns: ($bg_hex_colour, $status_text)
+####   PASS / green  d4edda
+####   WARN / amber  fff3cd
+####   FAIL / red    f8d7da
+####   OK   / green
+####   REJECT / red
+####   ---  / grey   f0f0f0
+#### -----------------------------------------------------------------------
+
+! sub evalStatus {
+!   my ($expr, $p1, $p2, $type) = @_;
+!   my $PASS = "d4edda";
+!   my $WARN = "fff3cd";
+!   my $FAIL = "f8d7da";
+!   my $GREY = "f0f0f0";
+!
+!   return ($GREY, "---") if $type eq "info";
+!   return ($GREY, "N/A") unless exprExists($expr);
+!
+!   my ($v, $u);
+!   eval { ($v, $u) = evaluate($expr); };
+!   return ($GREY, "N/A") if $@ || !defined($v);
+!
+!   if ($type eq "min") {
+!     my $w = $p1 * 0.95;
+!     return ($v >= $p1) ? ($PASS,"PASS") : ($v >= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "max") {
+!     my $limit = ($p1 != 0) ? $p1 : $p2;
+!     my $w = $limit * 1.05;
+!     return ($v <= $limit) ? ($PASS,"PASS") : ($v <= $w) ? ($WARN,"WARN") : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "range") {
+!     my $margin = ($p2 - $p1) * 0.10;
+!     my $lo = $p1 - $margin;
+!     my $hi = $p2 + $margin;
+!     return ($v >= $p1 && $v <= $p2) ? ($PASS,"PASS")
+!          : ($v >= $lo  && $v <= $hi) ? ($WARN,"WARN")
+!          : ($FAIL,"FAIL");
+!   }
+!   elsif ($type eq "gate") {
+!     return ($v <= $p1) ? ($PASS,"OK") : ($FAIL,"REJECT");
+!   }
+!   elsif ($type eq "gate_warn") {
+!     return ($v <= $p1) ? ($PASS,"OK")
+!          : ($v <= $p2) ? ($WARN,"CAUTION")
+!          : ($FAIL,"REJECT");
+!   }
+!   return ($GREY, "N/A");
+! }
+
+
+#### -----------------------------------------------------------------------
+#### optRow  - generate one coloured data row inside a TABLE CELLS block
+#### -----------------------------------------------------------------------
+
+! sub optRow {
+!   my ($rowRef, $label, $expr, $fmt, $p1, $p2, $type, $target) = @_;
+!   my ($bg, $st) = evalStatus($expr, $p1, $p2, $type);
+!   my $r = $$rowRef;
+!   my $valCell = exprExists($expr) ? "=$expr" : "$expr (undefined)";
+    A$r = "$label", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B$r = "$valCell", False, False, False, Right, False, 0, Font Name, 1|1, $fmt, False, $bg, 000000, True
+    C$r = "$st", False, False, False, Center, False, 1, Font Name, 1|1, %s, True, $bg, 000000, True
+    D$r = "$target", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+!   $$rowRef++;
+! }
+
+
+#### -----------------------------------------------------------------------
+#### sectionRow  - generate a shaded section-header row inside TABLE CELLS
+#### -----------------------------------------------------------------------
+
+! sub sectionRow {
+!   my ($rowRef, $label) = @_;
+!   my $r = $$rowRef;
+    A$r = "$label", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    B$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    C$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+    D$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
+!   $$rowRef++;
+! }

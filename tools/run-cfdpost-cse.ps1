@@ -114,6 +114,15 @@ if (-not $CsePath -or -not (Test-Path -LiteralPath $CsePath)) {
 }
 Write-Log "CSE file: $CsePath"
 
+$helperCse = Join-Path $repoRoot "CSE_files\automotive_helpers.cse"
+if (Test-Path -LiteralPath $helperCse) {
+  $env:AUTOMOTIVE_HELPERS_CSE = ((Resolve-Path -LiteralPath $helperCse).Path -replace "\\", "/")
+  Write-Log "Automotive helper CSE: $env:AUTOMOTIVE_HELPERS_CSE"
+}
+else {
+  Write-Log "Automotive helper CSE not found. CW_8/TW_7 includes will fail unless AUTOMOTIVE_HELPERS_CSE is already set."
+}
+
 if (-not $ResultPath -and $RunNewestResult) {
   $candidate = @(Get-ResultCandidates -Root $SearchRoot | Select-Object -First 1)
   if ($candidate.Count -gt 0) {
