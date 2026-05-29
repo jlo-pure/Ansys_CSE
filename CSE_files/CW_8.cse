@@ -194,8 +194,10 @@ LIBRARY:
       P in safe INFO = max(P in, 1 [Pa])
       Tt in safe INFO = max(Tt in, 1 [K])
       rho in safe INFO = max(rho in, 1e-9 [kg m^-3])
-      CSE mfr inlet abs INFO = abs(massFlow()@$regionInlet) * numComponents
-      CSE mfr outlet abs INFO = abs(massFlow()@$regionOutlet) * numComponents
+      mfr = massFlow()@$regionInlet * numComponents
+      mfr out = massFlow()@$regionOutlet * numComponents
+      CSE mfr inlet abs INFO = abs(mfr)
+      CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
       GATE Mass Flow Imbalance LE 0p030 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / \
                                           max(CSE mfr robust INFO, 1e-12 [kg s^-1])

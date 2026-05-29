@@ -286,10 +286,12 @@ LIBRARY:
       rho turb te  = areaAve(Density)@$regionStreamTE
       rho turb in safe INFO = max(rho turb in, 1e-9 [kg m^-3])
 
-      #### Explicit inlet/outlet mass-balance gate. commonCEL provides mfr,
-      #### but this keeps DOE handoff independent of sign convention.
-      CSE mfr inlet abs INFO = abs(massFlow()@$regionInlet) * numComponents
-      CSE mfr outlet abs INFO = abs(massFlow()@$regionOutlet) * numComponents
+      #### Explicit inlet/outlet mass-balance gate. Define local mfr values so
+      #### DOE handoff does not depend on a common-report sign convention.
+      mfr = massFlow()@$regionInlet * numComponents
+      mfr out = massFlow()@$regionOutlet * numComponents
+      CSE mfr inlet abs INFO = abs(mfr)
+      CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
       GATE Mass Flow Imbalance LE 0p010 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / max(CSE mfr robust INFO, 1e-12 [kg s^-1])
 
@@ -437,6 +439,10 @@ LIBRARY:
       #### Rotor inlet absolute Mach number
       #### Should be < 0.90 to avoid passage shock losses at rotor entry
       CON M abs LE LE 0p90 = M abs turb le
+
+      #### Rotor inlet relative Mach max
+      #### Hard screen for LE/shroud passage shock risk
+      CON M rel LE Max LE 1p10 = M rel le shroud turb
 
       #### Rotor exit relative Mach number (exducer exit)
       #### Target: 0.40 - 0.70; high values = choke risk in exducer
@@ -1221,7 +1227,7 @@ LIBRARY:
       B10 TW CON Exit KE Fraction LE 0p10 = LOSS Exit KE Fraction LE 0p10
       B11 TW CON Rotor Loss Coeff LE 0p15 = LOSS Rotor Loss Coeff LE 0p15
       B12 TW CON M abs LE LE 0p90 = CON M abs LE LE 0p90
-      B13 TW CON M rel LE Max LE 1p10 = M rel le shroud turb
+      B13 TW CON M rel LE Max LE 1p10 = CON M rel LE Max LE 1p10
       B14 TW CON M rel TE Mean 0p40 to 0p70 = CON M rel TE mean 0p40 to 0p70
       B15 TW CON M rel TE Spread LE 0p40 = CON M rel TE spread LE 0p40
       B16 TW CON Incidence Abs Avg LE 6deg = CON Incidence Abs Avg LE 6deg
@@ -1902,7 +1908,9 @@ END
 !   push @ai_strategy_moves, { rank=>$i+1, priority=>0+$s->{priority}, mode=>$s->{mode}, change=>$s->{change}, watch=>$s->{watch}, stop_condition=>$s->{stop} };
 ! }
 ! my @ai_metrics = (
-!   aiMetric("mass_flow","mfr"),
+!   aiMetric("mass_flow","CSE mfr robust INFO"),
+!   aiMetric("mass_flow_inlet_abs","CSE mfr inlet abs INFO"),
+!   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
 !   aiMetric("cp_turb_jkgk","Cp turb Value JkgK INFO"),
 !   aiMetric("cv_turb_jkgk","Cv turb Value JkgK INFO"),
 !   aiMetric("gamma","gamma"),

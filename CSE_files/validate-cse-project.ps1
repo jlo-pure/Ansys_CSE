@@ -77,6 +77,16 @@ if ($BaselineRun) {
   Invoke-CheckedBlock -Label "CFX-Post baseline cases" -Block {
     & $baselineRunner -CaseKey $CaseKey -RunId $runId
   }
+  $summaryPath = Join-Path (Join-Path $repoRoot "remote_runs") (Join-Path $runId "summary.json")
+  if (-not (Test-Path -LiteralPath $summaryPath)) {
+    throw "Baseline runner did not produce summary: $summaryPath"
+  }
+  $summary = Get-Content -LiteralPath $summaryPath -Raw | ConvertFrom-Json
+  $failedCases = @($summary | Where-Object { [int]$_.ExitCode -ne 0 })
+  if ($failedCases.Count -gt 0) {
+    $failedText = ($failedCases | ForEach-Object { "$($_.Case) exit $($_.ExitCode)" }) -join ", "
+    throw "CFX-Post baseline case failure(s): $failedText"
+  }
 }
 
 Write-Host ""
