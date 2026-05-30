@@ -382,6 +382,14 @@ LIBRARY:
       GATE Yplus Ave BladeHub INFO = areaAve(Yplus)@$regionRotorPowerWalls
       GATE Yplus Max BladeHub INFO = maxVal(Yplus)@$regionRotorPowerWalls
 
+      #### Diagnostic-only angle-convention checks, aligned with TW B90/B91.
+      #### These are not optimizer targets; use them to detect whether an old
+      #### 90 deg - Velocity Flow Angle beta convention has leaked into a DOE.
+      CW Beta LE Raw Avg deg INFO = areaAve(Velocity Flow Angle)@$regionStreamLE / 1 [degree]
+      CW Beta Old 90minus LE Avg deg DoNotOptimize INFO = areaAve(90 [degree] - Velocity Flow Angle)@$regionStreamLE / 1 [degree]
+      CW Beta Corrected 180minus LE Avg deg INFO = areaAve(180 [degree] - Velocity Flow Angle)@$regionStreamLE / 1 [degree]
+      CW Beta Convention Delta DoNotOptimize INFO = CW Beta Corrected 180minus LE Avg deg INFO - CW Beta Old 90minus LE Avg deg DoNotOptimize INFO
+
     END
   END
 END
@@ -1046,6 +1054,8 @@ LIBRARY:
       A40 CW INFO Specific Speed Trim Pct = OPT CW Specific Speed Trim Pct INFO
       A41 CW INFO De Haller Margin To 0p75 = CON DeHaller Margin To 0p75 INFO
       A42 CW INFO De Haller Meanline = CON DeHaller Meanline GE 0p75
+      A90 CW INFO Old Beta 90minus DoNotOptimize = CW Beta Old 90minus LE Avg deg DoNotOptimize INFO
+      A91 CW INFO Beta Convention Delta = CW Beta Convention Delta DoNotOptimize INFO
 
     END
   END
@@ -1877,6 +1887,10 @@ END
 !   aiMetric("le_hub_relative_mach","CON M rel le hub GE 0p35"),
 !   aiMetric("te_shroud_relative_mach","CON M rel te shroud LE 0p70"),
 !   aiMetric("te_hub_relative_mach","CON M rel te hub GE 0p15"),
+!   aiMetric("le_beta_raw_deg","CW Beta LE Raw Avg deg INFO"),
+!   aiMetric("le_beta_old_90minus_deg","CW Beta Old 90minus LE Avg deg DoNotOptimize INFO"),
+!   aiMetric("le_beta_corrected_180minus_deg","CW Beta Corrected 180minus LE Avg deg INFO"),
+!   aiMetric("le_beta_convention_delta_deg","CW Beta Convention Delta DoNotOptimize INFO"),
 !   aiMetric("te_pressure_non_uniformity","Pt TE Non Uniformity"),
 !   aiMetric("te_entropy_non_uniformity","s TE Non Uniformity"),
 !   aiMetric("bpf_hz","BPF Hz"),
