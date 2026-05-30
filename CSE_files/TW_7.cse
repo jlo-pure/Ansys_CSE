@@ -480,6 +480,8 @@ LIBRARY:
       CON Incidence Abs Max LE 10deg = maxVal(TW Incidence Abs Local deg INFO)@$regionStreamLE
       CON Incidence RMS LE 10deg = sqrt(areaAve(TW Incidence Squared Local INFO)@$regionStreamLE)
       CON Incidence Angle Abs LE INFO = CON Incidence Abs Avg LE 6deg
+      TW Incidence Old 90minus Raw Abs DoNotOptimize INFO = abs(areaAve(90 [degree] - Velocity Flow Angle)@$regionStreamLE / 1 [degree] - inletangle / 1 [degree])
+      TW Incidence Convention Delta DoNotOptimize INFO = TW Incidence Old 90minus Raw Abs DoNotOptimize INFO - CON Incidence Abs Avg LE 6deg
 
       #### Exducer relative Mach spread (hub to shroud)
       #### Large spread = non-uniform exit flow = mixing losses downstream
@@ -1258,6 +1260,8 @@ LIBRARY:
       B44 TW INFO U C0 Speed Trim Pct = OPT TW U C0 Speed Trim Pct INFO
       B45 TW INFO Specific Speed Trim Pct = OPT TW Specific Speed Trim Pct INFO
       B46 TW INFO First Move Severity = OPT TW First Move Severity INFO
+      B90 TW INFO Old Incidence Raw Abs DoNotOptimize = TW Incidence Old 90minus Raw Abs DoNotOptimize INFO
+      B91 TW INFO Incidence Convention Delta = TW Incidence Convention Delta DoNotOptimize INFO
 
     END
   END
@@ -1945,6 +1949,8 @@ END
 !   aiMetric("exit_swirl_proxy","CON Exit Swirl Proxy LE 0p18"),
 !   aiMetric("incidence_proxy","CON Incidence Proxy LE 0p15"),
 !   aiMetric("incidence_angle_deg","CON Incidence Angle Abs LE INFO"),
+!   aiMetric("incidence_old_90minus_raw_abs_deg","TW Incidence Old 90minus Raw Abs DoNotOptimize INFO"),
+!   aiMetric("incidence_convention_delta_deg","TW Incidence Convention Delta DoNotOptimize INFO"),
 !   aiMetric("te_relative_mach_spread","CON M rel TE spread LE 0p40"),
 !   aiMetric("rotor_loss_fraction","LOSS Rotor Loss Fraction INFO"),
 !   aiMetric("stator_loss_fraction","LOSS Stator Loss Fraction INFO"),
