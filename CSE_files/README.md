@@ -7,7 +7,7 @@ This folder is the standalone working location for active automotive CFD-Post CS
 - `CW_8.cse` - compressor wheel report, compact optimizer aliases `A00...A42`. `A06` is tip-speed Mach `<= 1.25`; `A14` is the De Haller hard floor `>= 0.71`; `A41` is the signed margin to the preferred `0.75`; `A42` is meanline info. `A90...A91` are diagnostic-only beta-convention checks and should not be optimized.
 - `TW_7.cse` - turbine wheel report, compact optimizer aliases `B00...B46`. Incidence/beta aliases `B16...B20` output numeric degrees, not CFX-Post internal radians; `B90...B91` are diagnostic-only old-convention checks and should not be optimized.
 - `automotive_helpers.cse` - shared Perl table helpers loaded by `CW_8.cse` and `TW_7.cse`. Repository runners set `AUTOMOTIVE_HELPERS_CSE` to an absolute copied path before launching CFD-Post.
-- `VistaTFCentrifugalCompressorReport.cse` - self-running Vista TF compressor report macro and compact optimizer handoff.
+- `VistaTFCentrifugalCompressorReport.cse` - self-running Vista TF compressor report macro and compact optimizer handoff. `VTF 13...15` are hub-row INFO metrics for hub minimum Mach, hub blade-to-blade load magnitude, and hub blade beta maximum.
 - `VistaTF_AutomotiveCW_OutputOverlay_1.cse` - scalar-only Vista TF output-selection overlay.
 - `validate-cse-project.ps1` - local validation wrapper for this folder.
 - `test_fixtures\*.fixture` - intentionally bad alias-audit regression fixtures. They are not `.cse` files, so generic CSE discovery does not validate them accidentally.

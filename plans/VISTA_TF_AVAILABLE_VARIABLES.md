@@ -175,6 +175,9 @@ The Vista TF CSE intentionally exports a short prioritized handoff instead of ev
 - `VTF 10 CON Choke Margin Min GE 0`
 - `VTF 11 CON Row Source Fresh EQ 1`
 - `VTF 12 CON LE Shroud Rel Mach LE 1p10`
+- `VTF 13 INFO Hub Mach Min`
+- `VTF 14 INFO Hub Load Abs Max`
+- `VTF 15 INFO Hub Beta Blade Max deg`
 - `VTF 20 INFO Corrected Mass Flow lbm min`
 - `VTF 21 INFO Corrected Speed krpm`
 - `VTF 22 INFO Shaft Power hp`
@@ -183,7 +186,7 @@ The Vista TF CSE intentionally exports a short prioritized handoff instead of ev
 - `VTF 96 INFO DesignPoint Source DP`
 - `VTF 97 INFO Geo Source DP`
 - `VTF 98 INFO Row Source DP`
-- `VTF 99 INFO Macro Build 20260526p2236`
+- `VTF 99 INFO Macro Build 20260531p1127`
 
 De Haller policy for modern automotive compressor-wheel preliminary screening:
 
@@ -194,5 +197,5 @@ De Haller policy for modern automotive compressor-wheel preliminary screening:
 Implementation note:
 
 - `VTF 06 CON TE Rake Fwd 20to30deg` uses the live BladeEditor/Vista CCD `RakeAngle` from `designPoint.wbdp` when available; `VTF.geo` is only the fallback. `VTF 12 CON LE Shroud Rel Mach LE 1p10` uses live `MrelLEshr` from the same Workbench design source.
-- `VTF 08 CON De Haller Ave GE 0p72`, `VTF 09 CON Tip Suction Mach Max LE 1p10`, and `VTF 10 CON Choke Margin Min GE 0` prefer live CFX-Post row variables on the original Vista TF row objects when available: export hidden chart data for `de_haller` on `VTF Row 1 Loading`, `M_s` on `VTF Row 1 Tip`, and `choke_margin` on `VTF Row 1 Loading`, then emit numeric scalar CEL aliases for the optimizer table. `VTF 94 INFO Row Live Object Source = 1` means all three compact row constraints are sourced from live row chart exports. DP-scoped imported row clones such as `VTF DP74 Row 1 Loading` are intentionally not used for live row reductions because CFX-Post can expose the variable name but still reject direct CEL reduction. CSV parsing remains only as a guarded fallback because some batch sessions may expose row CSV files without reliable aggregate row objects.
+- `VTF 08 CON De Haller Ave GE 0p72`, `VTF 09 CON Tip Suction Mach Max LE 1p10`, `VTF 10 CON Choke Margin Min GE 0`, and hub-row INFO metrics `VTF 13...15` prefer live CFX-Post row variables on the original Vista TF row objects when available: export hidden chart data for `de_haller` / `choke_margin` on `VTF Row 1 Loading`, `M_s` on `VTF Row 1 Tip`, and `M` / `c_btob` / `beta_bl` on `VTF Row 1 Hub`, then emit numeric scalar CEL aliases for the optimizer table. `VTF 94 INFO Row Live Object Source = 1` means all compact row-derived handoff metrics are sourced from live row chart exports. DP-scoped imported row clones such as `VTF DP74 Row 1 Loading` are intentionally not used for live row reductions because CFX-Post can expose the variable name but still reject direct CEL reduction. CSV parsing remains only as a guarded fallback because some batch sessions may expose row CSV files without reliable aggregate row objects.
 - If live row objects are unavailable and row CSVs are older than `designPoint.wbdp` by more than the macro tolerance, `VTF 11 CON Row Source Fresh EQ 1` is `0`, row-derived constraints use fail sentinels, and `VTF 95 INFO Row Source Age sec` reports the age gap. Check `VTF 96 INFO DesignPoint Source DP`, `VTF 97 INFO Geo Source DP`, and `VTF 98 INFO Row Source DP` to confirm source paths.

@@ -189,7 +189,7 @@ END
 !    $name =~ s/^\s+|\s+$//g;
 !    return $name;
 !  };
-!  my $macroBuildId = '2236';
+!  my $macroBuildId = '1127';
 
 LIBRARY:
   CEL:
@@ -667,6 +667,7 @@ END
 
 !  my $fallbackLoadingLoc = "$postObjectPrefix Row 1 Loading";
 !  my $fallbackTipLoc = "$postObjectPrefix Row 1 Tip";
+!  my $fallbackHubLoc = "$postObjectPrefix Row 1 Hub";
 
 #### Compact objective/constraint/info aliases for Workbench parameter pickoff
 ####
@@ -687,6 +688,9 @@ END
 !    ["$uniqueName 10 CON Choke Margin Min GE 0", "$uniqueName choke margin min"],
 !    ["$uniqueName 11 CON Row Source Fresh EQ 1", "$uniqueName row metric source fresh"],
 !    ["$uniqueName 12 CON LE Shroud Rel Mach LE 1p10", "$uniqueName le shroud relative mach"],
+!    ["$uniqueName 13 INFO Hub Mach Min", "$uniqueName hub mach min"],
+!    ["$uniqueName 14 INFO Hub Load Abs Max", "$uniqueName hub load abs max"],
+!    ["$uniqueName 15 INFO Hub Beta Blade Max deg", "$uniqueName hub beta blade max deg"],
 !    ["$uniqueName 20 INFO Corrected Mass Flow lbm min", "$uniqueName corrected mass flow lbm min"],
 !    ["$uniqueName 21 INFO Corrected Speed krpm", "$uniqueName corrected speed 288K krpm"],
 !    ["$uniqueName 22 INFO Shaft Power hp", "$uniqueName shaft power hp"],
@@ -695,7 +699,7 @@ END
 !    ["$uniqueName 96 INFO DesignPoint Source DP", "$uniqueName designpoint source dp"],
 !    ["$uniqueName 97 INFO Geo Source DP", "$uniqueName geometry source dp"],
 !    ["$uniqueName 98 INFO Row Source DP", "$uniqueName row metric source dp"],
-!    ["$uniqueName 99 INFO Macro Build 20260526p2236", "$uniqueName macro build id"]
+!    ["$uniqueName 99 INFO Macro Build 20260531p1127", "$uniqueName macro build id"]
 !  );
 !  my @handoffSpecs = (
 !    ['00 OBJ Etap tt pct MAX', "$uniqueName etap tt pct", '%7.4f'],
@@ -711,6 +715,9 @@ END
 !    ['10 CON Choke Margin Min GE 0', "$uniqueName choke margin min", '%7.4f'],
 !    ['11 CON Row Source Fresh EQ 1', "$uniqueName row metric source fresh", '%7.0f'],
 !    ['12 CON LE Shroud Rel Mach LE 1p10', "$uniqueName le shroud relative mach", '%7.4f'],
+!    ['13 INFO Hub Mach Min', "$uniqueName hub mach min", '%7.4f'],
+!    ['14 INFO Hub Load Abs Max', "$uniqueName hub load abs max", '%7.4f'],
+!    ['15 INFO Hub Beta Blade Max deg', "$uniqueName hub beta blade max deg", '%7.4f'],
 !    ['20 INFO Corrected Mass Flow lbm min', "$uniqueName corrected mass flow lbm min", '%7.4f'],
 !    ['21 INFO Corrected Speed krpm', "$uniqueName corrected speed 288K krpm", '%7.4f'],
 !    ['22 INFO Shaft Power hp', "$uniqueName shaft power hp", '%7.4f'],
@@ -719,7 +726,7 @@ END
 !    ['96 INFO DesignPoint Source DP', "$uniqueName designpoint source dp", '%7.0f'],
 !    ['97 INFO Geo Source DP', "$uniqueName geometry source dp", '%7.0f'],
 !    ['98 INFO Row Source DP', "$uniqueName row metric source dp", '%7.0f'],
-!    ['99 INFO Macro Build 20260526p2236', "$uniqueName macro build id", '%7.0f']
+!    ['99 INFO Macro Build 20260531p1127', "$uniqueName macro build id", '%7.0f']
 !  );
 
 !  my $tableName = "Table 1 $uniqueName Summary Table";
@@ -1611,13 +1618,24 @@ END
 !    "VTF Row 1 Tip",
 !    "VistaTF Row 1 Tip"
 !  );
+!  my @baseHubCandidates = (
+!    "$resultsName Row 1 Hub",
+!    "$plainUniqueName Row 1 Hub",
+!    "VTF Row 1 Hub",
+!    "VistaTF Row 1 Hub"
+!  );
 !  my %seenLiveCandidate = ();
 !  @baseLoadingCandidates = grep { !$seenLiveCandidate{$_}++ } @baseLoadingCandidates;
 !  %seenLiveCandidate = ();
 !  @baseTipCandidates = grep { !$seenLiveCandidate{$_}++ } @baseTipCandidates;
+!  %seenLiveCandidate = ();
+!  @baseHubCandidates = grep { !$seenLiveCandidate{$_}++ } @baseHubCandidates;
 !  my $liveDeHallerLoc = $firstLocationWithVariable->('de_haller', @baseLoadingCandidates);
 !  my $liveChokeLoc = $firstLocationWithVariable->('choke_margin', @baseLoadingCandidates);
 !  my $liveTipSuctionMachLoc = $firstLocationWithVariable->('M_s', @baseTipCandidates);
+!  my $liveHubMachLoc = $firstLocationWithVariable->('M', @baseHubCandidates);
+!  my $liveHubLoadLoc = $firstLocationWithVariable->('c_btob', @baseHubCandidates);
+!  my $liveHubBetaBladeLoc = $firstLocationWithVariable->('beta_bl', @baseHubCandidates);
 !  my $chartMetricScratchDir = $ENV{'TEMP'} || $ENV{'TMP'} || $path;
 !  $chartMetricScratchDir = $normalizeFilePath->($chartMetricScratchDir);
 !  my $chartExportCounter = 0;
@@ -1695,6 +1713,9 @@ END
 !  my @liveDeHallerValues = $exportChartSeriesValues->($liveDeHallerLoc, 'f_qo', 'de_haller', 'de_haller');
 !  my @liveChokeMarginValues = $exportChartSeriesValues->($liveChokeLoc, 'f_qo', 'choke_margin', 'choke_margin');
 !  my @liveTipSuctionMachValues = $exportChartSeriesValues->($liveTipSuctionMachLoc, 'f_bl', 'M_s', 'tip_suction_mach');
+!  my @liveHubMachValues = $exportChartSeriesValues->($liveHubMachLoc, 'f_bl', 'M', 'hub_mach');
+!  my @liveHubLoadValues = $exportChartSeriesValues->($liveHubLoadLoc, 'f_bl', 'c_btob', 'hub_load');
+!  my @liveHubBetaBladeValues = $exportChartSeriesValues->($liveHubBetaBladeLoc, 'f_bl', 'beta_bl', 'hub_beta_blade');
 !  my $liveDeHallerAve;
 !  my $liveDeHallerMin;
 !  if ( @liveDeHallerValues ) {
@@ -1713,17 +1734,31 @@ END
 !  foreach my $value (@liveTipSuctionMachValues) {
 !    $liveTipSuctionMachMax = $value if !defined($liveTipSuctionMachMax) || $value > $liveTipSuctionMachMax;
 !  }
-!  my $rowMetricLiveObjectSource = (defined($liveDeHallerAve) && defined($liveChokeMarginMin) && defined($liveTipSuctionMachMax)) ? 1 : 0;
+!  my $liveHubMachMin;
+!  foreach my $value (@liveHubMachValues) {
+!    $liveHubMachMin = $value if !defined($liveHubMachMin) || $value < $liveHubMachMin;
+!  }
+!  my $liveHubLoadAbsMax;
+!  foreach my $value (@liveHubLoadValues) {
+!    my $absValue = abs($value);
+!    $liveHubLoadAbsMax = $absValue if !defined($liveHubLoadAbsMax) || $absValue > $liveHubLoadAbsMax;
+!  }
+!  my $liveHubBetaBladeMax;
+!  foreach my $value (@liveHubBetaBladeValues) {
+!    $liveHubBetaBladeMax = $value if !defined($liveHubBetaBladeMax) || $value > $liveHubBetaBladeMax;
+!  }
+!  my $rowMetricLiveObjectSource = (defined($liveDeHallerAve) && defined($liveChokeMarginMin) && defined($liveTipSuctionMachMax) && defined($liveHubMachMin) && defined($liveHubLoadAbsMax) && defined($liveHubBetaBladeMax)) ? 1 : 0;
 !  my $rowMetricNeedsFileFallback = ($rowMetricLiveObjectSource) ? 0 : 1;
 !  my $loadingMetricFile = $activeInputFile->($fallbackLoadingLoc, $path . '/row_01_loading_' . $resultsName . '.csv');
 !  my $tipMetricFile = $activeInputFile->($fallbackTipLoc, $path . '/row_01_tip_' . $resultsName . '.csv');
-!  my $rowMetricSourceFile = ($loadingMetricFile ne '') ? $loadingMetricFile : $tipMetricFile;
+!  my $hubMetricFile = $activeInputFile->($fallbackHubLoc, $path . '/row_01_hub_' . $resultsName . '.csv');
+!  my $rowMetricSourceFile = ($loadingMetricFile ne '') ? $loadingMetricFile : (($tipMetricFile ne '') ? $tipMetricFile : $hubMetricFile);
 !  my $rowMetricSourceDp = -1;
 !  if ( $rowMetricSourceFile =~ m/(?:^|[\/\\])dp(\d+)(?:[\/\\]|$)/i ) {
 !    $rowMetricSourceDp = $1 + 0;
 !  }
 !  my $rowMetricSourceMtime = 0;
-!  foreach my $rowMtimeFile ($loadingMetricFile, $tipMetricFile) {
+!  foreach my $rowMtimeFile ($loadingMetricFile, $tipMetricFile, $hubMetricFile) {
 !    next unless defined($rowMtimeFile) && $rowMtimeFile ne '' && -f $rowMtimeFile;
 !    my $candidateMtime = (stat($rowMtimeFile))[9] || 0;
 !    $rowMetricSourceMtime = $candidateMtime if $candidateMtime > $rowMetricSourceMtime;
@@ -1822,15 +1857,89 @@ END
 !    }
 !    close(TIPCSV);
 !  }
+!  my $hubMachComputed = 0;
+!  my $hubMachMin = 0.0;
+!  my $hubLoadComputed = 0;
+!  my $hubLoadAbsMax = 0.0;
+!  my $hubBetaBladeComputed = 0;
+!  my $hubBetaBladeMax = 0.0;
+!  if ( $hubMetricFile ne '' && open(HUBCSV, $hubMetricFile) ) {
+!    my $hubMachColumn = -1;
+!    my $hubLoadColumn = -1;
+!    my $hubBetaBladeColumn = -1;
+!    while ( my $hubLine = <HUBCSV> ) {
+!      chomp($hubLine);
+!      my $trimmedHubLine = $hubLine;
+!      $trimmedHubLine =~ s/^\s+|\s+$//g;
+!      next if $trimmedHubLine eq '' || $trimmedHubLine =~ m/^#/ || $trimmedHubLine =~ m/^\[/;
+!      my @field = split(/\s*,\s*/, $trimmedHubLine);
+!      if ( $hubMachColumn < 0 || $hubLoadColumn < 0 || $hubBetaBladeColumn < 0 ) {
+!        my $foundHeaderColumn = 0;
+!        for (my $idx = 0; $idx < scalar(@field); $idx++) {
+!          my $columnName = $csvColumnKey->($field[$idx]);
+!          if ( $columnName eq 'm' ) {
+!            $hubMachColumn = $idx;
+!            $foundHeaderColumn = 1;
+!          }
+!          elsif ( $columnName eq 'c_btob' || $columnName eq 'cbtob' ) {
+!            $hubLoadColumn = $idx;
+!            $foundHeaderColumn = 1;
+!          }
+!          elsif ( $columnName eq 'beta_bl' || $columnName eq 'betabl' ) {
+!            $hubBetaBladeColumn = $idx;
+!            $foundHeaderColumn = 1;
+!          }
+!        }
+!        next if $foundHeaderColumn || ($hubMachColumn < 0 && $hubLoadColumn < 0 && $hubBetaBladeColumn < 0);
+!      }
+!      if ( $hubMachColumn >= 0 && $hubMachColumn < scalar(@field) ) {
+!        my $hubMachValue = $field[$hubMachColumn];
+!        if ( $hubMachValue =~ $numberPattern ) {
+!          $hubMachValue += 0.0;
+!          if ( !$hubMachComputed || $hubMachValue < $hubMachMin ) {
+!            $hubMachMin = $hubMachValue;
+!            $hubMachComputed = 1;
+!          }
+!        }
+!      }
+!      if ( $hubLoadColumn >= 0 && $hubLoadColumn < scalar(@field) ) {
+!        my $hubLoadValue = $field[$hubLoadColumn];
+!        if ( $hubLoadValue =~ $numberPattern ) {
+!          $hubLoadValue = abs($hubLoadValue + 0.0);
+!          if ( !$hubLoadComputed || $hubLoadValue > $hubLoadAbsMax ) {
+!            $hubLoadAbsMax = $hubLoadValue;
+!            $hubLoadComputed = 1;
+!          }
+!        }
+!      }
+!      if ( $hubBetaBladeColumn >= 0 && $hubBetaBladeColumn < scalar(@field) ) {
+!        my $hubBetaBladeValue = $field[$hubBetaBladeColumn];
+!        if ( $hubBetaBladeValue =~ $numberPattern ) {
+!          $hubBetaBladeValue += 0.0;
+!          if ( !$hubBetaBladeComputed || $hubBetaBladeValue > $hubBetaBladeMax ) {
+!            $hubBetaBladeMax = $hubBetaBladeValue;
+!            $hubBetaBladeComputed = 1;
+!          }
+!        }
+!      }
+!    }
+!    close(HUBCSV);
+!  }
 !  my $deHallerAveValid = defined($liveDeHallerAve) || ($rowMetricSourceFresh && $deHallerComputed && $deHallerCount > 0);
 !  my $deHallerMinValid = defined($liveDeHallerMin) || ($rowMetricSourceFresh && $deHallerComputed);
 !  my $chokeMarginValid = defined($liveChokeMarginMin) || ($rowMetricSourceFresh && $chokeMarginComputed);
 !  my $tipSuctionMachValid = defined($liveTipSuctionMachMax) || ($rowMetricSourceFresh && $tipSuctionMachComputed);
-!  my $rowMetricSourceFreshOut = ($deHallerAveValid && $chokeMarginValid && $tipSuctionMachValid) ? 1 : 0;
+!  my $hubMachValid = defined($liveHubMachMin) || ($rowMetricSourceFresh && $hubMachComputed);
+!  my $hubLoadValid = defined($liveHubLoadAbsMax) || ($rowMetricSourceFresh && $hubLoadComputed);
+!  my $hubBetaBladeValid = defined($liveHubBetaBladeMax) || ($rowMetricSourceFresh && $hubBetaBladeComputed);
+!  my $rowMetricSourceFreshOut = ($deHallerAveValid && $chokeMarginValid && $tipSuctionMachValid && $hubMachValid && $hubLoadValid && $hubBetaBladeValid) ? 1 : 0;
 !  my $deHallerAveOut = defined($liveDeHallerAve) ? $liveDeHallerAve : (($rowMetricSourceFresh && $deHallerComputed && $deHallerCount > 0) ? ($deHallerSum / $deHallerCount) : -999.0);
 !  my $deHallerMinOut = defined($liveDeHallerMin) ? $liveDeHallerMin : (($rowMetricSourceFresh && $deHallerComputed) ? $deHallerMin : -999.0);
 !  my $chokeMarginMinOut = defined($liveChokeMarginMin) ? $liveChokeMarginMin : (($rowMetricSourceFresh && $chokeMarginComputed) ? $chokeMarginMin : -999.0);
 !  my $tipSuctionMachMaxOut = defined($liveTipSuctionMachMax) ? $liveTipSuctionMachMax : (($rowMetricSourceFresh && $tipSuctionMachComputed) ? $tipSuctionMachMax : 999.0);
+!  my $hubMachMinOut = defined($liveHubMachMin) ? $liveHubMachMin : (($rowMetricSourceFresh && $hubMachComputed) ? $hubMachMin : -999.0);
+!  my $hubLoadAbsMaxOut = defined($liveHubLoadAbsMax) ? $liveHubLoadAbsMax : (($rowMetricSourceFresh && $hubLoadComputed) ? $hubLoadAbsMax : 999.0);
+!  my $hubBetaBladeMaxOut = defined($liveHubBetaBladeMax) ? $liveHubBetaBladeMax : (($rowMetricSourceFresh && $hubBetaBladeComputed) ? $hubBetaBladeMax : 999.0);
 !  my $rowMetricSourceDpText = sprintf('%d', $rowMetricSourceDp);
 !  my $rowMetricSourceFreshText = sprintf('%d', $rowMetricSourceFreshOut);
 !  my $rowMetricSourceAgeText = sprintf('%d', $rowMetricSourceAgeSec);
@@ -1839,6 +1948,9 @@ END
 !  my $deHallerAveText = sprintf('%.6f', $deHallerAveOut);
 !  my $chokeMarginMinText = sprintf('%.6f', $chokeMarginMinOut);
 !  my $tipSuctionMachMaxText = sprintf('%.6f', $tipSuctionMachMaxOut);
+!  my $hubMachMinText = sprintf('%.6f', $hubMachMinOut);
+!  my $hubLoadAbsMaxText = sprintf('%.6f', $hubLoadAbsMaxOut);
+!  my $hubBetaBladeMaxText = sprintf('%.6f', $hubBetaBladeMaxOut);
 LIBRARY:
   CEL:
     EXPRESSIONS:
@@ -1850,6 +1962,9 @@ LIBRARY:
       $uniqueName de haller min = $deHallerMinText
       $uniqueName choke margin min = $chokeMarginMinText
       $uniqueName tip suction mach max = $tipSuctionMachMaxText
+      $uniqueName hub mach min = $hubMachMinText
+      $uniqueName hub load abs max = $hubLoadAbsMaxText
+      $uniqueName hub beta blade max deg = $hubBetaBladeMaxText
     END
   END
 END
