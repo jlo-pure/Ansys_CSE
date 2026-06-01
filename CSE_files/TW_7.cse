@@ -145,7 +145,8 @@ END
 
 #### Shared evalStatus, optRow, and sectionRow live in automotive_helpers.cse.
 #### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
-! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
+#### Manual CFX-Post sessions prefer the shared local helper path when present.
+! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || (-e "C:/ansys_projects/CSE/automotive_helpers.cse" ? "C:/ansys_projects/CSE/automotive_helpers.cse" : "automotive_helpers.cse");
 > readsession filename=$autoHelper
 
 
