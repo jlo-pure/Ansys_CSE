@@ -1,0 +1,138 @@
+{
+  "status": "CURRENT_BRANCH_COPY_FIRST_FDF_LOADER_CONTRACT_READY_STATIC_ONLY",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "featureDefinitionName": "GearcaseNoseConeBrep",
+  "featureDefinitionPath": "C:\\AI_projects\\Ansys_CSE\\tools\\GearcaseNoseConeBrep.fdf",
+  "createFunctionSource": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+  "probeContractPath": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-current-branch-copy-first-fdf-loader-probe.fsc",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "copyFirstOnly": true,
+  "productionSourceMutated": false,
+  "sourceApplyAllowed": false,
+  "loadCommandConfirmed": false,
+  "caesesLoadedProbeRun": false,
+  "readyForSourceApply": false,
+  "readyForAct": false,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "schemaConfidence": "best_effort_static_not_caeses_loaded",
+  "nextGate": "copy_only_caeses_fdf_load_instantiate_probe",
+  "industryDecision": "Continue with a native CAESES 4.4 persistent feature definition for the smooth stationary gearcase nose cone. Do not hide the fairing in downstream ANSYS repair; use ANSYS/ACT only after CAESES can regenerate and export the named BRep object and wall identity.",
+  "rows": [
+    {
+      "rowType": "fdf_static_check",
+      "name": "feature_definition",
+      "status": "pass",
+      "evidence": "featureDefinition GearcaseNoseConeBrep()",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "creator_history_b64",
+      "status": "pass",
+      "evidence": ".setCreatorByHistory(\"[B64]",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "attribute_hub_radius",
+      "status": "pass",
+      "evidence": "[FDouble, \"hubRadius\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "attribute_nose_length",
+      "status": "pass",
+      "evidence": "[FDouble, \"noseLength\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "attribute_hub_bore_radius",
+      "status": "pass",
+      "evidence": "[FDouble, \"hubBoreRadius\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "attribute_bore_aft_z",
+      "status": "pass",
+      "evidence": "[FDouble, \"boreAftZ\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "attribute_wall_color",
+      "status": "pass",
+      "evidence": "[FColor, \"wallColor\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "type_provider",
+      "status": "pass",
+      "evidence": "[FBrep, \"|gearcase_final\", \"\", false, true, true, \"\"]",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "member_bore_cyl_brep",
+      "status": "pass",
+      "evidence": "[FBrep, \"|bore_cyl_brep\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "member_bore_aft_cap_brep",
+      "status": "pass",
+      "evidence": "[FBrep, \"|bore_aft_cap_brep\"",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "solid_intersections_member",
+      "status": "pass",
+      "evidence": "FBrepSolidFromIntersections",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "fdf_static_check",
+      "name": "register_feature",
+      "status": "pass",
+      "evidence": ".registerFeature();",
+      "decision": "Static contract token required before copy-only CAESES load probe."
+    },
+    {
+      "rowType": "guard",
+      "name": "copy_first_only",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-current-branch-copy-first-fdf-loader-probe.fsc",
+      "decision": "Load/instantiate only on a duplicate .fdb until the load command and exported body are proven."
+    },
+    {
+      "rowType": "guard",
+      "name": "production_source_apply",
+      "status": "blocked",
+      "evidence": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "decision": "Do not mutate the active source from this contract; ask before any source-apply step."
+    },
+    {
+      "rowType": "probe_gap",
+      "name": "caeses_fdf_load_command",
+      "status": "not_confirmed",
+      "evidence": "Local CAESES help proves GUI load/save FDF workflow, but no CLI load command has been proven in a copied .fdb.",
+      "decision": "Next gate is a copy-only CAESES probe, not mesh/ACT/Fluent."
+    },
+    {
+      "rowType": "industry_check",
+      "name": "smooth_stationary_gearcase",
+      "status": "aligned",
+      "evidence": "Local CAESES and workflow cards treat the fairing as a separate stationary BRep with named wall identity.",
+      "decision": "A separate smooth nose-cone/fairing is CFD-friendlier than a blunt/open hub and keeps prop-only torque accounting clean."
+    }
+  ]
+}

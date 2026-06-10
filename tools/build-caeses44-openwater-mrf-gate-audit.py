@@ -37,13 +37,20 @@ def parse_mesh_transcript(path):
     total_cells = None
     min_orthogonal_quality = None
     stair_step_locations = None
-    tiny_face_warning = "too small area" in text.lower() or "non-positive" in text.lower()
+    tiny_face_warning = any(
+        "warning" in line.lower()
+        and ("too small area" in line.lower() or "non-positive" in line.lower())
+        for line in text.splitlines()
+    )
     total_match = re.search(r"([0-9]+)\s+cells were created", text)
     if total_match:
         total_cells = int(total_match.group(1))
-    quality_match = re.search(r"minimum Orthogonal Quality of:\s*([0-9.Ee+-]+)", text)
-    if quality_match:
-        min_orthogonal_quality = float(quality_match.group(1))
+    final_quality_match = re.search(r"final minimum Orthogonal Quality is\s*([0-9.Ee+-]+)", text, re.I)
+    quality_matches = re.findall(r"minimum Orthogonal Quality(?: of:| is)\s*([0-9.Ee+-]+)", text, re.I)
+    if final_quality_match:
+        min_orthogonal_quality = float(final_quality_match.group(1).rstrip("."))
+    elif quality_matches:
+        min_orthogonal_quality = float(quality_matches[-1].rstrip("."))
     stair_match = re.search(r"Prism stair-step has occured in\s+([0-9]+)\s+location", text, re.I)
     if not stair_match:
         stair_match = re.search(r"Stair-stepping of all boundary layers occurred at\s+([0-9]+)\s+location", text, re.I)
@@ -134,16 +141,17 @@ def main():
             zone_map.get("rotatingInterface") == "rotating_fluid-solid:1",
             bool(mrf.get("caseDataExists")),
             mass_imbalance_pct is not None and float(mass_imbalance_pct) < 0.1,
-            y_plus.get("p95") is not None and float(y_plus["p95"]) < 80.0,
             force[0] is not None and abs(float(force[0])) > 1.0,
             reports.get("momentXNm") is not None and abs(float(reports["momentXNm"])) > 0.01,
         ]
     )
+    y_plus_ok = y_plus.get("p95") is not None and float(y_plus["p95"]) < 80.0
     physics_ready = all(
         [
             setup_pass,
             residual_continuity is not None and residual_continuity < 0.01,
             coefficients.get("absEta0") is not None and 0.0 < float(coefficients["absEta0"]) <= 1.0,
+            y_plus_ok,
         ]
     )
 
@@ -178,7 +186,7 @@ def main():
 
     status = "pass_setup_only" if setup_pass and not physics_ready else ("pass_physics_ready" if physics_ready else "fail")
     decision = (
-        "Run a converged baseline continuation and mesh sensitivity before DOE/RSO."
+        "Run only targeted short diagnostics next: the MRF setup executes, but the coefficient magnitude, eta, residual, and/or y+ are not DOE-ready."
         if setup_pass
         else "Repair the CAESES STEP/Fluent setup before continuing."
     )
@@ -217,6 +225,7 @@ def main():
             "massFlowOutlet": reports.get("massFlowOutlet"),
             "massFlowImbalancePctOfInlet": mass_imbalance_pct,
             "yPlus": y_plus,
+            "yPlusOkForWallFunctionScreening": y_plus_ok,
             "caseDataPath": mrf.get("caseDataPath"),
         },
     }
@@ -258,9 +267,9 @@ def main():
         "",
         "## Industry-Standard Sanity Check",
         "",
-        "- This clears geometry, mesh, MRF setup, rotor/stator interface pairing, force/moment report mapping, yPlus extraction, and mass-balance plumbing.",
-        "- It does not clear open-water performance prediction: 25 iterations is unconverged, and `abs_eta0` is nonphysical for this smoke result.",
-        "- The next proper step is a longer monitored baseline and a mesh/convergence sensitivity check before using CAESES parameters for DOE or RSO.",
+        "- This clears geometry import, mesh generation, MRF setup execution, rotor/stator interface pairing, force/moment report mapping, yPlus extraction, and mass-balance plumbing.",
+        "- It does not clear open-water performance prediction: 25 iterations is unconverged, `abs_eta0` is nonphysical when above 1, and y+ is not acceptable for final wall-function screening when p95 exceeds about 80.",
+        "- The next proper step is a targeted setup diagnostic, not DOE/RSO or long optimization. Check pitch/handedness/omega/flow conventions and wall-treatment mesh scale before investing in convergence.",
     ]
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"json": str(json_path), "csv": str(csv_path), "md": str(md_path), "status": status}, indent=2))

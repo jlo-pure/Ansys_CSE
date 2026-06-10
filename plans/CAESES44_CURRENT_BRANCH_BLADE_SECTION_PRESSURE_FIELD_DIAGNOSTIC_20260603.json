@@ -1,0 +1,226 @@
+{
+  "status": "CURRENT_BRANCH_BLADE_SECTION_PRESSURE_FIELD_DIAGNOSTIC_BLOCKED_PRESSURE_DOMINATED_OUTLET_FIELD",
+  "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001\\openprop_pyfluent_mrf_summary.json",
+  "physicsGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_GATE_20260531.json",
+  "explicitSourceProbe": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_source_curve_probe_explicit_20260603_002\\source_curve_probe_summary.json",
+  "explicitSourceProbeLicenseBlocked": true,
+  "sourceSectionAuditStatus": "SOURCE_SECTION_AUDIT_DIRECT_CURVE_23P_PASS",
+  "geometryKinematicsAuditStatus": "GEOMETRY_KINEMATICS_AUDIT",
+  "acceptedReference": {
+    "rowCount": 2,
+    "avgAbsKT": 0.16886614300000002,
+    "avgAbsKQ": 0.206254825,
+    "avgEta0": 0.17501974250000002,
+    "avgAbsThrustN": 2279.526928,
+    "avgAbsTorqueNm": 1060.794442,
+    "rows": [
+      {
+        "case": "accepted_baseline_grid",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "-2287.451407",
+        "mx_n_m": "-1065.275816",
+        "abs_kt": "0.169453184",
+        "abs_kq": "0.207126158",
+        "eta0": "0.174888795",
+        "mass_imbalance_pct": "0.000008196",
+        "run_id": "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+        "decision": "reference_only"
+      },
+      {
+        "case": "accepted_fine_grid",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "-2271.602449",
+        "mx_n_m": "-1056.313068",
+        "abs_kt": "0.168279102",
+        "abs_kq": "0.205383492",
+        "eta0": "0.175150690",
+        "mass_imbalance_pct": "0.000001772",
+        "run_id": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911",
+        "decision": "reference_only"
+      }
+    ]
+  },
+  "propCoefficient": {
+    "name": "prop_coefficient",
+    "available": true,
+    "surfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337",
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "surfaceCount": 2,
+    "areaM2": 0.16145865484960706,
+    "forceXN": -49383.19967180242,
+    "pressureForceXN": -49356.10924718749,
+    "viscousForceXN": -27.09042461492033,
+    "pressureFractionAbsFx": 0.999451424273944,
+    "forcePerAreaPa": -305856.6276165319,
+    "pressureForcePerAreaPa": -305688.8420949681,
+    "momentXNm": 667.9782150183673,
+    "expectedKT": 3.658281175289964,
+    "absKQ": 0.12987787667542608,
+    "absEta0": 6.021283881933656
+  },
+  "blade": {
+    "name": "blade",
+    "available": true,
+    "surfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337"
+    ],
+    "surfaceCount": 1,
+    "areaM2": 0.1030269800000522,
+    "forceXN": -38343.1628850775,
+    "pressureForceXN": -38330.32526792304,
+    "viscousForceXN": -12.83761715446044,
+    "pressureFractionAbsFx": 0.9996651914920808,
+    "forcePerAreaPa": -372166.2314576053,
+    "pressureForcePerAreaPa": -372041.62703695305,
+    "momentXNm": 662.2050766584184,
+    "expectedKT": 2.840441119971605,
+    "absKQ": 0.12875538055940677,
+    "absEta0": 4.715932768380425
+  },
+  "hub": {
+    "name": "hub",
+    "available": true,
+    "surfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "surfaceCount": 1,
+    "areaM2": 0.05843167484955485,
+    "forceXN": -11040.03678672491,
+    "pressureForceXN": -11025.78397926445,
+    "viscousForceXN": -14.25280746045989,
+    "pressureFractionAbsFx": 0.9987089891332973,
+    "forcePerAreaPa": -188939.2493908467,
+    "pressureForcePerAreaPa": -188695.32676673646,
+    "momentXNm": 5.773138359948956,
+    "expectedKT": 0.8178400553183586,
+    "absKQ": 0.0011224961160192998,
+    "absEta0": 155.7509595490715
+  },
+  "gearcase": {
+    "name": "gearcase",
+    "available": true,
+    "surfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_336"
+    ],
+    "surfaceCount": 1,
+    "areaM2": 0.01006432628236863,
+    "forceXN": 33886.2555369968,
+    "pressureForceXN": 33886.2555369968,
+    "viscousForceXN": 6.265453003242649e-17,
+    "pressureFractionAbsFx": 1.0,
+    "forcePerAreaPa": 3366967.1060209014,
+    "pressureForcePerAreaPa": 3366967.1060209014,
+    "momentXNm": 0.0006702406009873033,
+    "expectedKT": -2.5102757933047504,
+    "absKQ": 1.3031776210770413e-07,
+    "absEta0": 4117797.878428425
+  },
+  "pressureDominatedPropFx": true,
+  "bladeOnlyImpossible": true,
+  "reportingClean": true,
+  "expectedKT": 3.658281175289964,
+  "absKQ": 0.12987787667542608,
+  "absEta0": 6.021283881933656,
+  "acceptedKTRatio": 21.66379305110299,
+  "bladeKTRatio": 16.820666769013634,
+  "currentKQRatio": 0.6296961861397719,
+  "gearcaseAbsFxToPropAbsFx": 0.6861899545230501,
+  "hubAbsFxToPropAbsFx": 0.2235585555431055,
+  "nextGate": "bounded_fluent_surface_pressure_reference_probe",
+  "nextCommand": "Build/run a narrow Fluent case-data extractor against the saved initializer case/data that reads only: pressure reference, inlet/outlet/farfield static pressure, blade/hub/gearcase pressure and viscous X forces, and outlet reverse-flow summaries. Avoid broad wall-field postprocess and do not run more iterations.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "explicit_current_fdb_source_probe",
+      "status": "blocked_license",
+      "value": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_source_curve_probe_explicit_20260603_002\\source_curve_probe_summary.json",
+      "limit": "success=true preferred",
+      "note": "The explicit current-.fdb refresh is still blocked by CAESES max-instance licensing, so this diagnostic uses the latest direct source-section audit."
+    },
+    {
+      "rowType": "source_geometry",
+      "name": "source_section_audit",
+      "status": "SOURCE_SECTION_AUDIT_DIRECT_CURVE_23P_PASS",
+      "value": "pitch_0p70R=23.000 in; direct source curves available",
+      "limit": "23P anchor pass",
+      "note": "Source pitch anchor is not the immediate explanation for KT/eta blow-up."
+    },
+    {
+      "rowType": "reporting",
+      "name": "installed_load_accounting",
+      "status": "pass",
+      "value": "gearcaseIncludedInShaftTorque=False",
+      "limit": "gearcase excluded from prop KT/KQ/eta",
+      "note": "The impossible prop coefficient is not caused by gearcase torque contamination."
+    },
+    {
+      "rowType": "load_scale",
+      "name": "prop_open_water_coefficients",
+      "status": "blocked",
+      "value": "KT=3.65828117529, KQ=0.129877876675, eta0=6.02128388193, KT/accepted=21.6637930511, KQ/accepted=0.62969618614",
+      "limit": "physically plausible and near accepted/reference scale before continuation",
+      "note": "Thrust is far too high while torque is not similarly high, producing impossible efficiency."
+    },
+    {
+      "rowType": "pressure_split",
+      "name": "prop_pressure_dominance",
+      "status": "blocked",
+      "value": "pressureFx=-49356.1092472 N, viscousFx=-27.0904246149 N, pressureFractionAbsFx=0.999451424274",
+      "limit": "pressure dominance alone is expected, but not with KT/eta impossible",
+      "note": "Nearly all axial load is pressure load, so the next diagnostic should be pressure-field/reference focused."
+    },
+    {
+      "rowType": "surface_split",
+      "name": "blade_only_load",
+      "status": "blocked",
+      "value": "bladeFx=-38343.1628851 N, bladeKT=2.84044111997, bladeKT/accepted=16.820666769, bladeMomentX=662.205076658 N m",
+      "limit": "blade-only KT should be physically plausible",
+      "note": "Blade-only reporting is already impossible, so hub or gearcase accounting is not the root cause."
+    },
+    {
+      "rowType": "surface_split",
+      "name": "hub_register_load",
+      "status": "review",
+      "value": "hubFx=-11040.0367867 N, hubFx/propFx=0.223558555543, hubMomentX=5.77313835995 N m",
+      "limit": "hub axial share should be tracked but not decide prop KT alone",
+      "note": "Hub contributes meaningful axial pressure load but almost no torque; blade-only KT is still impossible without it."
+    },
+    {
+      "rowType": "installed_body",
+      "name": "gearcase_pressure_signature",
+      "status": "review",
+      "value": "gearcaseFx=33886.255537 N, absGearcaseFx/absPropFx=0.686189954523, gearcasePressurePerArea=3366967.10602 Pa",
+      "limit": "report separately; strong opposite pressure load indicates global pressure-field/outlet issue",
+      "note": "Gearcase is excluded from prop coefficients, but its large opposite pressure force supports a pressure-field/setup diagnostic."
+    },
+    {
+      "rowType": "boundary",
+      "name": "outlet_reverse_flow",
+      "status": "blocked",
+      "value": "maxPercent=63.8, last=['35234', '60.4', 'pressure-outlet 3']",
+      "limit": "<=5% before accepted baseline continuation",
+      "note": "Persistent outlet backflow makes more convergence iterations low value until pressure/outlet setup is isolated."
+    },
+    {
+      "rowType": "numerics",
+      "name": "turbulent_viscosity_limiter",
+      "status": "blocked",
+      "value": "maxLimitedCells=215085",
+      "limit": "<=1000 cells for accepted initializer",
+      "note": "Limiter warnings reinforce that this checkpoint is a diagnostic state, not a continuation seed."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "bounded_fluent_surface_pressure_reference_probe",
+      "status": "current",
+      "value": "Build/run a narrow Fluent case-data extractor against the saved initializer case/data that reads only: pressure reference, inlet/outlet/farfield static pressure, blade/hub/gearcase pressure and viscous X forces, and outlet reverse-flow summaries. Avoid broad wall-field postprocess and do not run more iterations.",
+      "limit": "must run before second-order continuation or DOE/RSO",
+      "note": "Use narrow pressure/reference extraction, not another broad case-data postprocess or solver iteration."
+    }
+  ],
+  "industryDecision": "For an open-water propeller baseline, separated load accounting is necessary but not sufficient. Because the prop-only blade surface already has impossible KT and eta0 while force is almost entirely pressure load, the next standard-practice gate is a bounded pressure-reference/outlet/surface-force audit from the saved checkpoint, not a longer MRF continuation or DOE/RSO."
+}

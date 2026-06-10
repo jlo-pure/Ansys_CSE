@@ -1,0 +1,30 @@
+{
+  "status": "CURRENT_BRANCH_INITIALIZED_PRESSURE_FIELD_PASS_INIT_CLEAN_ITERATION_BLOWUP",
+  "zeroInitialized": {
+    "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_zero_initialized_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+    "success": true,
+    "inletPressurePa": -4.656612873077393e-10,
+    "outletPressurePa": -4.656612873077393e-10,
+    "farfieldPressurePa": -4.656612873077393e-10,
+    "maxAbsPhysicalBoundaryPressurePa": 4.656612873077393e-10,
+    "propPressureForceXN": -4.786353603528401e-12,
+    "propPressureFractionAbsFx": 1.0,
+    "gearcasePressureForceXN": 4.68656713253289e-12
+  },
+  "firstOrder100": {
+    "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_full_20260604_002\\caeses44_pressure_reference_probe_summary.json",
+    "success": true,
+    "inletPressurePa": 4228784.742694617,
+    "outletPressurePa": -446040.9118350801,
+    "farfieldPressurePa": 14059985.851677489,
+    "maxAbsPhysicalBoundaryPressurePa": 14059985.851677489,
+    "propPressureForceXN": -49356.10924718757,
+    "propPressureFractionAbsFx": 0.9994514242739441,
+    "gearcasePressureForceXN": 33886.25553699679
+  },
+  "zeroClean": true,
+  "firstOrderPressureBlowup": true,
+  "nextGate": "bounded_first_order_growth_trace_or_stabilization_audit",
+  "nextCommand": "Do not jump to 100 iterations or second order. Run a bounded first-order growth trace from the accepted mesh, writing/probing checkpoints at short iteration counts, or first add explicit conservative solver controls if needed. The goal is to identify when pressure and outlet reverse flow become nonphysical.",
+  "decision": "Initialization is clean: zero-iteration boundary pressures and prop/gearcase pressure forces are near zero. The multi-MPa pressure field is created during first-order iterations, so the next issue is iteration growth, outlet behavior, domain/numerics, or solver stabilization rather than geometry, BC type, or initialization."
+}

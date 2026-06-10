@@ -1,0 +1,40 @@
+{
+  "status": "SCAFFOLD_PATCH_SOURCE_PATTERN_READY_NOT_APPLIED",
+  "date": "2026-05-30",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "createFunctionSource": "tools/caeses44-gearcase-final-feature-create-function.fsc",
+  "featureDefinition": "GearcaseNoseConeBrep",
+  "syntaxEvidence": [
+    {
+      "file": "Breps\\DomainBoxBrep.fdf",
+      "finding": "multiple colored brep surface patches are passed to fbrepsolidfromintersections",
+      "impact": "prefer separate root_cap_brep root_cyl_brep nose_brep tip_cap_brep sources"
+    },
+    {
+      "file": "Breps\\CylinderDomain.fdf",
+      "finding": "output brep is created from operations",
+      "impact": "keep gearcase_final.setOperations([gearcase_sfi])"
+    },
+    {
+      "file": "Solid Modeling\\RotationalSolid.fdf",
+      "finding": "revSurface is valid rotational source geometry",
+      "impact": "keep revSurface patch sources but reject direct surface-only production exports"
+    },
+    {
+      "file": "Hull Design\\Components\\POD.fdf",
+      "finding": "marine pod/gondola geometry uses fsplinecurve polycurve and revSurface",
+      "impact": "keep smooth spline/revolution fairing shape family"
+    }
+  ],
+  "productionPatchSources": [
+    "root_cap_brep",
+    "root_cyl_brep",
+    "nose_brep",
+    "tip_cap_brep"
+  ],
+  "rejectsOneShellSurfaceExport": true,
+  "mustCoverFlatHubFaceAndCenterBore": true,
+  "readyForProbe": false,
+  "readyForDoeRso": false,
+  "industryDecision": "Use installed CAESES 4.4 BRep patch-source practice for the stationary gearcase_wall fairing; do not mesh or optimize a surface-only nose or skinny center bullet."
+}

@@ -1,0 +1,163 @@
+{
+  "status": "CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_READY_NO_SOLVE",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "sourceProjectLastWriteUtcAtProbe": "2026-05-30T06:52:00.1368947Z",
+  "geometryGateRequiresSourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "geometryGateRequiresFdbNewerThanUtc": "2026-05-30T06:52:00.1368947Z",
+  "pipeline": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_PIPELINE_20260531.json",
+  "actRefreshGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_REFRESH_GATE_20260531.json",
+  "firstCfdContract": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_FIRST_CFD_RUN_CONTRACT_20260531.json",
+  "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+  "notFullLowerUnit": true,
+  "geometryGateRequiresModelFidelity": "axisymmetric_outboard_nose_cap",
+  "continuationScript": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1",
+  "postGearcaseActFsc": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-current-branch-postgearcase-act-export.fsc",
+  "postGearcaseActFscRemotePath": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\caeses44-current-branch-postgearcase-act-export.fsc",
+  "installedActGeometryName": "installed_propeller_final.sat",
+  "requiredInstalledActExport": "|02_solid|ansys_installed_export.exportSat(\"installed_propeller_final.sat\")",
+  "postGearcaseNoSolveDpTable": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+  "currentBranchStatus": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+  "currentSourceEvidenceFresh": true,
+  "shapeEvidencePass": true,
+  "shapeSmoothNoseRadiusProfile": true,
+  "shapeRadiusProfileMatchesIntendedEnvelope": true,
+  "gearcaseSeparatedForLoadAccounting": true,
+  "postGearcaseNoSolveDpRowCount": 19,
+  "postGearcaseNoSolveDpStatus": "CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_READY_FOR_WORKBENCH_RUN",
+  "postGearcaseReadbackExpectedMap": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+  "postGearcaseReadbackExpectedParameterCount": 13,
+  "validatedPreGearcaseBridge": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+  "validatedPreGearcaseReadbackProject": "C:\\ansys_projects\\caeses44_act_nosolve_readback_tip015_20260530_002\\CAESES44_PROPELLER_ACT_NOSOLVE_READBACK.wbpj",
+  "validatedPreGearcaseDpProject": "C:\\ansys_projects\\caeses44_act_nosolve_dp_table_tip015_20260530_003\\CAESES44_PROPELLER_ACT_NOSOLVE_DP_TABLE.wbpj",
+  "installedActPreferred": true,
+  "customActFallbackOnly": true,
+  "allowedToRunWorkbenchNow": true,
+  "readyForMesh": false,
+  "readyForSolverDoeRso": false,
+  "noSolveOnly": true,
+  "continuationCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+  "bridgeRefreshCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunBridgeRefresh -PassThru",
+  "readbackCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunReadback -PassThru",
+  "dpTableCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunDpTable -PassThru",
+  "rows": [
+    {
+      "rowType": "geometry_gate",
+      "name": "postgearcase_domain_gate",
+      "status": "pass",
+      "evidence": "POSTSAVE_AUTOGATE_READY_FOR_ACT_CONTINUATION + GEARCASE_HANDOFF_DOMAIN_GATE_PASS + axisymmetric_outboard_nose_cap fidelity evidence",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Run this before any Workbench ACT refresh.",
+      "note": "Prevents stale, prop-only, or mismatched installed geometry from entering downstream mesh/solver gates."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "source_project_match",
+      "status": "pass",
+      "evidence": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Accept only geometry summaries generated from the same current .fdb source path.",
+      "note": "Prevents an older ready summary from a copied or stale branch from unlocking Workbench ACT."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "source_timestamp_newer_than_blocked_probe",
+      "status": "pass",
+      "evidence": "2026-05-30T06:52:00.1368947Z",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Require the geometry gate fdb timestamp to be newer than the blocked-probe timestamp before ACT refresh.",
+      "note": "The manual CAESES save must be visible in the post-save autogate summary."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "model_fidelity",
+      "status": "pass",
+      "evidence": "axisymmetric_outboard_nose_cap",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Accept only the axisymmetric outboard nose-cap branch for this first CFD continuation.",
+      "note": "Full lower-unit/skeg, exhaust-flow, and shaft-leakage branches need their own future gates."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "current_source_evidence",
+      "status": "pass",
+      "evidence": "currentSourceEvidenceFresh=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Reject ACT refresh unless the post-save geometry proof came from the current saved .fdb.",
+      "note": "This mirrors the live current-branch status gate."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "smooth_nose_radius_profile",
+      "status": "pass",
+      "evidence": "smoothNoseRadiusProfile=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Reject ACT refresh unless the current shape gate proves a smooth, non-lumpy gearcase nose radius profile.",
+      "note": "Prevents Workbench from regenerating a blunt or kinked installed fairing."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "intended_nose_profile_envelope",
+      "status": "pass",
+      "evidence": "radiusProfileMatchesIntendedEnvelope=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Reject ACT refresh unless the exported gearcase nose matches the intended smooth outboard nose-cone envelope.",
+      "note": "Prevents Workbench from regenerating a visually smooth but off-profile hub fairing."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "hub_face_and_center_bore_coverage",
+      "status": "pass",
+      "evidence": "shapeEvidencePass=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Reject ACT refresh unless the gearcase covers the flat hub face and center bore.",
+      "note": "Prevents a water-bypass branch from becoming the optimization baseline."
+    },
+    {
+      "rowType": "domain_gate",
+      "name": "separated_gearcase_load_accounting",
+      "status": "pass",
+      "evidence": "gearcaseSeparatedForLoadAccounting=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "nextAction": "Reject ACT refresh unless gearcase_wall is separated from prop-only coefficient and shaft-torque surfaces.",
+      "note": "Keeps stationary gearcase loads out of prop-only KT/KQ/eta and shaft torque."
+    },
+    {
+      "rowType": "act_contract",
+      "name": "postgearcase_fsc",
+      "status": "ready_to_deploy",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-current-branch-postgearcase-act-export.fsc",
+      "command": "copy local FSC to C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\caeses44-current-branch-postgearcase-act-export.fsc",
+      "nextAction": "Deploy beside the current CAESES branch after gearcase_final is accepted.",
+      "note": "Exports installed_propeller_final.sat from the combined scope, plus propeller/gearcase SAT and STEP diagnostics."
+    },
+    {
+      "rowType": "act_gate",
+      "name": "installed_extension_refresh",
+      "status": "ready_for_bridge_refresh",
+      "evidence": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunBridgeRefresh -PassThru",
+      "nextAction": "Refresh a copied Workbench project using the installed CAESES extension.",
+      "note": "Set the ACT geometry_name to installed_propeller_final.sat. Custom ACT remains fallback only."
+    },
+    {
+      "rowType": "readback_gate",
+      "name": "no_solve_readback",
+      "status": "ready_after_bridge_refresh",
+      "evidence": "C:\\ansys_projects\\caeses44_act_nosolve_readback_tip015_20260530_002\\CAESES44_PROPELLER_ACT_NOSOLVE_READBACK.wbpj",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunReadback -PassThru",
+      "nextAction": "Read Workbench parameters and regenerate geometry without mesh/solver.",
+      "note": "Uses the post-gearcase P1-P13 expected map and aborts if P11-P13 are missing."
+    },
+    {
+      "rowType": "dp_gate",
+      "name": "no_solve_dp_table",
+      "status": "ready_after_readback",
+      "evidence": "C:\\ansys_projects\\caeses44_act_nosolve_dp_table_tip015_20260530_003\\CAESES44_PROPELLER_ACT_NOSOLVE_DP_TABLE.wbpj",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunDpTable -PassThru",
+      "nextAction": "Replay the no-solve DP table on a copied project only after readback passes.",
+      "note": "Uses the post-gearcase P1-P13 table; still no Fluent, DesignXplorer, optiSLang, or RSO."
+    }
+  ],
+  "industryDecision": "The installed CAESES Workbench extension remains the preferred bridge after the gearcase edit, because it already passed copied-project no-solve readback and DP regeneration. The new gate simply prevents that bridge from being refreshed until a dedicated stationary gearcase_final/domain proof, current-source evidence, smoothNoseRadiusProfile, separated gearcase_wall load accounting, and axisymmetric_outboard_nose_cap fidelity evidence exist; the intended profile-envelope gate also blocks visually smooth but off-profile nose cones; custom ACT/App Builder work stays a fallback, not the default path."
+}

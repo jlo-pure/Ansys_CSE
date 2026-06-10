@@ -1,0 +1,15 @@
+rowType,name,status,value,limit
+check,mrfSummaryExists,pass,true,
+check,coefficientSurfacesPresent,pass,true,
+check,coefficientSurfaceCountBounded,pass,true,
+check,noLargeUnclassifiedRotatingWall,pass,true,
+check,surface169AbsentOrBelowLargeWallThreshold,pass,true,
+historical_evidence,legacyBladeWallIsolationGateBlocksBaseline,recorded,true,
+historical_evidence,legacySurface169IsolationEvidencePresent,recorded,true,
+historical_evidence,legacyGearcaseOpposingLoadEvidencePresent,recorded,true,
+metric,broad_prop_wall_count,recorded,294,
+metric,coefficient_surface_count,pass,2,12
+metric,coefficient_area_m2,recorded,0.124580800193,
+metric,broad_wall_area_m2,recorded,0.125060882845,
+metric,gearcase_area_m2,recorded,0.112019626344,
+metric,large_unclassified_area_limit_m2,recorded,0.00249161600386,

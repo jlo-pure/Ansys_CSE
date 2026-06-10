@@ -1,0 +1,10 @@
+rowType,name,status,value,limit,note
+input,mrf_initializer_summary,found,C:\AI_projects\Ansys_CSE\pyfluent_mrf_runs\caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001\openprop_pyfluent_mrf_summary.json,required,First-order initializer evidence for the current installed gearcase branch.
+physics,open_water_coefficients,blocked,"expectedKT=3.65828117529, absKQ=0.129877876675, absEta0=6.02128388193","-1 <= expectedKT <= 1, 0 < absKQ <= 0.5, 0 < absEta0 <= 1","These are gross sanity bounds, not final validation targets."
+boundary,pressure_outlet_reverse_flow,blocked,"maxPercent=63.8, count=198",<=5% area during accepted initializer,Large persistent outlet backflow is a setup/domain/flow-direction blocker.
+numerics,turbulent_viscosity_limiter,blocked,"maxLimitedCells=215085, count=142",<=1000 limited cells during accepted initializer,"High limiter counts are treated as diagnostic evidence, not hidden warnings."
+conservation,mass_balance,blocked,1.01292385633,<=1% inlet mass flow,"Mass balance is acceptable here, so the current blocker is not conservation drift."
+reporting,installed_load_accounting,pass,gearcaseIncludedInShaftTorque=False,gearcase excluded from prop coefficient and shaft torque,Force reporting is clean enough; the current blocker is physics/setup.
+wall_scope,prop_wall_area,pass,"areaM2=0.161952826684, areaToDisk=1.42052440611, count=338",review if much above a broad 15 inch 3-blade wetted-area envelope,The selector patch removed the internal rotor/stator coupling shadow walls; current prop-wall area is no longer the blocker.
+diagnostic,reverse_axial_flow_result,blocked,"expectedKT=-6.32313858683, absKQ=1.40671112971, absEta0=0.960892885184, maxReverseFlow=63.9",gross coefficients physically possible and outlet reverse flow small,Reversing axial flow did not remove the physics blocker.
+next_gate,bounded_pvrelax010_staged_omega_ramp,current,Build the next one-iteration staged omega ramp step with -PVExplicitPressureRelaxation 0.1 and -PVExplicitMomentumRelaxation 0.1.,run before DOE/RSO,Source/initializer audit produced newer evidence; follow its next gate before any convergence run.

@@ -1,0 +1,2 @@
+case,object,isValid,checkOk,solids,faces,edges,volume,area,xMax,minEdgeLengthMm,edgesLt0p1,edgesLt0p5,minFaceAreaMm2,facesLt0p1,tipEdgeCountWithin2MmOfXMax,tipFaceCountWithin2MmOfXMax,minTipEdgeLengthMm,minTipFaceAreaMm2,closestEdgeDistanceToProbeMm,closestEdgeLengthMm,closestFaceDistanceToProbeMm,closestFaceAreaMm2
+pitch23_repaired_prop,Shapes,True,True,1,27,61,1188958.6381429874,159329.42132057803,189.023695116661,0.0,3,6,66.97955483076211,0,5,3,0.0,66.9795548307753,10.245132825552822,40.88944725088477,10.064558376521779,14300.512871617586

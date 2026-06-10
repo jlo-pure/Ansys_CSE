@@ -1,0 +1,3 @@
+label,rMinOverR,rMaxOverR,normalThetaAbsThreshold,expectedHighPressureSide,observedHighPressureSide,matchesExpected,positiveNThetaPressureAreaWeightedMeanPa,negativeNThetaPressureAreaWeightedMeanPa,highMinusLowPressureAreaWeightedMeanPa,positiveNThetaPressureMomentXNm,negativeNThetaPressureMomentXNm,classifiedPressureMomentXNm,classifiedAreaFraction
+blade_50_to_80R,0.5,0.8,0.25,negative_nTheta,negative_nTheta,True,-617323.1442223747,-35344.226290441155,581978.9179319335,-305.87757014981185,18.238869905076907,-287.63870024473493,0.9856329722686802
+blade_80_to_90R,0.8,0.9,0.25,negative_nTheta,negative_nTheta,True,-401015.0929992417,-68734.09940513618,332280.99359410553,-71.26881564861279,10.66589446261009,-60.602921186002696,0.9849644368809949

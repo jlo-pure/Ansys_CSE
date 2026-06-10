@@ -1,0 +1,38 @@
+{
+  "status": "RAN_NO_DEDICATED_GEARCASE_OR_NOSECONE_OBJECT",
+  "date": "2026-05-30",
+  "sourceFdb": "C:\\caeses\\propeller.fdb",
+  "localEvidenceDir": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_object_path_probe_20260530_inventory_003",
+  "remoteEvidenceDir": "C:\\Users\\ohara\\codex_cse_runs\\caeses_object_path_probe\\caeses44_object_path_probe_20260530_inventory_003",
+  "wrapperTimedOut": true,
+  "noCaesesProcessLeftRunning": true,
+  "summarySource": "manual_from_remote_caeses_stdout_and_exported_steps",
+  "dedicatedGearcaseFound": false,
+  "productionGearcaseObjectPath": null,
+  "domainGateStatus": "BLOCKED_NO_DEDICATED_GEARCASE_OR_NOSECONE_OBJECT",
+  "diagnosticExports": [
+    {
+      "objectPath": "|02_solid|hub",
+      "role": "diagnostic_only_rotating_hub_scope",
+      "localStep": "caeses_runs\\caeses44_object_path_probe_20260530_inventory_003\\exports\\gearcase_object_probe_8_02_solid_hub.step",
+      "bytes": 32627
+    },
+    {
+      "objectPath": "|02_solid|final",
+      "role": "diagnostic_only_full_propeller",
+      "localStep": "caeses_runs\\caeses44_object_path_probe_20260530_inventory_003\\exports\\gearcase_object_probe_9_02_solid_final.step",
+      "bytes": 4575975
+    }
+  ],
+  "missingProductionCandidates": [
+    "|02_solid|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase",
+    "|02_solid|nosecone",
+    "|02_solid|nose_cone",
+    "|02_solid|hub|gearcase",
+    "|02_solid|hub|nosecone"
+  ],
+  "industryDecision": "Do not use |02_solid|hub or |02_solid|final as the stationary outboard gearcase. Create or expose a dedicated CAESES gearcase/nose-cone object, then export that object and run the gearcase domain gate.",
+  "nextAction": "Expose a dedicated CAESES object such as |02_solid|gearcase_final or |02_solid|gearcase_solid and rerun the object-path probe."
+}

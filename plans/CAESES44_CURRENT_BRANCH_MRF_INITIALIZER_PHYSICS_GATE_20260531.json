@@ -1,0 +1,216 @@
+{
+  "status": "CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_BLOCKED_FLOW_DIRECTION_OR_OUTLET",
+  "date": "2026-06-01",
+  "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001\\openprop_pyfluent_mrf_summary.json",
+  "runId": "caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001",
+  "success": true,
+  "iterations": 100,
+  "caseDataExists": true,
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "meshPreflightStatus": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+  "axialFlowDirection": "minus-x-to-plus-x",
+  "omegaRadS": 159.174027781883,
+  "inletVelocityMS": 12.96416,
+  "expectedDirectionKT": 3.658281175289964,
+  "absKQFromMx": 0.12987787667542608,
+  "absEta0": 6.021283881933656,
+  "massFlowImbalancePctOfInlet": 1.012923856329756,
+  "reverseFlow": {
+    "count": 198,
+    "maxPercent": 63.8,
+    "last": [
+      "35234",
+      "60.4",
+      "pressure-outlet 3"
+    ]
+  },
+  "limiterWarnings": {
+    "turbulentViscosityLimiterCount": 142,
+    "maxTurbulentViscosityLimitedCells": 215085
+  },
+  "initializerRun": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001\\openprop_pyfluent_mrf_summary.json",
+    "exists": true,
+    "success": true,
+    "iterations": 100,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 3.658281175289964,
+    "absKQFromMx": 0.12987787667542608,
+    "absEta0": 6.021283881933656,
+    "massFlowImbalancePctOfInlet": 1.012923856329756,
+    "reverseFlow": {
+      "count": 198,
+      "maxPercent": 63.8,
+      "last": [
+        "35234",
+        "60.4",
+        "pressure-outlet 3"
+      ]
+    },
+    "limiterWarnings": {
+      "turbulentViscosityLimiterCount": 142,
+      "maxTurbulentViscosityLimitedCells": 215085
+    },
+    "propWallCount": 338,
+    "propWallAreaM2": 0.16195282668389022,
+    "gearcaseWallAreaM2": 0.01006432628236863,
+    "propWallAreaToDiskArea": 1.4205244061116213,
+    "coefficientReasonable": false,
+    "massBalanceOk": false,
+    "outletReverseOk": false,
+    "limiterOk": false
+  },
+  "reverseFlowDiagnosticRun": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_flipped_direction_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json",
+    "exists": true,
+    "success": true,
+    "iterations": 100,
+    "axialFlowDirection": "plus-x-to-minus-x",
+    "expectedDirectionKT": -6.323138586830235,
+    "absKQFromMx": 1.4067111297126884,
+    "absEta0": 0.9608928851836458,
+    "massFlowImbalancePctOfInlet": 1.1387406592949532,
+    "reverseFlow": {
+      "count": 198,
+      "maxPercent": 63.9,
+      "last": [
+        "35578",
+        "60.5",
+        "pressure-outlet 6"
+      ]
+    },
+    "limiterWarnings": {
+      "turbulentViscosityLimiterCount": 142,
+      "maxTurbulentViscosityLimitedCells": 232828
+    },
+    "propWallCount": 170,
+    "propWallAreaM2": 0.13106959747595312,
+    "gearcaseWallAreaM2": 0.08053742111829888,
+    "propWallAreaToDiskArea": 1.1496407066560823,
+    "coefficientReasonable": false,
+    "massBalanceOk": false,
+    "outletReverseOk": false,
+    "limiterOk": false
+  },
+  "cleanInstalledLoadAccounting": true,
+  "gearcaseIncludedInShaftTorque": false,
+  "initializerPass": false,
+  "blocker": "Source/initializer audit produced newer evidence; follow its next gate before any convergence run.",
+  "nextGate": "bounded_pvrelax010_staged_omega_ramp",
+  "diagnosticCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection plus-x-to-minus-x -Iterations 50 -MomentumScheme first-order-upwind -PressureScheme presto -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -TimeoutSec 5400 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_revflow_diagnostic_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+  "outletDomainDiagnosticCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-current-branch-outlet-domain-diagnostic.py",
+  "outletDomainDiagnosticStatus": "CURRENT_BRANCH_OUTLET_DOMAIN_DIAGNOSTIC_READY_FIELD_AUDIT_FROM_CHECKPOINT",
+  "outletDomainDiagnosticNextGate": "large_domain_stationarywall_case_data_field_audit",
+  "fieldAuditGateStatus": "CURRENT_BRANCH_FIELD_AUDIT_BLOCKED_SIGN_MATRIX_EXHAUSTED_READY_FOR_GEOMETRY_HANDEDNESS_AUDIT",
+  "fieldAuditGateNextGate": "geometry_pitch_handedness_incidence_audit",
+  "geometryKinematicsAuditStatus": "GEOMETRY_KINEMATICS_AUDIT",
+  "sourceSectionAuditStatus": "SOURCE_SECTION_AUDIT_DIRECT_CURVE_23P_PASS",
+  "bladePressureDiagnosticStatus": "CURRENT_BRANCH_BLADE_SECTION_PRESSURE_FIELD_DIAGNOSTIC_BLOCKED_PRESSURE_DOMINATED_OUTLET_FIELD",
+  "bladePressureDiagnosticNextGate": "bounded_fluent_surface_pressure_reference_probe",
+  "pressureReferenceProbeGateStatus": "CURRENT_BRANCH_PRESSURE_REFERENCE_PROBE_BLOCKED_BOUNDARY_PRESSURE_FIELD",
+  "pressureReferenceProbeGateNextGate": "bounded_fluent_boundary_condition_audit",
+  "boundaryConditionAuditGateStatus": "CURRENT_BRANCH_BOUNDARY_CONDITION_AUDIT_REVIEW_INITIALIZATION_PRESSURE_FIELD",
+  "boundaryConditionAuditGateNextGate": "fresh_zero_iteration_initialized_pressure_field_audit",
+  "initializedPressureFieldAuditGateStatus": "CURRENT_BRANCH_INITIALIZED_PRESSURE_FIELD_PASS_INIT_CLEAN_ITERATION_BLOWUP",
+  "initializedPressureFieldAuditGateNextGate": "bounded_first_order_growth_trace_or_stabilization_audit",
+  "firstOrderGrowthTraceGateStatus": "CURRENT_BRANCH_FIRST_ORDER_GROWTH_TRACE_BLOCKED_BLOWUP_BY_ITER1",
+  "firstOrderGrowthTraceGateNextGate": "solver_stabilization_setup_audit",
+  "solverStabilizationSetupGateStatus": "CURRENT_BRANCH_SOLVER_STABILIZATION_SETUP_READY_FOR_CONSERVATIVE_ITER1_TRACE",
+  "solverStabilizationSetupGateNextGate": "stabilized_one_iteration_trace",
+  "stabilizedIter1TraceGateStatus": "CURRENT_BRANCH_STABILIZED_ITER1_TRACE_REJECTED_FULL_OMEGA_STILL_BLOWS_UP",
+  "stabilizedIter1TraceGateNextGate": "low_omega_bodyforce_isolation_trace",
+  "lowomegaIsolationGateStatus": "CURRENT_BRANCH_LOWOMEGA_ISOLATION_PASS_READY_FOR_OMEGA_RAMP",
+  "lowomegaIsolationGateNextGate": "bounded_omega_ramp_trace",
+  "lowomegaInventoryGateStatus": "CURRENT_BRANCH_LOWOMEGA_INVENTORY_PASS_READY_FOR_PATCHED_LOWOMEGA_GROWTH_TRACE",
+  "lowomegaInventoryGateNextGate": "patched_lowomega_growth_trace",
+  "lowomegaGrowthGateStatus": "CURRENT_BRANCH_LOWOMEGA_GROWTH_TRACE_REJECTED_PRESSURE_DOMAIN_INTERFACE",
+  "lowomegaGrowthGateNextGate": "lowomega_pressure_domain_interface_probe",
+  "sourceInitializerAuditGateStatus": "CURRENT_BRANCH_SOURCE_INITIALIZER_AUDIT_PVRELAX010_PASSES_FIRST_UPDATE",
+  "sourceInitializerAuditGateNextGate": "bounded_pvrelax010_staged_omega_ramp",
+  "wallNativeLoadInventoryGateStatus": "CURRENT_BRANCH_WALL_NATIVE_LOAD_INVENTORY_REVIEW_PRESSURE_DOMAIN",
+  "wallNativeLoadInventoryGateNextGate": "pressure_domain_interface_coupling_or_numerics_audit",
+  "shadowpairInteriorTraceGateStatus": "CURRENT_BRANCH_SHADOWPAIR_INTERIOR_TRACE_BLOCKED_PRESSURE_DOMAIN_NUMERICS",
+  "shadowpairInteriorTraceGateNextGate": "pressure_domain_interface_coupling_or_numerics_audit",
+  "pressureDomainInterfaceNumericsGateStatus": "CURRENT_BRANCH_PRESSURE_DOMAIN_INTERFACE_NUMERICS_BLOCKED_MULTI_MPA_ITERATION_FIELD",
+  "pressureDomainInterfaceNumericsGateNextGate": "case_data_pressure_source_term_and_domain_boundary_audit",
+  "caseDataPressureSourceAuditGateStatus": "CURRENT_BRANCH_CASE_DATA_PRESSURE_SOURCE_AUDIT_BLOCKED_ITERATION_PRESSURE_FIELD",
+  "caseDataPressureSourceAuditGateNextGate": "bounded_radial_farfield_pressure_relief_ab",
+  "farfieldPressureReliefAbGateStatus": "CURRENT_BRANCH_FARFIELD_PRESSURE_RELIEF_AB_REJECTED_PRESSURE_FIELD_REMAINS",
+  "farfieldPressureReliefAbGateNextGate": "no_iteration_conformal_interface_and_invalid_surface_audit",
+  "nextCommand": "Build the next one-iteration staged omega ramp step with -PVExplicitPressureRelaxation 0.1 and -PVExplicitMomentumRelaxation 0.1.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "mrf_initializer_summary",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_installed_mrf_init_fluidonly_20260603_001\\openprop_pyfluent_mrf_summary.json",
+      "limit": "required",
+      "note": "First-order initializer evidence for the current installed gearcase branch."
+    },
+    {
+      "rowType": "physics",
+      "name": "open_water_coefficients",
+      "status": "blocked",
+      "value": "expectedKT=3.65828117529, absKQ=0.129877876675, absEta0=6.02128388193",
+      "limit": "-1 <= expectedKT <= 1, 0 < absKQ <= 0.5, 0 < absEta0 <= 1",
+      "note": "These are gross sanity bounds, not final validation targets."
+    },
+    {
+      "rowType": "boundary",
+      "name": "pressure_outlet_reverse_flow",
+      "status": "blocked",
+      "value": "maxPercent=63.8, count=198",
+      "limit": "<=5% area during accepted initializer",
+      "note": "Large persistent outlet backflow is a setup/domain/flow-direction blocker."
+    },
+    {
+      "rowType": "numerics",
+      "name": "turbulent_viscosity_limiter",
+      "status": "blocked",
+      "value": "maxLimitedCells=215085, count=142",
+      "limit": "<=1000 limited cells during accepted initializer",
+      "note": "High limiter counts are treated as diagnostic evidence, not hidden warnings."
+    },
+    {
+      "rowType": "conservation",
+      "name": "mass_balance",
+      "status": "blocked",
+      "value": "1.01292385633",
+      "limit": "<=1% inlet mass flow",
+      "note": "Mass balance is acceptable here, so the current blocker is not conservation drift."
+    },
+    {
+      "rowType": "reporting",
+      "name": "installed_load_accounting",
+      "status": "pass",
+      "value": "gearcaseIncludedInShaftTorque=False",
+      "limit": "gearcase excluded from prop coefficient and shaft torque",
+      "note": "Force reporting is clean enough; the current blocker is physics/setup."
+    },
+    {
+      "rowType": "wall_scope",
+      "name": "prop_wall_area",
+      "status": "pass",
+      "value": "areaM2=0.161952826684, areaToDisk=1.42052440611, count=338",
+      "limit": "review if much above a broad 15 inch 3-blade wetted-area envelope",
+      "note": "The selector patch removed the internal rotor/stator coupling shadow walls; current prop-wall area is no longer the blocker."
+    },
+    {
+      "rowType": "diagnostic",
+      "name": "reverse_axial_flow_result",
+      "status": "blocked",
+      "value": "expectedKT=-6.32313858683, absKQ=1.40671112971, absEta0=0.960892885184, maxReverseFlow=63.9",
+      "limit": "gross coefficients physically possible and outlet reverse flow small",
+      "note": "Reversing axial flow did not remove the physics blocker."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "bounded_pvrelax010_staged_omega_ramp",
+      "status": "current",
+      "value": "Build the next one-iteration staged omega ramp step with -PVExplicitPressureRelaxation 0.1 and -PVExplicitMomentumRelaxation 0.1.",
+      "limit": "run before DOE/RSO",
+      "note": "Source/initializer audit produced newer evidence; follow its next gate before any convergence run."
+    }
+  ],
+  "industryDecision": "Treat direct propeller MRF as an open-water validation run: coefficient sanity, outlet behavior, mass balance, and separated load accounting must pass before second-order convergence or DOE/RSO. A 100-iteration first-order checkpoint with eta0 far above 1 or persistent outlet backflow is not an acceptable continuation seed; once wall selection is clean, persistent pressure-outlet backflow points to flow-direction, outlet placement, domain extent, or boundary-condition diagnostics."
+}

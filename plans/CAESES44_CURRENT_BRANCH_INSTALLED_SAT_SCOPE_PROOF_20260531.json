@@ -1,0 +1,196 @@
+{
+  "status": "CURRENT_BRANCH_INSTALLED_SAT_SCOPE_PROOF_PASS_ACT_NOSOLVE_DP_REPLAY",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_READY_FOR_ACT_CONTINUATION",
+  "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+  "geometryConceptAccepted": true,
+  "installedOutboardDecision": "Use a smooth stationary nose cone / torpedo fairing to emulate the outboard gearcase ahead of the prop, but keep gearcase_wall separated from rotating propeller thrust and torque reports.",
+  "workbenchActRoutingAccepted": true,
+  "geometryNamePropertyReadOnlyObserved": true,
+  "requestedGeometryName": "installed_propeller_final.sat",
+  "generatedGeometryName": "installed_propeller_final.sat",
+  "generatedGeometryExists": true,
+  "generatedGeometryMissingObserved": false,
+  "combinedInstalledSatExists": true,
+  "combinedInstalledSat": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_installed_propeller_final.sat",
+    "exists": true,
+    "length": 2756965
+  },
+  "combinedInstalledStepExists": true,
+  "combinedInstalledStep": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_installed_propeller_final.step",
+    "exists": true,
+    "length": 3812860
+  },
+  "sidecarExportsOk": true,
+  "copyOnlyInstalledScopeProbePass": true,
+  "readbackPass": true,
+  "dpTablePass": true,
+  "dpTableCaseCount": 19,
+  "dpTableAllCasesExist": true,
+  "dpTableAllSidecarsExist": true,
+  "propellerSat": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.sat",
+    "exists": true,
+    "length": 2727498
+  },
+  "gearcaseSat": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_gearcase_final.sat",
+    "exists": true,
+    "length": 29240
+  },
+  "propellerStep": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.step",
+    "exists": true,
+    "length": 3778044
+  },
+  "gearcaseStep": {
+    "path": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_gearcase_final.step",
+    "exists": true,
+    "length": 38210
+  },
+  "fscTargetsCombinedScope": true,
+  "futureBridgeRefreshFailsClosed": true,
+  "bridgeRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge",
+  "priorReadOnlyBridgeRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260531_005_bridge",
+  "readbackRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_readback",
+  "dpTableRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_dp_table",
+  "copyProbeRun": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_installed_scope_export_probe_20260531_004",
+  "readyForReadback": true,
+  "readyForDpReplay": true,
+  "readyForMesh": true,
+  "readyForSolverDoeRso": false,
+  "gearcaseParametersNativeDriverVerified": false,
+  "gearcaseParameterDriverStatus": "execution_exposed_not_source_bound",
+  "nextGate": "mesh_fluent_preflight_fixed_gearcase_baseline",
+  "requiredScope": "|02_solid|ansys_installed_export",
+  "requiredScopeContents": [
+    "|02_solid|final",
+    "|02_solid|gearcase:gearcase_final"
+  ],
+  "rows": [
+    {
+      "rowType": "geometry_decision",
+      "name": "smooth_outboard_nose_cone",
+      "status": "accepted",
+      "evidence": "modelFidelityClass=axisymmetric_outboard_nose_cap; smoothNoseRadiusProfile=True; radiusProfileMatchesIntendedEnvelope=True",
+      "nextAction": "Keep the smooth nose/torpedo as stationary installed gearcase geometry.",
+      "note": "This is an outboard gearcase approximation, not a rotating hub cap."
+    },
+    {
+      "rowType": "load_accounting",
+      "name": "stationary_gearcase_wall",
+      "status": "accepted",
+      "evidence": "gearcaseSeparatedForLoadAccounting=True",
+      "nextAction": "Keep gearcase_wall out of prop-only KT/KQ/eta and shaft torque.",
+      "note": "Report gearcase axial load as an installed-system response."
+    },
+    {
+      "rowType": "caeses_probe",
+      "name": "copy_only_installed_scope_export",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_installed_scope_export_probe_20260531_004\\installed_scope_export_probe_summary.json",
+      "nextAction": "Keep using the temporary execution-copy export scope for the installed SAT handoff.",
+      "note": "This proves the CAESES 4.4 command sequence without mutating the active .fdb."
+    },
+    {
+      "rowType": "workbench_act",
+      "name": "installed_sat_filename_route",
+      "status": "pass",
+      "evidence": "CAESES ACT routed caeses_geo_location to installed_propeller_final.sat and generated the file.",
+      "nextAction": "Continue using the FSC export-file comment to control ACT geometry filename.",
+      "note": "The installed ACT geometry_name property is read-only in Workbench 2025 R2."
+    },
+    {
+      "rowType": "workbench_act",
+      "name": "geometry_name_property",
+      "status": "read_only_observed",
+      "evidence": "Data type is read-only",
+      "nextAction": "Do not rely on direct geometry_name mutation; verify output path instead.",
+      "note": "The successful path uses the extension-controlled file route."
+    },
+    {
+      "rowType": "export",
+      "name": "combined_installed_sat",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_installed_propeller_final.sat exists=True length=2756965",
+      "nextAction": "Use this installed SAT as the no-solve Workbench geometry handoff.",
+      "note": "The combined SAT contains the rotating propeller and stationary gearcase/nose body."
+    },
+    {
+      "rowType": "export",
+      "name": "combined_installed_step",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_installed_propeller_final.step exists=True length=3812860",
+      "nextAction": "Use this combined installed STEP as the Fluent Meshing geometry input.",
+      "note": "The STEP handoff keeps Fluent Meshing aligned with the wrapper import path."
+    },
+    {
+      "rowType": "export",
+      "name": "propeller_sidecars",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.sat (2727498 bytes); C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.step (3778044 bytes)",
+      "nextAction": "Keep these sidecars for object-path diagnostics.",
+      "note": "Propeller geometry is still exporting from CAESES."
+    },
+    {
+      "rowType": "export",
+      "name": "gearcase_sidecars",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_gearcase_final.sat (29240 bytes); C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_gearcase_final.step (38210 bytes)",
+      "nextAction": "Keep these sidecars for gearcase_wall diagnostics.",
+      "note": "The stationary smooth nose/gearcase geometry is exporting independently."
+    },
+    {
+      "rowType": "export_contract",
+      "name": "postgearcase_fsc",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-current-branch-postgearcase-act-export.fsc",
+      "nextAction": "Keep installed_propeller_final.sat as the first SAT export for the installed ACT app.",
+      "note": "The installed ACT app behaved like a first-SAT consumer, so export order matters."
+    },
+    {
+      "rowType": "runner_guard",
+      "name": "missing_installed_sat",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-workbench-native-act-bridge-prep.ps1",
+      "nextAction": "Future bridge refreshes should stop immediately if installed_propeller_final.sat is missing.",
+      "note": "Prevents a false green Workbench geometry import."
+    },
+    {
+      "rowType": "workbench_readback",
+      "name": "p1_p13_parameter_readback",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_readback\\summary.json",
+      "nextAction": "Treat Workbench P1-P13 mechanics as proven for no-solve geometry refresh.",
+      "note": "No mesh, Fluent, DesignXplorer, optiSLang, or RSO was run."
+    },
+    {
+      "rowType": "workbench_dp_replay",
+      "name": "p1_p13_no_solve_design_points",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_dp_table\\summary.json",
+      "nextAction": "Use the DP replay result as the pre-mesh ANSYS parameter-mechanics gate.",
+      "note": "All 19 no-solve design points produced installed SAT and sidecar files."
+    },
+    {
+      "rowType": "parameter_driver",
+      "name": "gearcase_p11_p13_native_binding",
+      "status": "future_native_cleanup_required",
+      "evidence": "Execution-copy gearcase parameter shims in FSC",
+      "nextAction": "Before a real gearcase DOE, bind P11-P13 to persistent native CAESES gearcase feature arguments in the source .fdb.",
+      "note": "The current pass proves Workbench mechanics and fixed installed geometry; it does not prove gearcase-shape sensitivity."
+    },
+    {
+      "rowType": "solver_gate",
+      "name": "mesh_fluent_doe_rso",
+      "status": "blocked",
+      "evidence": "Geometry handoff/readback/DP replay passed, but mesh, convergence, and validation gates have not run.",
+      "nextAction": "Next valid step is mesh/Fluent preflight for a fixed-gearcase baseline, not DOE/RSO.",
+      "note": "This is an industry-standard separation between geometry proof and CFD optimization."
+    }
+  ],
+  "industryDecision": "The hub fairing concept is correct for the first installed outboard approximation: use one smooth stationary gearcase/nose body in the ANSYS geometry import, preserve a separate gearcase_wall identity, and compute prop-only KT/KQ/eta from rotating prop surfaces only. The installed ACT bridge, P1-P13 readback, and no-solve DP replay now pass. The combined installed STEP is the Fluent Meshing input. The remaining restriction is that P11-P13 are execution-exposed gearcase shims, so real gearcase DOE waits until those knobs are bound to the persistent native CAESES source feature."
+}

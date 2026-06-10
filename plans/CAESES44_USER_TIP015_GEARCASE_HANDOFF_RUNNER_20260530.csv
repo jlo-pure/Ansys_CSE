@@ -1,0 +1,26 @@
+rowType,name,status,value,notes
+script,invoke-caeses44-gearcase-handoff-runner.ps1,ready,tools/invoke-caeses44-gearcase-handoff-runner.ps1,One guarded command for preflight/probe/domain sequence
+safety,default_mode,preflight_only,PREFLIGHT_READY_WAITING_FOR_RUNPROBE,Does not launch CAESES batch
+safety,RunProbe,required_for_caeses_crt,true,Explicit opt-in before license use
+safety,SkipProbeIfFdbUnchangedSinceUtc,default_on,2026-05-27T04:39:12,Prevents license-consuming duplicate probe while the fdb is unchanged since the last no-dedicated-gearcase result
+safety,ForceProbeUnchangedFdb,manual_override,false,Deliberate override for repeating a probe against an unchanged fdb
+safety,RunDomainGate,requires_RunProbe,true,Domain gate requires exported geometry
+gate,shape_acceptance,required_before_domain,SHAPE_GATE_READY_FOR_STATIONARY_DOMAIN_GATE,Shape gate must pass before stationary-domain gate
+gate,shape_evidence,required_before_domain,"center_bore_closed_at_root;root_centerline_solid;radial_envelope_covers_hub;root_end_covers_hub_face",No-bypass/hub-coverage evidence is copied into handoff JSON and CSV
+object_path,|02_solid|gearcase_final,preferred,stationary gearcase/fairing production object,
+object_path,|02_solid|gearcase|gearcase_final,preferred,child final BRep if feature exposes attributes,
+object_path,|02_solid|gearcase|gearcase_solid,preferred,child solid BRep if feature exposes attributes,
+object_path,|02_solid|gearcase|nose_surface,diagnostic_only,surface scaffold only shape gate must reject if not solid,
+object_path,|02_solid|hub,rejected,diagnostic_only,Do not use as stationary gearcase
+object_path,|02_solid|final,rejected,diagnostic_only,Do not use as stationary gearcase
+status,BLOCKED_PREFLIGHT,blocked,preflight failed,
+status,BLOCKED_PREFLIGHT_RECHECK,blocked,internal preflight before probe launch failed,
+status,PREFLIGHT_READY_WAITING_FOR_RUNPROBE,ready_no_probe,preflight passed without CAESES batch,
+status,GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE,blocked_no_probe,current fdb timestamp is not newer than last blocked probe,
+status,GEARCASE_HANDOFF_BLOCKED_NO_DEDICATED_GEARCASE,blocked,probe found no dedicated production object,
+status,GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND,ready_for_domain_gate,dedicated export exists,
+status,GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_SHAPE_BLOCKED,blocked,shape acceptance did not pass,
+status,GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_SHAPE_READY,ready_for_domain_gate,dedicated export and shape gate pass,
+status,GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_DOMAIN_BLOCKED,blocked,domain or label gate failed,
+status,GEARCASE_HANDOFF_DOMAIN_GATE_PASS,ready_for_fluent_mesh_gate,static geometry/domain gate passed,
+decision,DOE_RSO,blocked,BLOCKED_UNTIL_GEOMETRY_DOMAIN_WALL_MESH_MRF_REPORTING_REFERENCE_GATES_PASS,

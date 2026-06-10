@@ -159,19 +159,62 @@ def get_surfaces(session):
     return list(session.fields.field_info.get_surfaces_info().keys())
 
 
-def create_iso_surface(session, name, x_value, zone):
-    iso = session.settings.results.surfaces.iso_surface
-    if name in iso.get_object_names():
-        iso.delete([name])
-    iso.create(name)
-    iso[name].set_state(
+def create_plane_surface(session, name, x_value, radius_m):
+    before = set(get_surfaces(session))
+    if name in before:
+        return {"name": name, "surfaces": [name], "alreadyExists": True, "attempts": []}
+
+    attempts = [
         {
-            "field": "x-coordinate",
-            "iso_values": [float(x_value)],
-            "zones": [zone],
-        }
-    )
-    return iso[name].get_state()
+            "method": "yz-plane",
+            "name_format": name,
+            "x": float(x_value),
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+        {
+            "method": "point-and-normal",
+            "name_format": name,
+            "point": [float(x_value), 0.0, 0.0],
+            "normal_computation_method": "direct",
+            "normal": [1.0, 0.0, 0.0],
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+        {
+            "method": "three-points",
+            "name_format": name,
+            "p0": [float(x_value), -radius_m, -radius_m],
+            "p1": [float(x_value), radius_m, -radius_m],
+            "p2": [float(x_value), -radius_m, radius_m],
+            "bounded": False,
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+    ]
+    command = session.settings.results.surfaces.create_multiple_plane_surfaces
+    result = {"name": name, "surfaces": [], "alreadyExists": False, "attempts": []}
+    for kwargs in attempts:
+        attempt = {"kwargs": kwargs}
+        try:
+            value = command(**kwargs)
+            after = set(get_surfaces(session))
+            created = sorted(after - before)
+            selected = [surface for surface in created if name in surface]
+            if not selected and name in after:
+                selected = [name]
+            if not selected:
+                selected = created
+            attempt.update({"ok": True, "value": str(value), "createdSurfaces": created})
+            result["attempts"].append(attempt)
+            if selected:
+                result["surfaces"] = selected
+                return result
+            before = after
+        except Exception as exc:
+            attempt.update({"ok": False, "error": repr(exc)})
+            result["attempts"].append(attempt)
+    return result
 
 
 def query_surface_fields(session, surfaces):
@@ -342,6 +385,42 @@ def flatten_surface_arrays(surface_name, item, omega):
         "beta": derived["beta"],
         "scalars": scalars,
     }
+
+
+def array_diagnostics(surface_arrays, diameter_m):
+    import numpy as np
+
+    radius_m = 0.5 * diameter_m
+    rows = []
+    for row in surface_arrays:
+        arrays = row["arrays"]
+        radius = np.asarray(arrays["radius"], dtype=float).reshape((-1,))
+        areas = np.asarray(arrays["areas"], dtype=float).reshape((-1,))
+        n = min(radius.size, areas.size)
+        radius_n = radius[:n]
+        areas_n = areas[:n]
+        finite_radius = radius[np.isfinite(radius)]
+        finite_area = areas[np.isfinite(areas)]
+        main_span = (
+            (radius_n >= 0.50 * radius_m)
+            & (radius_n <= 0.90 * radius_m)
+            & np.isfinite(radius_n)
+            & np.isfinite(areas_n)
+        )
+        rows.append(
+            {
+                "surface": row["surface"],
+                "xPlaneM": row["xPlaneM"],
+                "faceCount": int(radius.size),
+                "areaCount": int(areas.size),
+                "areaSumM2": float(np.sum(finite_area)) if finite_area.size else None,
+                "radiusMinM": float(np.min(finite_radius)) if finite_radius.size else None,
+                "radiusMaxM": float(np.max(finite_radius)) if finite_radius.size else None,
+                "mainSpanFaceCount": int(np.sum(main_span)),
+                "mainSpanAreaM2": float(np.sum(areas_n[main_span])) if main_span.size else None,
+            }
+        )
+    return rows
 
 
 def combine_arrays(arrays_list):
@@ -520,21 +599,23 @@ def main():
         record(summary, "mesh_check_after_read_case_data", lambda: session.settings.mesh.check())
         available = set(get_surfaces(session))
         summary["initialSurfaceCount"] = len(available)
+        radius_m = 0.5 * args.diameter_m
         created = []
         for index, x_value in enumerate(plane_x, start=1):
             name = f"internal_passage_x{index:02d}"
             state = record(
                 summary,
                 f"create_internal_passage_surface_{index}",
-                lambda name=name, x_value=x_value: create_iso_surface(
+                lambda name=name, x_value=x_value, radius_m=radius_m: create_plane_surface(
                     session,
                     name,
                     x_value,
-                    args.rotating_zone,
+                    radius_m,
                 ),
                 fatal=True,
             )
-            created.append({"surface": name, "xPlaneM": x_value, "state": state})
+            for surface in state.get("surfaces") or [name]:
+                created.append({"surface": surface, "xPlaneM": x_value, "state": state})
         summary["createdSurfaces"] = created
         surfaces = [row["surface"] for row in created]
         try:
@@ -562,6 +643,7 @@ def main():
                     "arrays": flatten_surface_arrays(surface, item, args.omega_rad_s),
                 }
             )
+        summary["surfaceArrayDiagnostics"] = array_diagnostics(surface_arrays, args.diameter_m)
         if not surface_arrays:
             raise RuntimeError("No internal passage plane field data was collected.")
         band_rows, angular_rows, surface_rows = build_rows(

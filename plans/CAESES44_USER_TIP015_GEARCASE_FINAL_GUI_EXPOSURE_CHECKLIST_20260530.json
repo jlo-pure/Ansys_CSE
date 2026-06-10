@@ -1,0 +1,84 @@
+{
+  "status": "GEARCASE_FINAL_GUI_EXPOSURE_CHECKLIST_READY_NOT_APPLIED",
+  "date": "2026-05-30",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "geometryMaster": "CAESES 4.4",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredPropObjectPath": "|02_solid|final",
+  "branchType": "outboard_stationary_gearcase",
+  "scriptedFdbMutation": false,
+  "manualGuiEditRequired": true,
+  "axisConvention": {
+    "caesesSourceAxis": "+Z",
+    "upstreamFairingDirectionInCaeses": "-Z",
+    "fluentAxis": "+X"
+  },
+  "parameterTargets": [
+    {
+      "name": "GEARCASE_ENABLE",
+      "value": "1"
+    },
+    {
+      "name": "GEARCASE_BULLET_RADIUS",
+      "value": "RADIUS * RADIUS_HUB_NORMALIZED"
+    },
+    {
+      "name": "GEARCASE_NOSE_LENGTH",
+      "value": "2.5 * GEARCASE_BULLET_RADIUS"
+    },
+    {
+      "name": "GEARCASE_TIP_RADIUS",
+      "value": "5"
+    },
+    {
+      "name": "GEARCASE_BLEND_RADIUS",
+      "value": "7.5"
+    }
+  ],
+  "objectTreeTargets": [
+    "|02_solid|gearcase",
+    "|02_solid|gearcase|nose_profile",
+    "|02_solid|gearcase|nose_surface",
+    "|02_solid|gearcase|gearcase_solid",
+    "|02_solid|gearcase_final"
+  ],
+  "minimalExposurePath": [
+    "Select existing smooth fairing body",
+    "Confirm it is not |02_solid|hub and not |02_solid|final",
+    "Expose final output as |02_solid|gearcase_final",
+    "Assign stable gearcase_wall custom name or color",
+    "Confirm |02_solid|final remains rotating propeller only",
+    "Save C:\\caeses\\propeller.fdb",
+    "Close CAESES before post-save probe"
+  ],
+  "compactClickPath": [
+    "Open C:\\caeses\\propeller.fdb",
+    "Add or confirm five GEARCASE_* parameters",
+    "Create |02_solid|gearcase scope",
+    "Create smooth nose_profile curve",
+    "Revolve nose_profile into nose_surface",
+    "Build BRep gearcase_solid",
+    "Blend/cap flat hub face and center bore as one external fairing branch",
+    "Expose |02_solid|gearcase_final",
+    "Save and close CAESES before object-path probe"
+  ],
+  "readbackCommands": [
+    "|02_solid|gearcase_final.getTypeName()",
+    "|02_solid|gearcase_final.exportStep(\"gearcase_final.step\")",
+    "|02_solid|gearcase_final.exportSat(\"gearcase_final.sat\")",
+    "|02_solid|final.exportStep(\"propeller_final.step\")",
+    "|02_solid|final.exportSat(\"propeller_final.sat\")"
+  ],
+  "doNotUseAsGearcase": [
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "acceptanceGates": [
+    "object_path_probe_exports_dedicated_gearcase_final",
+    "stationary_only_domain_gate_passes",
+    "fluent_wall_recovery_contains_gearcase_wall",
+    "signed_mrf_separates_prop_torque_from_gearcase_load"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_GEARCASE_FINAL_EXPORT_AND_CFD_GATES_PASS",
+  "industryDecision": "Outboard gearcase emulation should be a separate stationary fairing body named gearcase_wall, not a rounded rotating hub cap or a union into the rotating propeller final object."
+}

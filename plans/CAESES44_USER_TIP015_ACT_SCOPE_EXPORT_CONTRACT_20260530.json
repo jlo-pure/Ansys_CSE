@@ -1,0 +1,53 @@
+{
+  "status": "ACT_SCOPE_EXPORT_CONTRACT_READY_FOR_COMBINED_INSTALLED_SCOPE",
+  "date": "2026-05-31",
+  "template": "tools/caeses44-ansys-act-scope-export-contract.fsc",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentWorkbenchBridge": "C:\\ansys_projects\\caeses44_current_branch_postgearcase_act_20260531_003_bridge\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_POSTGEARCASE.wbpj",
+  "postGearcaseReadbackRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260531_004_readback\\summary.json",
+  "postGearcaseDpRun": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260531_004_dp_table\\summary.json",
+  "caesesHelpBasis": [
+    "ANSYS ACT app path requires objects to be put into a single configured scope.",
+    "ANSYS ACT app path requires exportSat for the configured geometry export scope.",
+    "exportSat preserves CAESES colors/patch identifiers as ANSYS named selections.",
+    "Batch-mode scope export writes all objects in that scope into one file."
+  ],
+  "industryDecision": "Use CAESES as the geometry master and Workbench ACT as the parameter host. For the installed outboard branch, Workbench should import one SAT exported from a CAESES scope that contains both the rotating propeller body and the stationary gearcase/nose body. Keep separate propeller and gearcase SAT/STEP sidecars as diagnostics and load-accounting evidence, but do not mesh a prop-only Workbench geometry cell for installed CFD.",
+  "currentActImport": {
+    "file": "propeller_final.sat",
+    "status": "prop_only_import",
+    "gap": "The installed ACT bridge regenerates gearcase sidecars, but the Workbench geometry cell still points at propeller_final.sat instead of one combined installed SAT."
+  },
+  "requiredActExports": [
+    {
+      "name": "installed_propeller_final.sat",
+      "objectPath": "|02_solid|ansys_installed_export",
+      "contents": "|02_solid|final + |02_solid|gearcase:gearcase_final",
+      "motion": "mixed_rotating_propeller_plus_stationary_gearcase",
+      "status": "required_next_scope"
+    },
+    {
+      "name": "propeller_final.sat",
+      "objectPath": "|02_solid|final",
+      "motion": "rotating",
+      "status": "available_sidecar"
+    },
+    {
+      "name": "gearcase_final.sat",
+      "objectPath": "|02_solid|gearcase:gearcase_final",
+      "motion": "stationary",
+      "status": "available_sidecar"
+    }
+  ],
+  "requiredNamedIdentifiers": [
+    "prop_blade_wall",
+    "prop_hub_wall",
+    "gearcase_wall",
+    "mrf_interface",
+    "inlet",
+    "outlet",
+    "farfield"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_COMBINED_INSTALLED_ACT_GEOMETRY_MESH_MRF_AND_VALIDATION_PASS",
+  "nextGate": "Create or verify a CAESES scope such as |02_solid|ansys_installed_export containing |02_solid|final and |02_solid|gearcase:gearcase_final, configure it to export installed_propeller_final.sat with exportSat, then refresh the copied Workbench ACT bridge and prove named selections before mesh/Fluent."
+}

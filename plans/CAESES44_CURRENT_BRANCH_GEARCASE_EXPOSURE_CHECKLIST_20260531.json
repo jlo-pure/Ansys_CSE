@@ -1,0 +1,294 @@
+{
+  "status": "CURRENT_BRANCH_GEARCASE_EXPOSURE_CHECKLIST_READY_WAITING_FOR_MANUAL_SAVE",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE",
+  "currentSourceEvidenceFresh": false,
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredPropObjectPath": "|02_solid|final",
+  "manualGuiEditRequired": true,
+  "scriptedFdbMutation": false,
+  "minimalExposurePath": [
+    "Open the active current-branch sourceProject in CAESES 4.4.",
+    "If the smooth fairing already exists, select that body instead of rebuilding it.",
+    "Confirm the selected body is not |02_solid|hub and not |02_solid|final.",
+    "Expose, reference, or copy the final fairing output so it resolves as |02_solid|gearcase_final.",
+    "Set the final fairing custom name/color/identity intended for gearcase_wall recovery.",
+    "Confirm |02_solid|final remains the rotating propeller only.",
+    "Save the same active sourceProject, close CAESES, then run the guarded post-save pipeline."
+  ],
+  "readbackCommands": [
+    "|02_solid|gearcase_final.getTypeName()",
+    "|02_solid|gearcase_final.exportStep(\"gearcase_final.step\")",
+    "|02_solid|gearcase_final.exportSat(\"gearcase_final.sat\")",
+    "|02_solid|final.exportStep(\"propeller_final.step\")",
+    "|02_solid|final.exportSat(\"propeller_final.sat\")"
+  ],
+  "rejectionRules": [
+    "Do not use |02_solid|hub as the stationary gearcase fairing.",
+    "Do not use |02_solid|final as the stationary gearcase fairing.",
+    "Do not union gearcase_final into |02_solid|final.",
+    "Do not leave the flat hub face or center bore as an accidental open-water bypass.",
+    "Do not refresh Workbench ACT, mesh, Fluent, DOE, or RSO until the current-source post-save gates pass."
+  ],
+  "acceptanceGates": [
+    "sourceProject is the active current-branch .fdb and is newer than the blocked probe timestamp",
+    "object-path probe exports a non-empty dedicated gearcase_final STEP/SAT",
+    "shape gate proves a solid smooth nose profile, hub-face coverage, and center-bore closure",
+    "stationary-domain gate and Fluent wall recovery preserve gearcase_wall",
+    "gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque"
+  ],
+  "currentPropellerParameters": {
+    "RADIUS": "190.5",
+    "RADIUS_HUB_NORMALIZED": "0.3",
+    "NOB": "3",
+    "TIP_PARAMETER": "0.15",
+    "TIP_SMOOTHING": "0.15",
+    "PITCH_DELTA": "0.47855286751601",
+    "SKEW_TIP": "0.30",
+    "RAKE_TIP": "0.15",
+    "CHORD_AT_HUB": "0.32",
+    "CAMBER_VALUE": "0.03"
+  },
+  "targets": {
+    "diameterMm": 381.0,
+    "hubDiameterMm": 114.3,
+    "bulletRadiusMm": 57.15,
+    "noseLengthMm": 142.875,
+    "tipRadiusMm": 5.0,
+    "blendLengthMm": 7.5,
+    "minAxialSpanMm": 107.15625,
+    "minGearcaseRadiusMm": 51.435,
+    "minRootFaceCoverageRadiusMm": 51.435,
+    "minNoseTipRadiusMm": 1.25,
+    "maxNoseTipRadiusMm": 12.5,
+    "maxProfileReverseGrowthMm": 6.858,
+    "maxProfileAdjacentDropMm": 40.004999999999995,
+    "centerBoreClosedAtRoot": "required",
+    "hubBoreProbeRadiusMm": 25.7175,
+    "maxGearcaseRadiusMm": 71.4375,
+    "maxCenterOffsetMm": 2.0,
+    "sourceAxis": "negativez"
+  },
+  "postSaveCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+  "waitThenRunCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+  "readyForAct": false,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "source",
+      "name": "active_current_branch_fdb",
+      "status": "manual_open",
+      "value": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Open this exact file; it is the authoritative CAESES geometry master for this branch."
+    },
+    {
+      "rowType": "source_warning",
+      "name": "C:\\caeses\\propeller.fdb",
+      "status": "do_not_open_for_this_branch",
+      "value": "C:\\caeses\\propeller.fdb",
+      "note": "Historical sample path only."
+    },
+    {
+      "rowType": "identity",
+      "name": "production_object",
+      "status": "required",
+      "value": "|02_solid|gearcase_final",
+      "note": "Must be separately selectable and exportable."
+    },
+    {
+      "rowType": "identity",
+      "name": "stationary_wall",
+      "status": "required",
+      "value": "gearcase_wall",
+      "note": "Must remain separated from rotating propeller torque/coefficient surfaces."
+    },
+    {
+      "rowType": "geometry",
+      "name": "hub_remains_prop_geometry",
+      "status": "required",
+      "value": "existing hub/blade/tip/pitch/rake/skew unchanged",
+      "note": "The new object is only the smooth upstream stationary outboard fairing."
+    },
+    {
+      "rowType": "target",
+      "name": "hub_bore_probe_radius_mm",
+      "status": "required",
+      "value": 25.7175,
+      "note": "Shape gate uses this root disk probe to reject an exposed center bore."
+    },
+    {
+      "rowType": "target",
+      "name": "root_coverage_radius_mm",
+      "status": "required",
+      "value": 51.435,
+      "note": "Shape gate uses this to reject an exposed flat hub face."
+    },
+    {
+      "rowType": "post_save",
+      "name": "guarded_pipeline",
+      "status": "run_after_save_and_close",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+      "note": "Must remain blocked until a newer saved .fdb exists and CAESES is closed."
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Open the active current-branch sourceProject in ",
+      "status": "required",
+      "value": "Open the active current-branch sourceProject in CAESES 4.4.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "If the smooth fairing already exists, select tha",
+      "status": "required",
+      "value": "If the smooth fairing already exists, select that body instead of rebuilding it.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Confirm the selected body is not |02_solid|hub a",
+      "status": "required",
+      "value": "Confirm the selected body is not |02_solid|hub and not |02_solid|final.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Expose, reference, or copy the final fairing out",
+      "status": "required",
+      "value": "Expose, reference, or copy the final fairing output so it resolves as |02_solid|gearcase_final.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Set the final fairing custom name/color/identity",
+      "status": "required",
+      "value": "Set the final fairing custom name/color/identity intended for gearcase_wall recovery.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Confirm |02_solid|final remains the rotating pro",
+      "status": "required",
+      "value": "Confirm |02_solid|final remains the rotating propeller only.",
+      "note": ""
+    },
+    {
+      "rowType": "minimal_exposure_path",
+      "name": "Save the same active sourceProject, close CAESES",
+      "status": "required",
+      "value": "Save the same active sourceProject, close CAESES, then run the guarded post-save pipeline.",
+      "note": ""
+    },
+    {
+      "rowType": "readback",
+      "name": "|02_solid|gearcase_final.getTypeName",
+      "status": "required",
+      "value": "|02_solid|gearcase_final.getTypeName()",
+      "note": ""
+    },
+    {
+      "rowType": "readback",
+      "name": "|02_solid|gearcase_final.exportStep",
+      "status": "required",
+      "value": "|02_solid|gearcase_final.exportStep(\"gearcase_final.step\")",
+      "note": ""
+    },
+    {
+      "rowType": "readback",
+      "name": "|02_solid|gearcase_final.exportSat",
+      "status": "required",
+      "value": "|02_solid|gearcase_final.exportSat(\"gearcase_final.sat\")",
+      "note": ""
+    },
+    {
+      "rowType": "readback",
+      "name": "|02_solid|final.exportStep",
+      "status": "required",
+      "value": "|02_solid|final.exportStep(\"propeller_final.step\")",
+      "note": ""
+    },
+    {
+      "rowType": "readback",
+      "name": "|02_solid|final.exportSat",
+      "status": "required",
+      "value": "|02_solid|final.exportSat(\"propeller_final.sat\")",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not use |02_solid|hub as the stationary gearc",
+      "status": "required",
+      "value": "Do not use |02_solid|hub as the stationary gearcase fairing.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not use |02_solid|final as the stationary gea",
+      "status": "required",
+      "value": "Do not use |02_solid|final as the stationary gearcase fairing.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not union gearcase_final into |02_solid|final",
+      "status": "required",
+      "value": "Do not union gearcase_final into |02_solid|final.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not leave the flat hub face or center bore as",
+      "status": "required",
+      "value": "Do not leave the flat hub face or center bore as an accidental open-water bypass.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not refresh Workbench ACT, mesh, Fluent, DOE,",
+      "status": "required",
+      "value": "Do not refresh Workbench ACT, mesh, Fluent, DOE, or RSO until the current-source post-save gates pass.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "sourceProject is the active current-branch .fdb ",
+      "status": "required",
+      "value": "sourceProject is the active current-branch .fdb and is newer than the blocked probe timestamp",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "object-path probe exports a non-empty dedicated ",
+      "status": "required",
+      "value": "object-path probe exports a non-empty dedicated gearcase_final STEP/SAT",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "shape gate proves a solid smooth nose profile, h",
+      "status": "required",
+      "value": "shape gate proves a solid smooth nose profile, hub-face coverage, and center-bore closure",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "stationary-domain gate and Fluent wall recovery ",
+      "status": "required",
+      "value": "stationary-domain gate and Fluent wall recovery preserve gearcase_wall",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "gearcase_wall is excluded from prop-only KT/KQ/e",
+      "status": "required",
+      "value": "gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque",
+      "note": ""
+    }
+  ],
+  "industryDecision": "For the installed outboard branch, expose the smooth nose cone as a separate stationary gearcase_wall body. Do not treat a rotating hub cap, the hub scope, or the full propeller final object as the stationary fairing."
+}

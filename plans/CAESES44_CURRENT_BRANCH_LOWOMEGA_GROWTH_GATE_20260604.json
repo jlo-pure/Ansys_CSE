@@ -1,0 +1,223 @@
+{
+  "status": "CURRENT_BRANCH_LOWOMEGA_GROWTH_TRACE_REJECTED_PRESSURE_DOMAIN_INTERFACE",
+  "date": "2026-06-04",
+  "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "runId": "caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001",
+  "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\op_0057_mrf_smoke.cas.h5",
+  "topologyPass": true,
+  "gearcaseWalls": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_336"
+  ],
+  "propCoefficientSurfaces": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_337",
+    "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+  ],
+  "finalThrustAlongExpectedDirectionN": 100173.0681461233,
+  "finalMomentXNm": -227.0181264997251,
+  "finalExpectedDirectionKT": 742.0767627552303,
+  "finalAbsKQFromMx": 4.414011052106467,
+  "finalAbsEta0": 359.3872097225811,
+  "finalMassFlowImbalancePctOfInlet": 8.556702064524822,
+  "finalPressureForceXN": -100190.0033256583,
+  "finalViscousForceXN": 16.93517953495477,
+  "finalGearcaseForceXN": 98244.57610779868,
+  "thrustGrowthRatio": 14.495927447566654,
+  "gearcaseToPropThrustRatio": 0.9807483980074214,
+  "pressureForceFractionAbsX": 0.9998309979349975,
+  "nonphysicalCoefficients": true,
+  "growthBad": true,
+  "gearcaseLoadBad": true,
+  "massBalanceBad": true,
+  "iterationRows": [
+    {
+      "iteration": 1,
+      "propForceXN": -6910.428360548864,
+      "propThrustExpectedDirectionN": 6910.428360548864,
+      "momentXNm": -184.5279039762812,
+      "gearcaseForceXN": 8390.879076643876,
+      "gearcasePressureForceXN": 8390.879076643876,
+      "bladePressureForceXN": -4578.82643629753,
+      "hubPressureForceXN": -2380.965842027189,
+      "massFlowInlet": 147532.9555787454,
+      "massFlowOutlet": -130730.1222634954,
+      "massFlowImbalancePctOfInlet": 11.389206736444402,
+      "expectedDirectionKT": 51.19208587649205,
+      "absKQFromMx": 3.587855384641862,
+      "absEta0": 30.501071531293253
+    },
+    {
+      "iteration": 2,
+      "propForceXN": -35661.3686009283,
+      "propThrustExpectedDirectionN": 35661.3686009283,
+      "momentXNm": -208.9155367713578,
+      "gearcaseForceXN": 35665.89778100645,
+      "gearcasePressureForceXN": 35665.89778100645,
+      "bladePressureForceXN": -25505.6631164914,
+      "hubPressureForceXN": -10211.24611751047,
+      "massFlowInlet": 147532.9555787454,
+      "massFlowOutlet": -143662.4880133756,
+      "massFlowImbalancePctOfInlet": 2.6234596535985064,
+      "expectedDirectionKT": 264.1775225272665,
+      "absKQFromMx": 4.062034615842206,
+      "absEta0": 139.0270935667608
+    },
+    {
+      "iteration": 3,
+      "propForceXN": -78141.99441492742,
+      "propThrustExpectedDirectionN": 78141.99441492742,
+      "momentXNm": -202.877145612726,
+      "gearcaseForceXN": 75957.66646943706,
+      "gearcasePressureForceXN": 75957.66646943706,
+      "bladePressureForceXN": -56488.5774340303,
+      "hubPressureForceXN": -21690.25489217623,
+      "massFlowInlet": 147532.9555787454,
+      "massFlowOutlet": -142455.0560661255,
+      "massFlowImbalancePctOfInlet": 3.4418747273788584,
+      "expectedDirectionKT": 578.8717399179586,
+      "absKQFromMx": 3.9446275800160384,
+      "absEta0": 313.7065177897178
+    },
+    {
+      "iteration": 4,
+      "propForceXN": -103312.747466582,
+      "propThrustExpectedDirectionN": 103312.747466582,
+      "momentXNm": -189.5324986492527,
+      "gearcaseForceXN": 99967.05201215476,
+      "gearcasePressureForceXN": 99967.05201215476,
+      "bladePressureForceXN": -74863.44703513154,
+      "hubPressureForceXN": -28473.96039299758,
+      "massFlowInlet": 147532.9555787454,
+      "massFlowOutlet": -143928.3410873238,
+      "massFlowImbalancePctOfInlet": 2.443260542894538,
+      "expectedDirectionKT": 765.335340228538,
+      "absKQFromMx": 3.685161870861305,
+      "absEta0": 443.95852471933296
+    },
+    {
+      "iteration": 5,
+      "propForceXN": -100173.0681461233,
+      "propThrustExpectedDirectionN": 100173.0681461233,
+      "momentXNm": -227.0181264997251,
+      "gearcaseForceXN": 98244.57610779868,
+      "gearcasePressureForceXN": 98244.57610779868,
+      "bladePressureForceXN": -72402.64740521228,
+      "hubPressureForceXN": -27787.35592044599,
+      "massFlowInlet": 147532.9555787454,
+      "massFlowOutlet": -134909.0001228844,
+      "massFlowImbalancePctOfInlet": 8.556702064524822,
+      "expectedDirectionKT": 742.0767627552303,
+      "absKQFromMx": 4.414011052106467,
+      "absEta0": 359.3872097225811
+    }
+  ],
+  "nextGate": "lowomega_pressure_domain_interface_probe",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-pressure-reference-probe.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\op_0057_mrf_smoke.cas.h5' -SourceSummaryLocalPath 'C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\openprop_pyfluent_mrf_summary.json' -RunId caeses44_current_branch_pressure_reference_probe_lowomega_growth_20260604_001 -ProcessorCount 8 -TimeoutSec 2400 -PassThru",
+  "decision": "Patched restart classification preserves the stationary gearcase wall, but the 10% omega trace still develops impossible pressure-dominated loads. Stop solver continuation and run a no-iteration pressure/reference, boundary, and interface probe from the saved growth checkpoint.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "patched_lowomega_growth_summary",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\openprop_pyfluent_mrf_summary.json",
+      "limit": "required",
+      "note": "Five one-iteration chunks from the zero-initialized checkpoint at 10% omega."
+    },
+    {
+      "rowType": "topology",
+      "name": "stationary_gearcase_identity",
+      "status": "pass",
+      "value": "rotating_fluid-solid:1-stationary_fluid-solid_336",
+      "limit": "gearcase wall present and excluded from prop coefficients",
+      "note": "The restart-classification patch is verified; this is no longer the current blocker."
+    },
+    {
+      "rowType": "physics",
+      "name": "final_open_water_coefficients",
+      "status": "blocked",
+      "value": "KT=742.076762755, KQ=4.41401105211, eta0=359.387209723",
+      "limit": "gross sanity: KT <= 1, KQ <= 0.5, eta0 <= 1",
+      "note": "These bounds are deliberately broad; the trace is far outside them."
+    },
+    {
+      "rowType": "growth",
+      "name": "prop_thrust_growth",
+      "status": "blocked",
+      "value": "iter1=6910.42836055 N; iterFinal=100173.068146 N; ratio=14.4959274476",
+      "limit": "no rapid monotonic pressure-load growth in a startup diagnostic",
+      "note": "A 10% omega source-reduction diagnostic should not grow 10x before continuation is allowed."
+    },
+    {
+      "rowType": "installed_load",
+      "name": "gearcase_pressure_load",
+      "status": "blocked",
+      "value": "gearcaseFx=98244.5761078 N; ratioToPropThrust=0.980748398007",
+      "limit": "stationary fairing load should not nearly cancel or mirror prop load in this diagnostic",
+      "note": "The installed surface is being reported correctly, but its pressure load is physically suspicious."
+    },
+    {
+      "rowType": "pressure",
+      "name": "prop_pressure_dominance",
+      "status": "blocked",
+      "value": "pressureFx=-100190.003326 N; viscousFx=16.935179535 N; pressureFraction=0.999830997935",
+      "limit": "pressure load dominance requires pressure/domain/interface audit",
+      "note": "The nonphysical axial load is almost entirely pressure force."
+    },
+    {
+      "rowType": "conservation",
+      "name": "mass_balance",
+      "status": "blocked",
+      "value": "8.55670206452%",
+      "limit": "<=5% for this diagnostic gate",
+      "note": "This is not a converged acceptance limit; it is a stop/go screen."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "lowomega_pressure_domain_interface_probe",
+      "status": "current",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-pressure-reference-probe.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\op_0057_mrf_smoke.cas.h5' -SourceSummaryLocalPath 'C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\openprop_pyfluent_mrf_summary.json' -RunId caeses44_current_branch_pressure_reference_probe_lowomega_growth_20260604_001 -ProcessorCount 8 -TimeoutSec 2400 -PassThru",
+      "limit": "no solver iterations",
+      "note": "Patched restart classification preserves the stationary gearcase wall, but the 10% omega trace still develops impossible pressure-dominated loads. Stop solver continuation and run a no-iteration pressure/reference, boundary, and interface probe from the saved growth checkpoint."
+    },
+    {
+      "rowType": "iteration",
+      "name": "iter_1",
+      "status": "trace",
+      "value": "thrust=6910.42836055 N; gearcaseFx=8390.87907664 N; KT=51.1920858765; eta0=30.5010715313; mass=11.3892067364%",
+      "limit": "diagnostic trend only",
+      "note": "Chunked low-omega startup trace."
+    },
+    {
+      "rowType": "iteration",
+      "name": "iter_2",
+      "status": "trace",
+      "value": "thrust=35661.3686009 N; gearcaseFx=35665.897781 N; KT=264.177522527; eta0=139.027093567; mass=2.6234596536%",
+      "limit": "diagnostic trend only",
+      "note": "Chunked low-omega startup trace."
+    },
+    {
+      "rowType": "iteration",
+      "name": "iter_3",
+      "status": "trace",
+      "value": "thrust=78141.9944149 N; gearcaseFx=75957.6664694 N; KT=578.871739918; eta0=313.70651779; mass=3.44187472738%",
+      "limit": "diagnostic trend only",
+      "note": "Chunked low-omega startup trace."
+    },
+    {
+      "rowType": "iteration",
+      "name": "iter_4",
+      "status": "trace",
+      "value": "thrust=103312.747467 N; gearcaseFx=99967.0520122 N; KT=765.335340229; eta0=443.958524719; mass=2.44326054289%",
+      "limit": "diagnostic trend only",
+      "note": "Chunked low-omega startup trace."
+    },
+    {
+      "rowType": "iteration",
+      "name": "iter_5",
+      "status": "trace",
+      "value": "thrust=100173.068146 N; gearcaseFx=98244.5761078 N; KT=742.076762755; eta0=359.387209723; mass=8.55670206452%",
+      "limit": "diagnostic trend only",
+      "note": "Chunked low-omega startup trace."
+    }
+  ],
+  "industryDecision": "Open-water propeller CFD should not continue iterations when a reduced-source MRF trace is already pressure dominated with eta0 far above 1 and a large opposing stationary fairing load. The industry-standard next step is a no-iteration pressure, boundary-condition, and interface audit from the saved case/data."
+}

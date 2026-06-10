@@ -1,0 +1,16 @@
+type,name,status,value
+run,remoteRunId,recovered,caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe
+run,localRunDir,ready,caeses_runs\caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe
+process,CAESES,clear,0 running after cleanup
+process,CodexObjectProbeWrappers,clear,stale encoded wrappers closed
+candidate,|02_solid|gearcase_final,missing,0 bytes
+candidate,|02_solid|gearcase_solid,missing,0 bytes
+candidate,|02_solid|gearcase,missing,0 bytes
+candidate,|02_solid|nosecone,missing,0 bytes
+candidate,|02_solid|nose_cone,missing,0 bytes
+candidate,|02_solid|hub|gearcase,missing,0 bytes
+candidate,|02_solid|hub|nosecone,missing,0 bytes
+candidate,|02_solid|hub,diagnostic_exported,32644 bytes
+candidate,|02_solid|final,diagnostic_exported,4575997 bytes
+gate,gearcase_domain_gate,blocked,no dedicated stationary gearcase/nose-cone STEP
+decision,DOE_RSO,blocked,object-path/domain/wall/mesh/yplus/signed-MRF/reporting/reference gates still required

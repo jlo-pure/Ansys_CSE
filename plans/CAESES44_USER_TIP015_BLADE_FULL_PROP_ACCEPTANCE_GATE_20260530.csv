@@ -1,0 +1,17 @@
+rowType,name,status,forceX_N,momentX_Nm,absKT,rawKT,absKQ,rawKQ,absEta0,thrustSharePct,torqueSharePct,surfaces
+load_group,total_prop,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,16058.795118,-1296.889152,1.189627,1.189627,0.25216,-0.25216,1.008515,100.0,100.0,rotating_fluid-solid:16 rotating_fluid-solid:16:003
+load_group,blade,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,13481.891723,-1286.192963,0.998731,0.998731,0.25008,-0.25008,0.853723,83.9533,99.1752,rotating_fluid-solid:16
+load_group,hub,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,2576.903395,-10.696189,0.190896,0.190896,0.00208,-0.00208,19.621908,16.0467,0.8248,rotating_fluid-solid:16:003
+check,summarySuccess,pass,,,,,,,,,,
+check,hasBladeHubGroups,pass,,,,,,,,,,
+check,massBalanceOk,pass,,,,,,,,,,
+check,totalEtaPhysical,fail,,,,,,,,,,
+check,bladeEtaPhysical,pass,,,,,,,,,,
+check,hubAxialLoadSmall,fail,,,,,,,,,,
+check,hubLowTorqueContamination,pass,,,,,,,,,,
+check,wallFunctionYplusOk,fail,,,,,,,,,,
+check,loadTrendSettled,pass,,,,,,,,,,
+monitor,425,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,16832.022542,-1381.117963,1.246907,1.246907,0.268537,-0.268537,0.992608,,,
+monitor,450,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,16216.711436,-1312.784745,1.201325,1.201325,0.25525,-0.25525,1.006101,,,
+monitor,475,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,16187.869907,-1302.045519,1.199189,1.199189,0.253162,-0.253162,1.012595,,,
+monitor,500,DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION,16058.795118,-1296.889152,1.189627,1.189627,0.25216,-0.25216,1.008515,,,

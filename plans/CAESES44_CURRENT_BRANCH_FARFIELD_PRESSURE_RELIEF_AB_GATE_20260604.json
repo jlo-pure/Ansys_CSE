@@ -1,0 +1,144 @@
+{
+  "status": "CURRENT_BRANCH_FARFIELD_PRESSURE_RELIEF_AB_REJECTED_PRESSURE_FIELD_REMAINS",
+  "caseDataAuditGatePath": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_CASE_DATA_PRESSURE_SOURCE_AUDIT_GATE_20260604.json",
+  "farfieldMrfSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_farfield_pressureoutlet_lowomega010_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "farfieldPressureProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_farfield_pressureoutlet_lowomega010_iter001_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+  "farfieldInternalProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_farfield_pressureoutlet_lowomega_pressure_internal_passage_probe_20260604_001\\openprop_internal_passage_probe_summary.json",
+  "simpleMrfSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_simple_pressurevelocity_lowomega010_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "simplePressureProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_simple_pressurevelocity_lowomega010_iter001_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+  "interfaceOverlapProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_interface_overlap_probe_lowomega010_iter005_20260604_001\\openprop_interface_overlap_probe_summary.json",
+  "farfieldPressureOutletRejected": true,
+  "simplePressureVelocityRejected": true,
+  "explicitInterfaceOverlapProbeNotApplicable": true,
+  "invalidGearcaseReportSurfacePresent": true,
+  "farfieldPressureOutletCoefficients": {
+    "success": false,
+    "iterations": 1,
+    "omegaRadS": 15.9174027782,
+    "advanceRatio": 13.4315789474,
+    "inletVelocityMS": 12.96416,
+    "forceX": -11054.63809115649,
+    "momentX": -296.699477550067,
+    "kt": 81.8921712186125,
+    "kq": 5.768855523797991,
+    "eta": 30.34589312613235
+  },
+  "farfieldPressureOutletBoundaryPressure": {
+    "inlet": -696154.3734910886,
+    "outlet": 0.0,
+    "farfield": -4008854.8989154473,
+    "farfieldP05": -23048301.3,
+    "farfieldP95": 0.0,
+    "interface": -1369336.604575263,
+    "maxAbsPhysical": 4008854.8989154473,
+    "massInlet": 147532.9555787455,
+    "massOutlet": 4003.567065765101
+  },
+  "farfieldPressureOutletInternalPressure": {
+    "mean": -1369426.3841351687,
+    "p05": -1569394.16875,
+    "p95": -1330628.025,
+    "orthogonalQualityMin": 0.2984166741371155,
+    "axialPositiveAreaFraction": 0.9996382322150813
+  },
+  "simplePressureVelocityCoefficients": {
+    "success": false,
+    "iterations": 1,
+    "omegaRadS": 15.9174027782,
+    "advanceRatio": 13.4315789474,
+    "inletVelocityMS": 12.96416,
+    "forceX": -21601.07630771873,
+    "momentX": -655.7548248231826,
+    "kt": 160.01962478655463,
+    "kq": 12.75012303585887,
+    "eta": 26.829098061896126
+  },
+  "simplePressureVelocityBoundaryPressure": {
+    "inlet": -670937.3085427994,
+    "outlet": -89977.20993619744,
+    "farfield": 1620859.1179050906,
+    "farfieldP05": 1284360.80625,
+    "farfieldP95": 1847737.90625,
+    "interface": -2786300.726897562,
+    "maxAbsPhysical": 1620859.1179050906,
+    "massInlet": 147532.9555787455,
+    "massOutlet": -104719.5885695545
+  },
+  "decision": "Changing the radial farfield from symmetry to pressure-outlet did not relieve the multi-MPa pressure field, and changing Coupled to SIMPLE did not make the 1-iteration response physically plausible. The older explicit mesh-interface overlap probe is not applicable because this checkpoint exposes no mesh-interface/non-overlap objects. The remaining blocker is a conformal-interior/connectivity or invalid-surface classification issue, or a lower-level pressure-control setting not yet exposed by the runner.",
+  "nextGate": "no_iteration_conformal_interface_and_invalid_surface_audit",
+  "nextCommand": "Do not run more Fluent iterations. Run a no-iteration case-data audit from the current fresh zero and/or low-omega bad checkpoint that classifies the conformal rotor/stator interior, adjacent cell-zone connectivity, pressure at both sides of the interior, and the invalid gearcase/report surface `rotating_fluid-solid-stationary_fluid-solid_3`. If that audit is clean, the next bounded test is a pressure-control stabilization A/B with explicit relaxation/CFL controls.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "case_data_pressure_source_audit",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_CASE_DATA_PRESSURE_SOURCE_AUDIT_GATE_20260604.json",
+      "limit": "static case-data setup cleared before one-variable A/B",
+      "note": "The direct case-data audits do not show a static boundary, material, frame, source, interface, or force-surface setup mismatch between the clean and bad checkpoints. The remaining likely lever is pressure relief/domain boundary treatment during iteration, because the radial farfield is symmetry and the pressure field goes multi-MPa throughout the domain after iteration starts."
+    },
+    {
+      "rowType": "ab_test",
+      "name": "radial_farfield_pressure_outlet",
+      "status": "rejected",
+      "value": "KT=81.8921712186, KQ=5.7688555238, eta=30.3458931261, Fx=-11054.6380912, Mx=-296.69947755",
+      "limit": "1-iteration 10% omega must collapse impossible KT/eta and pressure field",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_farfield_pressureoutlet_lowomega010_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json"
+    },
+    {
+      "rowType": "pressure",
+      "name": "farfield_pressure_outlet_boundary_pressure",
+      "status": "blocked",
+      "value": "inlet=-696154.373491, outlet=0, farfield=-4008854.89892, farfieldP05=-23048301.3, maxAbsPhysical=4008854.89892, massIn=147532.955579, massOut=4003.56706577",
+      "limit": "open-water pressure should be near dynamic-pressure scale, not MPa scale",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_farfield_pressureoutlet_lowomega010_iter001_20260604_001\\caeses44_pressure_reference_probe_summary.json"
+    },
+    {
+      "rowType": "pressure",
+      "name": "farfield_pressure_outlet_internal_pressure",
+      "status": "blocked",
+      "value": "mean=-1369426.38414, p05=-1569394.16875, p95=-1330628.025, orthMin=0.298416674137",
+      "limit": "internal passage pressure should not remain MPa-scale at 10% omega",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_farfield_pressureoutlet_lowomega_pressure_internal_passage_probe_20260604_001\\openprop_internal_passage_probe_summary.json"
+    },
+    {
+      "rowType": "ab_test",
+      "name": "simple_pressure_velocity_coupling",
+      "status": "rejected",
+      "value": "KT=160.019624787, KQ=12.7501230359, eta=26.8290980619, Fx=-21601.0763077, Mx=-655.754824823",
+      "limit": "SIMPLE one-variable A/B must make 1-iteration pressure/load physically plausible",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_simple_pressurevelocity_lowomega010_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json"
+    },
+    {
+      "rowType": "pressure",
+      "name": "simple_boundary_pressure",
+      "status": "blocked",
+      "value": "inlet=-670937.308543, outlet=-89977.2099362, farfield=1620859.11791, interface=-2786300.7269, maxAbsPhysical=1620859.11791, massIn=147532.955579, massOut=-104719.58857",
+      "limit": "SIMPLE should not leave MPa-scale interface/farfield pressure after one iteration",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_simple_pressurevelocity_lowomega010_iter001_20260604_001\\caeses44_pressure_reference_probe_summary.json"
+    },
+    {
+      "rowType": "interface",
+      "name": "explicit_mesh_interface_overlap_probe",
+      "status": "not_applicable",
+      "value": "[{'step': 'main', 'error': \"RuntimeError('No interface or non-overlap surfaces found.')\"}]",
+      "limit": "probe only applies when Fluent exposes explicit mesh-interface/non-overlap objects",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_interface_overlap_probe_lowomega010_iter005_20260604_001\\openprop_interface_overlap_probe_summary.json"
+    },
+    {
+      "rowType": "surface",
+      "name": "invalid_gearcase_report_surface",
+      "status": "blocked",
+      "value": "rotating_fluid-solid-stationary_fluid-solid_3",
+      "limit": "installed-load reporting must not include non-reportable interface/cap artifacts",
+      "note": "This report artifact does not explain prop-only KT by itself, but it must be classified before convergence."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "no_iteration_conformal_interface_and_invalid_surface_audit",
+      "status": "current",
+      "value": "Do not run more Fluent iterations. Run a no-iteration case-data audit from the current fresh zero and/or low-omega bad checkpoint that classifies the conformal rotor/stator interior, adjacent cell-zone connectivity, pressure at both sides of the interior, and the invalid gearcase/report surface `rotating_fluid-solid-stationary_fluid-solid_3`. If that audit is clean, the next bounded test is a pressure-control stabilization A/B with explicit relaxation/CFL controls.",
+      "limit": "before any convergence continuation",
+      "note": "Changing the radial farfield from symmetry to pressure-outlet did not relieve the multi-MPa pressure field, and changing Coupled to SIMPLE did not make the 1-iteration response physically plausible. The older explicit mesh-interface overlap probe is not applicable because this checkpoint exposes no mesh-interface/non-overlap objects. The remaining blocker is a conformal-interior/connectivity or invalid-surface classification issue, or a lower-level pressure-control setting not yet exposed by the runner."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+type,name,status,value
+script,invoke-caeses44-smooth-nosecone-postsave-gate.ps1,ready,blocks open CAESES process and pid before probing
+preflight,caeses_process_count,required_zero,unless -AllowOpenCaeses is explicitly used
+preflight,propeller.pid,required_absent,unless -AllowPidFile is explicitly used
+preflight,fdb_age_sec,required_ge_10,prevents racing a just-saved CAESES file
+preflight,PreflightOnly,ready_no_probe,returns PREFLIGHT_READY_NO_PROBE without launching CAESES_crt.exe
+candidate,|02_solid|gearcase_final,preferred,stationary smooth nose-cone/gearcase object
+candidate,|02_solid|gearcase|gearcase_final,preferred,child final BRep if feature exposes attributes
+candidate,|02_solid|gearcase|gearcase_solid,preferred,child solid BRep if feature exposes attributes
+candidate,|02_solid|gearcase|nose_surface,diagnostic_only,surface scaffold only shape gate must reject if not solid
+candidate,|02_solid|final,diagnostic_only,full propeller fallback is not the gearcase object
+gate,invoke-caeses44-object-path-probe.ps1,required,exports candidate geometry after safe preflight
+gate,build-caeses44-gearcase-shape-acceptance-gate.py,required_before_domain,blocks domain gate until dedicated stationary fairing shape is accepted
+gate,invoke-caeses44-gearcase-domain-gate.ps1,optional,run with -RunDomainGate after dedicated STEP and shape gate pass
+decision,DOE_RSO,blocked,wait for geometry/domain/wall/mesh/yplus/signed-MRF/reporting/reference gates

@@ -1,0 +1,20 @@
+rowType,name,status,evidence,condition,effect
+wrapper_check,wrapperExists,pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-workbench-output-converter.ps1,,
+wrapper_check,converterExists,pass,C:\AI_projects\Ansys_CSE\tools\convert-caeses44-current-branch-mrf-to-workbench-outputs.py,,
+wrapper_check,requiresExistingMrfSummaryWhenProvided,pass,C:\AI_projects\Ansys_CSE\tools\convert-caeses44-current-branch-mrf-to-workbench-outputs.py,,
+wrapper_check,supportsRejectedPreviewRows,pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-workbench-output-converter.ps1,,
+wrapper_check,blocksRejectedRowsByDefault,pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-workbench-output-converter.ps1,,
+wrapper_check,returnsWorkbenchImportReadiness,pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-workbench-output-converter.ps1,,
+wrapper_check,returnsDoeRsoReadiness,pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-workbench-output-converter.ps1,,
+wrapper_check,converterWritesWorkbenchOutputs,pass,C:\AI_projects\Ansys_CSE\tools\convert-caeses44-current-branch-mrf-to-workbench-outputs.py,,
+wrapper_check,converterRejectsUnphysicalEta,pass,C:\AI_projects\Ansys_CSE\tools\convert-caeses44-current-branch-mrf-to-workbench-outputs.py,,
+wrapper_check,converterKeepsGearcaseSeparate,pass,C:\AI_projects\Ansys_CSE\tools\convert-caeses44-current-branch-mrf-to-workbench-outputs.py,,
+hard_stop,missing_mrf_summary,hard_stop,,"No MRF summary path is provided for a release run, or the supplied path does not exist.",Wrapper cannot release Workbench import unless the converter emits rowStatus=accepted.
+hard_stop,rejected_output_row,hard_stop,,workbench_outputs.json row.rowStatus is rejected and -AllowRejected is not set.,"Stop before DesignXplorer, optiSLang, or RSO sees the row."
+hard_stop,gearcase_wall_contamination,hard_stop,,gearcase_wall is absent or included in prop-only KT/KQ/eta or shaft torque surfaces.,Reject output row and keep installed-load accounting separate.
+hard_stop,unphysical_or_unsettled_solution,hard_stop,,"eta0 > 1, KQ <= 0, mass imbalance > 0.5%, load flatness > 2%, or y+ evidence missing.",Reject output row as invalid CFD evidence.
+output_file,workbench_outputs.csv,required,C:\AI_projects\Ansys_CSE\plans\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\workbench_outputs.csv,,
+output_file,workbench_outputs.json,required,C:\AI_projects\Ansys_CSE\plans\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\workbench_outputs.json,,
+output_file,prop_load_history.csv,required,C:\AI_projects\Ansys_CSE\plans\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\prop_load_history.csv,,
+output_file,gearcase_load_history.csv,required,C:\AI_projects\Ansys_CSE\plans\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\gearcase_load_history.csv,,
+output_file,quality_history.csv,required,C:\AI_projects\Ansys_CSE\plans\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\quality_history.csv,,

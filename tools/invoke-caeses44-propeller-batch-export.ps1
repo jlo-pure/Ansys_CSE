@@ -11,11 +11,13 @@ param(
   [double]$ChordAtHub = 0.32,
   [double]$PitchDelta = 0.225918,
   [double]$SkewTip = 0.3,
+  [double]$RakeTip = 0.15,
   [double]$BladeRadiusNormalized = 0.0,
   [string]$BladeRadiusObjectPath = "|01_blade|blade",
   [double]$TipParameter = 0.0,
   [double]$TipSmoothing = 0.0,
   [double]$ChordTipP05Y = 0.0,
+  [string]$ExportObjectPath = "|02_solid|final",
   [ValidateSet("sat", "step")]
   [string]$ExportFormat = "sat",
   [string]$OutputSatName = "propeller_final.sat",
@@ -64,6 +66,7 @@ $payload64 = ConvertTo-CfdBase64Json ([ordered]@{
   chordAtHub = $ChordAtHub
   pitchDelta = $PitchDelta
   skewTip = $SkewTip
+  rakeTip = $RakeTip
   bladeRadiusNormalized = $BladeRadiusNormalized
   bladeRadiusObjectPath = $BladeRadiusObjectPath
   bladeRadiusNormalizedSupplied = $bladeRadiusNormalizedSupplied
@@ -73,6 +76,7 @@ $payload64 = ConvertTo-CfdBase64Json ([ordered]@{
   tipSmoothingSupplied = $tipSmoothingSupplied
   chordTipP05Y = $ChordTipP05Y
   chordTipP05YSupplied = $chordTipP05YSupplied
+  exportObjectPath = $ExportObjectPath
   exportFormat = $ExportFormat
   outputSatName = $OutputSatName
   outputGeometryName = $OutputGeometryName
@@ -93,10 +97,14 @@ New-Item -ItemType Directory -Force -Path `$p.remoteRunDir | Out-Null
 Copy-Item -LiteralPath `$p.propFdbRemotePath -Destination `$projectCopy -Force
 `$fsc = Join-Path `$p.remoteRunDir ('export_propeller_' + `$p.exportFormat + '.fsc')
 `$exportCommand = if (`$p.exportFormat -eq 'step') { 'exportStep' } else { 'exportSat' }
+if ([string]::IsNullOrWhiteSpace([string]`$p.exportObjectPath) -or ([string]`$p.exportObjectPath).Contains("`n") -or ([string]`$p.exportObjectPath).Contains("`r")) {
+  throw "Invalid exportObjectPath: `$(`$p.exportObjectPath)"
+}
 `$lines = @(
   ('// CAESES Project ' + (`$p.propFdbRemotePath -replace '\\','/'))
   '// CAESES Executable C:/Program Files (x86)/FRIENDSHIP-SYSTEMS/CAESES/bin/win64/CAESES.exe'
-  ('// export file name of |02_solid|final: ' + `$p.outputGeometryName)
+  ('// export object path: ' + `$p.exportObjectPath)
+  ('// export file name: ' + `$p.outputGeometryName)
   'openProject("propeller.fdb")'
   ('|00_parameters|CAMBER_VALUE.setValue(' + [string]`$p.camberValue + ')')
   ('|00_parameters|RADIUS.setValue(' + [string]`$p.radius + ')')
@@ -105,6 +113,7 @@ Copy-Item -LiteralPath `$p.propFdbRemotePath -Destination `$projectCopy -Force
   ('|00_parameters|CHORD_AT_HUB.setValue(' + [string]`$p.chordAtHub + ')')
   ('|00_parameters|PITCH_DELTA.setValue(' + [string]`$p.pitchDelta + ')')
   ('|00_parameters|SKEW_TIP.setValue(' + [string]`$p.skewTip + ')')
+  ('|00_parameters|RAKE_TIP.setValue(' + [string]`$p.rakeTip + ')')
 )
 if ([bool]`$p.bladeRadiusNormalizedSupplied) {
   if ([string]::IsNullOrWhiteSpace([string]`$p.bladeRadiusObjectPath) -or ([string]`$p.bladeRadiusObjectPath).Contains("`n") -or ([string]`$p.bladeRadiusObjectPath).Contains("`r")) {
@@ -122,7 +131,7 @@ if ([bool]`$p.chordTipP05YSupplied) {
   `$lines += ('|01_blade|functions|chord|auxiliary|p05.setY(' + [string]`$p.chordTipP05Y + ')')
 }
 `$lines += @(
-  ('|02_solid|final.' + `$exportCommand + '("' + `$p.outputGeometryName + '")')
+  ([string]`$p.exportObjectPath + '.' + `$exportCommand + '("' + `$p.outputGeometryName + '")')
   'exit()'
 )
 Set-Content -LiteralPath `$fsc -Value `$lines -Encoding ASCII
@@ -143,15 +152,18 @@ if (-not `$proc.WaitForExit([Math]::Max(30, [int]`$p.timeoutSec) * 1000)) {
 `$stdoutText = if (Test-Path -LiteralPath `$stdout) { [string](Get-Content -Raw -LiteralPath `$stdout) } else { "" }
 `$stderrText = if (Test-Path -LiteralPath `$stderr) { [string](Get-Content -Raw -LiteralPath `$stderr) } else { "" }
 `$commandError = (`$stdoutText -match '\*\*\* ERROR Command Control') -or (`$stdoutText -match 'Could not resolve command')
+`$licenseBlocked = (`$stdoutText -match 'Maximum number of simultaneously instances reached') -or (`$stderrText -match 'Maximum number of simultaneously instances reached')
 `$summary = [ordered]@{
-  success = (Test-Path -LiteralPath `$geometryPath) -and -not `$timedOut -and -not `$commandError
+  success = (Test-Path -LiteralPath `$geometryPath) -and -not `$timedOut -and -not `$commandError -and -not `$licenseBlocked
   exitCode = if (`$timedOut) { 9999 } elseif (`$null -ne `$proc.ExitCode) { `$proc.ExitCode } else { `$null }
   timedOut = `$timedOut
   commandError = `$commandError
+  licenseBlocked = `$licenseBlocked
   durationSec = [math]::Round(((Get-Date) - `$start).TotalSeconds, 2)
   remoteRunDir = `$p.remoteRunDir
   fsc = `$fsc
   fscLineCount = if (Test-Path -LiteralPath `$fsc) { @((Get-Content -LiteralPath `$fsc)).Count } else { 0 }
+  exportObjectPath = `$p.exportObjectPath
   exportFormat = `$p.exportFormat
   outputGeometryName = `$p.outputGeometryName
   geometryPath = `$geometryPath
@@ -171,11 +183,13 @@ if (-not `$proc.WaitForExit([Math]::Max(30, [int]`$p.timeoutSec) * 1000)) {
     CHORD_AT_HUB = `$p.chordAtHub
     PITCH_DELTA = `$p.pitchDelta
     SKEW_TIP = `$p.skewTip
+    RAKE_TIP = `$p.rakeTip
     BLADE_RADIUS_NORMALIZED = if ([bool]`$p.bladeRadiusNormalizedSupplied) { `$p.bladeRadiusNormalized } else { `$null }
     BLADE_RADIUS_OBJECT_PATH = if ([bool]`$p.bladeRadiusNormalizedSupplied) { `$p.bladeRadiusObjectPath } else { `$null }
     TIP_PARAMETER = if ([bool]`$p.tipParameterSupplied) { `$p.tipParameter } else { `$null }
     TIP_SMOOTHING = if ([bool]`$p.tipSmoothingSupplied) { `$p.tipSmoothing } else { `$null }
     CHORD_TIP_P05_Y = if ([bool]`$p.chordTipP05YSupplied) { `$p.chordTipP05Y } else { `$null }
+    EXPORT_OBJECT_PATH = `$p.exportObjectPath
   }
   stdoutTail = if (`$stdoutText) { ((`$stdoutText -split "`r?`n") | Select-Object -Last 100) -join "`n" } else { "" }
   stderrTail = if (`$stderrText) { ((`$stderrText -split "`r?`n") | Select-Object -Last 100) -join "`n" } else { "" }

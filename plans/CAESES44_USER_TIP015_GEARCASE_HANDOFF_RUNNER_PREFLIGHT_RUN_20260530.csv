@@ -1,0 +1,13 @@
+rowType,name,status,value,notes
+run,caeses44_user_tip015_gearcase_handoff_preflight_20260530_001,PREFLIGHT_READY_WAITING_FOR_RUNPROBE,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_user_tip015_gearcase_handoff_preflight_20260530_001,Default runner mode
+safety,runProbe,disabled,false,No CAESES batch launch
+safety,runDomainGate,disabled,false,No domain gate launch
+preflight,status,PREFLIGHT_READY_NO_PROBE,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_user_tip015_gearcase_handoff_preflight_20260530_001_preflight\smooth_nosecone_postsave_summary.json,
+preflight,fdb,present,C:\caeses\propeller.fdb,
+preflight,fdb_last_write_utc,old_file,2026-05-27T04:39:12,Older than gearcase_final checklist
+preflight,pid,absent,C:\caeses\propeller.pid,
+preflight,caeses_process_count,clear,0,
+execution,caeses_crt,not_started,false,Requires -RunProbe
+execution,domain_gate,not_started,false,Requires -RunProbe and exported geometry
+geometry,|02_solid|gearcase_final,not_proven,NOT_PROVEN_BY_PREFLIGHT,Default runner does not inspect CAESES object tree
+decision,DOE_RSO,blocked,BLOCKED_UNTIL_GEARCASE_FINAL_EXPORT_AND_CFD_GATES_PASS,

@@ -1,0 +1,219 @@
+{
+  "status": "CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "currentSourceEvidenceFresh": true,
+  "geometryReadyForAct": true,
+  "currentGeometryProof": {
+    "shapeAcceptanceEvidenceAvailable": true,
+    "shapeEvidencePass": true,
+    "shapeSmoothNoseRadiusProfile": true,
+    "shapeRadiusProfileMatchesIntendedEnvelope": true,
+    "shapeProfileMaxReverseGrowthMm": 0.0,
+    "shapeProfileMaxAdjacentDropMm": 13.40592530662726,
+    "shapeProfileEnvelopeMaxAbsErrorMm": 21.65011276846115,
+    "shapeProfileMaxEnvelopeErrorMm": 17.145,
+    "gearcaseSeparatedForLoadAccounting": true,
+    "geometryReadyForAct": true,
+    "readyForMesh": true,
+    "readyForSolverDoeRso": false
+  },
+  "shapeEvidencePass": true,
+  "shapeSmoothNoseRadiusProfile": true,
+  "shapeRadiusProfileMatchesIntendedEnvelope": true,
+  "gearcaseSeparatedForLoadAccounting": true,
+  "meshPreflightStatus": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+  "meshPreflightBlockedMrfPropWallLabels": false,
+  "mrfInitializerPhysicsGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_GATE_20260531.json",
+  "mrfInitializerPhysicsStatus": "CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_BLOCKED_FLOW_DIRECTION_OR_OUTLET",
+  "mrfInitializerPhysicsFreshForCurrentMesh": true,
+  "mrfInitializerPhysicsEvidenceStatus": "current",
+  "mrfInitializerPhysicsBlocked": true,
+  "mrfInitializerPhysicsPass": false,
+  "mrfInitializerPhysicsBlocker": "Initializer produced physically impossible open-water coefficients and/or strong outlet backflow; do not continue to second-order from this checkpoint.",
+  "mrfInitializerExpectedDirectionKT": 1.7771098121731577,
+  "mrfInitializerAbsKQFromMx": 0.388946989057992,
+  "mrfInitializerAbsEta0": 0.9767221836885559,
+  "mrfInitializerReverseFlow": {
+    "count": 99,
+    "maxPercent": 63.8,
+    "last": [
+      "35378",
+      "60.4",
+      "pressure-outlet 14"
+    ]
+  },
+  "mrfPropWallSelectionNamed": true,
+  "mrfPropWallSelectionRepaired": false,
+  "mrfPropWallReportingClean": true,
+  "installedMrfReportingPass": true,
+  "installedActNoSolvePass": true,
+  "meshInputStrategy": "prepared_openwater_fluid_domain_step",
+  "meshInputStepResolved": true,
+  "meshInputStepRemotePath": "C:\\Users\\ohara\\codex_cse_runs\\caeses_installed_domain_inputs\\current_branch_large_domain_ab_20260601_001\\caeses44_15x23p_openwater_domain.step",
+  "meshInputCandidateRemoteDir": "C:\\Users\\ohara\\codex_cse_runs\\caeses_installed_domain_inputs\\current_branch_large_domain_ab_20260601_001",
+  "meshInputStepFileName": "caeses44_15x23p_openwater_domain.step",
+  "meshVolumeMeshPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5",
+  "meshElementCount": 7041627,
+  "meshBoundaryLayerZoneMode": "rotating-noninterface",
+  "rawCombinedInstalledStepRemotePath": "",
+  "rawCombinedInstalledStepRole": "act_and_geometry_export_proof_only_not_production_volume_mesh_input",
+  "readyForMesh": true,
+  "readyForFirstMrf": true,
+  "readyForDoeRso": false,
+  "noseconeSpec": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_20260531.json",
+  "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "operatingPoint": {
+    "name": "outboard_15x23_29mph_1520rpm",
+    "diameterM": 0.381,
+    "pitchIn": 23,
+    "propRpm": 1520,
+    "advanceSpeedMph": 29,
+    "advanceSpeedMS": 12.96376,
+    "gearRatio": 2.5,
+    "engineRpm": 3800
+  },
+  "cpuRule": {
+    "formula": "min(12, max(1, floor(element_count / 60000)))",
+    "elementsPerCore": 60000,
+    "maxCores": 12,
+    "exampleElementCount": 633923,
+    "exampleCoreCount": 10
+  },
+  "noseconeSmoothnessTargets": {
+    "maxProfileReverseGrowthMm": 6.858,
+    "maxProfileAdjacentDropMm": 40.004999999999995,
+    "maxProfileEnvelopeErrorMm": null
+  },
+  "stepWrapper": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-step-smoke.ps1",
+  "mrfWrapper": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1",
+  "installedGearcasePreflightJson": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json",
+  "stepMeshCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-step-smoke.ps1 -CandidateRemoteDir 'C:\\Users\\ohara\\codex_cse_runs\\caeses_installed_domain_inputs\\current_branch_large_domain_ab_20260601_001' -StepFileName 'caeses44_15x23p_openwater_domain.step' -AttemptVolumeMesh -AddBoundaryLayers -BoundaryLayerZoneMode rotating-noninterface -ElementCount 7041627 -MaxProcessorCount 12 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+  "mrfInitializerCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 100 -MomentumScheme first-order-upwind -PressureScheme presto -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -TimeoutSec 7200 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_init_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+  "mrfDiagnosticCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection plus-x-to-minus-x -Iterations 50 -MomentumScheme first-order-upwind -PressureScheme presto -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -TimeoutSec 5400 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_revflow_diagnostic_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+  "mrfContinuationCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath '<mrf_init_case_data.cas.h5>' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 300 -ChunkIterations 50 -MomentumScheme second-order-upwind -PressureScheme presto -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_continue_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+  "reportingCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-installed-gearcase-mrf-reporting-gate.py --mrf-summary <converged_mrf_summary.json>",
+  "rows": [
+    {
+      "rowType": "source_gate",
+      "name": "current_branch_gearcase_save",
+      "status": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+      "passEvidence": "fresh current-source post-save evidence and accepted gearcase_final/gearcase_wall",
+      "stopIf": "source .fdb unchanged, CAESES still open, or gearcase_final/wall identity missing",
+      "note": "Do not run mesh or Fluent from stale geometry."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "nosecone_shape_domain",
+      "status": "pass",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "passEvidence": "POSTSAVE_AUTOGATE_READY_FOR_ACT_CONTINUATION + GEARCASE_HANDOFF_DOMAIN_GATE_PASS",
+      "stopIf": "shape/domain gate lacks axisymmetric_outboard_nose_cap fidelity, smoothNoseRadiusProfile proof, radiusProfileMatchesIntendedEnvelope proof, center-bore closure, or separated gearcase_wall",
+      "note": "First branch is an axisymmetric stationary nose cap, not a full lower unit."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "smooth_nose_radius_profile",
+      "status": "pass",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "passEvidence": "smoothNoseRadiusProfile true in the current saved .fdb shape gate",
+      "stopIf": "smoothNoseRadiusProfile is false, missing, or from a stale source .fdb",
+      "note": "The installed outboard nose must be a smooth stationary fairing, not a flat/bluff hub cap."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "intended_profile_envelope",
+      "status": "pass",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "passEvidence": "radiusProfileMatchesIntendedEnvelope true in the current saved .fdb shape gate",
+      "stopIf": "radiusProfileMatchesIntendedEnvelope is false, missing, or from a stale source .fdb",
+      "note": "The installed outboard nose must match the intended CAESES smooth nose-cone envelope, not merely look smooth."
+    },
+    {
+      "rowType": "domain_gate",
+      "name": "separated_gearcase_load_accounting",
+      "status": "pass",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "passEvidence": "gearcase_wall is excluded from prop-only coefficients and shaft torque",
+      "stopIf": "gearcase_wall overlaps prop coefficient or shaft-torque surfaces",
+      "note": "Installed loads may include gearcase_wall separately; prop-only KT/KQ/eta must not."
+    },
+    {
+      "rowType": "act_gate",
+      "name": "p1_p13_no_solve_act",
+      "status": "pass",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "passEvidence": "P1-P13 no-solve readback and DP replay pass on copied Workbench project",
+      "stopIf": "any CAESES parameter is missing/stale or mesh/solver starts during ACT proof",
+      "note": "Use installed CAESES ACT first; custom ACT is fallback only."
+    },
+    {
+      "rowType": "mesh_preflight",
+      "name": "current_branch_mesh_fluent_preflight",
+      "status": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-current-branch-mesh-fluent-preflight-gate.py",
+      "passEvidence": "readyForMesh true before STEP/volume mesh, readyForFluentMrf true before MRF",
+      "stopIf": "current source evidence, ACT P1-P13 readback, wall separation, model-fidelity evidence, smooth-radius-profile proof, or named prop_solid wall selection is missing",
+      "note": "The PyFluent wrappers enforce this gate by default."
+    },
+    {
+      "rowType": "mesh_run",
+      "name": "installed_openwater_domain_volume_mesh",
+      "status": "ready_next",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-step-smoke.ps1 -CandidateRemoteDir 'C:\\Users\\ohara\\codex_cse_runs\\caeses_installed_domain_inputs\\current_branch_large_domain_ab_20260601_001' -StepFileName 'caeses44_15x23p_openwater_domain.step' -AttemptVolumeMesh -AddBoundaryLayers -BoundaryLayerZoneMode rotating-noninterface -ElementCount 7041627 -MaxProcessorCount 12 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+      "passEvidence": "volume mesh exists, no negative volumes, named prop_solid blade/hub walls and gearcase_wall remain separated, y+ evidence recorded",
+      "stopIf": "surface zones fail to preserve stationary_fluid/rotating_fluid/gearcase_solid, volume mesh fails, boundary-layer evidence is missing, or element/core rule is violated",
+      "note": "Prepared fluid-domain STEP is the production meshing input; raw combined installed STEP remains ACT/geometry handoff proof only. Current audit blocks MRF until propeller load walls import as named prop_solid blade/hub surfaces. CPU rule example: 633923 elements -> 10 cores, capped at 12."
+    },
+    {
+      "rowType": "mrf_run",
+      "name": "first_order_mrf_initializer",
+      "status": "blocked_physics_gate",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 100 -MomentumScheme first-order-upwind -PressureScheme presto -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -TimeoutSec 7200 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_init_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+      "passEvidence": "100-iteration initializer completes with correct signs, mass balance, and wall selections",
+      "stopIf": "propeller coefficient surfaces are wrong, gearcase_wall contaminates prop coefficient/shaft torque surfaces, eta0 is physically impossible, or pressure-outlet reverse flow is large",
+      "note": "Initializer is not final performance evidence."
+    },
+    {
+      "rowType": "mrf_diagnostic",
+      "name": "flow_direction_boundary_check",
+      "status": "current",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_mesh_bl_20260601_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection plus-x-to-minus-x -Iterations 50 -MomentumScheme first-order-upwind -PressureScheme presto -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -TimeoutSec 5400 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_revflow_diagnostic_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+      "passEvidence": "alternative flow-direction diagnostic removes the gross coefficient and pressure-outlet backflow blocker",
+      "stopIf": "diagnostic still produces impossible eta0/KT or strong outlet backflow",
+      "note": "Use this as a setup diagnostic only; do not rank designs from it."
+    },
+    {
+      "rowType": "mrf_run",
+      "name": "second_order_mrf_convergence",
+      "status": "blocked_until_initializer_physics_gate",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath '<mrf_init_case_data.cas.h5>' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 300 -ChunkIterations 50 -MomentumScheme second-order-upwind -PressureScheme presto -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_installed_mrf_continue_caeses44_current_branch_large_domain_mesh_bl_20260601_001 -PassThru",
+      "passEvidence": "thrust/torque monitors flat, residuals and mass imbalance acceptable, eta physically possible",
+      "stopIf": "loads still drift, eta0 is impossible, mass imbalance grows, or report surfaces are wrong",
+      "note": "Do not accept 25-iteration startup loads for DOE/RSO."
+    },
+    {
+      "rowType": "reporting_gate",
+      "name": "installed_load_accounting",
+      "status": "INSTALLED_MRF_REPORTING_GATE_PASS",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-installed-gearcase-mrf-reporting-gate.py --mrf-summary <converged_mrf_summary.json>",
+      "passEvidence": "prop KT/KQ/eta and shaft torque exclude gearcase_wall; installed axial force reports gearcase separately",
+      "stopIf": "gearcase_wall overlaps prop coefficient or shaft torque surfaces",
+      "note": "This is required before optimization ranking."
+    },
+    {
+      "rowType": "optimization_gate",
+      "name": "solver_doe_rso_release",
+      "status": "blocked",
+      "command": "Release conservative first-proof variables only after validation passes.",
+      "passEvidence": "geometry, domain, ACT, mesh, MRF convergence, reporting, and reference validation all pass",
+      "stopIf": "any upstream gate is blocked, stale, or physically suspect",
+      "note": "DOE manifest status: INSTALLED_DOE_PARAMETER_MANIFEST_READY_CFD_DOE_BLOCKED"
+    }
+  ],
+  "industryDecision": "Run the first installed CFD branch as a gated validation sequence, not as DOE. Use CAESES as geometry master, Workbench ACT for no-solve P1-P13 parameter proof, then PyFluent mesh/MRF only after the current-branch preflight passes. Read prop-only KT/KQ/eta from clean propeller blade/hub wall reports and report stationary gearcase_wall loads separately before optimization. Source-named prop_solid walls remain preferred; a controlled Fluent hub-axis split is acceptable as a reporting repair gate for this branch. A first-order initializer is acceptable as a checkpoint only if the gross open-water coefficients are physically possible and pressure-outlet reverse flow is small; otherwise stop for flow-direction/boundary diagnostics before second-order continuation."
+}

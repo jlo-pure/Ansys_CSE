@@ -1,0 +1,70 @@
+{
+  "status": "CURRENT_BRANCH_ROTATING_WALL_TOPOLOGY_PASS",
+  "date": "2026-06-01",
+  "decision": "Topology gate passes for the current MRF summary: no sizable rotating-domain wetted wall remains outside the intended prop coefficient surfaces.",
+  "mrfSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_roundtip_mrf_zero_materialfix2_20260603_001\\openprop_pyfluent_mrf_summary.json",
+  "isolationGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_BLADEWALL_ISOLATION_GATE_20260601.json",
+  "broadPropWallCount": 294,
+  "coefficientSurfaceCount": 2,
+  "gearcaseWallCount": 4,
+  "broadPropWallAreaM2": 0.12506088284471065,
+  "coefficientSurfaceAreaM2": 0.1245808001928822,
+  "gearcaseWallAreaM2": 0.11201962634369497,
+  "largeUnclassifiedAreaLimitM2": 0.002491616003857644,
+  "largeUnclassifiedRotatingWalls": [],
+  "surface169UnclassifiedWall": {
+    "name": "rotating_fluid-solid:1-stationary_fluid-solid_169",
+    "areaM2": 8.645676591978447e-07,
+    "areaFractionOfCoeff": 6.939814625201299e-06,
+    "centroidX": 0.04010659041443185,
+    "centroidRadiusYZ": 0.18835274023000073,
+    "large": false
+  },
+  "coefficientSurfaces": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_293",
+    "rotating_fluid-solid:1-stationary_fluid-solid_293:007"
+  ],
+  "gearcaseWalls": [
+    "gearcase_solid-solid-stationary_fluid-solid",
+    "gearcase_solid-solid-stationary_fluid-solid-shadow",
+    "gearcase_solid-solid:1",
+    "rotating_fluid-solid:1-stationary_fluid-solid_292"
+  ],
+  "bladeHighLoadEvidence": {
+    "group": "surface_168_blade",
+    "metric": "pressureFxDemeanedLocalN",
+    "it125": -1379.8,
+    "it150": -81472,
+    "note": "high-load blade force survives pressure-reference demeaning"
+  },
+  "surface169IsolationEvidence": {
+    "group": "surface_169_inner_hub_bore_candidate",
+    "metric": "pressureFxScaledN",
+    "it125": -317693.8,
+    "it150": -275316.4,
+    "note": "large non-coefficient rotating-domain wall inside hub radius; likely exposed bore/internal hub surface"
+  },
+  "gearcaseOpposingLoadEvidence": {
+    "group": "gearcase_wall",
+    "metric": "pressureFxScaledN",
+    "it125": 309192.3,
+    "it150": 234974.1,
+    "note": "large opposing installed-wall contribution; broad full-system accounting is contaminated"
+  },
+  "checks": {
+    "mrfSummaryExists": true,
+    "coefficientSurfacesPresent": true,
+    "coefficientSurfaceCountBounded": true,
+    "noLargeUnclassifiedRotatingWall": true,
+    "surface169AbsentOrBelowLargeWallThreshold": true
+  },
+  "historicalChecks": {
+    "legacyBladeWallIsolationGateBlocksBaseline": true,
+    "legacySurface169IsolationEvidencePresent": true,
+    "legacyGearcaseOpposingLoadEvidencePresent": true
+  },
+  "readyForBaselineContinuation": true,
+  "readyForDoeRso": false,
+  "nextGate": "fluent_mrf_first_order_initializer",
+  "industryDecision": "For open-water propeller CFD, wetted boundaries and load reports should contain only the intended external propeller and installed appendage surfaces. A large extra rotating-domain wall outside the prop coefficient set is a geometry/domain topology defect, not a solver result to optimize around."
+}

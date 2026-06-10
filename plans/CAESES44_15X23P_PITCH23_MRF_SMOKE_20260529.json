@@ -1,0 +1,135 @@
+{
+  "status": "pass_setup_only",
+  "decision": "Run only targeted short diagnostics next: the MRF setup executes, but the coefficient magnitude, eta, residual, and/or y+ are not DOE-ready.",
+  "meshRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_step_runs\\caeses44_pitch23_ztox_fixfh_improve_mesh_20260529_001",
+  "mrfRun": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_pitch23_ztox_mrf_it25_20260529_001",
+  "setupPass": true,
+  "physicsReady": false,
+  "mesh": {
+    "success": true,
+    "surfaceMaxSizeMm": 60.0,
+    "surfaceMinSizeMm": 1.0,
+    "volumeMaxCellLengthMm": null,
+    "cells": 358871,
+    "minOrthogonalQuality": 0.04,
+    "stairStepLocations": 44,
+    "tinyFaceWarning": false,
+    "boundaryLayerScopedZones": [
+      "rotating_fluid-solid:16"
+    ]
+  },
+  "mrf": {
+    "success": true,
+    "processorCount": 5,
+    "viscousModel": "sst",
+    "pressureScheme": "presto",
+    "momentumScheme": "second-order-upwind",
+    "velocityFormulation": "absolute",
+    "propWallMode": "relative-zero",
+    "boundaryZoneMap": {
+      "domainTopology": "full",
+      "inlet": "stationary_fluid-solid:1:002",
+      "outlet": "stationary_fluid-solid:1",
+      "farfield": "stationary_fluid-solid:1:001",
+      "farfieldZones": [
+        "stationary_fluid-solid:1:001"
+      ],
+      "stationaryInterface": "stationary_fluid-solid:15",
+      "rotatingInterface": "rotating_fluid-solid:1",
+      "propWalls": [
+        "rotating_fluid-solid:16"
+      ],
+      "selectionEvidence": {
+        "axialFlowDirection": "minus-x-to-plus-x",
+        "axialInletOutletSelection": {
+          "inlet": "stationary_fluid-solid:1:002",
+          "outlet": "stationary_fluid-solid:1",
+          "minXZone": "stationary_fluid-solid:1:002",
+          "maxXZone": "stationary_fluid-solid:1",
+          "inletCentroid": [
+            -1.142999999999997,
+            9.484854018179368e-07,
+            2.991599165957417e-05
+          ],
+          "outletCentroid": [
+            1.524000000000001,
+            7.984281461615325e-06,
+            3.917470099419777e-05
+          ],
+          "minXCentroid": [
+            -1.142999999999997,
+            9.484854018179368e-07,
+            2.991599165957417e-05
+          ],
+          "maxXCentroid": [
+            1.524000000000001,
+            7.984281461615325e-06,
+            3.917470099419777e-05
+          ]
+        },
+        "interfaceSelectionMode": "stationary_area_match",
+        "rotatingInterfaceArea": 1.085674339227089,
+        "stationaryInterfaceArea": 1.085576867972755,
+        "stationaryOuterAreas": {
+          "stationary_fluid-solid:1:001": 25.53004346898476,
+          "stationary_fluid-solid:1:002": 7.289921316616411,
+          "stationary_fluid-solid:1": 7.289957260199873
+        },
+        "propWallAreas": {
+          "rotating_fluid-solid:16": 0.1585876311361761
+        },
+        "propWallSelectionMode": "rotating_domain_fallback",
+        "rotatingDomainWallCandidates": [
+          "rotating_fluid-solid:16"
+        ]
+      }
+    },
+    "residuals": {
+      "iteration": 25,
+      "continuity": 0.4385,
+      "xVelocity": 8.4042e-05,
+      "yVelocity": 0.00010761,
+      "zVelocity": 0.00010727,
+      "k": 0.025193,
+      "omega": 0.043087
+    },
+    "forceN": [
+      21823.28617964335,
+      -26.28447578024679,
+      30.05698467356933
+    ],
+    "momentXNm": -1548.258890403087,
+    "coefficients": {
+      "forceVectorN": [
+        21823.28617964335,
+        -26.28447578024679,
+        30.05698467356933
+      ],
+      "momentXNm": -1548.258890403087,
+      "axialFlowDirection": "minus-x-to-plus-x",
+      "expectedThrustDirectionSign": -1.0,
+      "thrustAlongExpectedDirectionN": -21823.28617964335,
+      "rawKTFromFx": 1.6166574370340108,
+      "rawKQFromMx": -0.3010346336277972,
+      "rawEta0": -1.148018116941368,
+      "expectedDirectionKT": -1.6166574370340108,
+      "absKTFromFx": 1.6166574370340108,
+      "absKQFromMx": 0.3010346336277972,
+      "absEta0": 1.148018116941368
+    },
+    "massFlowInlet": 94337.59246462074,
+    "massFlowOutlet": -94337.59254770952,
+    "massFlowImbalancePctOfInlet": 8.807599471509575e-08,
+    "yPlus": {
+      "min": 18.16012954711914,
+      "max": 1759.8538818359375,
+      "mean": 266.3258766792135,
+      "p05": 62.75341606140137,
+      "p50": 248.84661865234375,
+      "p95": 608.8974609375,
+      "areaWeightedMean": 476.1179783510588
+    },
+    "yPlusOkForWallFunctionScreening": false,
+    "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_pitch23_ztox_mrf_it25_20260529_001\\op_0057_mrf_smoke.cas.h5"
+  }
+}

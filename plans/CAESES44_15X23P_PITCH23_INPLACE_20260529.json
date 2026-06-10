@@ -1,0 +1,18 @@
+{
+    "success":  true,
+    "timedOut":  false,
+    "exitCode":  null,
+    "commandError":  false,
+    "durationSec":  4.96,
+    "targetFdb":  "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller.fdb",
+    "backupFdb":  "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller.before_pitch_delta_20260529_015051.fdb",
+    "pitchDelta":  0.47855286751601,
+    "outputStep":  "C:\\ansys_projects\\caeses44_propeller_15x23p_native_tip_smooth_20260528_001\\propeller_15x23p_pitch23_direct_curve.step",
+    "outputStepExists":  true,
+    "outputStepBytes":  3805262,
+    "fsc":  "C:\\Users\\ohara\\codex_cse_runs\\caeses_propeller_batch\\caeses44_pitch_delta_inplace_20260529_001\\apply_pitch_delta_inplace.fsc",
+    "stdout":  "C:\\Users\\ohara\\codex_cse_runs\\caeses_propeller_batch\\caeses44_pitch_delta_inplace_20260529_001\\apply_stdout.txt",
+    "stderr":  "C:\\Users\\ohara\\codex_cse_runs\\caeses_propeller_batch\\caeses44_pitch_delta_inplace_20260529_001\\apply_stderr.txt",
+    "stdoutTail":  "CAESES 4.4.0\n\n\n\nloading plugin libraries ...\n\tplugezhull - ok\n\tplugbase - ok\n\tplugseakeeptools - ok\n\tplugappendage - ok\n\tplugsshrm - ok\n\tpluggraphicsview - ok\n\tnushalloctrl - ok\n\tvcruntime140 - ok\n\tplugdakota - ok\n\tfsmodctrl - ok\n\tplugoptmo - ok\n\tplugopennurbs - ok\n\tplugkspline - ok\n\tC:/Program Files (x86)/FRIENDSHIP-SYSTEMS/CAESES/etc/parax/win64/parax - failed:\nC:/Program Files (x86)/FRIENDSHIP-SYSTEMS/CAESES/etc/parax/win64/parax: The specified module could not be found.\r\n\n\tplugnax - ok\n\tplugopt - ok\n\tplugcom - ok\n\tpluggenericintegration - ok\n\tplugfeature - ok\n\tplugmeta - ok\n\tplugblade - ok\n\tplugxffl - ok\n\tshfctrl - ok\n\ninitializing types ...\n\tplugins - ok\n\tbasic object types - ok\n\tentity types - ok\n\ninitializing commands ...\n\tconsole cmds - ok\n\ninitializing features ...\n\ninitializing configuration ...\n\tconfiguration - ok\n\nopening project ...\nclosing project ...\nclose project finished\nupdating ...\nopen project finished\n*** INFO Open project : propeller [0.051 sec]\ntrue\nTAG|target\nC:/ansys_projects/caeses44_propeller_15x23p_native_tip_smooth_20260528_001/propeller.fdb\nTAG|backup\nC:/ansys_projects/caeses44_propeller_15x23p_native_tip_smooth_20260528_001/propeller.before_pitch_delta_20260529_015051.fdb\nTAG|pitch_delta_before\n0.225918\n|00_parameters|PITCH_DELTA\nwriting database ...\nready\nTAG|pitch_delta_after\n0.47855287\nsaving project ...\nproject was successfully saved\ntrue\n*** INFO STEP Export : processing [exporting 1 object(s)]\n*** INFO Split At Discontinuity : Too many splitting points (31) [reducing to G1]\n\"C:/ansys_projects/caeses44_propeller_15x23p_native_tip_smooth_20260528_001/propeller_15x23p_pitch23_direct_curve.step\"\nwriting database ...\nready\n",
+    "stderrTail":  "PARAX Plugin: Decrypting error\n"
+}

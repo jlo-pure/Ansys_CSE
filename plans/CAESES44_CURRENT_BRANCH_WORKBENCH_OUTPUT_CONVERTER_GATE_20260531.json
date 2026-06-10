@@ -1,0 +1,201 @@
+{
+  "status": "CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_GATE_READY_BLOCKED_BY_REJECTED_PREVIEW_ROW",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE",
+  "currentSourceEvidenceFresh": false,
+  "wrapperPath": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1",
+  "converterPath": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py",
+  "outputExtractionGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_OUTPUT_EXTRACTION_GATE_20260531.json",
+  "previewOutputDir": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531",
+  "previewStatus": "WORKBENCH_OUTPUT_ROW_REJECTED",
+  "previewRowStatus": "rejected",
+  "previewRejectReason": "missing converged MRF summary; current CAESES source evidence is not fresh; eta0 > 1.0 or eta0 <= 0.0; KQ <= 0; mass imbalance > 0.5%; load flatness > 2%; missing y+ metrics",
+  "previewCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1 -DesignPointId DP_PENDING_CONVERGED_MRF -OutputDir C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531 -AllowRejected -PassThru",
+  "releaseCommandTemplate": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1 -MrfSummary <converged_openprop_pyfluent_mrf_summary.json> -DesignPointId <workbench_design_point_id> -OutputDir <workbench_output_row_dir> -PassThru",
+  "wrapperChecks": {
+    "wrapperExists": true,
+    "converterExists": true,
+    "requiresExistingMrfSummaryWhenProvided": true,
+    "supportsRejectedPreviewRows": true,
+    "blocksRejectedRowsByDefault": true,
+    "returnsWorkbenchImportReadiness": true,
+    "returnsDoeRsoReadiness": true,
+    "converterWritesWorkbenchOutputs": true,
+    "converterRejectsUnphysicalEta": true,
+    "converterKeepsGearcaseSeparate": true
+  },
+  "hardStops": [
+    {
+      "name": "missing_mrf_summary",
+      "status": "hard_stop",
+      "condition": "No MRF summary path is provided for a release run, or the supplied path does not exist.",
+      "effect": "Wrapper cannot release Workbench import unless the converter emits rowStatus=accepted."
+    },
+    {
+      "name": "rejected_output_row",
+      "status": "hard_stop",
+      "condition": "workbench_outputs.json row.rowStatus is rejected and -AllowRejected is not set.",
+      "effect": "Stop before DesignXplorer, optiSLang, or RSO sees the row."
+    },
+    {
+      "name": "gearcase_wall_contamination",
+      "status": "hard_stop",
+      "condition": "gearcase_wall is absent or included in prop-only KT/KQ/eta or shaft torque surfaces.",
+      "effect": "Reject output row and keep installed-load accounting separate."
+    },
+    {
+      "name": "unphysical_or_unsettled_solution",
+      "status": "hard_stop",
+      "condition": "eta0 > 1, KQ <= 0, mass imbalance > 0.5%, load flatness > 2%, or y+ evidence missing.",
+      "effect": "Reject output row as invalid CFD evidence."
+    }
+  ],
+  "outputFiles": [
+    "workbench_outputs.csv",
+    "workbench_outputs.json",
+    "prop_load_history.csv",
+    "gearcase_load_history.csv",
+    "quality_history.csv"
+  ],
+  "readyForWorkbenchImport": false,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "wrapper_check",
+      "name": "wrapperExists",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "converterExists",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "requiresExistingMrfSummaryWhenProvided",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "supportsRejectedPreviewRows",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "blocksRejectedRowsByDefault",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "returnsWorkbenchImportReadiness",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "returnsDoeRsoReadiness",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-workbench-output-converter.ps1"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "converterWritesWorkbenchOutputs",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "converterRejectsUnphysicalEta",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py"
+    },
+    {
+      "rowType": "wrapper_check",
+      "name": "converterKeepsGearcaseSeparate",
+      "status": "pass",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\convert-caeses44-current-branch-mrf-to-workbench-outputs.py"
+    },
+    {
+      "rowType": "hard_stop",
+      "name": "missing_mrf_summary",
+      "status": "hard_stop",
+      "condition": "No MRF summary path is provided for a release run, or the supplied path does not exist.",
+      "effect": "Wrapper cannot release Workbench import unless the converter emits rowStatus=accepted."
+    },
+    {
+      "rowType": "hard_stop",
+      "name": "rejected_output_row",
+      "status": "hard_stop",
+      "condition": "workbench_outputs.json row.rowStatus is rejected and -AllowRejected is not set.",
+      "effect": "Stop before DesignXplorer, optiSLang, or RSO sees the row."
+    },
+    {
+      "rowType": "hard_stop",
+      "name": "gearcase_wall_contamination",
+      "status": "hard_stop",
+      "condition": "gearcase_wall is absent or included in prop-only KT/KQ/eta or shaft torque surfaces.",
+      "effect": "Reject output row and keep installed-load accounting separate."
+    },
+    {
+      "rowType": "hard_stop",
+      "name": "unphysical_or_unsettled_solution",
+      "status": "hard_stop",
+      "condition": "eta0 > 1, KQ <= 0, mass imbalance > 0.5%, load flatness > 2%, or y+ evidence missing.",
+      "effect": "Reject output row as invalid CFD evidence."
+    },
+    {
+      "rowType": "output_file",
+      "name": "workbench_outputs.csv",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\\workbench_outputs.csv"
+    },
+    {
+      "rowType": "output_file",
+      "name": "workbench_outputs.json",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\\workbench_outputs.json"
+    },
+    {
+      "rowType": "output_file",
+      "name": "prop_load_history.csv",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\\prop_load_history.csv"
+    },
+    {
+      "rowType": "output_file",
+      "name": "gearcase_load_history.csv",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\\gearcase_load_history.csv"
+    },
+    {
+      "rowType": "output_file",
+      "name": "quality_history.csv",
+      "status": "required",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WORKBENCH_OUTPUT_CONVERTER_PREVIEW_20260531\\quality_history.csv"
+    }
+  ],
+  "industryDecision": "Treat Workbench output import as a release gate, not a formatting step: only accepted, converged, physically possible, separated-load rows may enter DesignXplorer/optiSLang/RSO.",
+  "references": [
+    {
+      "name": "PyFluent force monitors",
+      "url": "https://fluent.docs.pyansys.com/version/stable/api/solver/tui/solve/monitors/force/force_contents.html",
+      "note": "Fluent exposes force and moment monitors, including coefficient and moment monitor setup."
+    },
+    {
+      "name": "Fluent Report Definitions",
+      "url": "https://storage.ansys.com/mbu-assets/exombu/fluent/SolMonitor/Using%20Report%20Definitions%20for%20Solution%20Monitoring%20in%20Fluent.pdf",
+      "note": "Report Definitions compute and write force, moment, surface, volume, flux, and expression quantities."
+    },
+    {
+      "name": "Ansys Design Exploration",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb2_help/wb2h_desexplore.html",
+      "note": "DesignXplorer uses parameters, DOE, optimization methods, and response surfaces under Workbench."
+    }
+  ]
+}

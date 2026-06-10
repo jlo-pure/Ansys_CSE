@@ -1,0 +1,31 @@
+rowType,name,status,value,note
+source,active_current_branch_fdb,manual_open,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Open this exact file; it is the authoritative CAESES geometry master for this branch.
+source_warning,C:\caeses\propeller.fdb,do_not_open_for_this_branch,C:\caeses\propeller.fdb,Historical sample path only.
+identity,production_object,required,|02_solid|gearcase_final,Must be separately selectable and exportable.
+identity,stationary_wall,required,gearcase_wall,Must remain separated from rotating propeller torque/coefficient surfaces.
+geometry,hub_remains_prop_geometry,required,existing hub/blade/tip/pitch/rake/skew unchanged,The new object is only the smooth upstream stationary outboard fairing.
+target,hub_bore_probe_radius_mm,required,25.7175,Shape gate uses this root disk probe to reject an exposed center bore.
+target,root_coverage_radius_mm,required,51.435,Shape gate uses this to reject an exposed flat hub face.
+post_save,guarded_pipeline,run_after_save_and_close,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru,Must remain blocked until a newer saved .fdb exists and CAESES is closed.
+minimal_exposure_path,Open the active current-branch sourceProject in ,required,Open the active current-branch sourceProject in CAESES 4.4.,
+minimal_exposure_path,"If the smooth fairing already exists, select tha",required,"If the smooth fairing already exists, select that body instead of rebuilding it.",
+minimal_exposure_path,Confirm the selected body is not |02_solid|hub a,required,Confirm the selected body is not |02_solid|hub and not |02_solid|final.,
+minimal_exposure_path,"Expose, reference, or copy the final fairing out",required,"Expose, reference, or copy the final fairing output so it resolves as |02_solid|gearcase_final.",
+minimal_exposure_path,Set the final fairing custom name/color/identity,required,Set the final fairing custom name/color/identity intended for gearcase_wall recovery.,
+minimal_exposure_path,Confirm |02_solid|final remains the rotating pro,required,Confirm |02_solid|final remains the rotating propeller only.,
+minimal_exposure_path,"Save the same active sourceProject, close CAESES",required,"Save the same active sourceProject, close CAESES, then run the guarded post-save pipeline.",
+readback,|02_solid|gearcase_final.getTypeName,required,|02_solid|gearcase_final.getTypeName(),
+readback,|02_solid|gearcase_final.exportStep,required,"|02_solid|gearcase_final.exportStep(""gearcase_final.step"")",
+readback,|02_solid|gearcase_final.exportSat,required,"|02_solid|gearcase_final.exportSat(""gearcase_final.sat"")",
+readback,|02_solid|final.exportStep,required,"|02_solid|final.exportStep(""propeller_final.step"")",
+readback,|02_solid|final.exportSat,required,"|02_solid|final.exportSat(""propeller_final.sat"")",
+reject,Do not use |02_solid|hub as the stationary gearc,required,Do not use |02_solid|hub as the stationary gearcase fairing.,
+reject,Do not use |02_solid|final as the stationary gea,required,Do not use |02_solid|final as the stationary gearcase fairing.,
+reject,Do not union gearcase_final into |02_solid|final,required,Do not union gearcase_final into |02_solid|final.,
+reject,Do not leave the flat hub face or center bore as,required,Do not leave the flat hub face or center bore as an accidental open-water bypass.,
+reject,"Do not refresh Workbench ACT, mesh, Fluent, DOE,",required,"Do not refresh Workbench ACT, mesh, Fluent, DOE, or RSO until the current-source post-save gates pass.",
+acceptance_gate,sourceProject is the active current-branch .fdb ,required,sourceProject is the active current-branch .fdb and is newer than the blocked probe timestamp,
+acceptance_gate,object-path probe exports a non-empty dedicated ,required,object-path probe exports a non-empty dedicated gearcase_final STEP/SAT,
+acceptance_gate,"shape gate proves a solid smooth nose profile, h",required,"shape gate proves a solid smooth nose profile, hub-face coverage, and center-bore closure",
+acceptance_gate,stationary-domain gate and Fluent wall recovery ,required,stationary-domain gate and Fluent wall recovery preserve gearcase_wall,
+acceptance_gate,gearcase_wall is excluded from prop-only KT/KQ/e,required,gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque,

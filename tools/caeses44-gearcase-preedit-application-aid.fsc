@@ -1,0 +1,61 @@
+// CAESES 4.4 gearcase pre-edit application aid
+// Manual-use only. This file comments every command so an accidental full-file run is inert.
+// Copy the specific uncommented block from the matching Markdown plan, or uncomment one block at a time.
+// Open C:/ansys_projects/caeses44_propeller_15x23p_tip014_smooth020_20260529_001/propeller.fdb in CAESES, apply one block at a time, save, then close CAESES.
+// Do not open C:/caeses/propeller.fdb for this current branch.
+// Required production object path: |02_solid|gearcase_final
+// Required stationary wall identity: gearcase_wall
+
+// BLOCK A - missing parameter bootstrap
+// // Paste these only if the three parameters do not already exist.
+// // Prefer doing this while the 00_parameters scope is selected in CAESES.
+// parameter GEARCASE_NOSE_LENGTH(142.875)
+// parameter GEARCASE_TIP_RADIUS(5.0)
+// parameter GEARCASE_BLEND_LENGTH(7.5)
+
+// BLOCK B - existing parameter baseline reset
+// // Paste these when the parameters already exist and should be reset to the baseline.
+// |00_parameters|GEARCASE_NOSE_LENGTH.setValue(142.875)
+// |00_parameters|GEARCASE_TIP_RADIUS.setValue(5.0)
+// |00_parameters|GEARCASE_BLEND_LENGTH.setValue(7.5)
+
+// BLOCK C - readback after GearcaseNoseConeBrep instance creation
+// // Paste after the feature instance exists and has been updated.
+// echo("CODEX_GEARCASE_AID|RADIUS")
+// |00_parameters|RADIUS.getValue()
+// echo("CODEX_GEARCASE_AID|RADIUS_HUB_NORMALIZED")
+// |00_parameters|RADIUS_HUB_NORMALIZED.getValue()
+// echo("CODEX_GEARCASE_AID|TIP_PARAMETER")
+// |02_solid|tip|TIP_PARAMETER.getValue()
+// echo("CODEX_GEARCASE_AID|GEARCASE_NOSE_LENGTH")
+// |00_parameters|GEARCASE_NOSE_LENGTH.getValue()
+// echo("CODEX_GEARCASE_AID|GEARCASE_TIP_RADIUS")
+// |00_parameters|GEARCASE_TIP_RADIUS.getValue()
+// echo("CODEX_GEARCASE_AID|GEARCASE_BLEND_LENGTH")
+// |00_parameters|GEARCASE_BLEND_LENGTH.getValue()
+// echo("CODEX_GEARCASE_AID|gearcase_final_type")
+// |02_solid|gearcase_final.getTypeName()
+// echo("CODEX_GEARCASE_AID|gearcase_final_suppliers")
+// |02_solid|gearcase_final.getSuppliers(true)
+
+// BLOCK D - optional export after accepted readback
+// // Paste only after visual/topology acceptance and successful readback.
+// // STEP is for direct Fluent/PyFluent gates; SAT is for the Workbench ACT named-selection path.
+// |02_solid|gearcase_final.exportStep("gearcase_final.step")
+// |02_solid|gearcase_final.exportSat("gearcase_final.sat")
+
+// BLOCK E - manual geometry contract reminders
+// // Manual geometry contract; no unsupported CAESES introspection commands are used here.
+// // Visually confirm these before saving the production branch:
+// // 1. root_close/root_cap_surface covers the center bore at the upstream hub face.
+// // 2. root_cyl/root_cyl_surface creates a short 57.15 mm hub-radius shoulder over the flat face.
+// // 3. gearcase_final remains separate from |02_solid|final and carries gearcase_wall identity.
+// echo("CODEX_GEARCASE_AID|geometry_contract|axisymmetric_outboard_nose_cap")
+// echo("CODEX_GEARCASE_AID|geometry_contract|hub_bore_probe_radius_mm=25.7175")
+// echo("CODEX_GEARCASE_AID|geometry_contract|required_root_coverage_radius_mm=51.435")
+
+// Feature Definition create-function source to paste in the CAESES Feature Definition editor:
+// C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+// Intended persistent instance path: |02_solid|gearcase_final
+// Feature Definition Attributes tab: keep gearcase_final accessible and set gearcase_final as type provider when available.
+// Production creation mode: Create Feature persistent instance, not transient Execute Definition.

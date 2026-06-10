@@ -1,0 +1,71 @@
+{
+    "status":  "CURRENT_BRANCH_AXIAL_PRESSURE_LOAD_AUDIT_REJECTS_BASELINE_CONTINUATION",
+    "date":  "2026-06-01",
+    "decision":  "Do not continue the current branch as a converged baseline. The mass-balanced continuation enters a nonphysical high-load state driven by broad blade-wall axial pressure imbalance, not hub-only or tip-only loading.",
+    "industryDecision":  "Open-water propeller CFD should not proceed to DOE/RSO while KT/KQ are far outside plausible open-water ranges and the pressure-force audit shows broad axial-normal pressure imbalance on the blade wall. Next gate is field/setup diagnosis or surface filtering/pressure-reference validation before more continuation.",
+    "summaryRows":  [
+                        {
+                            "label":  "it125",
+                            "massPct":  0.015,
+                            "expectedKT":  -0.27904,
+                            "absKQ":  0.17688,
+                            "eta":  0.33724,
+                            "nativePressureFxN":  3633.08,
+                            "nativeTotalFxN":  3766.71,
+                            "rawPressureFxN":  4045.67,
+                            "scaledPressureFxN":  12220.39,
+                            "rawVsNativePct":  111.36,
+                            "scaledVsNativePct":  336.36,
+                            "yPlusAllAW":  406.4,
+                            "auditDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it125_surface_rows_20260601_001"
+                        },
+                        {
+                            "label":  "it175_first",
+                            "massPct":  0.2274,
+                            "expectedKT":  5.63392,
+                            "absKQ":  1.20239,
+                            "eta":  1.00165,
+                            "nativePressureFxN":  -75842.01,
+                            "nativeTotalFxN":  -76052.4,
+                            "rawPressureFxN":  -22351.69,
+                            "scaledPressureFxN":  -67515.8,
+                            "rawVsNativePct":  29.47,
+                            "scaledVsNativePct":  89.02,
+                            "yPlusAllAW":  619.9,
+                            "auditDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it175_first_surface_rows_20260601_001"
+                        },
+                        {
+                            "label":  "it175_second",
+                            "massPct":  0.389,
+                            "expectedKT":  8.54886,
+                            "absKQ":  1.85584,
+                            "eta":  0.98472,
+                            "nativePressureFxN":  -114963.16,
+                            "nativeTotalFxN":  -115401.21,
+                            "rawPressureFxN":  -34080.5,
+                            "scaledPressureFxN":  -102943.98,
+                            "rawVsNativePct":  29.64,
+                            "scaledVsNativePct":  89.55,
+                            "yPlusAllAW":  886.9,
+                            "auditDir":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it175_secondorder_cleancoeff_20260601_001"
+                        }
+                    ],
+    "detailCsv":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_AXIAL_PRESSURE_LOAD_AUDIT_20260601.csv",
+    "sourceRuns":  [
+                       {
+                           "label":  "it125",
+                           "mrf":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_mrf_posrestart100_to125_checkpoint_cleancoeff_20260601_001\\openprop_pyfluent_mrf_summary.json",
+                           "audit":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it125_surface_rows_20260601_001"
+                       },
+                       {
+                           "label":  "it175_first",
+                           "mrf":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_mrf_posrestart125_to175_firstorder_checkpoint_cleancoeff_20260601_001\\openprop_pyfluent_mrf_summary.json",
+                           "audit":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it175_first_surface_rows_20260601_001"
+                       },
+                       {
+                           "label":  "it175_second",
+                           "mrf":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_mrf_posrestart125_to175_secondorder_checkpoint_cleancoeff_20260601_001\\openprop_pyfluent_mrf_summary.json",
+                           "audit":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_axial_pressure_force_audit_it175_secondorder_cleancoeff_20260601_001"
+                       }
+                   ]
+}

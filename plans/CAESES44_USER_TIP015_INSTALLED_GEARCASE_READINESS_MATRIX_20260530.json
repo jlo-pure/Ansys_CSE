@@ -1,0 +1,209 @@
+{
+  "status": "INSTALLED_GEARCASE_READINESS_BLOCKED_WAITING_FOR_DEDICATED_GEARCASE_FINAL",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "stalePathWarning": "Do not open C:\\caeses\\propeller.fdb for this branch.",
+  "currentSourceEvidence": {
+    "latestPostsaveSourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+    "latestPostsaveFdbLastWriteUtc": "2026-05-30T06:52:00.1368947Z",
+    "latestPostsaveSourceMatchesCurrentBranch": true,
+    "latestPostsaveTimestampNewerThanBlockedProbe": false,
+    "postSaveProbeActuallyRan": false,
+    "currentSourceEvidenceFresh": false
+  },
+  "currentGeometryProof": {
+    "shapeAcceptanceEvidenceAvailable": false,
+    "shapeEvidencePass": false,
+    "shapeSmoothNoseRadiusProfile": false,
+    "shapeRadiusProfileMatchesIntendedEnvelope": false,
+    "shapeProfileMaxReverseGrowthMm": null,
+    "shapeProfileMaxAdjacentDropMm": null,
+    "shapeProfileEnvelopeMaxAbsErrorMm": null,
+    "shapeProfileMaxEnvelopeErrorMm": null,
+    "gearcaseSeparatedForLoadAccounting": false,
+    "geometryReadyForAct": false,
+    "readyForMesh": false,
+    "readyForSolverDoeRso": false,
+    "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+    "requiredObjectPath": "|02_solid|gearcase_final",
+    "requiredWallName": "gearcase_wall"
+  },
+  "currentBranchStatus": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+  "currentBranchPipeline": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_PIPELINE_20260531.json",
+  "preeditPackage": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_PREEDIT_PACKAGE_20260530.json",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallIdentity": "gearcase_wall",
+  "firstCfdBorePolicy": {
+    "status": "closed_or_covered_for_water_only_branch",
+    "reason": "A visible hub hole is a real geometry detail, but leaving it open in a water-only propeller CFD setup creates an artificial bypass unless exhaust or shaft leakage is intentionally modeled.",
+    "futureFeatureTrigger": "Only open or parameterize the bore after the baseline installed-water solution is validated and exhaust/shaft leakage is part of the study objective."
+  },
+  "nextExecutableActionAfterCaesesSave": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+  "nextDomainActionAfterShapePass": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+  "currentBlocker": "No current evidence proves a dedicated stationary |02_solid|gearcase_final export.",
+  "readyFlags": {
+    "dedicatedObjectProven": false,
+    "shapeReadyForDomain": false,
+    "domainReady": false,
+    "installedReportingReady": false,
+    "regressionPass": true,
+    "currentSourceEvidenceFresh": false,
+    "shapeEvidencePass": false,
+    "shapeSmoothNoseRadiusProfile": false,
+    "shapeRadiusProfileMatchesIntendedEnvelope": false,
+    "gearcaseSeparatedForLoadAccounting": false,
+    "readyForDoeRso": false
+  },
+  "gates": [
+    {
+      "rowType": "gate",
+      "name": "manual_caeses_geometry",
+      "status": "blocked_waiting_for_saved_fdb",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_OPERATOR_20260531.json",
+      "evidence": "CURRENT_BRANCH_GEARCASE_OPERATOR_READY_WAITING_FOR_MANUAL_CAESES_EDIT",
+      "nextAction": "Create/save/close a dedicated |02_solid|gearcase_final body in C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb."
+    },
+    {
+      "rowType": "source_warning",
+      "name": "stale_base_fdb",
+      "status": "do_not_open_for_current_branch",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_OPERATOR_20260531.json",
+      "evidence": "C:\\caeses\\propeller.fdb",
+      "nextAction": "Do not open C:\\caeses\\propeller.fdb for this branch."
+    },
+    {
+      "rowType": "gate",
+      "name": "object_path_export",
+      "status": "blocked_no_dedicated_gearcase_final",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+      "nextAction": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru"
+    },
+    {
+      "rowType": "gate",
+      "name": "current_source_evidence",
+      "status": "not_fresh_current_source",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "sourceMatchesCurrent=True; postsaveLastWriteUtc=2026-05-30T06:52:00.1368947Z; timestampNewer=False; probeActuallyRan=False",
+      "nextAction": "Do not promote geometry/domain/ACT/mesh readiness from stale post-save artifacts."
+    },
+    {
+      "rowType": "gate",
+      "name": "shape_acceptance",
+      "status": "blocked_until_dedicated_step_exists",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_SHAPE_ACCEPTANCE_GATE_20260530.json",
+      "evidence": "SHAPE_GATE_BLOCKED_NO_DEDICATED_GEARCASE_EXPORT",
+      "nextAction": "Run shape gate only after object-path probe exports gearcase_final STEP/SAT."
+    },
+    {
+      "rowType": "gate",
+      "name": "smooth_nose_radius_profile",
+      "status": "blocked_until_shape_gate_pass",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "smoothNoseRadiusProfile=False; maxReverseGrowthMm=None; maxAdjacentDropMm=None",
+      "nextAction": "Do not release ACT, mesh, Fluent, DOE, or RSO until the saved gearcase nose has a smooth radius profile."
+    },
+    {
+      "rowType": "gate",
+      "name": "intended_profile_envelope",
+      "status": "blocked_until_shape_gate_pass",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "radiusProfileMatchesIntendedEnvelope=False; maxAbsErrorMm=None; targetMaxErrorMm=None",
+      "nextAction": "Do not release ACT, mesh, Fluent, DOE, or RSO until the saved gearcase nose matches the intended outboard nose-cone envelope."
+    },
+    {
+      "rowType": "gate",
+      "name": "bore_no_bypass_policy",
+      "status": "blocked_until_dedicated_gearcase_final",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_PREEDIT_PACKAGE_20260530.json",
+      "evidence": "closed_or_covered_for_water_only_branch",
+      "nextAction": "For the first water-only CFD branch, reject a hub-center bore that remains an open water bypass."
+    },
+    {
+      "rowType": "gate",
+      "name": "hub_face_and_center_bore_coverage",
+      "status": "blocked_until_shape_gate_pass",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "shapeEvidencePass=False; hubBoreProbeRadiusMm=25.7175",
+      "nextAction": "Reject geometry that leaves the flat hub face or center bore exposed to bypass flow."
+    },
+    {
+      "rowType": "gate",
+      "name": "stationary_domain",
+      "status": "static_ready_not_run",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_DOMAIN_PIPELINE_20260530.json",
+      "evidence": "GEARCASE_DOMAIN_PIPELINE_STATIC_READY",
+      "nextAction": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru"
+    },
+    {
+      "rowType": "gate",
+      "name": "separated_gearcase_load_accounting",
+      "status": "blocked_until_domain_gate_pass",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "evidence": "gearcaseSeparatedForLoadAccounting=False",
+      "nextAction": "Keep gearcase_wall out of prop-only KT/KQ/eta and shaft-torque reports before optimization release."
+    },
+    {
+      "rowType": "gate",
+      "name": "ansys_act_bridge",
+      "status": "installed_ready_gearcase_blocked",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_ACT_BRIDGE_READINESS_GATE_20260530.json",
+      "evidence": "ACT_BRIDGE_READY_GEARCASE_BLOCKED",
+      "nextAction": "Refresh ACT/SAT bridge only after gearcase_final exists and named identifiers are stable."
+    },
+    {
+      "rowType": "gate",
+      "name": "fluent_wall_mesh_yplus",
+      "status": "blocked_no_domain_mesh",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_SHAPE_ACCEPTANCE_GATE_20260530.json",
+      "evidence": "No accepted installed gearcase domain/mesh exists.",
+      "nextAction": "Recover separate prop wall and gearcase_wall zones, then prove mesh quality and y+."
+    },
+    {
+      "rowType": "gate",
+      "name": "signed_mrf_convergence",
+      "status": "blocked_no_installed_mesh",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_GEARCASE_MRF_REPORTING_GATE_20260530.json",
+      "evidence": "INSTALLED_MRF_REPORTING_BLOCKED_MISSING_SUMMARY",
+      "nextAction": "Run short signed MRF screen, then convergence continuation only after wall/mesh gates pass."
+    },
+    {
+      "rowType": "gate",
+      "name": "installed_load_accounting",
+      "status": "implemented_waiting_for_installed_summary",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_LOAD_ACCOUNTING_CONTRACT_20260530.json",
+      "evidence": "INSTALLED_LOAD_ACCOUNTING_CONTRACT_IMPLEMENTED_WAITING_FOR_GEARCASE_MESH",
+      "nextAction": "Use prop-only KT/KQ/eta0 and separately report gearcase_wall/full-system axial force."
+    },
+    {
+      "rowType": "gate",
+      "name": "installed_mrf_reporting",
+      "status": "blocked_missing_pyfluent_summary",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_GEARCASE_MRF_REPORTING_GATE_20260530.json",
+      "evidence": "INSTALLED_MRF_REPORTING_BLOCKED_MISSING_SUMMARY",
+      "nextAction": "Run reporting gate on the first installed-gearcase PyFluent summary."
+    },
+    {
+      "rowType": "gate",
+      "name": "reference_validation",
+      "status": "blocked_no_valid_installed_solution",
+      "source": "",
+      "evidence": "No validated installed outboard solution exists.",
+      "nextAction": "Compare against OpenProp/Wageningen-style reference trends and real operating point checks after convergence."
+    },
+    {
+      "rowType": "gate",
+      "name": "doe_rso",
+      "status": "blocked",
+      "source": "C:\\AI_projects\\Ansys_CSE\\plans\\OPENPROP_REGRESSION_latest.json",
+      "evidence": "regression=pass",
+      "nextAction": "Start DOE/RSO only after geometry, domain, wall, mesh, signed-MRF, reporting, and validation gates pass."
+    }
+  ],
+  "industryDecision": "The outboard nose cone should be modeled as a smooth stationary gearcase_wall body, not a rotating hub cap. The first water-only installed branch should close or cover the hub-center bore so it cannot become an artificial bypass. Propeller KT, KQ, eta0, and shaft torque stay scoped to rotating propeller walls; gearcase_wall is an installed-system force contribution.",
+  "researchBasis": [
+    "ITTC open-water procedure keeps propeller thrust/torque coefficient reporting distinct from installation appendage effects.",
+    "Fluent MRF practice requires explicit separation of rotating and stationary regions and wall-motion/load reports."
+  ]
+}

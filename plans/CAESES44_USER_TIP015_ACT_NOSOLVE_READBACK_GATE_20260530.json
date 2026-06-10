@@ -1,0 +1,157 @@
+{
+  "status": "ACT_NOSOLVE_READBACK_GATE_READY_NOT_RUN",
+  "date": "2026-05-30",
+  "sourceManifest": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_DOE_PARAMETER_MANIFEST_20260530.json",
+  "sourceNoSolveTable": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_ACT_NOSOLVE_DP_TABLE_20260530.json",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "workbenchProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_act_bridge_20260529_001\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE.wbpj",
+  "readyForSolverDoeRso": false,
+  "readyForDesignPointTable": false,
+  "readyAfterReadbackPasses": true,
+  "solverExecution": "none",
+  "expectedParameterReadback": [
+    {
+      "workbenchParameter": "P1",
+      "caesesPath": "|00_parameters|RADIUS",
+      "name": "RADIUS",
+      "expectedExpression": "190.5",
+      "expectedNumericValue": "190.5",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P2",
+      "caesesPath": "|00_parameters|NOB",
+      "name": "NOB",
+      "expectedExpression": "3",
+      "expectedNumericValue": "3",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P3",
+      "caesesPath": "|00_parameters|RADIUS_HUB_NORMALIZED",
+      "name": "RADIUS_HUB_NORMALIZED",
+      "expectedExpression": "0.3",
+      "expectedNumericValue": "0.3",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P4",
+      "caesesPath": "|02_solid|tip|TIP_PARAMETER",
+      "name": "TIP_PARAMETER",
+      "expectedExpression": "0.15",
+      "expectedNumericValue": "0.15",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P5",
+      "caesesPath": "|00_parameters|CAMBER_VALUE",
+      "name": "CAMBER_VALUE",
+      "expectedExpression": "0.03",
+      "expectedNumericValue": "0.03",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P6",
+      "caesesPath": "|00_parameters|CHORD_AT_HUB",
+      "name": "CHORD_AT_HUB",
+      "expectedExpression": "0.32",
+      "expectedNumericValue": "0.32",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P7",
+      "caesesPath": "|00_parameters|PITCH_DELTA",
+      "name": "PITCH_DELTA",
+      "expectedExpression": "0.47855286751601",
+      "expectedNumericValue": "0.47855286751601",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P8",
+      "caesesPath": "|00_parameters|SKEW_TIP",
+      "name": "SKEW_TIP",
+      "expectedExpression": "0.3",
+      "expectedNumericValue": "0.3",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P9",
+      "caesesPath": "|00_parameters|RAKE_TIP",
+      "name": "RAKE_TIP",
+      "expectedExpression": "0.15",
+      "expectedNumericValue": "0.15",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    },
+    {
+      "workbenchParameter": "P10",
+      "caesesPath": "|00_parameters|TIP_SMOOTHING",
+      "name": "TIP_SMOOTHING",
+      "expectedExpression": "0.15",
+      "expectedNumericValue": "0.15",
+      "statusIfDifferent": "abort_refresh_act_bridge",
+      "note": "No-solve readback must match the installed DOE manifest before any design-point table is run."
+    }
+  ],
+  "requiredArtifacts": [
+    {
+      "artifact": "parameter_inventory_before.csv",
+      "required": "true",
+      "purpose": "Raw Workbench parameter inventory before any update.",
+      "passCriteria": "All expected CAESES parameters P1-P10 are present and mapped to the expected paths."
+    },
+    {
+      "artifact": "baseline_propeller_final.sat",
+      "required": "true",
+      "purpose": "Baseline CAESES ACT SAT regeneration proof.",
+      "passCriteria": "File exists, non-empty, and downstream ANSYS Geometry cell points to this SAT."
+    },
+    {
+      "artifact": "baseline_input.fsc",
+      "required": "true",
+      "purpose": "CAESES command file emitted by the ACT app.",
+      "passCriteria": "Contains current baseline values including TIP_PARAMETER=0.15 and TIP_SMOOTHING=0.15."
+    },
+    {
+      "artifact": "final_parameter_inventory_after.csv",
+      "required": "true",
+      "purpose": "Raw Workbench parameter inventory after restore/save.",
+      "passCriteria": "Expressions still match the baseline manifest after the no-solve refresh."
+    },
+    {
+      "artifact": "readback_summary.json",
+      "required": "true",
+      "purpose": "Machine-readable gate result.",
+      "passCriteria": "status is ACT_NOSOLVE_READBACK_PASS before the DP table can be run."
+    }
+  ],
+  "executionGuard": {
+    "mustCopyWorkbenchProjectBeforeRun": true,
+    "mustNotUpdateMeshOrFluent": true,
+    "mustNotRunDesignXplorerOptislangOrRso": true,
+    "mustNotModifySourceFdb": true,
+    "mustLeaveExistingWorkbenchProcessesUntouched": true,
+    "abortIfCaesesProcessOpenOnSourceFdb": true,
+    "abortIfTipParameterReadbackIsLegacy005": true,
+    "abortIfAnyExpectedParameterMissing": true,
+    "abortIfSatDoesNotRegenerate": true
+  },
+  "passStatus": "ACT_NOSOLVE_READBACK_PASS",
+  "failStatus": "ACT_NOSOLVE_READBACK_FAIL_REFRESH_ACT_BRIDGE",
+  "nextIfPass": "Run the 13-row no-solve design-point table on the copied Workbench project only.",
+  "nextIfFail": "Refresh the installed CAESES ACT bridge from the current CAESES source before any parameter sweep.",
+  "industryDecision": "A no-solve readback gate is the correct next Workbench step because it proves the installed ACT parameter map, SAT regeneration, and baseline restore behavior before mixing geometry automation with CFD convergence or response-surface ranking.",
+  "installedOutboardDecision": "The smooth outboard nose cone should remain a separate stationary gearcase_wall export and is not part of prop shaft torque or prop-only KT/KQ.",
+  "upstreamStatuses": {
+    "dpTableStatus": "ACT_NOSOLVE_DP_TABLE_READY_READBACK_REQUIRED",
+    "manifestStatus": "INSTALLED_DOE_PARAMETER_MANIFEST_READY_CFD_DOE_BLOCKED"
+  }
+}

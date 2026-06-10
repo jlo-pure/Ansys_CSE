@@ -1,0 +1,11 @@
+rowType,name,status,requirement,notes
+decision,gearcase_export_gate,ready_waiting_for_step,Exporter and domain gate are ready for actual CAESES gearcase STEP,No CFD launched
+script,invoke-caeses44-propeller-batch-export.ps1,updated,Supports -ExportObjectPath,Default remains |02_solid|final
+script,invoke-caeses44-gearcase-domain-gate.ps1,created,Chains prop STEP plus gearcase STEP through domain and wall-label gates,Requires actual STEP files
+parameter,ExportObjectPath,required,CAESES object path to export,Use actual gearcase object path after model edit
+gate,prop_step_nonempty,pending,Propeller STEP exists and has bytes,
+gate,gearcase_step_nonempty,pending,Gearcase STEP exists and has bytes,
+gate,domain_stationary_gearcase_cut,pending,Domain summary contains stationary_fluid_minus_gearcase,
+gate,gearcase_wall_label,pending,Wall-label summary contains gearcase_wall,
+gate,fluent_wall_recovery,pending,Fluent recovers separate prop and gearcase wall zones,Required before MRF
+gate,mrf_separated_reporting,pending,MRF reports rotating prop torque separately from stationary gearcase force,Required before DOE/RSO

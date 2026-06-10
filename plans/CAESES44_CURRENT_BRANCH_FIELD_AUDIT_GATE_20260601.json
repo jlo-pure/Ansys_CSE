@@ -1,0 +1,297 @@
+{
+  "status": "CURRENT_BRANCH_FIELD_AUDIT_BLOCKED_SIGN_MATRIX_EXHAUSTED_READY_FOR_GEOMETRY_HANDEDNESS_AUDIT",
+  "date": "2026-06-01",
+  "fieldAuditSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_field_audit_from_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "success": true,
+  "sourceMode": "case_data_restart",
+  "iterations": 0,
+  "propReportingClean": true,
+  "pressureDominated": true,
+  "surfaceMomentDecompositionNeedsRerun": true,
+  "surfaceMomentDecompositionForceMismatch": false,
+  "surfaceMomentDecompositionMomentMismatch": false,
+  "velocityHasOnlyWallBands": false,
+  "hasTruePassageSurfaces": true,
+  "hasTruePassageSamples": true,
+  "velocitySampleGroups": [
+    "passage_yz_planes",
+    "prop_walls_no_slip_reference"
+  ],
+  "passageSampleGroups": [
+    "passage_yz_planes",
+    "prop_walls_no_slip_reference"
+  ],
+  "velocitySurfaceGroups": [
+    "passage_yz_planes",
+    "prop_walls_no_slip_reference",
+    "rotating_interface",
+    "stationary_interface"
+  ],
+  "passageSurfaceGroups": [
+    "passage_yz_planes",
+    "prop_walls_no_slip_reference",
+    "rotating_interface",
+    "stationary_interface"
+  ],
+  "passagePlaneVelocityBand": {
+    "sampleGroup": "passage_yz_planes",
+    "label": "blade_50_to_90R",
+    "rMinOverR": 0.5,
+    "rMaxOverR": 0.9,
+    "faceCount": 6850,
+    "surfaceCount": 5,
+    "areaM2": 0.23549740429876465,
+    "radiusAreaWeightedM": 0.13678604628544225,
+    "axialVelocityAreaWeightedMps": -18.477109450723315,
+    "tangentialVelocityAreaWeightedMps": -8.989796585352547,
+    "omegaRAreaWeightedMps": -21.77278593161292,
+    "relativeTangentialVelocityAreaWeightedMps": 12.782989346260376,
+    "absoluteSpeedAreaWeightedMps": 21.865464403097473,
+    "relativeSpeedAreaWeightedMps": 23.261014131004096,
+    "relativeFlowAngleBetaDeg": 55.19824689464026,
+    "axialVelocityP05Mps": -25.32098846435547,
+    "axialVelocityP95Mps": -4.685180974006653,
+    "relativeTangentialP05Mps": -2.234360554921198,
+    "relativeTangentialP95Mps": 30.811550426805837,
+    "tangentialOverOmegaR": 0.41289142388984973,
+    "relativeTangentialOverOmegaR": -0.5871085761101504,
+    "axialPositiveAreaFraction": 0.00026736657593537274
+  },
+  "passagePlanePressureBand": {
+    "sampleGroup": "passage_yz_planes",
+    "label": "blade_50_to_90R",
+    "faceCount": 6850,
+    "surfaceCount": 5,
+    "areaM2": 0.23549740429876465,
+    "radiusAreaWeightedM": 0.13678604628544225,
+    "thetaMinDeg": 0.13015964675942016,
+    "thetaMaxDeg": 359.9510318713906,
+    "thetaAreaWeightedDeg": 179.54045017113265,
+    "axialVelocityAreaWeightedMps": -18.477109450723315,
+    "tangentialVelocityAreaWeightedMps": -8.989796585352547,
+    "omegaRAreaWeightedMps": -21.77278593161292,
+    "relativeTangentialVelocityAreaWeightedMps": 12.782989346260376,
+    "relativeSpeedAreaWeightedMps": 23.261014131004096,
+    "relativeFlowAngleBetaDeg": 55.19824689464026,
+    "relativeFlowAngleBetaP05Deg": 13.36119111937301,
+    "relativeFlowAngleBetaP95Deg": 87.81507522412987,
+    "axialVelocityP05Mps": -25.32098846435547,
+    "axialVelocityP95Mps": -4.685180974006653,
+    "relativeTangentialP05Mps": -2.234360554921198,
+    "relativeTangentialP95Mps": 30.811550426805837,
+    "tangentialOverOmegaR": 0.41289142388984973,
+    "relativeTangentialOverOmegaR": -0.5871085761101504,
+    "axialPositiveAreaFraction": 0.00026736657593537274,
+    "pressureAreaWeightedMeanPa": -3813123.003745843,
+    "pressureP05Pa": -4316295.175,
+    "pressureP95Pa": -3568795.1,
+    "rMinOverR": 0.5,
+    "rMaxOverR": 0.9
+  },
+  "axialFlowDirection": "minus-x-to-plus-x",
+  "passagePlaneAxialVelocityMps": -18.477109450723315,
+  "expectedAxialVelocitySign": 1.0,
+  "axialVelocitySignMismatch": true,
+  "flippedDirectionSetupAuditSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_flipped_direction_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "flippedDirectionSetupPass": true,
+  "negativeOmegaSetupAuditSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_negative_omega_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "negativeOmegaSetupPass": true,
+  "negativeOmegaInitializerSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_negative_omega_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "negativeOmegaInitializerExists": true,
+  "negativeOmegaInitializerReasonable": false,
+  "minusFlowNegativeOmegaSetupAuditSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "minusFlowNegativeOmegaSetupPass": true,
+  "minusFlowNegativeOmegaInitializerSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json",
+  "minusFlowNegativeOmegaInitializerExists": true,
+  "minusFlowNegativeOmegaInitializerReasonable": false,
+  "coefficients": {
+    "forceVectorN": [
+      -17558.54875455023,
+      -66.40117778215578,
+      190.2512524069329
+    ],
+    "momentXNm": 1465.066283049556,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedThrustDirectionSign": -1.0,
+    "thrustAlongExpectedDirectionN": 17558.54875455023,
+    "rawKTFromFx": -1.3007279560878582,
+    "rawKQFromMx": 0.284859137248964,
+    "rawEta0": -0.9761206953286136,
+    "expectedDirectionKT": 1.3007279560878582,
+    "absKTFromFx": 1.3007279560878582,
+    "absKQFromMx": 0.284859137248964,
+    "absEta0": 0.9761206953286136
+  },
+  "pressureForceX": -17484.33679761909,
+  "viscousForceX": -74.21195693113934,
+  "pressureMomentX": 1473.4585453704894,
+  "viscousMomentX": -8.392262320933884,
+  "decompPressureForceX": null,
+  "decompPressureMomentX": null,
+  "pressureForceFraction": 0.9957734572504514,
+  "pressureMomentFraction": 1.0057282475325726,
+  "yPlus": {
+    "min": 0.4354841709136963,
+    "max": 909.1082153320312,
+    "mean": 88.17229244605058,
+    "p05": 5.390714859962465,
+    "p50": 50.08152389526367,
+    "p95": 314.1331558227535,
+    "areaWeightedMean": 164.75432024557674
+  },
+  "pressureStatsPa": {},
+  "reverseFlow": {
+    "count": 0,
+    "maxPercent": 0.0,
+    "last": null
+  },
+  "nextGate": "geometry_pitch_handedness_incidence_audit",
+  "nextCommand": "C:\\Users\\ohara\\AppData\\Local\\Programs\\Python\\Python313\\python.exe C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-geometry-kinematics-audit.py --control-map-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_GEOMETRY_CONTROL_MAP_20260528.csv --baseline-sign-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_BASELINE_EXPLICIT_AXIS_FLOW_REPRODUCTION_20260528.csv --step C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller_final.step --prop-axis Z --output-json C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEOMETRY_KINEMATICS_AUDIT_20260601.json --output-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEOMETRY_KINEMATICS_AUDIT_20260601.csv",
+  "industryDecision": "The final no-iteration field audit from the least-bad sign case is complete, and the sign matrix is exhausted. The final case still has KT/KQ/eta outside the gross open-water sanity gate, pressure-dominated loading, and passage-plane axial velocity `-18.4771094507` m/s for requested `minus-x-to-plus-x`. Do not run more CFD. The next action is a current-source geometry audit: verify blade handedness, pressure-side orientation, spanwise pitch/incidence, pressure reference, wall-motion assignment, and domain setup against the saved CAESES/STEP before any further MRF solve.",
+  "rows": [
+    {
+      "rowType": "run",
+      "name": "field_audit_summary",
+      "status": "pass",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_field_audit_from_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json",
+      "limit": "successful zero-iteration case-data restart",
+      "note": "sourceMode=case_data_restart, caseDataWriteSkipped=True"
+    },
+    {
+      "rowType": "reporting",
+      "name": "clean_prop_coefficient_surfaces",
+      "status": "pass",
+      "value": "count=2, gearcaseIncludedInShaftTorque=False",
+      "limit": "gearcase excluded from prop-only KT/KQ surfaces",
+      "note": "This rules out stationary nosecone/gearcase inclusion as the current load source."
+    },
+    {
+      "rowType": "load",
+      "name": "open_water_coefficients",
+      "status": "blocked",
+      "value": "KT=1.30072795609, KQ=0.284859137249, eta0=0.976120695329",
+      "limit": "gross KT/KQ/eta must be physically plausible before continuation",
+      "note": "KT remains far above the expected open-water envelope."
+    },
+    {
+      "rowType": "load",
+      "name": "pressure_dominance",
+      "status": "blocked_pressure_load",
+      "value": "Fx pressure=-17484.3367976 N, viscous=-74.2119569311 N, fraction=0.99577345725; Mx pressure=1473.45854537 N-m, viscous=-8.39226232093 N-m, fraction=1.00572824753",
+      "limit": "pressure dominance means y+ is not the primary current blocker",
+      "note": "The cleaned prop coefficient surfaces themselves produce the large pressure load."
+    },
+    {
+      "rowType": "field",
+      "name": "wall_pressure_stats",
+      "status": "review",
+      "value": "min= Pa, max= Pa, mean= Pa, range= Pa",
+      "limit": "diagnostic only",
+      "note": "Large negative gauge pressure persists on the prop wall field."
+    },
+    {
+      "rowType": "mesh",
+      "name": "wall_y_plus",
+      "status": "accuracy_blocker_not_primary_cause",
+      "value": "p50=50.0815238953, p95=314.133155823, max=909.108215332, areaWeightedMean=164.754320246",
+      "limit": "fix before final accuracy; not enough to explain pressure-dominated 10x thrust alone",
+      "note": "Keep y+ as an accuracy gate, not the current root-cause lead."
+    },
+    {
+      "rowType": "boundary",
+      "name": "outlet_reverse_flow",
+      "status": "pass",
+      "value": "maxPercent=0, count=0, last=None",
+      "limit": "<=5% area for accepted seed",
+      "note": "The saved checkpoint remains an outlet/backflow-blocked field."
+    },
+    {
+      "rowType": "tooling",
+      "name": "surface_moment_decomposition_surface_set",
+      "status": "needs_rerun",
+      "value": "surfaceSet=None, surfaceCount=None",
+      "limit": "must use prop_coefficient_walls for KT/KQ decomposition",
+      "note": "The runner patch changes future audits to decompose the cleaned prop coefficient surfaces."
+    },
+    {
+      "rowType": "tooling",
+      "name": "native_vs_reconstructed_pressure_load",
+      "status": "pass",
+      "value": "nativePressureFx=-17484.3367976 N, reconstructedPressureFx= N; nativePressureMx=1473.45854537 N-m, reconstructedPressureMx= N-m",
+      "limit": "reconstructed field-data force/moment should match native reductions before it is used as proof",
+      "note": "Use native Fluent reductions for force/moment conclusions until the reconstruction method is corrected."
+    },
+    {
+      "rowType": "tooling",
+      "name": "velocity_passage_sampling",
+      "status": "pass",
+      "value": "velocityBands=6, passageBands=6, velocitySurfaceGroups=['passage_yz_planes', 'prop_walls_no_slip_reference', 'rotating_interface', 'stationary_interface'], passageSurfaceGroups=['passage_yz_planes', 'prop_walls_no_slip_reference', 'rotating_interface', 'stationary_interface'], velocityBandGroups=['passage_yz_planes', 'prop_walls_no_slip_reference'], passageBandGroups=['passage_yz_planes', 'prop_walls_no_slip_reference']",
+      "limit": "need true passage/interface samples before inferring inflow angle",
+      "note": "Interface groups are required because wall no-slip references cannot prove passage velocity or pressure state."
+    },
+    {
+      "rowType": "field",
+      "name": "passage_yz_planes_50_90r",
+      "status": "blocked_axial_sign",
+      "value": "Va=-18.4771094507 m/s, Vtheta=-8.98979658535 m/s, beta=55.1982468946 deg, pressureMean=-3813123.00375 Pa, faces=6850",
+      "limit": "Use passage_yz_planes, not no-slip wall rows, for flow-state diagnostics.",
+      "note": "This is the current best no-solve passage diagnostic before more CFD iterations."
+    },
+    {
+      "rowType": "field",
+      "name": "axial_velocity_sign",
+      "status": "blocked",
+      "value": "axialFlowDirection=minus-x-to-plus-x, expectedSign=1, passageVa=-18.4771094507 m/s",
+      "limit": "passage-plane Va sign must match requested inlet-to-outlet direction",
+      "note": "A sign mismatch points to inlet/outlet or axial-flow convention before pressure-reference or geometry tuning."
+    },
+    {
+      "rowType": "setup",
+      "name": "flipped_direction_zero_iteration_setup",
+      "status": "pass",
+      "value": "summary=C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_flipped_direction_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json; success=True; iterations=0; axialFlowDirection=plus-x-to-minus-x",
+      "limit": "fresh mesh, plus-x-to-minus-x, zero iterations, no errors",
+      "note": "This proves the corrected boundary convention can be set before running a corrected initializer."
+    },
+    {
+      "rowType": "setup",
+      "name": "negative_omega_zero_iteration_setup",
+      "status": "pass",
+      "value": "summary=C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_negative_omega_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json; success=True; iterations=0; axialFlowDirection=plus-x-to-minus-x; omegaRadS=-159.174027782",
+      "limit": "fresh mesh, plus-x-to-minus-x, negative omega, zero iterations, no errors",
+      "note": "This proves the negative-omega handedness convention can be set before running a bounded initializer."
+    },
+    {
+      "rowType": "diagnostic",
+      "name": "negative_omega_first_order_initializer",
+      "status": "blocked",
+      "value": "summary=C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_negative_omega_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json; KT=-5.75992932616, KQ=1.33393319625, eta0=0.923060729663",
+      "limit": "100-iteration first-order diagnostic must have physically plausible gross KT/KQ/eta",
+      "note": "Negative omega with plus-x-to-minus-x did not remove the pressure-load/handedness blocker."
+    },
+    {
+      "rowType": "setup",
+      "name": "minus_flow_negative_omega_zero_iteration_setup",
+      "status": "pass",
+      "value": "summary=C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_setup_audit_fast_20260602_001\\openprop_pyfluent_mrf_summary.json; success=True; iterations=0; axialFlowDirection=minus-x-to-plus-x; omegaRadS=-159.174027782",
+      "limit": "fresh mesh, minus-x-to-plus-x, negative omega, zero iterations, no errors",
+      "note": "This is the remaining sign-combination setup audit before a final bounded initializer."
+    },
+    {
+      "rowType": "diagnostic",
+      "name": "minus_flow_negative_omega_first_order_initializer",
+      "status": "blocked",
+      "value": "summary=C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_minus_flow_negative_omega_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json; KT=1.30072795609, KQ=0.284859137249, eta0=0.976120695329",
+      "limit": "100-iteration first-order diagnostic must have physically plausible gross KT/KQ/eta",
+      "note": "This was the final sign-matrix initializer; if blocked, stop sign testing."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "geometry_pitch_handedness_incidence_audit",
+      "status": "current",
+      "value": "C:\\Users\\ohara\\AppData\\Local\\Programs\\Python\\Python313\\python.exe C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-geometry-kinematics-audit.py --control-map-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_GEOMETRY_CONTROL_MAP_20260528.csv --baseline-sign-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_BASELINE_EXPLICIT_AXIS_FLOW_REPRODUCTION_20260528.csv --step C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller_final.step --prop-axis Z --output-json C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEOMETRY_KINEMATICS_AUDIT_20260601.json --output-csv C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEOMETRY_KINEMATICS_AUDIT_20260601.csv",
+      "limit": "run before more CFD iterations",
+      "note": "The final no-iteration field audit from the least-bad sign case is complete, and the sign matrix is exhausted. The final case still has KT/KQ/eta outside the gross open-water sanity gate, pressure-dominated loading, and passage-plane axial velocity `-18.4771094507` m/s for requested `minus-x-to-plus-x`. Do not run more CFD. The next action is a current-source geometry audit: verify blade handedness, pressure-side orientation, spanwise pitch/incidence, pressure reference, wall-motion assignment, and domain setup against the saved CAESES/STEP before any further MRF solve."
+    }
+  ]
+}

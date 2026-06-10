@@ -1,0 +1,164 @@
+{
+  "status": "POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE",
+  "date": "2026-05-31",
+  "wrapperPath": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-postsave-autogate.ps1",
+  "latestRunDir": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001",
+  "latestAutogateSummary": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\postsave_autogate_summary.json",
+  "latestHandoffSummary": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\gearcase_handoff_summary.json",
+  "safeDefaultCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-postsave-autogate.ps1 -RunId caeses44_user_tip015_gearcase_postsave_autogate_001 -PassThru",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "fdbLastWriteTimeUtc": "2026-05-27T04:39:12",
+  "skipProbeIfFdbUnchangedSinceUtc": "2026-05-27T04:39:12",
+  "sourceChangedSinceBlockedProbe": false,
+  "caesesProcessCount": 0,
+  "pidExists": false,
+  "handoffStatus": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+  "probeStatus": "SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+  "shapeAcceptanceEvidence": {
+    "status": "not_run",
+    "summaryPath": "",
+    "evidenceAvailable": false,
+    "unavailableReason": "fdb_unchanged_since_blocked_probe",
+    "centerBoreClosedAtRoot": null,
+    "rootCenterlineSolid": null,
+    "radialEnvelopeCoversHub": null,
+    "rootEndCoversHubFace": null,
+    "radiusProfileMostlyTapered": null,
+    "radiusProfileNoAbruptKink": null,
+    "smoothNoseRadiusProfile": null,
+    "radiusProfileMatchesIntendedEnvelope": null,
+    "modelFidelityClass": "",
+    "modelFidelityNotFullLowerUnit": null,
+    "radiusProfileMaxReverseGrowthMm": null,
+    "radiusProfileMaxAdjacentDropMm": null,
+    "radiusProfileEnvelopeMaxAbsErrorMm": null,
+    "maxProfileEnvelopeErrorMm": null,
+    "radiusProfilePopulatedBinCount": null
+  },
+  "readyForWorkbenchActContinuation": false,
+  "readyForFluentMeshGate": false,
+  "workbenchActRequiredBeforeMesh": true,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "wrapper",
+      "name": "invoke-caeses44-gearcase-postsave-autogate.ps1",
+      "status": "ready",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-postsave-autogate.ps1",
+      "nextAction": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-postsave-autogate.ps1 -RunId caeses44_user_tip015_gearcase_postsave_autogate_001 -PassThru"
+    },
+    {
+      "rowType": "run",
+      "name": "latest_autogate_dry_run",
+      "status": "POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\postsave_autogate_summary.json",
+      "nextAction": "Open CAESES 4.4, create/save a dedicated |02_solid|gearcase_final BRep/solid with gearcase_wall, close CAESES, then rerun this autogate."
+    },
+    {
+      "rowType": "source",
+      "name": "C:\\caeses\\propeller.fdb",
+      "status": "unchanged_since_blocked_probe",
+      "evidence": "fdbLastWriteTimeUtc=2026-05-27T04:39:12; skipProbeIfFdbUnchangedSinceUtc=2026-05-27T04:39:12",
+      "nextAction": "Save CAESES after creating |02_solid|gearcase_final, then rerun autogate."
+    },
+    {
+      "rowType": "safety",
+      "name": "caeses_launch_guard",
+      "status": "SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\gearcase_handoff_summary.json",
+      "nextAction": "Unchanged files skip before CAESES_crt; changed files proceed through object-path and shape gates."
+    },
+    {
+      "rowType": "gate",
+      "name": "ready_for_workbench_act_continuation",
+      "status": "not_ready",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\postsave_autogate_summary.json",
+      "nextAction": "Open CAESES 4.4, create/save a dedicated |02_solid|gearcase_final BRep/solid with gearcase_wall, close CAESES, then rerun this autogate."
+    },
+    {
+      "rowType": "gate",
+      "name": "ready_for_fluent_mesh",
+      "status": "not_ready",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\postsave_autogate_summary.json",
+      "nextAction": "Blocked until Workbench ACT no-solve continuation/readback/table gates pass."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "center_bore_closed_at_root",
+      "status": "not_available",
+      "evidence": "",
+      "nextAction": "Reject the first water-only CFD branch until the hub-center bore is closed or covered by the stationary gearcase."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "root_centerline_solid",
+      "status": "not_available",
+      "evidence": "",
+      "nextAction": "Require solid material along the hub-root centerline before domain or mesh promotion."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "radial_envelope_covers_hub",
+      "status": "not_available",
+      "evidence": "radialMaxMm=; minRootFaceCoverageRadiusMm=",
+      "nextAction": "Require the stationary gearcase root to cover the hub face instead of a skinny shaft bullet."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "root_end_covers_hub_face",
+      "status": "not_available",
+      "evidence": "endRadialMaxMm=; targetCenterBoreClosedAtRoot=",
+      "nextAction": "Do not promote geometry that leaves the flat hub face or center bore exposed to water bypass."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "radius_profile_mostly_tapered",
+      "status": "not_available",
+      "evidence": "maxReverseGrowthMm=None",
+      "nextAction": "Reject a lumpy or reverse-growing nose profile before stationary-domain meshing."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "radius_profile_no_abrupt_kink",
+      "status": "not_available",
+      "evidence": "maxAdjacentDropMm=None",
+      "nextAction": "Reject abrupt axial radius drops that would create a non-gearcase-like blunt shoulder."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "smooth_nose_radius_profile",
+      "status": "not_available",
+      "evidence": "populatedBins=None",
+      "nextAction": "Require smoothNoseRadiusProfile before Workbench ACT refresh, mesh, Fluent, DOE, or RSO."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "intended_profile_envelope",
+      "status": "not_available",
+      "evidence": "maxAbsErrorMm=None; targetMaxErrorMm=None",
+      "nextAction": "Require the exported gearcase nose to match the intended smooth outboard nose-cone envelope before ACT, mesh, Fluent, DOE, or RSO."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "model_fidelity_class",
+      "status": "not_available",
+      "evidence": "",
+      "nextAction": "Require axisymmetric_outboard_nose_cap evidence before Workbench ACT refresh."
+    },
+    {
+      "rowType": "shape_evidence",
+      "name": "not_full_lower_unit",
+      "status": "not_available",
+      "evidence": null,
+      "nextAction": "Do not treat this first branch as a complete lower-unit/skeg/exhaust model."
+    },
+    {
+      "rowType": "gate",
+      "name": "solver_doe_rso",
+      "status": "blocked",
+      "evidence": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_goal_postsave_autogate_20260531_001\\postsave_autogate_summary.json",
+      "nextAction": "Require gearcase object, shape, domain, wall labels, mesh/y+, signed MRF, separated reporting, and validation."
+    }
+  ],
+  "industryDecision": "This wrapper is safe to run after a manual CAESES save: unchanged .fdb files skip before CAESES_crt, changed files run object-path and shape gates, and domain gating is attempted only through the handoff runner's shape-gate guard. The stationary gearcase_wall object remains excluded from prop-only shaft torque and KT/KQ/eta."
+}

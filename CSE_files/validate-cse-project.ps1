@@ -45,7 +45,7 @@ function Test-CseAliasHandoff {
     throw "Missing CSE file for alias audit: $Path"
   }
 
-  $lines = Get-Content -LiteralPath $Path
+  $lines = @(Get-Content -LiteralPath $Path)
   $definitions = @{}
   $aliases = @()
   $aiMetrics = @()
@@ -176,7 +176,7 @@ $cseFiles = @(
   (Join-Path $cseRoot "CW_8.cse"),
   (Join-Path $cseRoot "TW_7.cse"),
   $helperCse,
-  (Join-Path $cseRoot "VistaTF_AutomotiveCW_OutputOverlay_1.cse")
+  (Join-Path $cseRoot "save\VistaTF_AutomotiveCW_OutputOverlay_1.cse")
 )
 
 if (-not (Test-Path -LiteralPath $checkCse)) {

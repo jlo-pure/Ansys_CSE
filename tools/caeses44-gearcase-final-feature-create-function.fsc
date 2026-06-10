@@ -1,0 +1,125 @@
+// CAESES 4.4 Feature Definition create-function scaffold
+//
+// Intended feature type name: GearcaseNoseConeBrep
+// Intended instance name/path: |02_solid|gearcase_final
+//
+// Paste this into Feature Definitions > new definition > Create Function.
+// Add these arguments in the Arguments tab before evaluating:
+// - FDouble hubRadius  default 57.15      allow expression
+// - FDouble noseLength default 142.875    allow expression
+// - FDouble tipRadius  default 5          allow expression
+// - FDouble blendLength default 7.5       allow expression
+// - FDouble rootZ      default -63.5      allow expression
+// - FDouble hubBoreRadius default 25.7175 allow expression
+// - FDouble boreAftZ   default 50.8       allow expression
+// - FColor  wallColor  required           custom named color: gearcase_wall
+//
+// The feature instance itself should be the exported object. If CAESES exposes
+// the BRep as a child attribute instead, also expose/probe
+// |02_solid|gearcase|gearcase_final and |02_solid|gearcase|gearcase_solid.
+//
+// Feature Definition editor requirements:
+// - Create a persistent feature instance, not a one-time transient execution.
+// - In the Attributes tab, keep gearcase_final accessible.
+// - Set gearcase_final as the type provider if CAESES asks which result object
+//   represents this feature. This makes the object tree/export scope see a BRep
+//   body instead of only the wrapper feature.
+// - During debugging you can leave helper curves/surfaces accessible; before
+//   production export, the essential accessible result is gearcase_final.
+//
+// This creates separate revolved BRep patches, then converts them to one BRep
+// body with the same native pattern used by installed CAESES examples such as
+// DomainBoxBrep.fdf: colored brep surface sources ->
+// fbrepsolidfromintersections -> final brep.setOperations([solid_op]).
+//
+// The root close disk plus short cylindrical shoulder at hubRadius covers the
+// existing flat hub face and center bore before the smooth nose begins. The
+// central bore plug extends aft through the hub bore as stationary gearcase_wall
+// geometry, preventing a separate wetted internal bore wall from appearing in
+// the rotating fluid domain. This keeps the external fairing tangent to the hub
+// instead of creating a skinny shaft bullet or leaving the bore as an accidental
+// through-flow path.
+//
+// Do not leave wallColor unset. The Workbench ACT path relies on CAESES BRep
+// colors/custom names transferring through exportSat as named selections.
+
+double zBlend(rootZ - blendLength)
+double zTip(rootZ - noseLength)
+
+point p_axis_root(0, 0, rootZ)
+point p_axis_tip(0, 0, zTip)
+point p_axis_aft(0, 0, boreAftZ)
+point p_root(hubRadius, 0, rootZ)
+point p_blend(hubRadius, 0, zBlend)
+point p_tip(tipRadius, 0, zTip)
+point p_bore_root(hubBoreRadius, 0, rootZ)
+point p_bore_aft(hubBoreRadius, 0, boreAftZ)
+
+line gearcase_axis(p_axis_tip, p_axis_aft)
+line root_close(p_axis_root, p_root)
+line root_cyl(p_root, p_blend)
+line tip_close(p_tip, p_axis_tip)
+line bore_outer(p_bore_root, p_bore_aft)
+line bore_aft_close(p_bore_aft, p_axis_aft)
+
+fsplinecurve nose_outer(p_blend, p_tip){
+  .setActivePlaneZX()
+  .setStartTan(-90)
+  .setEndTan(180)
+}
+
+polycurve nose_profile_debug([root_close, root_cyl, nose_outer, tip_close])
+
+revSurface root_cap_surface(gearcase_axis, root_close, 0, 360){
+  .setUResolution(40)
+  .setVResolution(16)
+}
+
+revSurface root_cyl_surface(gearcase_axis, root_cyl, 0, 360){
+  .setUResolution(40)
+  .setVResolution(16)
+}
+
+revSurface bore_outer_surface(gearcase_axis, bore_outer, 0, 360){
+  .setUResolution(40)
+  .setVResolution(48)
+}
+
+revSurface bore_aft_cap_surface(gearcase_axis, bore_aft_close, 0, 360){
+  .setUResolution(40)
+  .setVResolution(16)
+}
+
+revSurface nose_surface(gearcase_axis, nose_outer, 0, 360){
+  .setUResolution(40)
+  .setVResolution(96)
+}
+
+revSurface tip_cap_surface(gearcase_axis, tip_close, 0, 360){
+  .setUResolution(40)
+  .setVResolution(16)
+}
+
+brep root_cap_brep([root_cap_surface]).setColor(wallColor)
+brep root_cyl_brep([root_cyl_surface]).setColor(wallColor)
+brep bore_cyl_brep([bore_outer_surface]).setColor(wallColor)
+brep bore_aft_cap_brep([bore_aft_cap_surface]).setColor(wallColor)
+brep nose_brep([nose_surface]).setColor(wallColor)
+brep tip_cap_brep([tip_cap_surface]).setColor(wallColor)
+
+fbrepsolidfromintersections gearcase_sfi(){
+  .setActive(1)
+  .setSources([root_cap_brep, root_cyl_brep, bore_cyl_brep, bore_aft_cap_brep, nose_brep, tip_cap_brep])
+}
+
+brep gearcase_solid()
+gearcase_solid.setOperations([gearcase_sfi])
+gearcase_solid.setColor(wallColor)
+
+brep gearcase_final()
+gearcase_final.setOperations([gearcase_sfi])
+gearcase_final.setColor(wallColor)
+
+echo("CODEX_GEARCASE_FEATURE|created|gearcase_final")
+
+

@@ -1,0 +1,74 @@
+{
+    "decision":  "Block baseline/DOE. The high prop coefficient load is on blade surface 168 after continuation, while surface 169 and the gearcase create a separate broad installed-wall contamination that already exists at the 125 checkpoint.",
+    "industryStandardCheck":  "A defensible open-water propeller CFD model should use only intended wetted external geometry for fluid boundaries and force integration. Internal hub-bore/cap surfaces and arbitrary pressure-reference-sensitive open surfaces should not drive propeller coefficients or flow setup.",
+    "codePatch":  "run-openprop-axial-pressure-force-audit.py now reports local/global pressure-reference-subtracted force columns.",
+    "regression":  "OpenProp regression suite passed 137/137 after the audit patch.",
+    "rows":  [
+                 {
+                     "group":  "surface_168_blade",
+                     "metric":  "pressureFxScaledN",
+                     "it125":  12416.2,
+                     "it150":  -69855.7,
+                     "note":  "coefficient-relevant blade wall flips from mild positive to strong negative pressure Fx"
+                 },
+                 {
+                     "group":  "surface_168_blade",
+                     "metric":  "pressureFxDemeanedLocalN",
+                     "it125":  -1379.8,
+                     "it150":  -81472,
+                     "note":  "high-load blade force survives pressure-reference demeaning"
+                 },
+                 {
+                     "group":  "surface_169_inner_hub_bore_candidate",
+                     "metric":  "pressureFxScaledN",
+                     "it125":  -317693.8,
+                     "it150":  -275316.4,
+                     "note":  "large non-coefficient rotating-domain wall inside hub radius; likely exposed bore/internal hub surface"
+                 },
+                 {
+                     "group":  "gearcase_wall",
+                     "metric":  "pressureFxScaledN",
+                     "it125":  309192.3,
+                     "it150":  234974.1,
+                     "note":  "large opposing installed-wall contribution; broad full-system accounting is contaminated"
+                 },
+                 {
+                     "group":  "blade_root_0p30_0p50R",
+                     "metric":  "pressureFxDemeanedLocalN",
+                     "it125":  -2051.4,
+                     "it150":  -20236.9,
+                     "note":  "root band becomes strongly negative"
+                 },
+                 {
+                     "group":  "blade_mid_0p50_0p80R",
+                     "metric":  "pressureFxDemeanedLocalN",
+                     "it125":  -4760.2,
+                     "it150":  -56453.6,
+                     "note":  "dominant high-load blade band"
+                 },
+                 {
+                     "group":  "blade_0p80_0p90R",
+                     "metric":  "pressureFxDemeanedLocalN",
+                     "it125":  1982.9,
+                     "it150":  -9066.9,
+                     "note":  "outer blade also turns negative"
+                 },
+                 {
+                     "group":  "blade_tip_0p90_1p02R",
+                     "metric":  "pressureFxDemeanedLocalN",
+                     "it125":  3588.2,
+                     "it150":  4390.8,
+                     "note":  "tip is not the high-load source"
+                 }
+             ],
+    "artifacts":  {
+                      "noRadialEqCheckpoint":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_radialeq_off_restart125_to150_checkpoint_20260601_001",
+                      "combinedIt125":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_it125_bladewall_isolation_match_20260601_001",
+                      "combinedIt150":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_radialeqoff_it150_bladewall_isolation_20260601_001",
+                      "bladeOnlyIt125":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_it125_blade168_demean_audit_20260601_001",
+                      "bladeOnlyIt150":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_it150_blade168_demean_audit_20260601_001",
+                      "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_BLADEWALL_ISOLATION_GATE_20260601.csv",
+                      "json":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_BLADEWALL_ISOLATION_GATE_20260601.json"
+                  },
+    "nextGate":  "Repair the CAESES/fluid-domain topology around the hub bore and stationary nosecone, re-export STEP, remesh, and require that no sizable rotating-domain wall like surface 169 remains inside the hub radius before another baseline continuation."
+}

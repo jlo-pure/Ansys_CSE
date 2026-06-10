@@ -13,9 +13,12 @@ if centroid_a[1] * centroid_b[1] >= 0.0:
 ```
 If a sector spans from 0 to 120 degrees, one of the boundary centroids will have y = 0. The product will be exactly `0.0`, triggering the `>= 0.0` condition and erroneously skipping the valid periodic pair.
 
-**Fix:** Change the condition to strictly greater than `0.0`, or add a tolerance to allow for boundaries that lie exactly on the axis. For example:
+**Recategorization:** Verification on 2026-05-29 found `57/57` CAESES MRF summaries used `domainTopology: full`, and `0/57` used `sector_periodic`. This bug blocks future 120-degree sector DOE cost reduction, but it is not a candidate cause of the current full-360 baseline anomaly. Evidence: `plans/CAESES44_MRF_DOMAIN_TOPOLOGY_AUDIT_20260529.csv/.json/.md`.
+
+**Fix:** Change the condition to use a geometry-scaled positive tolerance so a boundary centroid exactly on the XZ plane is allowed, while same-side sector faces are still rejected. Example intent:
 ```python
-if centroid_a[1] * centroid_b[1] > 1e-12:
+yz_scale = max(abs(centroid_a[1]), abs(centroid_a[2]), abs(centroid_b[1]), abs(centroid_b[2]), 1e-9)
+if centroid_a[1] * centroid_b[1] > (yz_scale * 1e-8) ** 2:
     continue
 ```
 
@@ -31,13 +34,10 @@ if len(w) == len(arr) and np.isfinite(w).any() and float(np.sum(w)) != 0.0:
 ```
 If `weights` happens to be shorter than `mask` but its length accidentally matches the new *masked* `arr` length, the `else w` branch leaves `w` unmasked. The code then pairs up the `w` elements with the `arr` elements incorrectly.
 
-**Fix:** Ensure that `weights` is properly validated against the unmasked length before applying the mask, or raise/return safely if the dimensions are fundamentally mismatched. For example:
+**Fix:** Ensure that `weights` is validated against the original unmasked length before applying the mask. If weights are shorter than the original values array, fall back to unweighted stats; do not assume a coincidental post-mask length match means the weights were pre-masked. Example intent:
 ```python
 if len(w) >= len(mask):
     w = w[:len(mask)][mask]
-elif len(w) == len(arr):
-    # Weights were already pre-masked, leave as-is
-    pass
 else:
     # Mismatched length, safely fall back to unweighted
     w = None

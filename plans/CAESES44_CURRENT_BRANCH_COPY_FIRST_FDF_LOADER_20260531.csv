@@ -1,0 +1,17 @@
+rowType,name,status,evidence,decision
+fdf_static_check,feature_definition,pass,featureDefinition GearcaseNoseConeBrep(),Static contract token required before copy-only CAESES load probe.
+fdf_static_check,creator_history_b64,pass,".setCreatorByHistory(""[B64]",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,attribute_hub_radius,pass,"[FDouble, ""hubRadius""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,attribute_nose_length,pass,"[FDouble, ""noseLength""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,attribute_hub_bore_radius,pass,"[FDouble, ""hubBoreRadius""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,attribute_bore_aft_z,pass,"[FDouble, ""boreAftZ""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,attribute_wall_color,pass,"[FColor, ""wallColor""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,type_provider,pass,"[FBrep, ""|gearcase_final"", """", false, true, true, """"]",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,member_bore_cyl_brep,pass,"[FBrep, ""|bore_cyl_brep""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,member_bore_aft_cap_brep,pass,"[FBrep, ""|bore_aft_cap_brep""",Static contract token required before copy-only CAESES load probe.
+fdf_static_check,solid_intersections_member,pass,FBrepSolidFromIntersections,Static contract token required before copy-only CAESES load probe.
+fdf_static_check,register_feature,pass,.registerFeature();,Static contract token required before copy-only CAESES load probe.
+guard,copy_first_only,required,C:\AI_projects\Ansys_CSE\tools\caeses44-current-branch-copy-first-fdf-loader-probe.fsc,Load/instantiate only on a duplicate .fdb until the load command and exported body are proven.
+guard,production_source_apply,blocked,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Do not mutate the active source from this contract; ask before any source-apply step.
+probe_gap,caeses_fdf_load_command,not_confirmed,"Local CAESES help proves GUI load/save FDF workflow, but no CLI load command has been proven in a copied .fdb.","Next gate is a copy-only CAESES probe, not mesh/ACT/Fluent."
+industry_check,smooth_stationary_gearcase,aligned,Local CAESES and workflow cards treat the fairing as a separate stationary BRep with named wall identity.,A separate smooth nose-cone/fairing is CFD-friendlier than a blunt/open hub and keeps prop-only torque accounting clean.

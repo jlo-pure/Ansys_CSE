@@ -1,0 +1,21 @@
+// CAESES 4.4 copy-first FDF loader probe contract.
+//
+// This file is intentionally conservative. It is not a production-source mutator.
+// Run only on a copied .fdb after GearcaseNoseConeBrep.fdf load/import command syntax is confirmed.
+// The current production source remains unchanged until a copy-only probe proves:
+// - a persistent GearcaseNoseConeBrep feature definition can be loaded;
+// - the feature instance exposes |02_solid|gearcase_final;
+// - gearcase_wall transfers as the stationary wall identity;
+// - the central bore plug is included in the exported gearcase BRep;
+// - gearcase_final.step or gearcase_final.sat exports as a real BRep body.
+
+echo("CODEX_FDF_LOADER_CONTRACT|begin")
+echo("CODEX_FDF_LOADER_CONTRACT|source|C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb")
+echo("CODEX_FDF_LOADER_CONTRACT|fdf|C:\\AI_projects\\Ansys_CSE\\tools\\GearcaseNoseConeBrep.fdf")
+echo("CODEX_FDF_LOADER_CONTRACT|blocked_until_caeses_fdf_load_command_confirmed")
+
+// Intended post-load readback/export checks on a copied project:
+// exists(|02_solid|gearcase_final)
+// |02_solid|gearcase_final.exportStep("gearcase_final.step")
+// |02_solid|gearcase_final.exportSat("gearcase_final.sat")
+// wall/color/name readback contains gearcase_wall

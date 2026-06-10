@@ -1,0 +1,375 @@
+{
+  "status": "CURRENT_BRANCH_OUTLET_DOMAIN_DIAGNOSTIC_READY_FIELD_AUDIT_FROM_CHECKPOINT",
+  "date": "2026-05-31",
+  "mrfPhysicsGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_GATE_20260531.json",
+  "meshPreflight": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json",
+  "firstCfdOperatorCard": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_20260531.json",
+  "domainSummary": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\caeses44_current_branch_large_domain_roundtip_20260603_001\\caeses44_15x23p_openwater_domain_summary.json",
+  "domainStep": "C:\\AI_projects\\Ansys_CSE\\openwater_domain_runs\\caeses44_current_branch_large_domain_roundtip_20260603_001\\caeses44_15x23p_openwater_domain.step",
+  "meshInputStepRemotePath": "C:\\Users\\ohara\\codex_cse_runs\\caeses_installed_domain_inputs\\current_branch_large_domain_roundtip_20260603_001\\caeses44_15x23p_openwater_domain.step",
+  "meshVolumeMeshPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_roundtip_mesh_bl_20260603_001\\op_0057_volume_mesh.msh.h5",
+  "currentDomain": {
+    "diameterMm": 381.0,
+    "upstreamDiameters": 5.0,
+    "downstreamDiameters": 10.0,
+    "outerRadiusDiameters": 5.0,
+    "rotorRadiusDiameters": 0.65,
+    "rotorHalfLengthDiameters": 0.6
+  },
+  "baselineRun": {
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "iterations": 100,
+    "expectedDirectionKT": null,
+    "absKQFromMx": null,
+    "absEta0": null,
+    "massFlowImbalancePctOfInlet": null,
+    "maxOutletReverseFlowPercent": 62.9,
+    "coefficientReasonable": false,
+    "outletReverseOk": false,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_roundtip_mrf_init100_materialgate_20260603_001\\openprop_pyfluent_mrf_summary.json"
+  },
+  "reverseAxialRun": {
+    "axialFlowDirection": "plus-x-to-minus-x",
+    "iterations": 100,
+    "expectedDirectionKT": -6.323138586830235,
+    "absKQFromMx": 1.4067111297126884,
+    "absEta0": 0.9608928851836458,
+    "massFlowImbalancePctOfInlet": 1.1387406592949532,
+    "maxOutletReverseFlowPercent": 63.9,
+    "coefficientReasonable": false,
+    "outletReverseOk": false,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_flipped_direction_mrf_init100_fastreports_20260602_001\\openprop_pyfluent_mrf_summary.json"
+  },
+  "outlet8dRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_outlet8d_mrf_init_20260531_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 100,
+    "caseDataExists": true,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 1.1523362393155354,
+    "absKQFromMx": 0.596911007726834,
+    "absEta0": 0.4126832412957062,
+    "massFlowImbalancePctOfInlet": 0.8161378419171653,
+    "maxOutletReverseFlowPercent": 61.3,
+    "reverseFlow": {
+      "count": 99,
+      "maxPercent": 61.3,
+      "last": [
+        "22122",
+        "58.9",
+        "pressure-outlet 5"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "negativeOmegaRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_outlet8d_mrf_negomega_diag_20260531_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 50,
+    "caseDataExists": false,
+    "omegaRadS": -159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": -2.9355030629740764,
+    "absKQFromMx": 0.048470000544649595,
+    "absEta0": 12.946629328279519,
+    "massFlowImbalancePctOfInlet": 1.2585350789982666,
+    "maxOutletReverseFlowPercent": 61.4,
+    "reverseFlow": {
+      "count": 49,
+      "maxPercent": 61.4,
+      "last": [
+        "22274",
+        "59.3",
+        "pressure-outlet 5"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "neighborBackflowRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_outlet8d_mrf_outlet_neighbor_backflow_diag_20260531_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 50,
+    "caseDataExists": false,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": -1.6698097743068523,
+    "absKQFromMx": 0.10803181134207747,
+    "absEta0": 3.3041712023435466,
+    "massFlowImbalancePctOfInlet": 0.912460083115071,
+    "maxOutletReverseFlowPercent": 54.3,
+    "reverseFlow": {
+      "count": 49,
+      "maxPercent": 54.3,
+      "last": [
+        "19747",
+        "52.6",
+        "pressure-outlet 5"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "radialEquilibriumRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_outlet8d_mrf_radial_equilibrium_diag_20260531_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 50,
+    "caseDataExists": false,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 0.5990509433327023,
+    "absKQFromMx": 0.09608025977998504,
+    "absEta0": 1.332836226946715,
+    "massFlowImbalancePctOfInlet": 0.6679927801192269,
+    "maxOutletReverseFlowPercent": 77.7,
+    "reverseFlow": {
+      "count": 49,
+      "maxPercent": 77.7,
+      "last": [
+        "4116",
+        "10.9",
+        "pressure-outlet 5"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "radialEquilibriumInit100Run": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_outlet8d_mrf_radial_equilibrium_init100_20260531_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 100,
+    "caseDataExists": true,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 4.202617085974169,
+    "absKQFromMx": 0.8720518679809208,
+    "absEta0": 1.030207496695375,
+    "massFlowImbalancePctOfInlet": 1.2505450966217286,
+    "maxOutletReverseFlowPercent": 77.7,
+    "reverseFlow": {
+      "count": 99,
+      "maxPercent": 77.7,
+      "last": [
+        "4706",
+        "12.4",
+        "pressure-outlet 5"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "largeDomainRadialEquilibriumRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_mrf_radial_equilibrium_diag_20260601_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 50,
+    "caseDataExists": true,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 15.243945906438,
+    "absKQFromMx": 3.9317529809517175,
+    "absEta0": 0.8288164744744432,
+    "massFlowImbalancePctOfInlet": 156.41360888331434,
+    "maxOutletReverseFlowPercent": 72.8,
+    "reverseFlow": {
+      "count": 49,
+      "maxPercent": 72.8,
+      "last": [
+        "29651",
+        "49.9",
+        "pressure-outlet 14"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "largeDomainStationaryWallInitRun": {
+    "exists": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_large_domain_mrf_stationarywall_init_20260601_001\\openprop_pyfluent_mrf_summary.json",
+    "success": true,
+    "iterations": 100,
+    "caseDataExists": true,
+    "omegaRadS": 159.174027781883,
+    "axialFlowDirection": "minus-x-to-plus-x",
+    "expectedDirectionKT": 1.7771098121731577,
+    "absKQFromMx": 0.388946989057992,
+    "absEta0": 0.9767221836885559,
+    "massFlowImbalancePctOfInlet": 1.075780645336165,
+    "maxOutletReverseFlowPercent": 63.8,
+    "reverseFlow": {
+      "count": 99,
+      "maxPercent": 63.8,
+      "last": [
+        "35378",
+        "60.4",
+        "pressure-outlet 14"
+      ]
+    },
+    "gearcaseIncludedInShaftTorque": false
+  },
+  "checks": {
+    "bothAxialDirectionsPhysicallyBlocked": true,
+    "currentDownstreamBelowCommonOpenWaterRange": false,
+    "currentUpstreamInCommonOpenWaterRange": true,
+    "currentOuterRadiusAdequateForFirstAb": true,
+    "currentDomainMeetsLargeOpenwaterTarget": true,
+    "outlet8dStillBackflowBlocked": true,
+    "negativeOmegaRejected": true,
+    "neighborBackflowRejected": true,
+    "radialEquilibriumImprovedNotPassed": false,
+    "radialEquilibriumInit100Rejected": true,
+    "largeDomainRadialEquilibriumRejected": true,
+    "largeDomainStationaryWallInitBlocked": true,
+    "propWallSelectionClean": false,
+    "readyForDoeRso": false
+  },
+  "recommendedFirstAb": {
+    "upstreamDiameters": 3.0,
+    "downstreamDiameters": 8.0,
+    "outerRadiusDiameters": 4.0,
+    "rationale": "change downstream outlet placement only; current 4D outlet is below common 7D-10D open-water guidance and both directions show about 60% pressure-outlet reverse flow"
+  },
+  "fallbackAb": {
+    "upstreamDiameters": 5.0,
+    "downstreamDiameters": 10.0,
+    "outerRadiusDiameters": 5.0,
+    "rationale": "broader literature-style domain if the isolated downstream extension still leaves strong outlet backflow"
+  },
+  "localFluentGuideEvidence": {
+    "source": "C:\\AI_projects\\Ansys_CSE\\resources\\Ansys_Fluent_Users_Guide.pdf",
+    "pressureOutletPages": [
+      1394,
+      1395,
+      1396,
+      1506
+    ],
+    "finding": "Fluent documents radial-equilibrium pressure distribution for turbomachinery outlet swirl and recommends From Neighboring Cell or Direction Vector when pressure-outlet backflow is tangential to the boundary."
+  },
+  "nextGate": "large_domain_stationarywall_case_data_field_audit",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_large_domain_mrf_stationarywall_init_20260601_001\\op_0057_mrf_smoke.cas.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 0 -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -PressureScheme presto -MomentumScheme first-order-upwind -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_large_domain_stationarywall_field_audit_20260601_001 -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 5400 -PassThru",
+  "rows": [
+    {
+      "rowType": "mrf_evidence",
+      "name": "baseline_minus_x_to_plus_x",
+      "status": "blocked",
+      "value": "KT=, KQ=, eta0=, outletReverse=62.9%",
+      "limit": "eta0 <= 1 and outlet reverse flow <= 5%",
+      "note": "Wall selection and load accounting are clean, so this is now setup/domain evidence."
+    },
+    {
+      "rowType": "mrf_evidence",
+      "name": "reversed_axial_direction",
+      "status": "blocked",
+      "value": "KT=-6.32313858683, KQ=1.40671112971, eta0=0.960892885184, outletReverse=63.9%",
+      "limit": "direction diagnostic should remove impossible loads if sign convention was the root cause",
+      "note": "Reversing axial flow made the loading worse and kept outlet reverse flow near 60%."
+    },
+    {
+      "rowType": "domain",
+      "name": "current_domain_size",
+      "status": "review",
+      "value": "upstream=5D, downstream=10D, outerRadius=5D",
+      "limit": "common open-water starting point: upstream 3D-5D, downstream 7D-10D",
+      "note": "The current 5D/10D/5D large-domain target is in the common open-water envelope; persistent outlet backflow is now a boundary/setup issue."
+    },
+    {
+      "rowType": "domain",
+      "name": "rotating_region",
+      "status": "pass",
+      "value": "rotorRadius=0.65D, rotorHalfLength=0.6D",
+      "limit": "keep unchanged for first A/B unless wall/interface diagnostics fail",
+      "note": "Do not change rotor size during the first outlet-only A/B; isolate the pressure-outlet effect."
+    },
+    {
+      "rowType": "boundary",
+      "name": "pressure_outlet_backflow",
+      "status": "blocked",
+      "value": "both tested flow directions reported about 60% pressure-outlet reverse-flow area",
+      "limit": "not acceptable as DOE seed",
+      "note": "Do not mask this with Fluent Prevent Reverse Flow as a pass criterion; first move the outlet."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "outlet8d_mrf_initializer",
+      "status": "blocked_backflow",
+      "value": "KT=1.15233623932, KQ=0.596911007727, eta0=0.412683241296, outletReverse=61.3%",
+      "limit": "outlet reverse flow <= 5% before DOE seed",
+      "note": "Extending the downstream outlet to 8D did not remove the pressure-outlet backflow blocker."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "negative_omega_diagnostic",
+      "status": "rejected",
+      "value": "KT=-2.93550306297, KQ=0.0484700005446, eta0=12.9466293283, outletReverse=61.4%, massImbalance=1.258535079%",
+      "limit": "rotation-sign A/B should improve coefficients and mass balance",
+      "note": "Negative omega is rejected for this geometry/coordinate convention."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "neighbor_backflow_direction",
+      "status": "rejected",
+      "value": "KT=-1.66980977431, KQ=0.108031811342, eta0=3.30417120234, outletReverse=54.3%, massImbalance=0.912460083115%",
+      "limit": "must make eta0 physical and reduce outlet reverse flow below about 5%",
+      "note": "Backflow direction From Neighboring Cell alone reduced reverse flow but made the coefficients unphysical."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "radial_equilibrium_50iter",
+      "status": "review",
+      "value": "KT=0.599050943333, KQ=0.09608025978, eta0=1.33283622695, outletReverse=77.7%, massImbalance=0.667992780119%",
+      "limit": "50-iteration diagnostic must reduce outlet reverse flow without impossible eta0",
+      "note": "Radial equilibrium is directionally helpful for the swirling outlet but still not a valid seed."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "radial_equilibrium_init100",
+      "status": "rejected",
+      "value": "KT=4.20261708597, KQ=0.872051867981, eta0=1.0302074967, outletReverse=77.7%, massImbalance=1.25054509662%",
+      "limit": "eta0 <= 1, mass imbalance <= 1%, outlet reverse flow <= 5%, and gross KT must be plausible before continuation",
+      "note": "The 100-iteration radial-equilibrium initializer remains blocked, so do not continue to second-order or DOE."
+    },
+    {
+      "rowType": "ab_result",
+      "name": "large_domain_radial_equilibrium_50iter",
+      "status": "rejected",
+      "value": "KT=15.2439459064, KQ=3.93175298095, eta0=0.828816474474, outletReverse=72.8%, massImbalance=156.413608883%",
+      "limit": "eta0 <= 1, mass imbalance <= 1%, outlet reverse flow <= 5%, and gross KT must be plausible",
+      "note": "Large-domain radial equilibrium/backflow-direction diagnostic is rejected; it made loads much worse and did not remove outlet backflow."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "large_domain_stationarywall_case_data_field_audit",
+      "status": "current",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_large_domain_mrf_stationarywall_init_20260601_001\\op_0057_mrf_smoke.cas.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 0 -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 7041627 -MaxProcessorCount 12 -PressureScheme presto -MomentumScheme first-order-upwind -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_large_domain_stationarywall_field_audit_20260601_001 -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 5400 -PassThru",
+      "limit": "resolve before second-order convergence or DOE/RSO",
+      "note": "Use the saved corrected case/data to collect pressure, wall-field, velocity-triangle, and surface moment diagnostics without another solve."
+    },
+    {
+      "rowType": "fallback_gate",
+      "name": "larger_5d_10d_5d_domain",
+      "status": "after_outlet8d_if_needed",
+      "value": "upstream=5D, downstream=10D, outerRadius=5D",
+      "limit": "use only if 3D/8D/4D still shows strong outlet reverse flow",
+      "note": "This is the broader literature-style domain, but it changes two extra variables and costs more."
+    }
+  ],
+  "sourceReferences": [
+    {
+      "label": "Marine Propulsors 2022 open-water CFD example",
+      "url": "https://upcommons.upc.edu/bitstreams/46e6c772-1367-4f3c-9289-1f5dc81dd9fd/download",
+      "note": "single-passage open-water domain with inlet 5D upstream, outlet 10D downstream, radial size 5D; velocity inlet/far boundary and pressure outlet"
+    },
+    {
+      "label": "GridPro open-water propeller meshing guidance",
+      "url": "https://blog.gridpro.com/meshing-aspects-for-open-water-marine-propeller-cfd/",
+      "note": "typical cylindrical open-water domain: inlet about 3D-5D upstream, outlet about 7D-10D downstream"
+    },
+    {
+      "label": "Ansys Fluent pressure outlet documentation",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_ug/flu_ug_bcs_sec_bound_cond.html",
+      "note": "pressure outlets need realistic backflow quantities; reverse flow at an outlet is a boundary/setup condition to diagnose, not a valid optimization seed"
+    }
+  ],
+  "industryDecision": "The current 5D upstream, 10D downstream, and 5D radial domain is already in the common open-water envelope. The corrected stationary-wall initializer and the large-domain radial-equilibrium/backflow diagnostic are both rejected, while prop-wall/load accounting is clean. Do not build another domain or continue to second-order yet. The next diagnostic-driven step is a zero-iteration case-data field audit from the saved corrected checkpoint to inspect pressure loading, wall-field diagnostics, velocity triangles, and surface moment decomposition before spending another solve."
+}

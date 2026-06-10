@@ -1,0 +1,22 @@
+metric,value,units,note
+gate_status,pass_setup_only,,Setup and reporting passed; physics is pending convergence and grid sensitivity.
+mesh_cells,358871,cells,Refined BL screening mesh.
+mesh_min_orthogonal_quality,0.04,,Post volume mesh transcript.
+mesh_stair_step_locations,44,locations,Boundary-layer stair-stepping warning count.
+prop_wall_zone,rotating_fluid-solid:16,,Final wall set used for force/moment reports.
+rotor_interface,rotating_fluid-solid:1,,Rotating side of nonconformal interface.
+stator_interface,stationary_fluid-solid:15,,Stationary side of nonconformal interface.
+iterations,25,iterations,Short smoke solve only.
+final_continuity_residual,0.4385,,Not a converged result.
+thrust_x,21823.28618,N,Force on prop wall zone.
+torque_x,-1548.25889,N m,Moment about +X shaft axis; sign is convention-dependent.
+abs_KT,1.616657,,Screening coefficient only.
+abs_KQ,0.301035,,Screening coefficient only.
+abs_eta0,1.148018,,Rejected as physical because the smoke solve is unconverged/coarse.
+mass_flow_inlet,94337.592465,kg/s,
+mass_flow_outlet,-94337.592548,kg/s,
+mass_imbalance_pct_of_inlet,0.0,%,Passes setup-level mass balance.
+yplus_mean,266.326,,
+yplus_p95,608.897,,
+yplus_max,1759.854,,
+case_path,C:\Users\ohara\codex_cse_runs\openprop_pyfluent_mrf_smoke\caeses44_pitch23_ztox_mrf_it25_20260529_001\op_0057_mrf_smoke.cas.h5,,

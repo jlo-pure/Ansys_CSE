@@ -1,0 +1,60 @@
+// CAESES 4.4 -> ANSYS Workbench ACT scoped export contract
+//
+// This is a template/control reference for the CAESES Workbench app path.
+// CAESES local help says the ACT app expects one configured geometry export
+// scope and exportSat for named-selection/color transfer. Keep STEP exports
+// for the direct PyFluent/open-water diagnostic path, but do not use STEP-only
+// as the Workbench ACT named-selection contract.
+//
+// Required native CAESES structure before meshing:
+// - |02_solid|final                         rotating propeller body
+// - |02_solid|gearcase:gearcase_final       stationary outboard nose/gearcase body
+// - |02_solid|ansys_installed_export        export scope containing both bodies
+// - stable BRep colors/names for:
+//     prop_blade_wall
+//     prop_hub_wall
+//     gearcase_wall
+//     mrf_interface / inlet / outlet / farfield if those are generated in CAESES
+//
+// Recommended Workbench ACT export:
+// - installed_propeller_final.sat from |02_solid|ansys_installed_export
+//
+// Diagnostic sidecars:
+// - propeller_final.sat / propeller_final.step from |02_solid|final
+// - gearcase_final.sat / gearcase_final.step from |02_solid|gearcase:gearcase_final
+
+openProject("propeller.fdb")
+
+// Current accepted 15x23p post-gearcase baseline values.
+|00_parameters|CAMBER_VALUE.setValue(0.03)
+|00_parameters|RADIUS.setValue(190.5)
+|00_parameters|NOB.setValue(3)
+|00_parameters|RADIUS_HUB_NORMALIZED.setValue(0.3)
+|00_parameters|CHORD_AT_HUB.setValue(0.32)
+|00_parameters|PITCH_DELTA.setValue(0.47855286751601)
+|00_parameters|SKEW_TIP.setValue(0.3)
+|00_parameters|RAKE_TIP.setValue(0.15)
+|00_parameters|TIP_SMOOTHING.setValue(0.15)
+|02_solid|tip|TIP_PARAMETER.setValue(0.15)
+|00_parameters|GEARCASE_NOSE_LENGTH.setValue(142.875)
+|00_parameters|GEARCASE_TIP_RADIUS.setValue(5.0)
+|00_parameters|GEARCASE_BLEND_LENGTH.setValue(7.5)
+
+// ACT installed geometry export. Enable after the CAESES export scope exists.
+// echo("CODEX_ACT_EXPORT|installed_propeller_final_sat")
+// |02_solid|ansys_installed_export.exportSat("installed_propeller_final.sat")
+
+// Proven diagnostic sidecars. These are not enough by themselves for the
+// installed Workbench mesh because the geometry cell imports only one file.
+echo("CODEX_ACT_EXPORT|propeller_final_sat")
+|02_solid|final.exportSat("propeller_final.sat")
+echo("CODEX_ACT_EXPORT|gearcase_final_sat")
+|02_solid|gearcase:gearcase_final.exportSat("gearcase_final.sat")
+
+// Direct Fluent/Open-water diagnostic exports can remain STEP.
+echo("CODEX_FLUENT_EXPORT|propeller_final_step")
+|02_solid|final.exportStep("propeller_final.step")
+echo("CODEX_FLUENT_EXPORT|gearcase_final_step")
+|02_solid|gearcase:gearcase_final.exportStep("gearcase_final.step")
+
+exit()

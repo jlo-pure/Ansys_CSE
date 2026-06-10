@@ -1,0 +1,58 @@
+{
+  "status": "GEARCASE_OBJECT_PATH_PROBE_READY_NOT_RUN",
+  "date": "2026-05-30",
+  "script": "tools/invoke-caeses44-object-path-probe.ps1",
+  "purpose": "Probe and export candidate CAESES object paths for a smooth outboard-style stationary gearcase/nose-cone fairing before running the ANSYS domain gate.",
+  "defaultPropFdbRemotePath": "C:\\caeses\\propeller.fdb",
+  "defaultExportFormat": "step",
+  "defaultCandidateObjectPaths": [
+    "|02_solid|gearcase_final",
+    "|02_solid|gearcase|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase|gearcase_solid",
+    "|02_solid|gearcase",
+    "|02_solid|gearcase|nose_surface",
+    "|02_solid|nosecone",
+    "|02_solid|nose_cone",
+    "|02_solid|hub|gearcase",
+    "|02_solid|hub|nosecone",
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "outputs": [
+    "object_path_probe_summary.json",
+    "object_path_probe_candidates.csv",
+    "object_path_probe.fsc",
+    "exports/*.step"
+  ],
+  "directCandidateProbe": {
+    "enabled": true,
+    "purpose": "Directly test unresolved dedicated gearcase/nose-cone candidates that may be separate from |02_solid|final.getSuppliers(true).",
+    "productionTargets": [
+      "|02_solid|gearcase_final",
+      "|02_solid|gearcase|gearcase_final",
+      "|02_solid|gearcase_solid",
+      "|02_solid|gearcase|gearcase_solid",
+      "|02_solid|gearcase",
+      "|02_solid|gearcase|nose_surface",
+      "|02_solid|nosecone",
+      "|02_solid|nose_cone",
+      "|02_solid|hub|gearcase",
+      "|02_solid|hub|nosecone"
+    ],
+    "diagnosticFallbacksOnly": [
+      "|02_solid|hub",
+      "|02_solid|final"
+    ]
+  },
+  "passCriteria": [
+    "object_path_probe_summary.json has success=true",
+    "matchingCount is at least 1",
+    "preferredObjectPath is a dedicated gearcase/nose-cone object for production, not |02_solid|final",
+    "object_path_probe_candidates.csv points to a non-empty local STEP under exports",
+    "direct candidate export can find |02_solid|gearcase_final even when it is not a supplier of |02_solid|final",
+    "selected gearcase STEP is passed to tools/invoke-caeses44-gearcase-domain-gate.ps1"
+  ],
+  "industryDecision": "Keep CAESES as geometry master; export a stationary gearcase/nose-cone CAD body separately from the rotating propeller, subtract it from the stationary open-water domain, and keep DOE/RSO blocked until domain, wall-zone recovery, mesh, wall-treatment, signed MRF, separated reporting, and reference-data validation gates pass.",
+  "nextGate": "tools/invoke-caeses44-gearcase-domain-gate.ps1"
+}

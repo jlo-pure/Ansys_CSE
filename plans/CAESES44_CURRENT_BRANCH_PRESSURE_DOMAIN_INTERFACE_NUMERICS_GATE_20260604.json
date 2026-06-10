@@ -1,0 +1,105 @@
+{
+  "status": "CURRENT_BRANCH_PRESSURE_DOMAIN_INTERFACE_NUMERICS_BLOCKED_MULTI_MPA_ITERATION_FIELD",
+  "positiveFullOmegaSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_fresh_shadowpair_interior_fullomega_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "negativeFullOmegaSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_fresh_shadowpair_interior_negomega_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "pressureProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_lowomega_growth_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+  "internalPassageProbeSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega_pressure_internal_passage_probe_20260604_001\\openprop_internal_passage_probe_summary.json",
+  "topologyRejectedAsRootCause": true,
+  "signRejectedAsRootCause": true,
+  "fullOmegaPhysicsBad": true,
+  "multiMpaBoundaryPressure": true,
+  "multiMpaInternalPassagePressure": true,
+  "positiveFullOmega": {
+    "success": true,
+    "omegaRadS": 159.174027781883,
+    "iterations": 1,
+    "kt": 5.280705525499356,
+    "kq": 0.09163149918001275,
+    "eta": 12.31953621917475,
+    "forceX": -71284.33351027349,
+    "momentX": -471.2722969338697,
+    "massImbalancePct": 25.488657188828277
+  },
+  "negativeFullOmega": {
+    "success": true,
+    "omegaRadS": -159.174027781883,
+    "iterations": 1,
+    "kt": 5.215244169162406,
+    "kq": 0.0911541232146217,
+    "eta": 12.23053708614067,
+    "forceX": -70400.66955010279,
+    "momentX": -468.8170924493409,
+    "massImbalancePct": 24.25577004203268
+  },
+  "ktDeltaRatioPositiveVsNegativeOmega": 0.012396327729477014,
+  "lowOmegaMaxPhysicalBoundaryPressurePa": 19536500.016195666,
+  "lowOmegaInletPressurePa": 4783833.278129272,
+  "lowOmegaOutletPressurePa": -1028878.716230661,
+  "lowOmegaFarfieldPressurePa": 19536500.016195666,
+  "lowOmegaInternalPassagePressureMeanPa": -9778951.831855793,
+  "lowOmegaInternalPassagePressureP05Pa": -9835533.4,
+  "lowOmegaInternalPassagePressureP95Pa": -9763505.1,
+  "lowOmegaInternalPassageOrthogonalQualityMin": 0.3033715486526489,
+  "lowOmegaInternalPassageAxialPositiveAreaFraction": 0.9983176306231801,
+  "decision": "Installed-load topology and rotor/stator shadow-pair conversion are no longer the blocker. The remaining failure is a multi-MPa pressure field that is clean at initialization but develops during iteration; it is also insensitive to omega sign. Treat this as a pressure/domain/interface/numerics setup blocker.",
+  "nextGate": "case_data_pressure_source_term_and_domain_boundary_audit",
+  "nextCommand": "Do not run convergence. Compare the clean zero-initialized checkpoint against the low-omega bad checkpoint with a no-iteration case-data audit: pressure BC values, operating/reference pressure, cell-zone frame/MRF source settings, interior/interface zone state, outlet/farfield treatment, and force-report surfaces. Only after that, run one bounded one-variable A/B setup test if the audit identifies a likely pressure-field lever.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "shadowpair_interior_trace_gate",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_SHADOWPAIR_INTERIOR_TRACE_GATE_20260604.json",
+      "limit": "all rotor/stator shadow pairs converted before iteration",
+      "note": "The wall-shadow load topology blocker is fixed, but the actual full-omega physics remains blocked after one iteration. This is now a pressure/domain/interface/numerics issue, not installed-load accounting."
+    },
+    {
+      "rowType": "input",
+      "name": "wall_native_load_inventory_gate",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_WALL_NATIVE_LOAD_INVENTORY_GATE_20260604.json",
+      "limit": "unclassified wall loads are not dominant",
+      "note": "Topology rejected as current root cause."
+    },
+    {
+      "rowType": "physics",
+      "name": "positive_full_omega_iter1",
+      "status": "blocked",
+      "value": "KT=5.2807055255, KQ=0.09163149918, eta=12.3195362192, mass=25.4886571888",
+      "limit": "gross physical KT/KQ/eta bounds before convergence",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_fresh_shadowpair_interior_fullomega_iter001_20260604_001\\openprop_pyfluent_mrf_summary.json"
+    },
+    {
+      "rowType": "physics",
+      "name": "negative_full_omega_iter1",
+      "status": "blocked",
+      "value": "KT=5.21524416916, KQ=0.0911541232146, eta=12.2305370861, ktDeltaRatio=0.0123963277295",
+      "limit": "omega sign reversal should change sign-sensitive setup failures",
+      "note": "Omega-sign reversal did not materially fix the impossible load."
+    },
+    {
+      "rowType": "pressure",
+      "name": "lowomega_boundary_pressure",
+      "status": "blocked",
+      "value": "inlet=4783833.27813, outlet=-1028878.71623, farfield=19536500.0162, maxAbsPhysical=19536500.0162",
+      "limit": "open-water static pressure should be order dynamic pressure, not multi-MPa",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_lowomega_growth_20260604_001\\caeses44_pressure_reference_probe_summary.json"
+    },
+    {
+      "rowType": "pressure",
+      "name": "lowomega_internal_passage_pressure",
+      "status": "blocked",
+      "value": "mean=-9778951.83186, p05=-9835533.4, p95=-9763505.1, orthMin=0.303371548653, axialPositive=0.998317630623",
+      "limit": "internal passage pressure should not settle near +/- multi-MPa at 10% omega",
+      "note": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega_pressure_internal_passage_probe_20260604_001\\openprop_internal_passage_probe_summary.json"
+    },
+    {
+      "rowType": "next_gate",
+      "name": "case_data_pressure_source_term_and_domain_boundary_audit",
+      "status": "current",
+      "value": "Do not run convergence. Compare the clean zero-initialized checkpoint against the low-omega bad checkpoint with a no-iteration case-data audit: pressure BC values, operating/reference pressure, cell-zone frame/MRF source settings, interior/interface zone state, outlet/farfield treatment, and force-report surfaces. Only after that, run one bounded one-variable A/B setup test if the audit identifies a likely pressure-field lever.",
+      "limit": "before any convergence continuation",
+      "note": "Installed-load topology and rotor/stator shadow-pair conversion are no longer the blocker. The remaining failure is a multi-MPa pressure field that is clean at initialization but develops during iteration; it is also insensitive to omega sign. Treat this as a pressure/domain/interface/numerics setup blocker."
+    }
+  ]
+}

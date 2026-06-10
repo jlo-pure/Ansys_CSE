@@ -1,0 +1,53 @@
+{
+  "status": "ACT_NOSOLVE_READBACK_PASS_REFRESHED_BRIDGE",
+  "date": "2026-05-30",
+  "staleReadback": {
+    "runId": "caeses44_act_nosolve_readback_20260530_001",
+    "status": "ACT_NOSOLVE_READBACK_FAIL_REFRESH_ACT_BRIDGE",
+    "localRunDir": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_act_nosolve_readback_20260530_001",
+    "sourceProjectPath": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_act_bridge_20260529_001\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE.wbpj",
+    "targetProjectPath": "C:\\ansys_projects\\caeses44_act_nosolve_readback_20260530_001\\CAESES44_PROPELLER_ACT_NOSOLVE_READBACK.wbpj",
+    "completed": true,
+    "durationSec": 24.33
+  },
+  "refreshedBridge": {
+    "runId": "caeses44_act_bridge_refresh_tip015_20260530_002",
+    "status": "journal-started\r\njournal-finished-ok\r\n",
+    "localRunDir": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_act_bridge_refresh_tip015_20260530_002",
+    "sourceProjectPath": "C:\\ansys_projects\\caeses44_propeller_15x23p_act_bridge_20260527_0127\\CAESES44_PROPELLER_ACT_SETFILE.wbpj",
+    "targetProjectPath": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+    "completed": true,
+    "durationSec": 23.69
+  },
+  "passReadback": {
+    "runId": "caeses44_act_nosolve_readback_tip015_20260530_002",
+    "status": "ACT_NOSOLVE_READBACK_PASS",
+    "localRunDir": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_act_nosolve_readback_tip015_20260530_002",
+    "sourceProjectPath": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+    "targetProjectPath": "C:\\ansys_projects\\caeses44_act_nosolve_readback_tip015_20260530_002\\CAESES44_PROPELLER_ACT_NOSOLVE_READBACK.wbpj",
+    "completed": true,
+    "durationSec": 13.92
+  },
+  "checks": {
+    "staleReadbackDetected": true,
+    "staleP4Was005": true,
+    "refreshedReadbackPassed": true,
+    "allPassRowsMatchExpected": true,
+    "passP4Is015": true,
+    "passP10Is015": true,
+    "baselineSatRegenerated": true,
+    "baselineInputHasTip015": true,
+    "baselineInputHasTipSmoothing015": true,
+    "prepScriptSetsExpressionsBeforeSecondUpdate": true,
+    "readbackScriptBlocksSolver": true
+  },
+  "readbackParameterCount": 10,
+  "solverExecution": "none",
+  "meshExecution": "none",
+  "designXplorerExecution": "none",
+  "rsoExecution": "none",
+  "validatedWorkbenchBridge": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+  "validatedReadbackProject": "C:\\ansys_projects\\caeses44_act_nosolve_readback_tip015_20260530_002\\CAESES44_PROPELLER_ACT_NOSOLVE_READBACK.wbpj",
+  "baselineSat": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_act_nosolve_readback_tip015_20260530_002\\baseline_propeller_final.sat",
+  "industryDecision": "The installed Workbench ACT bridge is now suitable for no-solve geometry design-point mechanics on a copied project. Solver DOE/RSO remains blocked until the CAESES gearcase_final object, stationary-domain, mesh/y+, signed-MRF convergence, separated reporting, and validation gates pass."
+}

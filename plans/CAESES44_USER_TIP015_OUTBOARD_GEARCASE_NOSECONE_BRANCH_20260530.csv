@@ -1,0 +1,19 @@
+rowType,name,status,requirement,startingValue,notes
+decision,physical_gearcase_nosecone_branch,preferred,Replace isolated flat hub face with smooth outboard-style fairing before DOE/RSO,,Postprocess flat-face exclusion remains QA only
+parameter,GEARCASE_ENABLE,recommended,Toggle simplified outboard fairing branch,1,
+parameter,GEARCASE_BULLET_RADIUS,recommended,Match the 4.5 in hub radius,RADIUS * RADIUS_HUB_NORMALIZED,About 57.15 mm for this target
+parameter,GEARCASE_NOSE_LENGTH,recommended,Smooth upstream bullet length,1.0-1.5 * 2 * GEARCASE_BULLET_RADIUS,
+parameter,GEARCASE_TIP_RADIUS,recommended,Avoid mathematical nose point,3-8 mm,
+parameter,GEARCASE_BLEND_RADIUS,recommended,Blend bullet/fairing into hub-region body,5-10 mm,
+parameter,HUB_AFT_ROUNDING,recommended,Avoid hard aft hub shoulder if present,5-10 mm,
+parameter,TIP_PARAMETER,recommended,Keep user-observed clean tip geometry band explicit,0.08-0.12 first sweep and 0.15 fallback,
+surface_group,prop_blade_wall,required,Rotating prop blade wall for prop thrust and shaft torque,rotating,
+surface_group,prop_hub_wall,required,Rotating prop hub contribution reported separately,rotating,
+surface_group,gearcase_wall,required,Stationary system drag/thrust only and not shaft torque,stationary,
+surface_group,full_system_wall,required,Total axial force for system-level comparison,mixed,
+gate,caeses_source_readback,required,Read back diameter pitch blade count hub diameter fairing parameters and TIP_PARAMETER before export,,Blocks CFD if missing
+gate,step_sat_topology,required,Valid prop body plus intended fairing body or clean partitions with no unexpected zero-length edges or non-manifold contacts,,Blocks mesh if failing
+gate,wall_group_recovery,required,Fluent import preserves or reconstructs blade hub and gearcase wall groups,,Blocks MRF if failing
+gate,mrf_motion_accounting,required,Shaft torque integrates rotating prop surfaces only and gearcase_wall is reported separately,,Blocks coefficient use if failing
+gate,short_mrf_screen,required,Mass balance load trend signed coefficient and monitor checks pass before long convergence,,Blocks long solve if failing
+gate,wall_function_or_wall_resolved_mesh,required,Wall treatment is accepted by y+ evidence or repaired before DOE/RSO,,Current y+ p95 around 749 blocks DOE

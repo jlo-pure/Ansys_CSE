@@ -1,0 +1,2 @@
+case,object,isValid,checkOk,solids,faces,edges,volume,area,xMax,minEdgeLengthMm,edgesLt0p1,edgesLt0p5,minFaceAreaMm2,facesLt0p1,tipEdgeCountWithin2MmOfXMax,tipFaceCountWithin2MmOfXMax,minTipEdgeLengthMm,minTipFaceAreaMm2,closestEdgeDistanceToProbeMm,closestEdgeLengthMm,closestFaceDistanceToProbeMm,closestFaceAreaMm2
+tip014_prop,Shapes,True,True,1,27,61,1258668.603835357,165080.93580636688,191.90403201649,0.0,3,6,83.69386014082328,0,0,1,,734.5122424654054,10.85166803755221,81.56700438463591,10.179872514276019,734.5122424654054

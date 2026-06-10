@@ -1,0 +1,285 @@
+{
+  "status": "CURRENT_BRANCH_CASE_DATA_PRESSURE_SOURCE_AUDIT_BLOCKED_ITERATION_PRESSURE_FIELD",
+  "freshZeroAuditPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_boundary_condition_audit_fresh_shadowpair_zero_20260604_001\\caeses44_boundary_condition_audit_summary.json",
+  "lowOmegaBadAuditPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_boundary_condition_audit_lowomega_growth_20260604_001\\caeses44_boundary_condition_audit_summary.json",
+  "freshZeroMrfSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_fresh_shadowpair_interior_zero_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "lowOmegaBadMrfSummaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "mainBoundaryRolesMatch": true,
+  "boundaryBlockers": [],
+  "operatingPressureReferenceMatch": true,
+  "rotatingStaticSetupPass": true,
+  "stationaryStaticSetupPass": true,
+  "interfaceStaticSetupPass": true,
+  "forceSurfaceAccountingPass": true,
+  "pressureFieldBad": true,
+  "badCoefficientsBad": true,
+  "staticSetupCleared": true,
+  "freshBoundaryRoles": {
+    "inlet": "velocity_inlet",
+    "outlet": "pressure_outlet",
+    "farfield": "symmetry",
+    "rotating_interface": "interior",
+    "stationary_interface": ""
+  },
+  "badBoundaryRoles": {
+    "inlet": "velocity_inlet",
+    "outlet": "pressure_outlet",
+    "farfield": "symmetry",
+    "rotating_interface": "interior",
+    "stationary_interface": "interior"
+  },
+  "freshRotatingZone": {
+    "material": "water-liquid",
+    "frameMotion": true,
+    "omegaRadS": 159.174027781883,
+    "axisOrigin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axisDirection": [
+      1.0,
+      0,
+      0.0
+    ],
+    "sourcesEnabled": false,
+    "meshMotionEnabled": false,
+    "mrfRelativeToThread": "absolute"
+  },
+  "badRotatingZone": {
+    "material": "water-liquid",
+    "frameMotion": true,
+    "omegaRadS": 15.9174027782,
+    "axisOrigin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axisDirection": [
+      1.0,
+      0,
+      0.0
+    ],
+    "sourcesEnabled": false,
+    "meshMotionEnabled": false,
+    "mrfRelativeToThread": "absolute"
+  },
+  "freshStationaryZone": {
+    "material": "water-liquid",
+    "frameMotion": false,
+    "axisOrigin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axisDirection": [
+      0,
+      0,
+      1
+    ],
+    "sourcesEnabled": false,
+    "meshMotionEnabled": false
+  },
+  "badStationaryZone": {
+    "material": "water-liquid",
+    "frameMotion": false,
+    "axisOrigin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axisDirection": [
+      0,
+      0,
+      1
+    ],
+    "sourcesEnabled": false,
+    "meshMotionEnabled": false
+  },
+  "freshMethods": {
+    "pressureVelocityCoupling": "Coupled",
+    "pressure": "presto!",
+    "momentum": "first-order-upwind",
+    "k": "second-order-upwind",
+    "omega": "second-order-upwind",
+    "implicitBodyforce": true,
+    "velocityFormulation": "absolute"
+  },
+  "badMethods": {
+    "pressureVelocityCoupling": "Coupled",
+    "pressure": "presto!",
+    "momentum": "first-order-upwind",
+    "k": "first-order-upwind",
+    "omega": "first-order-upwind",
+    "implicitBodyforce": true,
+    "velocityFormulation": "absolute"
+  },
+  "freshInterface": {
+    "meshInterfaceCount": 0,
+    "meshInterfaceNames": [],
+    "rotatingInterface": "rotating_fluid-solid-stationary_fluid-solid_2",
+    "stationaryInterface": "rotating_fluid-solid-stationary_fluid-solid_2-shadow",
+    "rotorStatorInteriorShadowPairs": [
+      {
+        "rotating": "rotating_fluid-solid-stationary_fluid-solid_2",
+        "stationary": "rotating_fluid-solid-stationary_fluid-solid_2-shadow",
+        "zones": [
+          "rotating_fluid-solid-stationary_fluid-solid_2-shadow",
+          "rotating_fluid-solid-stationary_fluid-solid_2"
+        ],
+        "rotatingArea": 0.9029107683270131,
+        "stationaryArea": 0.9029107683270134,
+        "areaDelta": 3.68881310392034e-16
+      },
+      {
+        "rotating": "rotating_fluid-solid-stationary_fluid-solid_3",
+        "stationary": "rotating_fluid-solid-stationary_fluid-solid_3-shadow",
+        "zones": [
+          "rotating_fluid-solid-stationary_fluid-solid_3-shadow",
+          "rotating_fluid-solid-stationary_fluid-solid_3"
+        ],
+        "rotatingArea": 0.1920728699692692,
+        "stationaryArea": 0.1920728699692692,
+        "areaDelta": 0.0
+      }
+    ],
+    "interfaceSelectionMode": "rotating_shadow_pair"
+  },
+  "badInterface": {
+    "meshInterfaceCount": 0,
+    "meshInterfaceNames": [],
+    "rotatingInterface": "rotating_fluid-solid-stationary_fluid-solid_2",
+    "stationaryInterface": "rotating_fluid-solid-stationary_fluid-solid_2",
+    "rotorStatorInteriorShadowPairs": [],
+    "interfaceSelectionMode": "interior_restart"
+  },
+  "freshForceSurfaces": {
+    "propCoefficientSurfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337",
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "shaftTorqueSurfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337",
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "gearcaseWalls": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_336"
+    ],
+    "gearcaseIncludedInShaftTorque": false,
+    "installedTopologyPass": true
+  },
+  "badForceSurfaces": {
+    "propCoefficientSurfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337",
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "shaftTorqueSurfaces": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_337",
+      "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+    ],
+    "gearcaseWalls": [
+      "rotating_fluid-solid:1-stationary_fluid-solid_336"
+    ],
+    "gearcaseIncludedInShaftTorque": false,
+    "installedTopologyPass": true
+  },
+  "badCoefficients": {
+    "kt": 742.0767627552303,
+    "kq": 4.414011052106467,
+    "eta": 359.3872097225811,
+    "massImbalancePct": 8.556702064524822
+  },
+  "decision": "The direct case-data audits do not show a static boundary, material, frame, source, interface, or force-surface setup mismatch between the clean and bad checkpoints. The remaining likely lever is pressure relief/domain boundary treatment during iteration, because the radial farfield is symmetry and the pressure field goes multi-MPa throughout the domain after iteration starts.",
+  "nextGate": "bounded_radial_farfield_pressure_relief_ab",
+  "nextCommand": "Run one bounded A/B from the current fresh zero checkpoint: keep geometry, mesh, MRF axis, omega, inlet, outlet, wall labels, force surfaces, and solver controls fixed, but change only the radial farfield from `symmetry` to a pressure/open boundary treatment. Use 10% omega and 1 iteration first, write case/data, then pressure-probe it. Pass only if the multi-MPa boundary/internal pressure and impossible KT/eta collapse.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "fresh_zero_boundary_case_data_audit",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_boundary_condition_audit_fresh_shadowpair_zero_20260604_001\\caeses44_boundary_condition_audit_summary.json",
+      "limit": "direct read of current all-pairs clean zero case/data",
+      "note": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_fresh_shadowpair_interior_zero_20260604_001\\op_0057_mrf_smoke.cas.h5"
+    },
+    {
+      "rowType": "input",
+      "name": "lowomega_bad_boundary_case_data_audit",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_boundary_condition_audit_lowomega_growth_20260604_001\\caeses44_boundary_condition_audit_summary.json",
+      "limit": "direct read of saved bad pressure-field case/data",
+      "note": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001\\op_0057_mrf_smoke.cas.h5"
+    },
+    {
+      "rowType": "boundary",
+      "name": "main_boundary_types",
+      "status": "pass",
+      "value": "{\"farfield\": {\"bad\": \"symmetry\", \"fresh\": \"symmetry\"}, \"inlet\": {\"bad\": \"velocity_inlet\", \"fresh\": \"velocity_inlet\"}, \"outlet\": {\"bad\": \"pressure_outlet\", \"fresh\": \"pressure_outlet\"}, \"rotating_interface\": {\"bad\": \"interior\", \"fresh\": \"interior\"}, \"stationary_interface\": {\"bad\": \"interior\", \"fresh\": \"\"}}",
+      "limit": "inlet/outlet/farfield/interface types stable and sane",
+      "note": "fresh blockers=[]"
+    },
+    {
+      "rowType": "setup",
+      "name": "operating_pressure_reference",
+      "status": "pass",
+      "value": "{\"gravity\": {\"enable\": false}, \"operating_pressure\": 101325, \"reference_pressure_location\": [0, 0, 0], \"reference_pressure_method\": \"Connected and disconnected fluid zones\"}",
+      "limit": "operating/reference pressure should not change between checkpoints",
+      "note": "Both direct audits report the same 101325 Pa operating pressure and origin reference."
+    },
+    {
+      "rowType": "cell_zone",
+      "name": "rotating_fluid_frame",
+      "status": "pass",
+      "value": "fresh={\"axisDirection\": [1.0, 0, 0.0], \"axisOrigin\": [0.0, 0.0, 0.0], \"frameMotion\": true, \"material\": \"water-liquid\", \"meshMotionEnabled\": false, \"mrfRelativeToThread\": \"absolute\", \"omegaRadS\": 159.174027781883, \"sourcesEnabled\": false}; bad={\"axisDirection\": [1.0, 0, 0.0], \"axisOrigin\": [0.0, 0.0, 0.0], \"frameMotion\": true, \"material\": \"water-liquid\", \"meshMotionEnabled\": false, \"mrfRelativeToThread\": \"absolute\", \"omegaRadS\": 15.9174027782, \"sourcesEnabled\": false}",
+      "limit": "water, MRF frame on, +X axis, origin zero, no explicit source terms",
+      "note": "Omega differs intentionally between full/fresh zero and 10% omega bad checkpoint."
+    },
+    {
+      "rowType": "cell_zone",
+      "name": "stationary_fluid_frame",
+      "status": "pass",
+      "value": "fresh={\"axisDirection\": [0, 0, 1], \"axisOrigin\": [0.0, 0.0, 0.0], \"frameMotion\": false, \"material\": \"water-liquid\", \"meshMotionEnabled\": false, \"sourcesEnabled\": false}; bad={\"axisDirection\": [0, 0, 1], \"axisOrigin\": [0.0, 0.0, 0.0], \"frameMotion\": false, \"material\": \"water-liquid\", \"meshMotionEnabled\": false, \"sourcesEnabled\": false}",
+      "limit": "water, stationary frame, no explicit source terms",
+      "note": "Stationary installed geometry remains outside the rotating frame."
+    },
+    {
+      "rowType": "interface",
+      "name": "mesh_interface_state",
+      "status": "pass",
+      "value": "fresh={\"interfaceSelectionMode\": \"rotating_shadow_pair\", \"meshInterfaceCount\": 0, \"meshInterfaceNames\": [], \"rotatingInterface\": \"rotating_fluid-solid-stationary_fluid-solid_2\", \"rotorStatorInteriorShadowPairs\": [{\"areaDelta\": 3.68881310392034e-16, \"rotating\": \"rotating_fluid-solid-stationary_fluid-solid_2\", \"rotatingArea\": 0.9029107683270131, \"stationary\": \"rotating_fluid-solid-stationary_fluid-solid_2-shadow\", \"stationaryArea\": 0.9029107683270134, \"zones\": [\"rotating_fluid-solid-stationary_fluid-solid_2-shadow\", \"rotating_fluid-solid-stationary_fluid-solid_2\"]}, {\"areaDelta\": 0.0, \"rotating\": \"rotating_fluid-solid-stationary_fluid-solid_3\", \"rotatingArea\": 0.1920728699692692, \"stationary\": \"rotating_fluid-solid-stationary_fluid-solid_3-shadow\", \"stationaryArea\": 0.1920728699692692, \"zones\": [\"rotating_fluid-solid-stationary_fluid-solid_3-shadow\", \"rotating_fluid-solid-stationary_fluid-solid_3\"]}], \"stationaryInterface\": \"rotating_fluid-solid-stationary_fluid-solid_2-shadow\"}; bad={\"interfaceSelectionMode\": \"interior_restart\", \"meshInterfaceCount\": 0, \"meshInterfaceNames\": [], \"rotatingInterface\": \"rotating_fluid-solid-stationary_fluid-solid_2\", \"rotorStatorInteriorShadowPairs\": [], \"stationaryInterface\": \"rotating_fluid-solid-stationary_fluid-solid_2\"}",
+      "limit": "no explicit mesh-interface objects after interior conversion",
+      "note": "One stale shadow name can remain in source boundary maps, but Fluent boundary rows classify the pair as interior."
+    },
+    {
+      "rowType": "reporting",
+      "name": "force_surface_accounting",
+      "status": "pass",
+      "value": "fresh={\"gearcaseIncludedInShaftTorque\": false, \"gearcaseWalls\": [\"rotating_fluid-solid:1-stationary_fluid-solid_336\"], \"installedTopologyPass\": true, \"propCoefficientSurfaces\": [\"rotating_fluid-solid:1-stationary_fluid-solid_337\", \"rotating_fluid-solid:1-stationary_fluid-solid_337:005\"], \"shaftTorqueSurfaces\": [\"rotating_fluid-solid:1-stationary_fluid-solid_337\", \"rotating_fluid-solid:1-stationary_fluid-solid_337:005\"]}; bad={\"gearcaseIncludedInShaftTorque\": false, \"gearcaseWalls\": [\"rotating_fluid-solid:1-stationary_fluid-solid_336\"], \"installedTopologyPass\": true, \"propCoefficientSurfaces\": [\"rotating_fluid-solid:1-stationary_fluid-solid_337\", \"rotating_fluid-solid:1-stationary_fluid-solid_337:005\"], \"shaftTorqueSurfaces\": [\"rotating_fluid-solid:1-stationary_fluid-solid_337\", \"rotating_fluid-solid:1-stationary_fluid-solid_337:005\"]}",
+      "limit": "prop-only surfaces and stationary gearcase remain separated",
+      "note": "This keeps installed-load topology rejected as the current root cause."
+    },
+    {
+      "rowType": "pressure",
+      "name": "bad_checkpoint_pressure_field",
+      "status": "blocked",
+      "value": "boundaryMax=19536500.0162; internalMean=-9778951.83186; KT=742.076762755; eta=359.387209723",
+      "limit": "no multi-MPa pressure field or impossible coefficients",
+      "note": "Pressure field develops during iteration; clean zero initialization remains sane."
+    },
+    {
+      "rowType": "methods",
+      "name": "solver_controls_context",
+      "status": "evidence",
+      "value": "fresh={\"implicitBodyforce\": true, \"k\": \"second-order-upwind\", \"momentum\": \"first-order-upwind\", \"omega\": \"second-order-upwind\", \"pressure\": \"presto!\", \"pressureVelocityCoupling\": \"Coupled\", \"velocityFormulation\": \"absolute\"}; bad={\"implicitBodyforce\": true, \"k\": \"first-order-upwind\", \"momentum\": \"first-order-upwind\", \"omega\": \"first-order-upwind\", \"pressure\": \"presto!\", \"pressureVelocityCoupling\": \"Coupled\", \"velocityFormulation\": \"absolute\"}",
+      "limit": "context for next one-variable A/B",
+      "note": "The bad checkpoint already used first-order momentum/turbulence and implicit body force."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "bounded_radial_farfield_pressure_relief_ab",
+      "status": "current",
+      "value": "Run one bounded A/B from the current fresh zero checkpoint: keep geometry, mesh, MRF axis, omega, inlet, outlet, wall labels, force surfaces, and solver controls fixed, but change only the radial farfield from `symmetry` to a pressure/open boundary treatment. Use 10% omega and 1 iteration first, write case/data, then pressure-probe it. Pass only if the multi-MPa boundary/internal pressure and impossible KT/eta collapse.",
+      "limit": "one bounded setup A/B before any convergence",
+      "note": "The direct case-data audits do not show a static boundary, material, frame, source, interface, or force-surface setup mismatch between the clean and bad checkpoints. The remaining likely lever is pressure relief/domain boundary treatment during iteration, because the radial farfield is symmetry and the pressure field goes multi-MPa throughout the domain after iteration starts."
+    }
+  ]
+}

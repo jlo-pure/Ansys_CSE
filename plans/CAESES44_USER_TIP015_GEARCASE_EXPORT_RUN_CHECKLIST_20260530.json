@@ -1,0 +1,26 @@
+{
+  "status": "GEARCASE_EXPORT_GATE_READY_WAITING_FOR_ACTUAL_STEP",
+  "date": "2026-05-30",
+  "exporter": {
+    "script": "tools/invoke-caeses44-propeller-batch-export.ps1",
+    "newParameter": "-ExportObjectPath",
+    "propellerDefaultObjectPath": "|02_solid|final",
+    "gearcaseObjectPathPlaceholder": "|02_solid|gearcase_final"
+  },
+  "domainGate": {
+    "script": "tools/invoke-caeses44-gearcase-domain-gate.ps1",
+    "defaultGearcaseRegionMode": "StationaryOnly",
+    "requiresPropStep": true,
+    "requiresGearcaseStep": true,
+    "requiresGearcaseWallLabel": true
+  },
+  "passCriteria": [
+    "propeller STEP exists and is non-empty",
+    "gearcase STEP exists and is non-empty",
+    "domain gate status is pass",
+    "domain summary contains stationary_fluid_minus_gearcase",
+    "wall-label summary contains gearcase_wall",
+    "Fluent wall-zone recovery and MRF reporting are still required before DOE/RSO"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_ACTUAL_GEARCASE_STEP_DOMAIN_MESH_MRF_GATES_PASS"
+}

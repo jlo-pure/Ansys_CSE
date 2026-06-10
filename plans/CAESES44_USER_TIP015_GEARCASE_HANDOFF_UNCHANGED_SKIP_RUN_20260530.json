@@ -1,0 +1,20 @@
+{
+  "status": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+  "date": "2026-05-30",
+  "runId": "caeses44_goal_probe_skip_unchanged_20260530_001",
+  "runSummaryPath": "caeses_runs/caeses44_goal_probe_skip_unchanged_20260530_001/gearcase_handoff_summary.json",
+  "propFdbRemotePath": "C:\\caeses\\propeller.fdb",
+  "runProbe": true,
+  "runDomainGate": false,
+  "startedCaesesCrt": false,
+  "startedDomainGate": false,
+  "fdbExists": true,
+  "fdbLastWriteTimeUtc": "2026-05-27T04:39:12",
+  "skipProbeIfFdbUnchangedSinceUtc": "2026-05-27T04:39:12",
+  "forceProbeUnchangedFdb": false,
+  "pidExists": false,
+  "caesesProcessCount": 0,
+  "readyForFluentMeshGate": false,
+  "readyForDoeRso": false,
+  "industryDecision": "The CAESES .fdb has not changed since the last blocked no-dedicated-gearcase probe, so rerunning CAESES_crt would consume a license without adding geometry evidence."
+}

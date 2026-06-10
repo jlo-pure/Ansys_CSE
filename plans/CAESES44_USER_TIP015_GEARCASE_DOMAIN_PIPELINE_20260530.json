@@ -1,0 +1,40 @@
+{
+  "status": "GEARCASE_DOMAIN_PIPELINE_STATIC_READY",
+  "date": "2026-05-30",
+  "toolsUpdated": [
+    "tools/build-caeses44-openwater-domain-freecad.py",
+    "tools/build-caeses44-openwater-domain.ps1",
+    "tools/build-caeses44-wall-partition-label-step-freecad.py"
+  ],
+  "domainBuilder": {
+    "gearcaseStepOption": "--gearcase-step",
+    "gearcaseAxisOption": "--gearcase-axis",
+    "gearcaseRegionModeOption": "--gearcase-region-mode",
+    "defaultGearcaseRegionMode": "stationary_only",
+    "strictOverlapGate": true,
+    "cutBothMode": true,
+    "summaryKeys": [
+      "gearcaseStep",
+      "gearcaseCompound",
+      "gearcaseRotorIntersection",
+      "gearcaseRotorOverlapVolumeMm3",
+      "gearcaseRegionMode"
+    ]
+  },
+  "powershellWrapper": {
+    "parameters": [
+      "-GearcaseStep",
+      "-GearcaseAxis",
+      "-GearcaseRegionMode",
+      "-GearcaseOverlapTolMm3",
+      "-IncludeGearcaseSolid"
+    ]
+  },
+  "wallPartitionTool": {
+    "gearcaseNameOption": "--gearcase-name",
+    "gearcaseRequiredOption": "--gearcase-required",
+    "diagnosticLabel": "gearcase_wall"
+  },
+  "industryDecision": "A stationary gearcase must be outside the rotating MRF region or explicitly cut from both regions with stationary-wall treatment documented before coefficient use.",
+  "doeStatus": "BLOCKED_UNTIL_ACTUAL_GEARCASE_STEP_PASSES_TOPOLOGY_MESH_MRF_GATES"
+}

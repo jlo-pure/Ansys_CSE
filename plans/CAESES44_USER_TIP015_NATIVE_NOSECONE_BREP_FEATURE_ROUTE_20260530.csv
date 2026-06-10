@@ -1,0 +1,11 @@
+rowType,name,status,value,notes
+decision,native_brep_feature_route,ready_for_gui_test,CAESES Feature Definition/BRep operation,Keep CAESES as geometry master
+object_path,|02_solid|gearcase_final,preferred,stationary gearcase/fairing body,Must export separately from propeller final
+surface_scaffold,revSurface,diagnostic_only,nose_surface,Direct export is not accepted as ANSYS production geometry
+brep_operation,fbrepsolidfromintersections,preferred,gearcase_sfi,Use separate colored BRep patch sources as confirmed in installed DomainBoxBrep.fdf
+brep_patch_sources,root_cap_root_cyl_nose_tip,preferred,root_cap_brep root_cyl_brep nose_brep tip_cap_brep,More robust than one closed revSurface shell
+brep_output,gearcase_final,required,setOperations([gearcase_sfi]),Must import as solid body with positive volume
+gate,shape_gate_rejects_surface_only_export,required,SHAPE_GATE_REJECTED_SURFACE_ONLY_EXPORT,Prevents face/shell export from reaching meshing
+gate,object_path_probe_exports_dedicated_gearcase_final,required,gearcase_final STEP/SAT,Blocks hub/final diagnostic fallbacks
+gate,domain_gate_recovers_gearcase_wall,required,gearcase_wall,Stationary wall group reported separately
+doe_rso,optimization_status,blocked,until geometry/domain/mesh/MRF gates pass,Do not run DOE on surface-only or diagnostic geometry

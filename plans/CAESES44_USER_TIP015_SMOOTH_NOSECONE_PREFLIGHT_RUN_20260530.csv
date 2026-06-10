@@ -1,0 +1,14 @@
+rowType,name,status,value,notes
+run,caeses44_user_tip015_smooth_nosecone_preflight_20260530_001,preflight_ready_no_probe,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_user_tip015_smooth_nosecone_preflight_20260530_001,No CAESES batch launched
+preflight,fdb,present,C:\caeses\propeller.fdb,
+preflight,pid,absent,C:\caeses\propeller.pid,
+preflight,caeses_process_count,clear,0,
+preflight,fdb_age_sec,old_enough,320613.367,
+preflight,fdb_last_write_utc,old_file,2026-05-27T04:39:12,Older than gearcase_final checklist
+execution,caeses_crt,not_started,false,PreflightOnly mode
+execution,ansys,not_started,false,
+execution,fluent,not_started,false,
+gate,object_path_probe,not_run,NOT_RUN_PREFLIGHT_ONLY,Run only after manual gearcase_final edit is saved
+gate,gearcase_domain_gate,not_run,NOT_RUN_PREFLIGHT_ONLY,Requires dedicated gearcase export
+geometry,|02_solid|gearcase_final,not_proven,NOT_PROVEN_BY_PREFLIGHT,Preflight does not inspect CAESES object tree
+decision,DOE_RSO,blocked,BLOCKED_UNTIL_GEARCASE_FINAL_EXPORT_AND_CFD_GATES_PASS,

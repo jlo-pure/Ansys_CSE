@@ -1,0 +1,24 @@
+rowType,name,status,value,note
+source,current_branch_fdb,open_this_file,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Use this current branch in place; do not make another branch folder for this edit unless a manual backup is needed.
+source_warning,stale_base_fdb,do_not_open_for_this_branch,C:\caeses\propeller.fdb,That older sample/base file is not the current tip014/smooth020 branch and can cause edits to land in the wrong model.
+probe_evidence,latest_detached_probe,completed,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_user_tip014_smooth020_final_probe_detached_20260531_002\object_path_probe_summary.json,Probe completed=True durationSec=7.85.
+probe_evidence,dedicated_gearcase,missing,False,Current saved file still needs a separate stationary gearcase_final object.
+autogate_evidence,unchanged_guard,POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_current_branch_postsave_autogate_commandfixed_20260531_001\postsave_autogate_summary.json,Latest guard proof skipped before CAESES_crt because the source .fdb has not changed.
+autogate_evidence,handoff_status,GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE,2026-05-30T06:52:00.1368947Z,"This is a waiting/manual-edit state, not a solver or geometry export failure."
+diagnostic_export,|02_solid|final,diagnostic_only,4268553,"Full propeller STEP export works, but it is not the stationary outboard gearcase body."
+parameter,GEARCASE_NOSE_LENGTH,create_or_confirm,142.875,Bind feature argument noseLength to this global parameter.
+parameter,GEARCASE_TIP_RADIUS,create_or_confirm,5.0,Finite nose radius; avoids a singular point.
+parameter,GEARCASE_BLEND_LENGTH,create_or_confirm,7.5,Hub/fairing transition length.
+parameter,GEARCASE_BULLET_RADIUS,derived_from_current_branch,57.15,Use RADIUS * RADIUS_HUB_NORMALIZED; this matches the current 4.5 inch diameter hub radius.
+object_path,|02_solid|gearcase_final,required,GearcaseNoseConeBrep instance,Preferred separately selectable/exportable stationary BRep solid.
+wall_identity,gearcase_wall,required,custom CAESES color/name,Required for Fluent/Workbench separated installed-load reporting.
+feature_definition,GearcaseNoseConeBrep_instance_mode,persistent_required,Create Feature,Use a persistent feature instance so CAESES/Workbench can regenerate it for design points.
+feature_attribute,gearcase_final_accessible,required,|02_solid|gearcase_final,Keep the final BRep result accessible so object-path probes and export scopes can find it.
+feature_attribute,gearcase_final_type_provider,required,gearcase_final,Set the final BRep as type provider if CAESES asks which attribute represents the feature.
+feature_scaffold,root_close_disk,required_present,root_close + root_cap_surface,Revolved root disk must close/cover the center bore at the upstream hub face.
+feature_scaffold,hub_radius_shoulder,required_present,root_cyl + root_cyl_surface,Short hub-radius cylindrical shoulder keeps the fairing at gearcase scale before the smooth nose starts.
+feature_scaffold,four_patch_solid,required_present,root_cap_brep; root_cyl_brep; nose_brep; tip_cap_brep,"The production object must be a BRep solid from colored patches, not a surface-only diagnostic object."
+post_save_command,preferred_current_branch_wrapper,run_after_save_and_close,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru,Preferred command because it is bound to the active current branch and preserves the post-save guards.
+post_save_command,object_path_and_shape_probe,underlying_handoff_command,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_20260531_001 -RunProbe -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru,Lower-level command retained for audit/debug; prefer the current-branch wrapper above.
+post_save_command,preferred_domain_wrapper_after_shape_pass,hold_until_shape_passes,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru,Preferred domain continuation after the shape gate proves a real stationary gearcase solid.
+post_save_command,domain_gate_after_shape_pass,underlying_handoff_command,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_domain_20260531_001 -RunProbe -RunDomainGate -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru,Lower-level domain command retained for audit/debug; prefer the current-branch wrapper above.

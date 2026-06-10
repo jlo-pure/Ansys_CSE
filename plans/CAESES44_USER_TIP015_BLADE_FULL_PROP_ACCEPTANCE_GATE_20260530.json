@@ -1,0 +1,158 @@
+{
+  "status": "DOE_BLOCKED_HUB_AXIAL_LOAD_CONTAMINATION",
+  "decision": "Hub axial force is too large relative to hub torque; do not use full-prop coefficients for optimization.",
+  "sourceSummary": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_user_tip015_wallgroup_reke_presto_so_iter500_20260530_001\\openprop_pyfluent_mrf_summary.json",
+  "runDir": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_user_tip015_wallgroup_reke_presto_so_iter500_20260530_001",
+  "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_user_tip015_wallgroup_reke_presto_so_iter500_20260530_001\\op_0057_mrf_smoke.cas.h5",
+  "operatingPoint": "outboard_15x23_29mph_1520rpm",
+  "cumulativeIterationOffset": 400,
+  "thresholds": {
+    "maxTotalEta": 1.0,
+    "maxBladeEta": 1.0,
+    "maxHubThrustSharePct": 5.0,
+    "maxHubLowTorqueSharePct": 2.0,
+    "maxMassImbalancePct": 0.1,
+    "maxYplusP95WallFunction": 300.0,
+    "maxLastKtDeltaPct": 1.0
+  },
+  "checks": {
+    "summarySuccess": true,
+    "hasBladeHubGroups": true,
+    "massBalanceOk": true,
+    "totalEtaPhysical": false,
+    "bladeEtaPhysical": true,
+    "hubAxialLoadSmall": false,
+    "hubLowTorqueContamination": true,
+    "wallFunctionYplusOk": false,
+    "loadTrendSettled": true
+  },
+  "loadGroups": {
+    "totalProp": {
+      "group": "total_prop",
+      "surfaces": "rotating_fluid-solid:16 rotating_fluid-solid:16:003",
+      "forceX_N": 16058.79511809125,
+      "momentX_Nm": -1296.889152140303,
+      "absKT": 1.189627004098242,
+      "rawKT": 1.189627004098242,
+      "absKQ": 0.2521597345188041,
+      "rawKQ": -0.2521597345188041,
+      "absEta0": 1.0085148005381297,
+      "thrustSharePct": 100.0,
+      "torqueSharePct": 100.0
+    },
+    "blade": {
+      "group": "blade",
+      "surfaces": "rotating_fluid-solid:16",
+      "forceX_N": 13481.89172346111,
+      "momentX_Nm": -1286.192962870432,
+      "absKT": 0.9987313707296523,
+      "rawKT": 0.9987313707296523,
+      "absKQ": 0.25008002844507965,
+      "rawKQ": -0.25008002844507965,
+      "absEta0": 0.8537228041426514,
+      "thrustSharePct": 83.95332043481211,
+      "torqueSharePct": 99.17524259862776
+    },
+    "hub": {
+      "group": "hub",
+      "surfaces": "rotating_fluid-solid:16:003",
+      "forceX_N": 2576.903394630137,
+      "momentX_Nm": -10.696189269871,
+      "absKT": 0.19089563336858933,
+      "rawKT": 0.19089563336858933,
+      "absKQ": 0.0020797060737244594,
+      "rawKQ": -0.0020797060737244594,
+      "absEta0": 19.62190798658917,
+      "thrustSharePct": 16.046679565187876,
+      "torqueSharePct": 0.8247574013722525
+    }
+  },
+  "monitorSamples": [
+    {
+      "cumulativeIteration": 425,
+      "segmentIteration": 25,
+      "forceX_N": 16832.0225418851,
+      "momentX_Nm": -1381.117963404805,
+      "absKT": 1.2469072805380483,
+      "rawKT": 1.2469072805380483,
+      "absKQ": 0.26853670447976,
+      "rawKQ": -0.26853670447976,
+      "absEta0": 0.9926078525362523,
+      "massImbalancePct": 0.00011171457772896072,
+      "yPlusP95": 693.4888549804688,
+      "pressureRangePa": 3400112.125
+    },
+    {
+      "cumulativeIteration": 450,
+      "segmentIteration": 50,
+      "forceX_N": 16216.71143607057,
+      "momentX_Nm": -1312.784745379266,
+      "absKT": 1.2013253609721224,
+      "rawKT": 1.2013253609721224,
+      "absKQ": 0.25525038306385583,
+      "rawKQ": -0.25525038306385583,
+      "absEta0": 1.0061006827183407,
+      "massImbalancePct": 5.664427847508512e-05,
+      "yPlusP95": 746.3459960937499,
+      "pressureRangePa": 3396584.0625
+    },
+    {
+      "cumulativeIteration": 475,
+      "segmentIteration": 75,
+      "forceX_N": 16187.86990744745,
+      "momentX_Nm": -1302.045519077879,
+      "absKT": 1.199188795866383,
+      "rawKT": 1.199188795866383,
+      "absKQ": 0.253162309115033,
+      "rawKQ": -0.253162309115033,
+      "absEta0": 1.0125948509938534,
+      "massImbalancePct": 1.0154415215948614e-05,
+      "yPlusP95": 756.26279296875,
+      "pressureRangePa": 3423711.9375
+    },
+    {
+      "cumulativeIteration": 500,
+      "segmentIteration": 100,
+      "forceX_N": 16058.79511809125,
+      "momentX_Nm": -1296.889152140303,
+      "absKT": 1.189627004098242,
+      "rawKT": 1.189627004098242,
+      "absKQ": 0.2521597345188041,
+      "rawKQ": -0.2521597345188041,
+      "absEta0": 1.0085148005381297,
+      "massImbalancePct": 2.2205021604213848e-07,
+      "yPlusP95": 749.2852050781248,
+      "pressureRangePa": 3462598.125
+    }
+  ],
+  "lastKtDeltaPct": -0.7973549954019403,
+  "massFlowImbalancePctOfInlet": 2.2205021604213848e-07,
+  "yPlus": {
+    "min": 9.609820365905762,
+    "max": 2128.20849609375,
+    "mean": 348.1764819329699,
+    "p05": 125.38027343750001,
+    "p50": 304.6443786621094,
+    "p95": 749.2852050781248,
+    "areaWeightedMean": 620.6415221215632
+  },
+  "boundaryZoneMap": {
+    "propWalls": [
+      "rotating_fluid-solid:16",
+      "rotating_fluid-solid:16:003"
+    ],
+    "propBladeWalls": [
+      "rotating_fluid-solid:16"
+    ],
+    "propHubWalls": [
+      "rotating_fluid-solid:16:003"
+    ],
+    "classification": {
+      "mode": "base_wall_plus_split_suffix",
+      "baseBladeWall": "rotating_fluid-solid:16",
+      "suffixHubWalls": [
+        "rotating_fluid-solid:16:003"
+      ]
+    }
+  }
+}

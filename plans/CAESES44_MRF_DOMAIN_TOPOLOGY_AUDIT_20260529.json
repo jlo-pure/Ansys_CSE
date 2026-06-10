@@ -1,0 +1,11 @@
+{
+    "status":  "CAESES_MRF_RUNS_FULL_DOMAIN",
+    "total":  57,
+    "counts":  {
+                   "topology":  "full",
+                   "count":  57
+               },
+    "sectorPeriodicCount":  0,
+    "fullCount":  57,
+    "generated":  "2026-05-29T02:20:23"
+}

@@ -1,0 +1,65 @@
+{
+    "decision":  "Do not continue the current branch as a baseline. Disabling outlet radial equilibrium does not stop the high-load transition after the 125 checkpoint.",
+    "industryStandardCheck":  "For an external open-water propeller domain, a plain pressure outlet/farfield treatment is the safer default gate than a turbomachinery-style radial-equilibrium pressure distribution. The audit now makes that setting explicitly controllable, but the remaining blocker is still the blade-wall pressure/load jump.",
+    "codePatch":  "run-openprop-pyfluent-mrf-smoke.py now always writes radial_equ_pressure_distribution to True or False, so saved-case restarts cannot silently preserve the old setting.",
+    "regression":  "OpenProp regression suite passed 137/137 after the patch.",
+    "rows":  [
+                 {
+                     "label":  "it125_radial_eq_on",
+                     "iterations":  25,
+                     "outletRadialEquilibrium":  true,
+                     "massPct":  0.014996,
+                     "fxN":  3766.71,
+                     "mxNm":  909.7,
+                     "expectedKT":  -0.279036,
+                     "absKQ":  0.176877,
+                     "absEta":  0.337238,
+                     "note":  "accepted checkpoint but still towed/braking by expected thrust sign"
+                 },
+                 {
+                     "label":  "it175_first_radial_eq_on",
+                     "iterations":  50,
+                     "outletRadialEquilibrium":  true,
+                     "massPct":  0.227394,
+                     "fxN":  -76052.4,
+                     "mxNm":  6184.03,
+                     "expectedKT":  5.633921,
+                     "absKQ":  1.202387,
+                     "absEta":  1.001645,
+                     "note":  "rejected high-load continuation"
+                 },
+                 {
+                     "label":  "it125_restart_radial_eq_off_setup0",
+                     "iterations":  0,
+                     "outletRadialEquilibrium":  false,
+                     "massPct":  0.014996,
+                     "fxN":  3766.71,
+                     "mxNm":  909.7,
+                     "expectedKT":  -0.279036,
+                     "absKQ":  0.176877,
+                     "absEta":  0.337238,
+                     "note":  "patched runner proves restart can disable radial equilibrium"
+                 },
+                 {
+                     "label":  "it150_radial_eq_off_diag",
+                     "iterations":  25,
+                     "outletRadialEquilibrium":  false,
+                     "massPct":  0.686013,
+                     "fxN":  -81476.6,
+                     "mxNm":  7500.5,
+                     "expectedKT":  6.035743,
+                     "absKQ":  1.458354,
+                     "absEta":  0.884739,
+                     "note":  "radial-equilibrium-off diagnostic still jumps to high load"
+                 }
+             ],
+    "artifacts":  {
+                      "pressureFrameIt125":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_pressure_frame_it125_20260601_001",
+                      "pressureFrameIt175First":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_pressure_frame_it175_first_20260601_001",
+                      "radialEqOffSetup0":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_radialeq_off_restart125_setup0_20260601_001",
+                      "radialEqOffDiag25":  "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_radialeq_off_restart125_to150_diag_20260601_001",
+                      "csv":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_PRESSURE_FRAME_RADIALEQ_AUDIT_20260601.csv",
+                      "json":  "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_PRESSURE_FRAME_RADIALEQ_AUDIT_20260601.json"
+                  },
+    "nextGate":  "Run a focused blade-wall isolation diagnostic: compare blade-only surface 168, hub surface 168:007, and suspicious surface 169/gearcase-adjacent fragments under the same no-radial-equilibrium setup, then decide whether the load jump is geometry/wall-partition driven or solver-field driven."
+}

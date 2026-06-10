@@ -114,6 +114,13 @@ def collect_shape_records(doc):
     return records
 
 
+def import_step_records(step_path, doc_name):
+    doc = App.newDocument(doc_name)
+    Import.insert(str(step_path), doc.Name)
+    doc.recompute()
+    return collect_shape_records(doc)
+
+
 def make_valid_cut(base, tool, label, summary):
     rows = []
     candidates = [tool]
@@ -147,6 +154,14 @@ def largest_solid(shape):
     return clean_shape(solids[0])
 
 
+def common_summary(shape_a, shape_b):
+    try:
+        common = clean_shape(shape_a.common(shape_b))
+        return shape_summary(common)
+    except Exception as exc:
+        return {"error": repr(exc)}
+
+
 def export_step(path, named_shapes):
     doc = App.newDocument("caeses_openwater_export")
     objects = []
@@ -163,6 +178,7 @@ def export_step(path, named_shapes):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--prop-step", default=os.environ.get("CAESES_PROP_STEP", ""))
+    parser.add_argument("--gearcase-step", default=os.environ.get("CAESES_GEARCASE_STEP", ""))
     parser.add_argument("--out-step", default=os.environ.get("CAESES_OUT_STEP", ""))
     parser.add_argument("--summary", default=os.environ.get("CAESES_DOMAIN_SUMMARY", ""))
     parser.add_argument("--diameter-mm", type=float, default=env_float("CAESES_DIAMETER_MM", 381.0))
@@ -178,9 +194,36 @@ def main():
         help="Shaft axis in the incoming CAESES STEP. z maps source +Z to solver +X; negativez maps source -Z to solver +X.",
     )
     parser.add_argument(
+        "--gearcase-axis",
+        choices=("same", "x", "z", "negativez"),
+        default=os.environ.get("CAESES_GEARCASE_AXIS", "same").strip().lower(),
+        help="Shaft axis in the optional stationary gearcase STEP. same reuses --prop-axis.",
+    )
+    parser.add_argument(
+        "--gearcase-region-mode",
+        choices=("stationary_only", "cut_both"),
+        default=os.environ.get("CAESES_GEARCASE_REGION_MODE", "stationary_only").strip().lower(),
+        help=(
+            "stationary_only requires the gearcase to stay outside the rotating MRF cylinder. "
+            "cut_both subtracts it from both stationary and rotating fluids and requires later "
+            "stationary-wall treatment for any rotating-region gearcase cutout."
+        ),
+    )
+    parser.add_argument(
+        "--gearcase-overlap-tol-mm3",
+        type=float,
+        default=env_float("CAESES_GEARCASE_OVERLAP_TOL_MM3", 1.0e-3),
+        help="Maximum allowed gearcase/rotating-cylinder overlap volume for stationary_only mode.",
+    )
+    parser.add_argument(
         "--include-prop-solid",
         action="store_true",
         default=os.environ.get("CAESES_INCLUDE_PROP_SOLID", "0").strip().lower() in {"1", "true", "yes"},
+    )
+    parser.add_argument(
+        "--include-gearcase-solid",
+        action="store_true",
+        default=os.environ.get("CAESES_INCLUDE_GEARCASE_SOLID", "0").strip().lower() in {"1", "true", "yes"},
     )
     argv = sys.argv[1:]
     if argv and argv[0].lower().endswith(".py"):
@@ -191,6 +234,7 @@ def main():
         raise SystemExit("Provide --prop-step, --out-step, and --summary.")
 
     prop_step = Path(args.prop_step)
+    gearcase_step = Path(args.gearcase_step) if args.gearcase_step else None
     out_step = Path(args.out_step)
     summary_path = Path(args.summary)
     out_step.parent.mkdir(parents=True, exist_ok=True)
@@ -206,6 +250,7 @@ def main():
     summary = {
         "success": False,
         "propStep": str(prop_step),
+        "gearcaseStep": str(gearcase_step) if gearcase_step else "",
         "outStep": str(out_step),
         "diameterMm": d,
         "upstreamMm": upstream,
@@ -215,6 +260,7 @@ def main():
         "rotorXMinMm": -rotor_half,
         "rotorXMaxMm": rotor_half,
         "sourcePropAxis": args.prop_axis,
+        "sourceGearcaseAxis": args.gearcase_axis if args.gearcase_axis != "same" else args.prop_axis,
         "solverPropAxis": "x",
         "axisAlignment": {
             "x": "none",
@@ -222,17 +268,18 @@ def main():
             "negativez": "rotate_negative_z_to_x_about_global_y_minus_90_deg",
         }[args.prop_axis],
         "includePropSolid": bool(args.include_prop_solid),
+        "includeGearcaseSolid": bool(args.include_gearcase_solid),
+        "gearcaseRegionMode": args.gearcase_region_mode,
+        "gearcaseOverlapToleranceMm3": args.gearcase_overlap_tol_mm3,
         "errors": [],
+        "warnings": [],
     }
 
     try:
         if not prop_step.exists():
             raise FileNotFoundError(str(prop_step))
 
-        source_doc = App.newDocument("caeses_source")
-        Import.insert(str(prop_step), source_doc.Name)
-        source_doc.recompute()
-        records = collect_shape_records(source_doc)
+        records = import_step_records(prop_step, "caeses_prop_source")
         summary["sourceRecords"] = [
             {"name": row["name"], "label": row["label"], **row["summary"]}
             for row in records
@@ -258,6 +305,37 @@ def main():
         if not prop_compound.isValid():
             raise RuntimeError("Imported prop compound is invalid.")
 
+        gearcase_compound = None
+        if gearcase_step is not None:
+            if not gearcase_step.exists():
+                raise FileNotFoundError(str(gearcase_step))
+            gearcase_axis = args.prop_axis if args.gearcase_axis == "same" else args.gearcase_axis
+            gearcase_records = import_step_records(gearcase_step, "caeses_gearcase_source")
+            summary["gearcaseSourceRecords"] = [
+                {"name": row["name"], "label": row["label"], **row["summary"]}
+                for row in gearcase_records
+            ]
+            if not gearcase_records:
+                raise RuntimeError("No usable solids/faces imported from CAESES gearcase STEP.")
+            aligned_gearcase_records = [
+                {
+                    **row,
+                    "shape": align_shape_to_solver_axis(row["shape"], gearcase_axis),
+                }
+                for row in gearcase_records
+            ]
+            if gearcase_axis != "x":
+                summary["alignedGearcaseRecords"] = [
+                    {"name": row["name"], "label": row["label"], **shape_summary(row["shape"])}
+                    for row in aligned_gearcase_records
+                ]
+            gearcase_compound = clean_shape(
+                Part.makeCompound([row["shape"] for row in aligned_gearcase_records])
+            )
+            summary["gearcaseCompound"] = shape_summary(gearcase_compound)
+            if not gearcase_compound.isValid():
+                raise RuntimeError("Imported gearcase compound is invalid.")
+
         outer_cylinder = Part.makeCylinder(
             outer_radius,
             upstream + downstream,
@@ -271,18 +349,51 @@ def main():
             Vector(1, 0, 0),
         )
 
+        if gearcase_compound is not None:
+            overlap = common_summary(gearcase_compound, rotor_cylinder)
+            summary["gearcaseRotorIntersection"] = overlap
+            overlap_volume = abs(float(overlap.get("volume") or 0.0)) if "error" not in overlap else None
+            summary["gearcaseRotorOverlapVolumeMm3"] = overlap_volume
+            if (
+                args.gearcase_region_mode == "stationary_only"
+                and overlap_volume is not None
+                and overlap_volume > args.gearcase_overlap_tol_mm3
+            ):
+                raise RuntimeError(
+                    "Stationary-only gearcase intersects the rotating MRF cylinder. "
+                    "Reduce rotor-half-length/rotor-radius, move the gearcase outside the rotating region, "
+                    "or use --gearcase-region-mode cut_both with explicit stationary-wall treatment."
+                )
+
         stationary_fluid = make_valid_cut(
             outer_cylinder,
             rotor_cylinder,
             "stationary_fluid_minus_rotor",
             summary,
         )
+        if gearcase_compound is not None:
+            stationary_fluid = make_valid_cut(
+                stationary_fluid,
+                gearcase_compound,
+                "stationary_fluid_minus_gearcase",
+                summary,
+            )
         rotating_cut = make_valid_cut(
             rotor_cylinder,
             prop_compound,
             "rotating_fluid_minus_caeses_prop",
             summary,
         )
+        if gearcase_compound is not None and args.gearcase_region_mode == "cut_both":
+            rotating_cut = make_valid_cut(
+                rotating_cut,
+                gearcase_compound,
+                "rotating_fluid_minus_stationary_gearcase",
+                summary,
+            )
+            summary["warnings"].append(
+                "gearcase_cut_from_rotating_region_requires_stationary_wall_treatment"
+            )
         rotating_fluid = largest_solid(rotating_cut)
         summary["stationaryFluid"] = shape_summary(stationary_fluid)
         summary["rotatingFluidRaw"] = shape_summary(rotating_cut)
@@ -294,6 +405,8 @@ def main():
         ]
         if args.include_prop_solid:
             export_items.append(("caeses_prop_solid", prop_compound))
+        if gearcase_compound is not None and args.include_gearcase_solid:
+            export_items.append(("gearcase_solid", gearcase_compound))
         summary["exportedObjects"] = export_step(out_step, export_items)
         summary["outStepBytes"] = out_step.stat().st_size if out_step.exists() else 0
         summary["success"] = bool(out_step.exists() and summary["outStepBytes"] > 0)

@@ -1,0 +1,42 @@
+{
+  "status": "RAN_NO_DEDICATED_GEARCASE_OR_NOSECONE_OBJECT",
+  "date": "2026-05-30",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "postSaveGate": "tools/invoke-caeses44-smooth-nosecone-postsave-gate.ps1",
+  "recoveryCollector": "tools/collect-caeses44-object-path-probe-run.ps1",
+  "remoteRunId": "caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe",
+  "localRunDir": "caeses_runs\\caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe",
+  "recoveredFromRemoteOutput": true,
+  "noCaesesProcessLeftRunning": true,
+  "staleCodexObjectProbeWrappersClosed": true,
+  "dedicatedGearcaseFound": false,
+  "domainGateStatus": "BLOCKED_NO_DEDICATED_GEARCASE_OR_NOSECONE_OBJECT",
+  "productionMatchingCount": 0,
+  "diagnosticMatchingCount": 2,
+  "missingProductionObjectPaths": [
+    "|02_solid|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase",
+    "|02_solid|nosecone",
+    "|02_solid|nose_cone",
+    "|02_solid|hub|gearcase",
+    "|02_solid|hub|nosecone"
+  ],
+  "diagnosticExports": [
+    {
+      "objectPath": "|02_solid|hub",
+      "role": "diagnostic_only_rotating_hub_scope",
+      "localStep": "caeses_runs\\caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe\\exports\\smooth_nosecone_probe_8_02_solid_hub.step",
+      "bytes": 32644
+    },
+    {
+      "objectPath": "|02_solid|final",
+      "role": "diagnostic_only_full_propeller",
+      "localStep": "caeses_runs\\caeses44_user_tip015_smooth_nosecone_postsave_20260530_004_object_path_probe\\exports\\smooth_nosecone_probe_9_02_solid_final.step",
+      "bytes": 4575997
+    }
+  ],
+  "toolingFinding": "CAESES 4.4 batch export writes STEP files and prints ready but can leave the remote PowerShell wrapper waiting; the recovery collector copies completed output without launching CAESES again.",
+  "industryDecision": "The outboard-condition branch still needs a dedicated stationary gearcase/nose-cone object. Do not pass |02_solid|hub or |02_solid|final to the stationary gearcase domain gate. If the intended design is only a rotating smooth hub cap, treat that as a separate prop-only branch and report it as rotating prop hub, not stationary gearcase.",
+  "nextGate": "Create or expose a dedicated CAESES object path such as |02_solid|gearcase_final, then rerun the post-save gate before ANSYS domain/mesh/CFD."
+}

@@ -1,0 +1,54 @@
+{
+  "status": "PITCH_INFLOW_ANGLE_AUDIT_COMPLETE",
+  "operatingPoint": {
+    "rpm": 1520.0,
+    "speedMph": 29.0,
+    "advancePerRevIn": 20.147368421052633,
+    "diameterIn": 15.0,
+    "advanceRatioJ": 1.343157894736842,
+    "nRevS": 25.333333333333332,
+    "omegaRadS": 159.17402778188284
+  },
+  "cases": [
+    {
+      "case": "pre_repair_pitch19p2_at_70R",
+      "stationCount": 9,
+      "mainSpanStationCount": 6,
+      "negativeMainSpanStationCount": 6,
+      "chordWeightedMainSpanPitchMinusAdvanceDeg": -2.1567,
+      "chordWeightedMainSpanPitchMinusAdvanceIn": -1.7321,
+      "minPitchMinusAdvanceDeg": -9.2719,
+      "maxPitchMinusAdvanceDeg": -1.2002,
+      "minZeroSlipSpeedMph": 20.831,
+      "maxZeroSlipSpeedMph": 27.651,
+      "mainSpanClassifications": [
+        "towed_or_negative_incidence_risk"
+      ]
+    },
+    {
+      "case": "repaired_pitch23_at_70R",
+      "stationCount": 9,
+      "mainSpanStationCount": 6,
+      "negativeMainSpanStationCount": 0,
+      "chordWeightedMainSpanPitchMinusAdvanceDeg": 2.4785,
+      "chordWeightedMainSpanPitchMinusAdvanceIn": 2.0574,
+      "minPitchMinusAdvanceDeg": -2.6879,
+      "maxPitchMinusAdvanceDeg": 3.4707,
+      "minZeroSlipSpeedMph": 26.286,
+      "maxZeroSlipSpeedMph": 33.106,
+      "mainSpanClassifications": [
+        "positive_propulsive_margin"
+      ]
+    }
+  ],
+  "finding": [
+    "The pre-repair CAESES pitch curve is below the 29 mph / 1520 rpm advance per revolution across the main blade, so the incoming water helix is faster than the local geometric pitch over most stations.",
+    "The repaired curve restores positive main-span pitch margin from roughly 0.5R through 0.95R, so the old low-pitch/towed-regime explanation is real but does not by itself explain the still-high repaired MRF load.",
+    "This is a geometric/BEM-style precheck only. Induced velocity, camber, viscous effects, and local 3D flow still require CFD, but this audit is the correct sanity gate before spending more MRF compute."
+  ],
+  "decision": [
+    "Do not use the pre-repair branch for CFD ranking.",
+    "Keep the repaired pitch23 branch as the source-pitch baseline, but continue setup diagnostics because the repaired MRF smoke remains nonphysical.",
+    "The next diagnostic should vary omega/flow sign and/or inspect blade handedness while holding the repaired geometry fixed."
+  ]
+}

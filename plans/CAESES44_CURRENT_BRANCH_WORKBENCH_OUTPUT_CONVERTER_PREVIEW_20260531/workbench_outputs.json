@@ -1,0 +1,65 @@
+{
+  "status": "WORKBENCH_OUTPUT_ROW_REJECTED",
+  "generatedAtUtc": "2026-05-31T12:12:58+00:00",
+  "designPointId": "DP_PENDING_CONVERGED_MRF",
+  "mrfSummary": "",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "outputObjectiveContract": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_OUTPUT_OBJECTIVE_CONTRACT_20260531.json",
+  "outputExtractionGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_OUTPUT_EXTRACTION_GATE_20260531.json",
+  "operatingPoint": {
+    "diameterM": 0.381,
+    "rho": 998.2,
+    "nRevS": 25.333333333333332,
+    "propRpm": 1520.0,
+    "advanceSpeedMS": 12.96376
+  },
+  "row": {
+    "designPointId": "DP_PENDING_CONVERGED_MRF",
+    "sourceMrfSummary": "",
+    "sourceFdbLastWriteUtc": "2026-05-30T06:52:00.1368947Z",
+    "O01_PROP_THRUST_N": null,
+    "O02_PROP_TORQUE_NM": null,
+    "O03_KT_PROP_ONLY": null,
+    "O04_KQ_PROP_ONLY": null,
+    "O05_ETA0_PROP_ONLY": null,
+    "O06_GEARCASE_AXIAL_N": null,
+    "O07_INSTALLED_TOTAL_AXIAL_N": null,
+    "O08_MASS_IMBALANCE_PCT": null,
+    "O09_LOAD_FLATNESS_PCT": null,
+    "O10_PROP_YPLUS_P95": null,
+    "O11_GEARCASE_YPLUS_P95": null,
+    "O12_MIN_PRESSURE_MARGIN": null,
+    "C01_ETA0_LE_1": null,
+    "C02_KQ_POSITIVE": null,
+    "C03_MASS_IMBALANCE_MAX": null,
+    "C04_LOAD_FLATNESS_MAX": null,
+    "C05_GEARCASE_EXCLUDED": false,
+    "rowStatus": "rejected",
+    "rowRejectReason": "missing converged MRF summary; current CAESES source evidence is not fresh; eta0 > 1.0 or eta0 <= 0.0; KQ <= 0; mass imbalance > 0.5%; load flatness > 2%; missing y+ metrics"
+  },
+  "rejectReasons": [
+    "missing converged MRF summary",
+    "current CAESES source evidence is not fresh",
+    "eta0 > 1.0 or eta0 <= 0.0",
+    "KQ <= 0",
+    "mass imbalance > 0.5%",
+    "load flatness > 2%",
+    "missing y+ metrics"
+  ],
+  "rawAudit": {
+    "rawPropForceX": null,
+    "rawPropMomentX": null,
+    "propSurfaces": [],
+    "gearcaseSurfaces": null,
+    "fullSystemSurfaces": null,
+    "installedLoadAccounting": {}
+  },
+  "reportFiles": [
+    "workbench_outputs.csv",
+    "workbench_outputs.json",
+    "prop_load_history.csv",
+    "gearcase_load_history.csv",
+    "quality_history.csv"
+  ],
+  "industryDecision": "Fail closed between Fluent and Workbench: only a fresh, converged MRF summary with prop-only force/moment reports, separate gearcase_wall installed-load reports, mass-balance/load-flatness proof, y+ evidence, and physical KT/KQ/eta may populate DesignXplorer, optiSLang, or RSO rows."
+}

@@ -1,0 +1,58 @@
+{
+  "status": "CURRENT_BRANCH_SOLVER_STABILIZATION_SETUP_READY_FOR_CONSERVATIVE_ITER1_TRACE",
+  "date": "2026-06-04",
+  "currentStatus": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "growthTraceStatus": "CURRENT_BRANCH_FIRST_ORDER_GROWTH_TRACE_BLOCKED_BLOWUP_BY_ITER1",
+  "meshPreflightStatus": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+  "readyForFluentMrf": true,
+  "runnerSupportsPressureVelocityCoupling": true,
+  "stabilizationControls": {
+    "pressureVelocityCoupling": "simple",
+    "pressureScheme": "presto",
+    "momentumScheme": "first-order-upwind",
+    "turbulenceScheme": "first-order-upwind",
+    "implicitBodyforceTreatment": "enable",
+    "outletBackflowDirectionMethod": "from-neighboring-cell",
+    "iterations": 1,
+    "chunkIterations": 1
+  },
+  "zeroCaseRemote": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_zero_initialized_case_data_20260604_001\\op_0057_mrf_smoke.cas.h5",
+  "nextGate": "stabilized_one_iteration_trace",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_roundtip_fluidonly_mesh_bl_20260603_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 1 -ChunkIterations 1 -PressureVelocityCoupling simple -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod from-neighboring-cell -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipPropWallZoneReports -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_stabilized_simple_ibf_iter001_wallonly_meshfresh_20260604_001 -PassThru",
+  "decision": "The iter-1 blow-up requires a conservative stabilization trace, not another convergence run. The MRF runner now exposes pressure-velocity coupling, so run one iteration only with SIMPLE, first-order turbulence/momentum, implicit body-force treatment, neighboring-cell outlet backflow, and the current mesh-start wall-only installed reporting path.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "growth_trace_gate",
+      "status": "pass",
+      "value": "CURRENT_BRANCH_FIRST_ORDER_GROWTH_TRACE_BLOCKED_BLOWUP_BY_ITER1",
+      "limit": "iter-1 blow-up must be proven",
+      "note": "The zero-iteration initialized field is clean, but the first monitored first-order iteration is already physically impossible. This is not a convergence-length problem; it is a solver setup, interface/frame, outlet/backflow, pressure-reference, or stabilization blocker."
+    },
+    {
+      "rowType": "input",
+      "name": "mesh_mrf_readiness",
+      "status": "pass",
+      "value": "readyForFluentMrf=True, meshStatus=CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "limit": "accepted current mesh and MRF setup path",
+      "note": "This gate does not release second-order convergence or DOE."
+    },
+    {
+      "rowType": "runner",
+      "name": "pressure_velocity_coupling_control",
+      "status": "pass",
+      "value": "python=True, powershell=True",
+      "limit": "runner supports -PressureVelocityCoupling simple",
+      "note": "This is the key new stabilization control for the next one-iteration trace."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "stabilized_one_iteration_trace",
+      "status": "current",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_roundtip_fluidonly_mesh_bl_20260603_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 1 -ChunkIterations 1 -PressureVelocityCoupling simple -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod from-neighboring-cell -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipPropWallZoneReports -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_stabilized_simple_ibf_iter001_wallonly_meshfresh_20260604_001 -PassThru",
+      "limit": "one iteration only; no convergence continuation",
+      "note": "The iter-1 blow-up requires a conservative stabilization trace, not another convergence run. The MRF runner now exposes pressure-velocity coupling, so run one iteration only with SIMPLE, first-order turbulence/momentum, implicit body-force treatment, neighboring-cell outlet backflow, and the current mesh-start wall-only installed reporting path."
+    }
+  ],
+  "industryDecision": "For a steady open-water MRF case that blows up in the first iteration, the standard path is to reduce solver aggressiveness and prove a one-iteration trace before any longer first-order or second-order continuation. DOE/RSO remains blocked."
+}

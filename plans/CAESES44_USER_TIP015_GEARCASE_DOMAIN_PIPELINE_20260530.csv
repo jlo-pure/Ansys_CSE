@@ -1,0 +1,9 @@
+rowType,name,status,requirement,notes
+decision,gearcase_domain_pipeline,static_ready,Optional CAESES gearcase STEP path exists,Actual geometry still required
+tool,build-caeses44-openwater-domain-freecad.py,updated,Accepts optional gearcase STEP and subtracts it from stationary fluid,Prop-only path remains unchanged
+tool,build-caeses44-openwater-domain.ps1,updated,Exposes gearcase parameters to FreeCAD builder,
+tool,build-caeses44-wall-partition-label-step-freecad.py,updated,Can require/find gearcase_solid and export diagnostic gearcase_wall,
+gate,stationary_only_overlap,required,Fail if stationary gearcase intersects rotating MRF cylinder,Default mode
+gate,cut_both_warning,required,Warn when gearcase is cut from rotating fluid and needs stationary wall treatment,Experimental mode
+gate,fluent_wall_recovery,pending,Verify separate prop and gearcase wall zones in Fluent,Requires actual gearcase STEP
+gate,mrf_reporting,pending,Report rotating prop torque separately from stationary gearcase system force,Required before DOE

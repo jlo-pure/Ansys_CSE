@@ -267,9 +267,11 @@ def export_active_design(modeler, design, out_dir, basename):
     out_dir = Path(out_dir)
     direct_scdocx = out_dir / f"{basename}_direct.scdocx"
     direct_step = out_dir / f"{basename}_direct.step"
+    direct_pmdb = out_dir / f"{basename}_direct.pmdb"
     for label, method_name, path in (
         ("direct_scdocx", "export_to_scdocx", direct_scdocx),
         ("direct_step", "export_to_step", direct_step),
+        ("direct_pmdb", "export_to_pmdb", direct_pmdb),
     ):
         try:
             method = getattr(design, method_name)
@@ -377,6 +379,7 @@ def main():
     parser.add_argument("--length-tol-m", type=float, default=0.003)
     parser.add_argument("--hub-wall-tol-m", type=float, default=0.018)
     parser.add_argument("--blade-phase-deg", default="0,120,240")
+    parser.add_argument("--launch-timeout", type=int, default=180)
     parser.add_argument("--export", action="store_true")
     parser.add_argument("--reopen-export", action="store_true")
     parser.add_argument("--quiet", action="store_true")
@@ -412,7 +415,7 @@ def main():
             version=252,
             api_version=ApiVersions.V_252,
             hidden=True,
-            timeout=180,
+            timeout=args.launch_timeout,
             server_working_dir=args.out,
             client_log_file=os.path.join(args.out, "client.log"),
             transport_mode="insecure",
@@ -499,6 +502,7 @@ def main():
             reopen_candidates = [
                 status["export"].get("discovery_dsco"),
                 status["export"].get("discovery_scdocx"),
+                status["export"].get("direct_pmdb"),
                 status["export"].get("direct_scdocx"),
                 status["export"].get("discovery_step"),
                 status["export"].get("direct_step"),

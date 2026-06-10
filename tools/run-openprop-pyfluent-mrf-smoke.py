@@ -58,6 +58,141 @@ def get_surfaces(session):
     return list(session.fields.field_info.get_surfaces_info().keys())
 
 
+def surface_group_from_zone_keys(zones, available_surfaces, list_key, scalar_key=None):
+    names = []
+    for value in zones.get(list_key) or []:
+        if value in available_surfaces and value not in names:
+            names.append(value)
+    if scalar_key:
+        value = zones.get(scalar_key)
+        if value in available_surfaces and value not in names:
+            names.append(value)
+    return names
+
+
+def passage_sampling_plane_specs(summary):
+    radius_m = 0.5 * float(summary.get("diameterM", 1.0))
+    axial_flow_direction = summary.get("axialFlowDirection", "minus-x-to-plus-x")
+    upstream_sign = -1.0 if axial_flow_direction == "minus-x-to-plus-x" else 1.0
+    offsets = (
+        ("upstream_050r", upstream_sign * 0.50 * radius_m),
+        ("upstream_025r", upstream_sign * 0.25 * radius_m),
+        ("disk_000r", 0.0),
+        ("downstream_025r", -upstream_sign * 0.25 * radius_m),
+        ("downstream_050r", -upstream_sign * 0.50 * radius_m),
+    )
+    return [
+        {
+            "name": f"op_passage_yz_{label}",
+            "label": label,
+            "xM": float(x_m),
+            "radiusM": radius_m,
+            "axialFlowDirection": axial_flow_direction,
+        }
+        for label, x_m in offsets
+    ]
+
+
+def create_passage_sampling_plane(session, summary, spec):
+    name = spec["name"]
+    before = set(get_surfaces(session))
+    if name in before:
+        return {"name": name, "surfaces": [name], "alreadyExists": True, "attempts": []}
+
+    x_m = spec["xM"]
+    radius_m = spec["radiusM"]
+    attempts = [
+        {
+            "method": "yz-plane",
+            "name_format": name,
+            "x": x_m,
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+        {
+            "method": "point-and-normal",
+            "name_format": name,
+            "point": [x_m, 0.0, 0.0],
+            "normal_computation_method": "direct",
+            "normal": [1.0, 0.0, 0.0],
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+        {
+            "method": "three-points",
+            "name_format": name,
+            "p0": [x_m, -radius_m, -radius_m],
+            "p1": [x_m, radius_m, -radius_m],
+            "p2": [x_m, -radius_m, radius_m],
+            "bounded": False,
+            "surfaces": 1,
+            "spacing": 0.0,
+        },
+    ]
+    result = {"name": name, "surfaces": [], "alreadyExists": False, "attempts": []}
+    command = session.settings.results.surfaces.create_multiple_plane_surfaces
+    for kwargs in attempts:
+        attempt = {"kwargs": kwargs}
+        try:
+            value = command(**kwargs)
+            after = set(get_surfaces(session))
+            created = sorted(after - before)
+            selected = [surface for surface in created if name in surface]
+            if not selected and name in after:
+                selected = [name]
+            if not selected:
+                selected = created
+            attempt.update({"ok": True, "value": stringify(value), "createdSurfaces": created})
+            result["attempts"].append(attempt)
+            if selected:
+                result["surfaces"] = selected
+                return result
+            before = after
+        except Exception as exc:
+            attempt.update({"ok": False, "error": repr(exc)})
+            result["attempts"].append(attempt)
+    return result
+
+
+def ensure_passage_sampling_planes(session, summary):
+    evidence = summary.setdefault("passageSamplingPlaneCreation", {})
+    if evidence.get("surfaces"):
+        available = set(get_surfaces(session))
+        return [surface for surface in evidence["surfaces"] if surface in available]
+
+    plane_rows = []
+    surfaces = []
+    for spec in passage_sampling_plane_specs(summary):
+        row = dict(spec)
+        try:
+            result = create_passage_sampling_plane(session, summary, spec)
+            row.update(result)
+            for surface in result.get("surfaces") or []:
+                if surface not in surfaces:
+                    surfaces.append(surface)
+        except Exception as exc:
+            row.update({"surfaces": [], "error": repr(exc)})
+        plane_rows.append(row)
+
+    evidence.update(
+        {
+            "mode": "post_processing_yz_planes",
+            "reason": "Sample disk-normal passage sections instead of cylindrical MRF coupling surfaces.",
+            "planes": plane_rows,
+            "surfaces": surfaces,
+        }
+    )
+    if not surfaces:
+        summary.setdefault("warnings", []).append(
+            {
+                "step": "passage_sampling_plane_creation",
+                "reason": "No post-processing passage plane surfaces were created.",
+                "planes": plane_rows,
+            }
+        )
+    return surfaces
+
+
 def surface_metrics(session, surfaces):
     metrics = {}
     for surface in surfaces:
@@ -98,6 +233,13 @@ def metric_centroid(row):
         return None
 
 
+def metric_yz_radius(row):
+    centroid = metric_centroid(row)
+    if centroid is None or len(centroid) < 3:
+        return None
+    return math.hypot(float(centroid[1]), float(centroid[2]))
+
+
 def usable_surface_item(item):
     name, row = item
     return (
@@ -105,6 +247,65 @@ def usable_surface_item(item):
         and metric_centroid(row) is not None
         and metric_area(row) > 0.0
     )
+
+
+def shadow_base_name(name):
+    suffix = "-shadow"
+    return name[: -len(suffix)] if name.endswith(suffix) else name
+
+
+def rotating_stationary_coupling_shadow_pair_member(name, surface_names):
+    base_name = shadow_base_name(name)
+    return (
+        base_name.startswith("rotating_fluid-solid-stationary_fluid-solid")
+        and base_name in surface_names
+        and f"{base_name}-shadow" in surface_names
+    )
+
+
+def rotating_stationary_coupling_shadow_pairs(metrics):
+    surface_names = set(metrics)
+    pairs = []
+    for name in sorted(surface_names):
+        if name.endswith("-shadow"):
+            continue
+        if not name.startswith("rotating_fluid-solid-stationary_fluid-solid"):
+            continue
+        shadow_name = f"{name}-shadow"
+        if shadow_name not in surface_names:
+            continue
+        if not usable_surface_item((name, metrics[name])):
+            continue
+        if not usable_surface_item((shadow_name, metrics[shadow_name])):
+            continue
+        pairs.append(
+            {
+                "rotating": name,
+                "stationary": shadow_name,
+                "zones": [shadow_name, name],
+                "rotatingArea": metric_area(metrics[name]),
+                "stationaryArea": metric_area(metrics[shadow_name]),
+                "areaDelta": relative_area_delta(
+                    metric_area(metrics[name]),
+                    metric_area(metrics[shadow_name]),
+                ),
+            }
+        )
+    return pairs
+
+
+def rotating_domain_prop_wall_candidates(rotating_items, excluded_zones):
+    surface_names = {name for name, _ in rotating_items}
+    candidates = []
+    excluded_coupling_walls = []
+    for name, _ in sorted(rotating_items, key=lambda item: (item[0].endswith("-shadow"), item[0])):
+        if name in excluded_zones:
+            continue
+        if rotating_stationary_coupling_shadow_pair_member(name, surface_names):
+            excluded_coupling_walls.append(name)
+            continue
+        candidates.append(name)
+    return candidates, excluded_coupling_walls
 
 
 def relative_area_delta(area_a, area_b):
@@ -203,7 +404,15 @@ def periodic_sector_pairs(candidates, sector_angle_deg=120.0, max_angle_error_de
             area_b = metric_area(row_b)
             if not centroid_b or area_b <= 0.0:
                 continue
-            if centroid_a[1] * centroid_b[1] >= 0.0:
+            yz_scale = max(
+                abs(centroid_a[1]),
+                abs(centroid_a[2]),
+                abs(centroid_b[1]),
+                abs(centroid_b[2]),
+                1.0e-9,
+            )
+            same_side_product_tolerance = (yz_scale * 1.0e-8) ** 2
+            if centroid_a[1] * centroid_b[1] > same_side_product_tolerance:
                 continue
             if relative_area_delta(area_a, area_b) > 0.03:
                 continue
@@ -415,11 +624,9 @@ def choose_sector_boundary_zones(stationary_items, rotating_items, metrics, inte
     farfield_zones = [name for name, _ in sorted(farfield_items)]
 
     excluded_rotating_zones = rotating_interface_names | rotating_periodic_names | stationary_interface_names
-    rotating_domain_wall_candidates = [
-        name
-        for name, _ in sorted(rotating_items, key=lambda item: (item[0].endswith("-shadow"), item[0]))
-        if name not in excluded_rotating_zones
-    ]
+    rotating_domain_wall_candidates, excluded_coupling_wall_candidates = (
+        rotating_domain_prop_wall_candidates(rotating_items, excluded_rotating_zones)
+    )
     prop_solid_walls = [
         name
         for name, row in sorted(metrics.items())
@@ -429,7 +636,7 @@ def choose_sector_boundary_zones(stationary_items, rotating_items, metrics, inte
     if not prop_walls:
         raise RuntimeError("No propeller wall zones were found.")
 
-    return {
+    zones = {
         "domainTopology": "sector_periodic",
         "inlet": inlet,
         "outlet": outlet,
@@ -460,9 +667,11 @@ def choose_sector_boundary_zones(stationary_items, rotating_items, metrics, inte
             "propWallAreas": {name: metric_area(metrics[name]) for name in prop_walls},
             "propWallSelectionMode": "prop_solid_named_walls" if prop_solid_walls else "rotating_domain_fallback",
             "rotatingDomainWallCandidates": rotating_domain_wall_candidates,
+            "excludedRotatingStationaryCouplingWallCandidates": excluded_coupling_wall_candidates,
             "excludedRotatingBoundaryZones": sorted(excluded_rotating_zones),
         },
     }
+    return classify_prop_wall_groups_from_names(zones, metrics=metrics)
 
 
 def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction="minus-x-to-plus-x"):
@@ -482,6 +691,12 @@ def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction=
         raise RuntimeError("Expected rotating interface and propeller wall zones.")
 
     interface = interface_selection(stationary_items, rotating_items, metrics)
+    coupling_shadow_pairs = rotating_stationary_coupling_shadow_pairs(metrics)
+    coupling_shadow_pair_zones = {
+        zone
+        for pair in coupling_shadow_pairs
+        for zone in pair.get("zones", [])
+    }
 
     if domain_topology in ("sector", "auto") and len(stationary_items) >= 7:
         try:
@@ -510,11 +725,13 @@ def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction=
     farfield_candidates = [item for item in stationary_outer if item[0] not in (inlet, outlet)]
     farfield = max(farfield_candidates, key=lambda item: metric_area(item[1]))[0]
 
-    rotating_domain_wall_candidates = [
-        name
-        for name, _ in sorted(rotating_items, key=lambda item: (item[0].endswith("-shadow"), item[0]))
-        if name not in {interface["rotatingInterface"], interface["stationaryInterface"]}
-    ]
+    excluded_rotating_zones = {
+        interface["rotatingInterface"],
+        interface["stationaryInterface"],
+    } | coupling_shadow_pair_zones
+    rotating_domain_wall_candidates, excluded_coupling_wall_candidates = (
+        rotating_domain_prop_wall_candidates(rotating_items, excluded_rotating_zones)
+    )
     prop_solid_walls = [
         name
         for name, row in sorted(metrics.items())
@@ -524,7 +741,7 @@ def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction=
     if not prop_walls:
         raise RuntimeError("No propeller wall zones were found.")
 
-    return {
+    zones = {
         "domainTopology": "full",
         "inlet": inlet,
         "outlet": outlet,
@@ -532,6 +749,8 @@ def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction=
         "farfieldZones": [farfield],
         "stationaryInterface": interface["stationaryInterface"],
         "rotatingInterface": interface["rotatingInterface"],
+        "rotorStatorInteriorShadowPairs": coupling_shadow_pairs,
+        "rotorStatorInteriorShadowPairZones": sorted(coupling_shadow_pair_zones),
         "propWalls": prop_walls,
         "selectionEvidence": {
             "axialFlowDirection": axial_flow_direction,
@@ -543,8 +762,284 @@ def choose_boundary_zones(metrics, domain_topology="auto", axial_flow_direction=
             "propWallAreas": {name: metric_area(metrics[name]) for name in prop_walls},
             "propWallSelectionMode": "prop_solid_named_walls" if prop_solid_walls else "rotating_domain_fallback",
             "rotatingDomainWallCandidates": rotating_domain_wall_candidates,
+            "excludedRotatingStationaryCouplingWallCandidates": excluded_coupling_wall_candidates,
+            "rotorStatorInteriorShadowPairs": coupling_shadow_pairs,
         },
     }
+    return classify_prop_wall_groups_from_names(zones, metrics=metrics)
+
+
+def classify_prop_wall_groups_from_names(zones, metrics=None, hub_radius_m=None):
+    prop_walls = list(zones.get("propWalls") or [])
+    if not prop_walls:
+        zones["propBladeWalls"] = []
+        zones["propHubWalls"] = []
+        return zones
+    if zones.get("propBladeWalls") is not None and zones.get("propHubWalls") is not None:
+        return zones
+
+    metrics = metrics or {}
+    wall_areas = {wall: metric_area(metrics.get(wall, {})) for wall in prop_walls}
+    wall_radii = {wall: metric_yz_radius(metrics.get(wall, {})) for wall in prop_walls}
+    max_area = max(wall_areas.values(), default=0.0)
+    small_fragment_limit = max_area * 0.05 if max_area > 0.0 else 0.0
+
+    if metrics and hub_radius_m is not None and hub_radius_m > 0.0:
+        hub_walls = []
+        blade_walls = []
+        for wall in prop_walls:
+            area = wall_areas.get(wall, 0.0)
+            radius = wall_radii.get(wall)
+            is_dominant_wall = max_area > 0.0 and area >= 0.75 * max_area
+            if (
+                not is_dominant_wall
+                and radius is not None
+                and radius <= 1.25 * hub_radius_m
+                and (small_fragment_limit <= 0.0 or area > small_fragment_limit)
+            ):
+                hub_walls.append(wall)
+            else:
+                blade_walls.append(wall)
+        if hub_walls:
+            zones["propBladeWalls"] = blade_walls
+            zones["propHubWalls"] = hub_walls
+            zones.setdefault("selectionEvidence", {})["propWallGroupClassification"] = {
+                "mode": "metric_hub_radius",
+                "hubRadiusM": hub_radius_m,
+                "wallAreas": wall_areas,
+                "wallCentroidRadiiM": wall_radii,
+                "bladeWalls": blade_walls,
+                "hubWalls": hub_walls,
+            }
+            return zones
+
+    for base_wall in prop_walls:
+        suffix_walls = [
+            wall
+            for wall in prop_walls
+            if wall != base_wall and wall.startswith(f"{base_wall}:")
+        ]
+        if suffix_walls:
+            tiny_suffix_walls = [
+                wall
+                for wall in suffix_walls
+                if wall_areas.get(wall, 0.0) <= small_fragment_limit
+            ]
+            if len(tiny_suffix_walls) == len(suffix_walls):
+                zones["propBladeWalls"] = prop_walls
+                zones["propHubWalls"] = []
+                zones.setdefault("selectionEvidence", {})["propWallGroupClassification"] = {
+                    "mode": "dominant_wall_with_tiny_suffix_fragments",
+                    "baseBladeWall": base_wall,
+                    "tinySuffixBladeFragments": suffix_walls,
+                    "wallAreas": wall_areas,
+                    "smallFragmentAreaLimit": small_fragment_limit,
+                }
+                return zones
+            zones["propBladeWalls"] = [base_wall]
+            zones["propHubWalls"] = suffix_walls
+            zones.setdefault("selectionEvidence", {})["propWallGroupClassification"] = {
+                "mode": "base_wall_plus_split_suffix",
+                "baseBladeWall": base_wall,
+                "suffixHubWalls": suffix_walls,
+            }
+            return zones
+
+    zones["propBladeWalls"] = prop_walls
+    zones["propHubWalls"] = []
+    zones.setdefault("selectionEvidence", {})["propWallGroupClassification"] = {
+        "mode": "all_prop_walls_as_blade",
+        "reason": "No base-wall/suffix split pattern was present.",
+    }
+    return zones
+
+
+def parse_name_tokens(value):
+    if value is None:
+        return []
+    if isinstance(value, str):
+        raw_tokens = value.replace(";", ",").split(",")
+    else:
+        raw_tokens = list(value)
+    tokens = []
+    for token in raw_tokens:
+        text = str(token).strip().lower()
+        if text:
+            tokens.append(text)
+    return tokens
+
+
+def find_named_wall_zones(metrics, tokens):
+    tokens = parse_name_tokens(tokens)
+    if not tokens:
+        return []
+    matches = []
+    for name, row in sorted((metrics or {}).items()):
+        lowered = str(name).lower()
+        if usable_surface_item((name, row)) and any(token in lowered for token in tokens):
+            matches.append(name)
+    return matches
+
+
+def assign_gearcase_wall_groups_from_names(zones, metrics=None, gearcase_tokens=None):
+    gearcase_walls = find_named_wall_zones(metrics or {}, gearcase_tokens)
+    prop_walls = list(zones.get("propWalls") or [])
+    if gearcase_walls:
+        prop_walls = [wall for wall in prop_walls if wall not in gearcase_walls]
+        zones["propWalls"] = prop_walls
+        zones["propBladeWalls"] = [
+            wall for wall in list(zones.get("propBladeWalls") or []) if wall not in gearcase_walls
+        ]
+        zones["propHubWalls"] = [
+            wall for wall in list(zones.get("propHubWalls") or []) if wall not in gearcase_walls
+        ]
+    zones["gearcaseWalls"] = gearcase_walls
+    zones.setdefault("selectionEvidence", {})["gearcaseWallSelection"] = {
+        "mode": "name_token_match" if gearcase_walls else "not_found",
+        "nameTokens": parse_name_tokens(gearcase_tokens),
+        "gearcaseWalls": gearcase_walls,
+        "gearcaseWallAreas": {name: metric_area((metrics or {}).get(name, {})) for name in gearcase_walls},
+        "excludedFromPropCoefficientSurfaces": bool(gearcase_walls),
+        "excludedFromShaftTorque": bool(gearcase_walls),
+    }
+    return zones
+
+
+def split_prop_wall_by_hub_axis_register(session, summary, zones, args, metrics=None):
+    prop_walls = zones.get("propWalls") or []
+    metrics = metrics or {}
+    wall_areas = {wall: metric_area(metrics.get(wall, {})) for wall in prop_walls}
+    max_area = max(wall_areas.values(), default=0.0)
+    split_source_walls = [
+        wall
+        for wall in prop_walls
+        if wall_areas.get(wall, 0.0) >= max(max_area * 0.05, 1.0e-12)
+        and not wall.endswith("-shadow")
+    ]
+    evidence = {
+        "enabled": True,
+        "sourcePropWalls": prop_walls,
+        "sourcePropWallAreas": wall_areas,
+        "splitSourceWalls": split_source_walls,
+        "registerName": args.hub_wall_register_name,
+        "hubRegisterRadiusM": args.hub_wall_register_radius_m,
+        "hubRegisterAxisMinXM": args.hub_wall_register_axis_min_x_m,
+        "hubRegisterAxisMaxXM": args.hub_wall_register_axis_max_x_m,
+    }
+    if not split_source_walls:
+        evidence["skipped"] = True
+        evidence["reason"] = "no_dominant_physical_prop_wall_candidates"
+        zones.setdefault("selectionEvidence", {})["hubAxisWallSplit"] = evidence
+        summary.setdefault("warnings", []).append({"step": "hub_axis_wall_split", **evidence})
+        return zones, None
+
+    register_name = args.hub_wall_register_name
+    crs = session.settings.solution.cell_registers
+    if register_name not in crs.get_object_names():
+        record(summary, "create_hub_axis_cell_register", lambda: crs.create(register_name), fatal=True)
+    register = crs[register_name]
+    register_state = {
+        "option": "cylinder",
+        "cylinder": {
+            "axis_begin": [args.hub_wall_register_axis_min_x_m, 0.0, 0.0],
+            "axis_end": [args.hub_wall_register_axis_max_x_m, 0.0, 0.0],
+            "radius": args.hub_wall_register_radius_m,
+            "inside": True,
+        },
+    }
+    record(
+        summary,
+        "set_hub_axis_cell_register_cylinder",
+        lambda: register.type.set_state(register_state),
+        fatal=True,
+    )
+    split_attempts = []
+    for source_wall in split_source_walls:
+        try:
+            result = session.settings.mesh.modify_zones.sep_face_zone_mark(
+                face_zone_name=source_wall,
+                register_name=register_name,
+                move_faces=True,
+            )
+            summary["steps"].append(
+                {
+                    "name": f"split_prop_wall_by_hub_axis_register_{report_name_token(source_wall)}",
+                    "ok": True,
+                    "value": stringify(result),
+                }
+            )
+            split_attempts.append({"sourceWall": source_wall, "ok": True, "value": stringify(result)})
+        except Exception as exc:
+            summary["steps"].append(
+                {
+                    "name": f"split_prop_wall_by_hub_axis_register_{report_name_token(source_wall)}",
+                    "ok": False,
+                    "error": repr(exc),
+                    "trace": traceback.format_exc(),
+                }
+            )
+            split_attempts.append({"sourceWall": source_wall, "ok": False, "error": repr(exc)})
+    evidence["splitAttempts"] = split_attempts
+    if not any(row.get("ok") for row in split_attempts):
+        evidence["skipped"] = True
+        evidence["reason"] = "all_split_attempts_failed"
+        zones.setdefault("selectionEvidence", {})["hubAxisWallSplit"] = evidence
+        summary.setdefault("warnings", []).append({"step": "hub_axis_wall_split", **evidence})
+        return zones, None
+
+    surfaces_after = get_surfaces(session)
+    metrics_after = surface_metrics(session, surfaces_after)
+    zones_after = choose_boundary_zones(metrics_after, args.domain_topology, args.axial_flow_direction)
+    split_walls = zones_after.get("propWalls") or []
+    new_walls = [name for name in split_walls if name not in prop_walls]
+    retained_walls = [name for name in split_walls if name in prop_walls]
+    evidence.update(
+        {
+            "registerState": register_state,
+            "splitPropWalls": split_walls,
+            "newHubWallCandidates": new_walls,
+            "retainedBladeWallCandidates": retained_walls,
+            "splitWallAreas": {name: metric_area(metrics_after.get(name, {})) for name in split_walls},
+        }
+    )
+    if new_walls:
+        zones_after["propHubWalls"] = new_walls
+        blade_walls = []
+        for hub_wall in new_walls:
+            if ":" not in hub_wall:
+                continue
+            base_wall = hub_wall.rsplit(":", 1)[0]
+            if base_wall in split_walls and base_wall not in blade_walls:
+                blade_walls.append(base_wall)
+        if not blade_walls:
+            blade_walls = [name for name in split_walls if name not in new_walls]
+        zones_after["propBladeWalls"] = blade_walls
+        evidence["classificationMode"] = "marked_faces_moved_to_new_zone"
+        zones_after.setdefault("selectionEvidence", {})["propWallSelectionMode"] = "fluent_hub_axis_register_split"
+        zones_after.setdefault("selectionEvidence", {})["propWallSelectionRepairMode"] = "hub_axis_cell_register"
+        zones_after.setdefault("selectionEvidence", {})["propWallSelectionRepair"] = {
+            "mode": "hub_axis_cell_register",
+            "sourceMode": (zones.get("selectionEvidence") or {}).get("propWallSelectionMode"),
+            "newHubWallCandidates": new_walls,
+            "retainedBladeWallCandidates": zones_after["propBladeWalls"],
+            "broadRotatingWallCandidatesExcludedFromCoefficients": [
+                name for name in split_walls if name not in set(zones_after["propBladeWalls"] + zones_after["propHubWalls"])
+            ],
+            "note": (
+                "Fluent-side face-zone split repaired prop/hub coefficient reporting for a setup audit. "
+                "Source-named CAESES labels are still preferred when a clean imprinted export is available."
+            ),
+        }
+    else:
+        zones_after = classify_prop_wall_groups_from_names(
+            zones_after,
+            metrics=metrics_after,
+            hub_radius_m=args.hub_wall_register_radius_m,
+        )
+        evidence["classificationMode"] = "unclassified_split"
+        summary.setdefault("warnings", []).append({"step": "hub_axis_wall_split_classification", **evidence})
+    zones_after.setdefault("selectionEvidence", {})["hubAxisWallSplit"] = evidence
+    return zones_after, metrics_after
 
 
 def reduction_value(summary, name, fn):
@@ -625,6 +1120,126 @@ def report_definition_value(session, category, name, state):
         "compute": result,
         "value": extract_report_value(result, name),
     }
+
+
+def cell_zone_material_from_state(state):
+    if isinstance(state, dict):
+        general = state.get("general")
+        if isinstance(general, dict):
+            material = general.get("material")
+            if material is not None:
+                return material
+        material = state.get("material")
+        if material is not None:
+            return material
+    return None
+
+
+def set_fluid_zone_material(session, zone_name, material_name):
+    fluid_zones = session.settings.setup.cell_zone_conditions.fluid
+    attempts = []
+
+    def attempt(label, fn):
+        try:
+            fn()
+            state = fluid_zones[zone_name].get_state()
+            attempts.append(
+                {
+                    "label": label,
+                    "ok": True,
+                    "material": cell_zone_material_from_state(state),
+                    "state": stringify(state),
+                }
+            )
+        except Exception as exc:
+            attempts.append({"label": label, "ok": False, "error": repr(exc)})
+
+    attempt(
+        "collection_single_zone_set_state",
+        lambda: session.settings.setup.cell_zone_conditions.set_state(
+            {"fluid": {zone_name: {"general": {"material": material_name}}}}
+        ),
+    )
+    attempt(
+        "zone_general_set_state",
+        lambda: fluid_zones[zone_name].general.set_state({"material": material_name}),
+    )
+
+    def merged_zone_set_state():
+        state = fluid_zones[zone_name].get_state()
+        if not isinstance(state, dict):
+            state = {}
+        general = state.setdefault("general", {})
+        if not isinstance(general, dict):
+            general = {}
+            state["general"] = general
+        general["material"] = material_name
+        fluid_zones[zone_name].set_state(state)
+
+    attempt("zone_merged_set_state", merged_zone_set_state)
+    attempt(
+        "zone_material_leaf_set_state",
+        lambda: fluid_zones[zone_name].general.material.set_state(material_name),
+    )
+
+    final_state = fluid_zones[zone_name].get_state()
+    final_material = cell_zone_material_from_state(final_state)
+    return {
+        "zone": zone_name,
+        "targetMaterial": material_name,
+        "finalMaterial": final_material,
+        "pass": final_material == material_name,
+        "attempts": attempts,
+    }
+
+
+def assign_material_to_fluid_zones(session, material_name, required=None):
+    fluid_zones = session.settings.setup.cell_zone_conditions.fluid
+    available = list(fluid_zones.get_object_names())
+    if required is None:
+        required = ["rotating_fluid-solid", "stationary_fluid-solid"]
+    missing = [zone for zone in required if zone not in available]
+    if missing:
+        raise RuntimeError(f"Required fluid cell zone(s) missing: {missing}; available={available}")
+    results = [set_fluid_zone_material(session, zone, material_name) for zone in required]
+    failed = [row for row in results if not row["pass"]]
+    if failed:
+        raise RuntimeError(f"Failed to assign {material_name} to all fluid zones: {failed}")
+    return {"material": material_name, "availableFluidZones": available, "zones": results}
+
+
+def assign_water_to_fluid_zones(session, material_name="water-liquid"):
+    return assign_material_to_fluid_zones(session, material_name)
+
+
+def validate_fluid_zone_materials(session, material_name="water-liquid", required=None):
+    fluid_zones = session.settings.setup.cell_zone_conditions.fluid
+    available = list(fluid_zones.get_object_names())
+    if required is None:
+        required = ["rotating_fluid-solid", "stationary_fluid-solid"]
+    missing = [zone for zone in required if zone not in available]
+    materials = []
+    for zone in required:
+        if zone in available:
+            state = fluid_zones[zone].get_state()
+            materials.append(
+                {
+                    "zone": zone,
+                    "material": cell_zone_material_from_state(state),
+                    "state": stringify(state),
+                }
+            )
+    failed = [row for row in materials if row["material"] != material_name]
+    result = {
+        "targetMaterial": material_name,
+        "availableFluidZones": available,
+        "missing": missing,
+        "zones": materials,
+        "pass": not missing and not failed,
+    }
+    if missing or failed:
+        raise RuntimeError(f"Fluid material validation failed: {result}")
+    return result
 
 
 def results_force_moment_queries(session, summary, zones):
@@ -785,9 +1400,18 @@ def set_solution_method_variant(session, args):
     methods = session.settings.solution.methods
     before = methods.get_state()
     requested = {
+        "pressureVelocityCoupling": args.pressure_velocity_coupling,
         "pressureScheme": args.pressure_scheme,
         "momentumScheme": args.momentum_scheme,
+        "turbulenceScheme": args.turbulence_scheme,
         "implicitBodyforceTreatment": args.implicit_bodyforce_treatment,
+    }
+    coupling_map = {
+        "preserve": None,
+        "coupled": "Coupled",
+        "simple": "SIMPLE",
+        "simplec": "SIMPLEC",
+        "piso": "PISO",
     }
     pressure_map = {
         "preserve": None,
@@ -795,8 +1419,20 @@ def set_solution_method_variant(session, args):
         "presto": "presto!",
     }
     changed = False
+    coupling_after = None
+    if args.pressure_velocity_coupling != "preserve":
+        coupling = methods.p_v_coupling.get_state()
+        coupling["flow_scheme"] = coupling_map[args.pressure_velocity_coupling]
+        methods.p_v_coupling.set_state(coupling)
+        coupling_after = methods.p_v_coupling.get_state()
+        changed = True
+
     spatial_after = None
-    if args.pressure_scheme != "preserve" or args.momentum_scheme != "preserve":
+    if (
+        args.pressure_scheme != "preserve"
+        or args.momentum_scheme != "preserve"
+        or args.turbulence_scheme != "preserve"
+    ):
         spatial = methods.spatial_discretization.get_state()
         discretization = spatial.setdefault("discretization_scheme", {})
         pressure_value = pressure_map[args.pressure_scheme]
@@ -806,6 +1442,11 @@ def set_solution_method_variant(session, args):
         if args.momentum_scheme != "preserve":
             discretization["mom"] = args.momentum_scheme
             changed = True
+        if args.turbulence_scheme != "preserve":
+            for variable in ("k", "omega", "epsilon"):
+                if variable in discretization:
+                    discretization[variable] = args.turbulence_scheme
+                    changed = True
         methods.spatial_discretization.set_state(spatial)
         spatial_after = methods.spatial_discretization.get_state()
 
@@ -822,9 +1463,151 @@ def set_solution_method_variant(session, args):
         "requested": requested,
         "changed": changed,
         "before": before,
+        "pressureVelocityCouplingAfter": coupling_after,
         "spatialDiscretizationAfter": spatial_after,
         "expertAfter": expert_after,
         "after": after,
+    }
+
+
+def set_courant_number(session, value):
+    if value is None or value <= 0.0:
+        return {"requested": value, "changed": False}
+
+    def snapshot_state():
+        state = {}
+        try:
+            state["controls"] = session.settings.solution.controls.get_state()
+        except Exception as exc:
+            state["controlsError"] = repr(exc)
+        try:
+            state["pseudoTimeMethod"] = session.settings.solution.methods.pseudo_time_method.get_state()
+        except Exception as exc:
+            state["pseudoTimeMethodError"] = repr(exc)
+        return state
+
+    def apply_candidates():
+        candidates = [
+        (
+            "settings_solution_controls_p_v_controls_flow_courant_number_set_state",
+            lambda: session.settings.solution.controls.p_v_controls.flow_courant_number.set_state(value),
+        ),
+        (
+            "settings_solution_controls_p_v_controls_flow_courant_number_call",
+            lambda: session.settings.solution.controls.p_v_controls.flow_courant_number(value),
+        ),
+        (
+            "settings_solution_controls_p_v_controls_pseudo_time_localdt_courant_number_set_state",
+            lambda: session.settings.solution.controls.p_v_controls.pseudo_time_localdt_courant_number.set_state(value),
+        ),
+        (
+            "settings_solution_controls_p_v_controls_pseudo_time_localdt_courant_number_call",
+            lambda: session.settings.solution.controls.p_v_controls.pseudo_time_localdt_courant_number(value),
+        ),
+        (
+            "settings_solution_controls_courant_number_set_state",
+            lambda: session.settings.solution.controls.courant_number.set_state(value),
+        ),
+        (
+            "settings_solution_controls_courant_number_call",
+            lambda: session.settings.solution.controls.courant_number(value),
+        ),
+        ("tui_solve_set_courant_number_float", lambda: session.tui.solve.set.courant_number(value)),
+        ("tui_solve_set_courant_number_text", lambda: session.tui.solve.set.courant_number(str(value))),
+        ]
+        errors = []
+        for label, apply_candidate in candidates:
+            try:
+                result = apply_candidate()
+                return {
+                    "ok": True,
+                    "applied": label,
+                    "result": repr(result),
+                    "errors": errors,
+                }
+            except Exception as exc:
+                errors.append({"candidate": label, "error": repr(exc)})
+        return {"ok": False, "errors": errors}
+
+    before = snapshot_state()
+    first = apply_candidates()
+    if first["ok"]:
+        return {
+            "requested": value,
+            "changed": True,
+            "applied": first["applied"],
+            "result": first["result"],
+            "candidateErrors": first["errors"],
+            "before": before,
+            "after": snapshot_state(),
+        }
+
+    activation_errors = []
+    activation_candidates = [
+        (
+            "methods_pseudo_time_formulation_coupled_solver_local_time_step_set_state",
+            lambda: session.settings.solution.methods.pseudo_time_method.formulation.coupled_solver.set_state("local-time-step"),
+        ),
+        (
+            "methods_pseudo_time_formulation_coupled_solver_local_time_step_call",
+            lambda: session.settings.solution.methods.pseudo_time_method.formulation.coupled_solver("local-time-step"),
+        ),
+    ]
+    for label, activate_candidate in activation_candidates:
+        try:
+            activation_result = activate_candidate()
+            second = apply_candidates()
+            if second["ok"]:
+                return {
+                    "requested": value,
+                    "changed": True,
+                    "activationApplied": label,
+                    "activationResult": repr(activation_result),
+                    "applied": second["applied"],
+                    "result": second["result"],
+                    "candidateErrorsBeforeActivation": first["errors"],
+                    "candidateErrorsAfterActivation": second["errors"],
+                    "before": before,
+                    "after": snapshot_state(),
+                }
+            activation_errors.append(
+                {
+                    "candidate": label,
+                    "result": repr(activation_result),
+                    "postActivationErrors": second["errors"],
+                }
+            )
+        except Exception as exc:
+            activation_errors.append({"candidate": label, "error": repr(exc)})
+
+    raise RuntimeError(
+        f"Could not set coupled solver Courant number to {value}: "
+        f"before={before}; direct={first['errors']}; activation={activation_errors}"
+    )
+
+
+def set_p_v_explicit_relaxation(session, pressure_value, momentum_value):
+    if (pressure_value is None or pressure_value <= 0.0) and (momentum_value is None or momentum_value <= 0.0):
+        return {"requestedPressure": pressure_value, "requestedMomentum": momentum_value, "changed": False}
+    controls = session.settings.solution.controls.p_v_controls
+    before = controls.get_state()
+    changed = False
+    applied = {}
+    if pressure_value is not None and pressure_value > 0.0:
+        controls.explicit_pressure_under_relaxation.set_state(pressure_value)
+        applied["explicitPressureUnderRelaxation"] = pressure_value
+        changed = True
+    if momentum_value is not None and momentum_value > 0.0:
+        controls.explicit_momentum_under_relaxation.set_state(momentum_value)
+        applied["explicitMomentumUnderRelaxation"] = momentum_value
+        changed = True
+    return {
+        "requestedPressure": pressure_value,
+        "requestedMomentum": momentum_value,
+        "changed": changed,
+        "applied": applied,
+        "before": before,
+        "after": controls.get_state(),
     }
 
 
@@ -843,15 +1626,88 @@ def set_inlet_turbulence(session, zones, args):
 
 def set_outlet_turbulence(session, zones, args):
     bc = session.settings.setup.boundary_conditions
-    turbulence = bc.pressure_outlet[zones["outlet"]].turbulence
-    turbulence.set_state(
-        {
-            "turbulence_specification": "Intensity and Viscosity Ratio",
-            "backflow_turbulent_intensity": args.outlet_backflow_turbulence_intensity,
-            "backflow_turbulent_viscosity_ratio": args.outlet_backflow_turbulence_viscosity_ratio,
-        }
-    )
-    return turbulence.get_state()
+    return set_pressure_outlet_turbulence_for_zones(session, [zones["outlet"]], args)[zones["outlet"]]
+
+
+def fluent_outlet_backflow_direction_method(method):
+    if method == "from-neighboring-cell":
+        return "From Neighboring Cell"
+    return "Normal to Boundary"
+
+
+def vector_state(x_value, y_value, z_value):
+    return [
+        {"option": "value", "value": x_value},
+        {"option": "value", "value": y_value},
+        {"option": "value", "value": z_value},
+    ]
+
+
+def pressure_outlet_momentum_state(args, radial_equilibrium=False):
+    use_radial_equilibrium = bool(radial_equilibrium)
+    state = {
+        "gauge_pressure": {"option": "value", "value": 0.0},
+        "backflow_dir_spec_method": fluent_outlet_backflow_direction_method(
+            args.outlet_backflow_direction_method
+        ),
+        "radial_equ_pressure_distribution": use_radial_equilibrium,
+    }
+    if use_radial_equilibrium:
+        state.update(
+            {
+                "axis_origin": vector_state(0.0, 0.0, 0.0),
+                "axis_direction": vector_state(1.0, 0.0, 0.0),
+            }
+        )
+    return state
+
+
+def set_pressure_outlet_momentum_for_zones(session, zone_names, args, radial_equilibrium=False):
+    bc = session.settings.setup.boundary_conditions
+    out = {}
+    for zone_name in zone_names:
+        momentum = bc.pressure_outlet[zone_name].momentum
+        momentum.set_state(pressure_outlet_momentum_state(args, radial_equilibrium=radial_equilibrium))
+        out[zone_name] = momentum.get_state()
+    return out
+
+
+def set_pressure_outlet_turbulence_for_zones(session, zone_names, args):
+    bc = session.settings.setup.boundary_conditions
+    out = {}
+    for zone_name in zone_names:
+        turbulence = bc.pressure_outlet[zone_name].turbulence
+        turbulence.set_state(
+            {
+                "turbulence_specification": "Intensity and Viscosity Ratio",
+                "backflow_turbulent_intensity": args.outlet_backflow_turbulence_intensity,
+                "backflow_turbulent_viscosity_ratio": args.outlet_backflow_turbulence_viscosity_ratio,
+            }
+        )
+        out[zone_name] = turbulence.get_state()
+    return out
+
+
+def set_outlet_pressure(session, zones, args):
+    return set_pressure_outlet_momentum_for_zones(
+        session,
+        [zones["outlet"]],
+        args,
+        radial_equilibrium=bool(args.outlet_radial_equilibrium),
+    )[zones["outlet"]]
+
+
+def set_farfield_pressure_outlet(session, zones, args):
+    farfield_zones = zones.get("farfieldZones") or [zones["farfield"]]
+    return {
+        "momentum": set_pressure_outlet_momentum_for_zones(
+            session,
+            farfield_zones,
+            args,
+            radial_equilibrium=False,
+        ),
+        "turbulence": set_pressure_outlet_turbulence_for_zones(session, farfield_zones, args),
+    }
 
 
 def build_coefficients(args, force, moment):
@@ -974,10 +1830,13 @@ def scalar_stats(values, weights=None):
     }
     if weights is not None:
         w = np.asarray(weights, dtype=float).reshape((-1,))
-        w = w[: len(mask)][mask] if len(w) >= len(mask) else w
-        if len(w) == len(arr) and np.isfinite(w).any() and float(np.sum(w)) != 0.0:
-            row["areaWeightedMean"] = float(np.average(arr, weights=w))
-            row["weightSum"] = float(np.sum(w))
+        if len(w) >= len(mask):
+            w = w[: len(mask)][mask]
+            finite_weight = np.isfinite(w)
+            weight_sum = float(np.sum(w[finite_weight])) if finite_weight.any() else 0.0
+            if len(w) == len(arr) and finite_weight.any() and weight_sum != 0.0:
+                row["areaWeightedMean"] = float(np.average(arr[finite_weight], weights=w[finite_weight]))
+                row["weightSum"] = weight_sum
     return row
 
 
@@ -1781,16 +2640,20 @@ def compute_velocity_triangle_audit(session, summary, zones):
     except Exception as exc:
         return {"available": False, "reason": repr(exc)}
 
+    passage_sampling_surfaces = ensure_passage_sampling_planes(session, summary)
     available_surfaces = set(get_surfaces(session))
     groups = {
-        "prop_walls_no_slip_reference": [
-            surface for surface in zones.get("propWalls", []) if surface in available_surfaces
-        ],
-        "rotating_interface": [
-            surface for surface in zones.get("rotatingInterfaceZones", []) if surface in available_surfaces
-        ],
-        "stationary_interface": [
-            surface for surface in zones.get("stationaryInterfaceZones", []) if surface in available_surfaces
+        "prop_walls_no_slip_reference": surface_group_from_zone_keys(
+            zones, available_surfaces, "propWalls"
+        ),
+        "rotating_interface": surface_group_from_zone_keys(
+            zones, available_surfaces, "rotatingInterfaceZones", "rotatingInterface"
+        ),
+        "stationary_interface": surface_group_from_zone_keys(
+            zones, available_surfaces, "stationaryInterfaceZones", "stationaryInterface"
+        ),
+        "passage_yz_planes": [
+            surface for surface in passage_sampling_surfaces if surface in available_surfaces
         ],
     }
     surfaces = []
@@ -1974,9 +2837,12 @@ def compute_velocity_triangle_audit(session, summary, zones):
                 )
 
     preferred = None
-    for row in rows:
-        if row.get("sampleGroup") == "rotating_interface" and row.get("label") == "blade_50_to_90R":
-            preferred = row
+    for group_name in ("passage_yz_planes", "rotating_interface", "stationary_interface"):
+        for row in rows:
+            if row.get("sampleGroup") == group_name and row.get("label") == "blade_50_to_90R":
+                preferred = row
+                break
+        if preferred is not None:
             break
     if preferred is None:
         for row in rows:
@@ -2013,16 +2879,20 @@ def compute_passage_field_sample_audit(session, summary, zones):
     except Exception as exc:
         return {"available": False, "reason": repr(exc)}
 
+    passage_sampling_surfaces = ensure_passage_sampling_planes(session, summary)
     available_surfaces = set(get_surfaces(session))
     groups = {
-        "prop_walls_no_slip_reference": [
-            surface for surface in zones.get("propWalls", []) if surface in available_surfaces
-        ],
-        "rotating_interface": [
-            surface for surface in zones.get("rotatingInterfaceZones", []) if surface in available_surfaces
-        ],
-        "stationary_interface": [
-            surface for surface in zones.get("stationaryInterfaceZones", []) if surface in available_surfaces
+        "prop_walls_no_slip_reference": surface_group_from_zone_keys(
+            zones, available_surfaces, "propWalls"
+        ),
+        "rotating_interface": surface_group_from_zone_keys(
+            zones, available_surfaces, "rotatingInterfaceZones", "rotatingInterface"
+        ),
+        "stationary_interface": surface_group_from_zone_keys(
+            zones, available_surfaces, "stationaryInterfaceZones", "stationaryInterface"
+        ),
+        "passage_yz_planes": [
+            surface for surface in passage_sampling_surfaces if surface in available_surfaces
         ],
     }
     surfaces = []
@@ -2315,14 +3185,17 @@ def compute_passage_field_sample_audit(session, summary, zones):
                 surface_rows_out.append(row)
 
     preferred = None
-    for row in band_rows:
-        if row.get("sampleGroup") == "rotating_interface" and row.get("label") == "blade_50_to_90R":
-            preferred = row
+    for group_name in ("passage_yz_planes", "rotating_interface", "stationary_interface"):
+        for row in band_rows:
+            if row.get("sampleGroup") == group_name and row.get("label") == "blade_50_to_90R":
+                preferred = row
+                break
+        if preferred is not None:
             break
     low_beta_candidates = [
         row
         for row in angular_rows
-        if row.get("sampleGroup") == "rotating_interface"
+        if row.get("sampleGroup") in {"passage_yz_planes", "rotating_interface", "stationary_interface"}
         and row.get("label") == "blade_50_to_90R"
         and row.get("relativeFlowAngleBetaDeg") is not None
     ]
@@ -2357,12 +3230,21 @@ def compute_passage_field_sample_audit(session, summary, zones):
         "angularRows": angular_rows,
         "surfaceRows": surface_rows_out,
         "preferredBand": preferred,
+        "lowestBetaPassageOrInterfaceBin": lowest_beta_bin,
         "lowestBetaRotatingInterfaceBin": lowest_beta_bin,
         "highestPressureWallReferenceBin": highest_pressure_bin,
     }
 
 
-def compute_surface_moment_decomposition(session, summary, zones, pressure_force, viscous_force):
+def compute_surface_moment_decomposition(
+    session,
+    summary,
+    zones,
+    pressure_force,
+    viscous_force,
+    target_surfaces=None,
+    target_label="prop_walls",
+):
     try:
         import numpy as np
         from ansys.fluent.core.field_data_interfaces import (
@@ -2375,7 +3257,7 @@ def compute_surface_moment_decomposition(session, summary, zones, pressure_force
         summary["warnings"].append({"step": "surface_moment_decomposition_imports", "error": repr(exc)})
         return None
 
-    prop_walls = zones["propWalls"]
+    prop_walls = list(target_surfaces or zones["propWalls"])
     scalar_names = available_field_names(session, "scalar")
     vector_names = available_field_names(session, "vector")
     pressure_candidates = [
@@ -2404,6 +3286,8 @@ def compute_surface_moment_decomposition(session, summary, zones, pressure_force
             for name in vector_names
             if "shear" in name.lower() or "stress" in name.lower() or "friction" in name.lower()
         ][:40],
+        "surfaceSet": target_label,
+        "surfaceCount": len(prop_walls),
         "zones": {},
     }
     if not pressure_candidates:
@@ -2642,24 +3526,153 @@ def build_loading_health(reports, args):
     return health
 
 
-def compute_solution_reports(session, summary, zones, args, label):
-    prop_walls = zones["propWalls"]
-    prefix = f"{label}_" if label else ""
-    force = reduction_value(summary, f"{prefix}force_prop_walls", lambda: session.fields.reduction.force(locations=prop_walls))
+def report_name_token(value, limit=56):
+    chars = []
+    last_was_sep = False
+    for char in str(value):
+        if char.isalnum():
+            chars.append(char.lower())
+            last_was_sep = False
+        elif not last_was_sep:
+            chars.append("_")
+            last_was_sep = True
+    token = "".join(chars).strip("_")
+    return (token or "report")[:limit].strip("_")
+
+
+def add_total_load_fractions(row, total_force, total_moment_x):
+    force_v = row.get("force")
+    fx = force_v[0] if force_v else None
+    moment_x = row.get("momentXNm")
+    row["fractionOfTotalFx"] = safe_ratio(fx, total_force[0]) if total_force else None
+    row["fractionOfTotalAbsFx"] = (
+        safe_ratio(abs(fx), abs(total_force[0]))
+        if fx is not None and total_force and total_force[0] not in (None, 0)
+        else None
+    )
+    row["fractionOfTotalMomentX"] = safe_ratio(moment_x, total_moment_x)
+    row["fractionOfTotalAbsMomentX"] = (
+        safe_ratio(abs(moment_x), abs(total_moment_x))
+        if moment_x is not None and total_moment_x not in (None, 0)
+        else None
+    )
+
+
+def vector_component(value, index):
+    vector = vector_or_none(value)
+    if vector is None or index >= len(vector):
+        return None
+    return vector[index]
+
+
+def installed_surface_force_pair_gate(surface_reports, combined_report):
+    rows = [
+        row for row in surface_reports
+        if row.get("available") and vector_component(row.get("force"), 0) is not None
+    ]
+    combined_fx = vector_component((combined_report or {}).get("force"), 0)
+    combined_abs_fx = abs(combined_fx) if combined_fx is not None else None
+    pairs = []
+    for index_a, row_a in enumerate(rows):
+        fx_a = vector_component(row_a.get("force"), 0)
+        pressure_a = vector_component(row_a.get("pressureForce"), 0)
+        for row_b in rows[index_a + 1:]:
+            fx_b = vector_component(row_b.get("force"), 0)
+            pressure_b = vector_component(row_b.get("pressureForce"), 0)
+            if fx_a is None or fx_b is None or fx_a * fx_b >= 0.0:
+                continue
+            pair_max = max(abs(fx_a), abs(fx_b))
+            pair_sum = fx_a + fx_b
+            cancellation_fraction = abs(pair_sum) / pair_max if pair_max else None
+            pair_to_combined = (
+                pair_max / max(combined_abs_fx, 1.0e-12)
+                if combined_abs_fx is not None
+                else None
+            )
+            pressure_dominated = (
+                pressure_a is not None
+                and pressure_b is not None
+                and abs(pressure_a) >= 0.95 * abs(fx_a)
+                and abs(pressure_b) >= 0.95 * abs(fx_b)
+            )
+            suspicious = (
+                cancellation_fraction is not None
+                and cancellation_fraction <= 0.10
+                and pair_to_combined is not None
+                and pair_to_combined >= 5.0
+                and pair_max >= 100.0
+            )
+            pairs.append(
+                {
+                    "surfaceA": row_a.get("label"),
+                    "surfaceB": row_b.get("label"),
+                    "forceXA_N": fx_a,
+                    "forceXB_N": fx_b,
+                    "pressureXA_N": pressure_a,
+                    "pressureXB_N": pressure_b,
+                    "pairSumFxN": pair_sum,
+                    "pairMaxAbsFxN": pair_max,
+                    "combinedFxN": combined_fx,
+                    "cancellationFraction": cancellation_fraction,
+                    "pairToCombinedAbsFx": pair_to_combined,
+                    "pressureDominated": pressure_dominated,
+                    "suspiciousCancellation": suspicious,
+                }
+            )
+    suspicious_pairs = [pair for pair in pairs if pair.get("suspiciousCancellation")]
+    return {
+        "pass": not suspicious_pairs,
+        "mode": "per_surface_opposing_force_pair_gate",
+        "surfaceCount": len(rows),
+        "combinedFxN": combined_fx,
+        "pairs": pairs,
+        "suspiciousPairs": suspicious_pairs,
+        "decision": (
+            "Installed gearcase load is acceptable for continuation."
+            if not suspicious_pairs
+            else (
+                "Installed gearcase load is blocked: large opposing pressure-loaded surface pairs "
+                "nearly cancel in the combined report. Treat the installed load as topology/accounting evidence, "
+                "not validated physical drag."
+            )
+        ),
+    }
+
+
+def compute_wall_load_report(session, summary, args, surfaces, step_prefix, token, label, total_force, total_moment_x):
+    surfaces = [surface for surface in surfaces if surface]
+    row = {
+        "label": label,
+        "surfaces": surfaces,
+        "available": bool(surfaces),
+    }
+    if not surfaces:
+        return row
+
+    safe_token = report_name_token(f"{step_prefix}{token}")
+    force = reduction_value(
+        summary,
+        f"{step_prefix}{token}_force",
+        lambda: session.fields.reduction.force(locations=surfaces),
+    )
     pressure_force = reduction_value(
-        summary, f"{prefix}pressure_force_prop_walls", lambda: session.fields.reduction.pressure_force(locations=prop_walls)
+        summary,
+        f"{step_prefix}{token}_pressure_force",
+        lambda: session.fields.reduction.pressure_force(locations=surfaces),
     )
     viscous_force = reduction_value(
-        summary, f"{prefix}viscous_force_prop_walls", lambda: session.fields.reduction.viscous_force(locations=prop_walls)
+        summary,
+        f"{step_prefix}{token}_viscous_force",
+        lambda: session.fields.reduction.viscous_force(locations=surfaces),
     )
     force_x_report = reduction_value(
         summary,
-        f"{prefix}report_force_x_prop_walls",
+        f"{step_prefix}{token}_report_force_x",
         lambda: report_definition_value(
             session,
             "force",
-            "prop_force_x",
-            {"zones": prop_walls, "force_vector": [1.0, 0.0, 0.0]},
+            f"{safe_token}_force_x",
+            {"zones": surfaces, "force_vector": [1.0, 0.0, 0.0]},
         ),
     )
     moment_reports = {}
@@ -2670,13 +3683,354 @@ def compute_solution_reports(session, summary, zones, args, label):
     ):
         moment_reports[axis_name] = reduction_value(
             summary,
-            f"{prefix}report_moment_{axis_name}_prop_walls",
+            f"{step_prefix}{token}_report_moment_{axis_name}",
+            lambda axis_name=axis_name, axis_vector=axis_vector: report_definition_value(
+                session,
+                "moment",
+                f"{safe_token}_moment_{axis_name}",
+                {
+                    "zones": surfaces,
+                    "mom_center": [0.0, 0.0, 0.0],
+                    "mom_axis": axis_vector,
+                    "report_output_type": "Moment",
+                },
+            ),
+        )
+
+    moment_x = first_component_or_none(moment_reports.get("x"))
+    row.update(
+        {
+            "force": vector_or_none(force),
+            "pressureForce": vector_or_none(pressure_force),
+            "viscousForce": vector_or_none(viscous_force),
+            "forceXReport": force_x_report,
+            "momentReports": moment_reports,
+            "momentXReport": moment_reports.get("x"),
+            "momentXNm": moment_x,
+            "momentYNm": first_component_or_none(moment_reports.get("y")),
+            "momentZNm": first_component_or_none(moment_reports.get("z")),
+            "coefficients": build_coefficients(args, force, [moment_x, "N m"]),
+        }
+    )
+    add_total_load_fractions(row, total_force, total_moment_x)
+    return row
+
+
+def compute_prop_wall_load_reports(session, summary, zones, args, step_prefix, total_force, total_moment_x):
+    prop_walls = list(zones.get("propWalls") or [])
+    zone_reports = {}
+    if args.fast_screening_reports or args.skip_prop_wall_zone_reports:
+        summary.setdefault("warnings", []).append(
+            {
+                "step": f"{step_prefix}prop_wall_zone_reports",
+                "skipped": True,
+                "reason": (
+                    "fast_screening_reports or --skip-prop-wall-zone-reports skips per-zone "
+                    "wall load reports to keep setup/field audits bounded."
+                ),
+                "zoneCount": len(prop_walls),
+            }
+        )
+    else:
+        for index, zone in enumerate(prop_walls, start=1):
+            zone_reports[zone] = compute_wall_load_report(
+                session,
+                summary,
+                args,
+                [zone],
+                step_prefix,
+                f"prop_wall_zone_{index}",
+                zone,
+                total_force,
+                total_moment_x,
+            )
+
+    group_specs = [
+        ("blade", zones.get("propBladeWalls") or []),
+        ("hub", zones.get("propHubWalls") or []),
+    ]
+    group_reports = {}
+    for group_name, surfaces in group_specs:
+        group_reports[group_name] = compute_wall_load_report(
+            session,
+            summary,
+            args,
+            surfaces,
+            step_prefix,
+            f"prop_{group_name}_walls",
+            group_name,
+            total_force,
+            total_moment_x,
+        )
+
+    return {
+        "zones": zone_reports,
+        "groups": group_reports,
+        "momentXByZoneNm": {
+            zone: row.get("momentXNm")
+            for zone, row in zone_reports.items()
+        },
+        "momentXByZoneReports": {
+            zone: row.get("momentXReport")
+            for zone, row in zone_reports.items()
+        },
+    }
+
+
+def unique_surfaces(surfaces):
+    result = []
+    for surface in surfaces:
+        if surface and surface not in result:
+            result.append(surface)
+    return result
+
+
+def prop_coefficient_surfaces(zones):
+    blade_walls = list(zones.get("propBladeWalls") or [])
+    hub_walls = list(zones.get("propHubWalls") or [])
+    cleaned = unique_surfaces(blade_walls + hub_walls)
+    if cleaned:
+        return cleaned
+    return unique_surfaces(zones.get("propWalls") or [])
+
+
+def prop_coefficient_surface_mode(zones):
+    blade_walls = list(zones.get("propBladeWalls") or [])
+    hub_walls = list(zones.get("propHubWalls") or [])
+    if blade_walls or hub_walls:
+        return "blade_hub_groups"
+    return "prop_walls_fallback"
+
+
+def stationary_installed_wall_surfaces(zones):
+    return unique_surfaces(
+        list(zones.get("stationaryInstalledRotatingDomainWalls") or [])
+        + list(zones.get("gearcaseWalls") or [])
+    )
+
+
+def boundary_type_map(session):
+    state = session.settings.setup.boundary_conditions.get_state()
+    rows = {}
+    if not isinstance(state, dict):
+        return rows
+    for bc_type, zones in state.items():
+        if isinstance(zones, dict):
+            for name in zones:
+                rows[str(name)] = str(bc_type)
+        elif isinstance(zones, list):
+            for name in zones:
+                rows[str(name)] = str(bc_type)
+    return rows
+
+
+def filter_report_wall_surfaces(session, surfaces, allowed_type="wall"):
+    boundary_types = boundary_type_map(session)
+    kept = []
+    excluded = []
+    for surface in unique_surfaces(surfaces):
+        bc_type = boundary_types.get(surface, "")
+        if bc_type == allowed_type:
+            kept.append(surface)
+        else:
+            excluded.append({"surface": surface, "boundaryType": bc_type or "missing"})
+    return {
+        "kept": kept,
+        "excluded": excluded,
+        "boundaryTypes": {surface: boundary_types.get(surface, "") for surface in unique_surfaces(surfaces)},
+    }
+
+
+def assign_stationary_installed_walls_from_repair(zones, metrics=None):
+    metrics = metrics or {}
+    evidence = zones.setdefault("selectionEvidence", {})
+    repair = evidence.get("propWallSelectionRepair") or {}
+    excluded = list(repair.get("broadRotatingWallCandidatesExcludedFromCoefficients") or [])
+    repair_mode = repair.get("mode") or "prop_wall_selection_repair"
+    if not excluded:
+        prop_coeff_set = set(prop_coefficient_surfaces(zones))
+        excluded = [
+            wall
+            for wall in list(zones.get("propWalls") or [])
+            if wall not in prop_coeff_set and not str(wall).endswith("-shadow")
+        ]
+        repair_mode = "prop_coefficient_extra_walls"
+        if not excluded:
+            evidence["stationaryInstalledWallRepair"] = {
+                "mode": "not_applicable",
+                "reason": "no_broad_rotating_wall_candidates_excluded_from_coefficients",
+            }
+            return zones
+
+    prop_coeff = prop_coefficient_surfaces(zones)
+    prop_coeff_area = sum(metric_area(metrics.get(wall, {})) for wall in prop_coeff)
+    min_area = max(1.0e-8, 0.02 * prop_coeff_area)
+    excluded_areas = {wall: metric_area(metrics.get(wall, {})) for wall in excluded}
+    stationary_installed = [wall for wall in excluded if excluded_areas.get(wall, 0.0) >= min_area]
+    if not stationary_installed:
+        evidence["stationaryInstalledWallRepair"] = {
+            "mode": "none_significant",
+            "minAreaM2": min_area,
+            "excludedWallAreasM2": excluded_areas,
+        }
+        return zones
+
+    stationary_set = set(stationary_installed)
+    zones["stationaryInstalledRotatingDomainWalls"] = stationary_installed
+    zones["gearcaseWalls"] = unique_surfaces(list(zones.get("gearcaseWalls") or []) + stationary_installed)
+    zones["propWalls"] = [wall for wall in list(zones.get("propWalls") or []) if wall not in stationary_set]
+    zones["propBladeWalls"] = [wall for wall in list(zones.get("propBladeWalls") or []) if wall not in stationary_set]
+    zones["propHubWalls"] = [wall for wall in list(zones.get("propHubWalls") or []) if wall not in stationary_set]
+    evidence["stationaryInstalledWallRepair"] = {
+        "mode": "significant_excluded_rotating_walls_as_stationary_installed",
+        "sourceMode": repair_mode,
+        "minAreaM2": min_area,
+        "stationaryInstalledRotatingDomainWalls": stationary_installed,
+        "stationaryInstalledWallAreasM2": {wall: excluded_areas.get(wall, 0.0) for wall in stationary_installed},
+        "excludedWallAreasM2": excluded_areas,
+        "note": (
+            "Large rotating-domain wall fragments excluded from prop coefficients are treated as stationary installed "
+            "geometry, not propeller walls. They receive absolute-zero wall motion and are reported with gearcase loads."
+        ),
+    }
+    return zones
+
+
+def compute_installed_wall_load_reports(session, summary, zones, args, step_prefix, total_force, total_moment_x):
+    prop_walls = list(zones.get("propWalls") or [])
+    prop_coefficient_walls = prop_coefficient_surfaces(zones)
+    raw_gearcase_walls = list(zones.get("gearcaseWalls") or [])
+    gearcase_wall_filter = filter_report_wall_surfaces(session, raw_gearcase_walls, allowed_type="wall")
+    gearcase_walls = gearcase_wall_filter["kept"]
+    if gearcase_wall_filter["excluded"]:
+        summary.setdefault("warnings", []).append(
+            {
+                "step": f"{step_prefix}installed_load_wall_only_filter",
+                "excludedNonWallGearcaseReportSurfaces": gearcase_wall_filter["excluded"],
+                "decision": (
+                    "Installed gearcase/full-system reports only include physical wall zones. Non-wall "
+                    "interior/interface/cap artifacts are excluded from force/moment accounting."
+                ),
+            }
+        )
+    full_system_walls = prop_coefficient_walls + [wall for wall in gearcase_walls if wall not in prop_coefficient_walls]
+    group_specs = [
+        ("prop_coefficient", prop_coefficient_walls, "prop coefficient surfaces"),
+        ("gearcase", gearcase_walls, "stationary gearcase wall"),
+        ("full_system", full_system_walls, "prop plus stationary gearcase system"),
+    ]
+    group_reports = {}
+    for token, surfaces, label in group_specs:
+        group_reports[token] = compute_wall_load_report(
+            session,
+            summary,
+            args,
+            surfaces,
+            step_prefix,
+            f"installed_{token}_walls",
+            label,
+            total_force,
+            total_moment_x,
+        )
+    gearcase_surface_reports = {}
+    for index, surface in enumerate(gearcase_walls, start=1):
+        gearcase_surface_reports[surface] = compute_wall_load_report(
+            session,
+            summary,
+            args,
+            [surface],
+            step_prefix,
+            f"installed_gearcase_surface_{index}",
+            surface,
+            total_force,
+            total_moment_x,
+        )
+    topology_gate = installed_surface_force_pair_gate(
+        list(gearcase_surface_reports.values()),
+        group_reports.get("gearcase"),
+    )
+    if args.gearcase_wall_name_tokens and not gearcase_walls:
+        topology_gate = {
+            **topology_gate,
+            "pass": False,
+            "mode": "missing_requested_installed_wall_surfaces",
+            "decision": (
+                "Installed gearcase load is blocked: gearcase/nosecone wall tokens were requested, but no stationary "
+                "installed wall surfaces were recovered. Do not accept prop-only versus installed-load accounting "
+                "from an empty gearcase surface set."
+            ),
+        }
+    if not topology_gate.get("pass"):
+        summary.setdefault("warnings", []).append(
+            {"step": f"{step_prefix}installed_load_topology_gate", **topology_gate}
+        )
+    return {
+        "groups": group_reports,
+        "gearcaseSurfaceReports": gearcase_surface_reports,
+        "installedLoadTopologyGate": topology_gate,
+        "loadAccounting": {
+            "broadPropWallSurfaces": prop_walls,
+            "propCoefficientSurfaces": prop_coefficient_walls,
+            "shaftTorqueSurfaces": prop_coefficient_walls,
+            "rawGearcaseWallSurfaces": raw_gearcase_walls,
+            "gearcaseWallSurfaces": gearcase_walls,
+            "excludedNonWallGearcaseReportSurfaces": gearcase_wall_filter["excluded"],
+            "gearcaseIncludedInShaftTorque": False,
+            "fullSystemAxialForceSurfaces": full_system_walls,
+            "propCoefficientSurfaceMode": prop_coefficient_surface_mode(zones),
+            "installedLoadTopologyGate": topology_gate,
+            "decision": (
+                "Installed-prop coefficients and shaft torque are computed from the cleaned blade/hub prop surfaces only. "
+                "Stationary gearcase loads are reported separately and only combined for full-system axial force."
+            ),
+        },
+    }
+
+
+def compute_solution_reports(session, summary, zones, args, label):
+    prop_walls = zones["propWalls"]
+    prop_coefficient_walls = prop_coefficient_surfaces(zones)
+    prefix = f"{label}_" if label else ""
+    force = reduction_value(
+        summary,
+        f"{prefix}force_prop_coefficient_walls",
+        lambda: session.fields.reduction.force(locations=prop_coefficient_walls),
+    )
+    pressure_force = reduction_value(
+        summary,
+        f"{prefix}pressure_force_prop_coefficient_walls",
+        lambda: session.fields.reduction.pressure_force(locations=prop_coefficient_walls),
+    )
+    viscous_force = reduction_value(
+        summary,
+        f"{prefix}viscous_force_prop_coefficient_walls",
+        lambda: session.fields.reduction.viscous_force(locations=prop_coefficient_walls),
+    )
+    force_x_report = reduction_value(
+        summary,
+        f"{prefix}report_force_x_prop_coefficient_walls",
+        lambda: report_definition_value(
+            session,
+            "force",
+            "prop_force_x",
+            {"zones": prop_coefficient_walls, "force_vector": [1.0, 0.0, 0.0]},
+        ),
+    )
+    moment_reports = {}
+    for axis_name, axis_vector in (
+        ("x", [1.0, 0.0, 0.0]),
+        ("y", [0.0, 1.0, 0.0]),
+        ("z", [0.0, 0.0, 1.0]),
+    ):
+        moment_reports[axis_name] = reduction_value(
+            summary,
+            f"{prefix}report_moment_{axis_name}_prop_coefficient_walls",
             lambda axis_name=axis_name, axis_vector=axis_vector: report_definition_value(
                 session,
                 "moment",
                 f"prop_moment_{axis_name}",
                 {
-                    "zones": prop_walls,
+                    "zones": prop_coefficient_walls,
                     "mom_center": [0.0, 0.0, 0.0],
                     "mom_axis": axis_vector,
                     "report_output_type": "Moment",
@@ -2706,12 +4060,22 @@ def compute_solution_reports(session, summary, zones, args, label):
         surface_moment_decomposition = optional_value(
             summary,
             f"{prefix}surface_moment_decomposition",
-            lambda: compute_surface_moment_decomposition(session, summary, zones, pressure_force, viscous_force),
+            lambda: compute_surface_moment_decomposition(
+                session,
+                summary,
+                zones,
+                pressure_force,
+                viscous_force,
+                target_surfaces=prop_coefficient_walls,
+                target_label="prop_coefficient_walls",
+            ),
         )
 
     reports = {
         "label": label,
         "propWalls": prop_walls,
+        "propCoefficientWalls": prop_coefficient_walls,
+        "propCoefficientSurfaceMode": prop_coefficient_surface_mode(zones),
         "force": vector_or_none(force),
         "pressureForce": vector_or_none(pressure_force),
         "viscousForce": vector_or_none(viscous_force),
@@ -2722,26 +4086,42 @@ def compute_solution_reports(session, summary, zones, args, label):
         "momentYNm": first_component_or_none(moment_reports.get("y")),
         "momentZNm": first_component_or_none(moment_reports.get("z")),
         "momentXByZone": moment_x_by_zone,
-        "nativeForceMomentQueries": None if args.fast_screening_reports else optional_value(
+        "nativeForceMomentQueries": (
+            None
+            if args.fast_screening_reports or args.skip_native_force_moment_queries
+            else optional_value(
             summary,
             f"{prefix}native_force_moment_queries",
             lambda: results_force_moment_queries(session, summary, zones),
+            )
         ),
         "surfaceMomentDecomposition": surface_moment_decomposition,
-        "velocityTriangleAudit": None if args.fast_screening_reports else optional_value(
+        "velocityTriangleAudit": (
+            None
+            if args.fast_screening_reports or args.skip_velocity_triangle_audit
+            else optional_value(
             summary,
             f"{prefix}velocity_triangle_audit",
             lambda: compute_velocity_triangle_audit(session, summary, zones),
+            )
         ),
-        "passageFieldSampleAudit": None if args.fast_screening_reports else optional_value(
+        "passageFieldSampleAudit": (
+            None
+            if args.fast_screening_reports or args.skip_passage_field_sample_audit
+            else optional_value(
             summary,
             f"{prefix}passage_field_sample_audit",
             lambda: compute_passage_field_sample_audit(session, summary, zones),
+            )
         ),
-        "wallFieldDiagnostics": None if args.fast_screening_reports else optional_value(
+        "wallFieldDiagnostics": (
+            None
+            if args.fast_screening_reports or args.skip_wall_field_diagnostics
+            else optional_value(
             summary,
             f"{prefix}wall_field_diagnostics",
             lambda: compute_wall_field_diagnostics(session, summary, zones),
+            )
         ),
         "massFlowInlet": mass_in,
         "massFlowOutlet": mass_out,
@@ -2752,30 +4132,34 @@ def compute_solution_reports(session, summary, zones, args, label):
             else None
         ),
     }
+    wall_loads = compute_prop_wall_load_reports(
+        session,
+        summary,
+        zones,
+        args,
+        prefix,
+        reports["force"],
+        reports["momentXNm"],
+    )
+    reports["propWallZoneReports"] = wall_loads["zones"]
+    reports["propWallGroupReports"] = wall_loads["groups"]
+    installed_loads = compute_installed_wall_load_reports(
+        session,
+        summary,
+        zones,
+        args,
+        prefix,
+        reports["force"],
+        reports["momentXNm"],
+    )
+    reports["installedWallGroupReports"] = installed_loads["groups"]
+    reports["installedLoadAccounting"] = installed_loads["loadAccounting"]
+    reports["momentXByZone"] = wall_loads["momentXByZoneReports"]
+    reports["momentXByZoneNm"] = wall_loads["momentXByZoneNm"]
     if reports["momentXNm"] is None:
-        for index, zone in enumerate(prop_walls, start=1):
-            moment_x_by_zone[zone] = reduction_value(
-                summary,
-                f"{prefix}report_moment_x_prop_wall_{index}",
-                lambda index=index, zone=zone: report_definition_value(
-                    session,
-                    "moment",
-                    f"prop_moment_x_zone_{index}",
-                    {
-                        "zones": [zone],
-                        "mom_center": [0.0, 0.0, 0.0],
-                        "mom_axis": [1.0, 0.0, 0.0],
-                        "report_output_type": "Moment",
-                    },
-                ),
-            )
-        zone_moments = {
-            zone: first_component_or_none(value)
-            for zone, value in moment_x_by_zone.items()
-        }
         valid_zone_moments = {
             zone: value
-            for zone, value in zone_moments.items()
+            for zone, value in reports["momentXByZoneNm"].items()
             if value is not None
         }
         if valid_zone_moments:
@@ -2783,12 +4167,12 @@ def compute_solution_reports(session, summary, zones, args, label):
             reports["momentXReportFallback"] = {
                 "method": "sum_valid_per_zone_moment_reports",
                 "validZoneCount": len(valid_zone_moments),
-                "missingZoneCount": len(zone_moments) - len(valid_zone_moments),
+                "missingZoneCount": len(reports["momentXByZoneNm"]) - len(valid_zone_moments),
                 "validZoneMomentsNm": valid_zone_moments,
             }
     else:
-        reports["momentXByZoneSkipped"] = {
-            "reason": "total_moment_report_available",
+        reports["momentXByZoneComputed"] = {
+            "reason": "total_moment_report_available_and_per_zone_audit_enabled",
             "propWallZoneCount": len(prop_walls),
         }
     reports["coefficients"] = build_coefficients(args, force, [reports["momentXNm"], "N m"])
@@ -2812,9 +4196,9 @@ def set_prop_wall_mode(session, zones, mode, capture_state=True):
     applied = {}
     if mode == "skip":
         if capture_state:
-            return {wall: bc.wall[wall].momentum.get_state() for wall in zones["propWalls"]}
-        return {"mode": mode, "wallCount": len(zones["propWalls"]), "stateCaptureSkipped": True}
-    for wall in zones["propWalls"]:
+            return {wall: bc.wall[wall].momentum.get_state() for wall in prop_coefficient_surfaces(zones)}
+        return {"mode": mode, "wallCount": len(prop_coefficient_surfaces(zones)), "stateCaptureSkipped": True}
+    for wall in prop_coefficient_surfaces(zones):
         if mode == "relative-zero":
             state = wall_translational_zero_state(True)
         elif mode == "absolute-zero":
@@ -2829,6 +4213,33 @@ def set_prop_wall_mode(session, zones, mode, capture_state=True):
         bc.wall[wall].momentum.set_state(state)
         applied[wall] = bc.wall[wall].momentum.get_state() if capture_state else {"applied": True}
     return applied
+
+
+def set_stationary_installed_wall_mode(session, zones, capture_state=True):
+    bc = session.settings.setup.boundary_conditions
+    requested_walls = stationary_installed_wall_surfaces(zones)
+    if not requested_walls:
+        return {"mode": "none", "wallCount": 0, "requestedWallCount": 0}
+    available_walls = set(bc.wall.get_object_names())
+    walls = [wall for wall in requested_walls if wall in available_walls]
+    missing_walls = [wall for wall in requested_walls if wall not in available_walls]
+    if not walls:
+        raise RuntimeError(
+            "No stationary installed wall surfaces are available in Fluent wall boundary conditions: "
+            f"requested={requested_walls}"
+        )
+    state = wall_translational_zero_state(False)
+    applied = {}
+    for wall in walls:
+        bc.wall[wall].momentum.set_state(state)
+        applied[wall] = bc.wall[wall].momentum.get_state() if capture_state else {"applied": True}
+    return {
+        "mode": "absolute-zero",
+        "requestedWallCount": len(requested_walls),
+        "wallCount": len(walls),
+        "missingWalls": missing_walls,
+        "applied": applied,
+    }
 
 
 def iterate_with_monitoring(session, summary, zones, args):
@@ -2967,6 +4378,41 @@ def create_rotor_stator_interface(session, summary, zones):
     return {"mode": "nonconformal_interface_pairs", "interfaces": created}
 
 
+def set_rotor_stator_shadow_pairs_to_interior(session, zones):
+    pairs = list(zones.get("rotorStatorInteriorShadowPairs") or [])
+    requested_zones = unique_surfaces(
+        zone
+        for pair in pairs
+        for zone in pair.get("zones", [])
+    )
+    evidence = {
+        "mode": "interior_shadow_pair",
+        "pairCount": len(pairs),
+        "zones": requested_zones,
+        "pairs": pairs,
+        "convertedWallZones": [],
+        "alreadyNonWallOrMissingZones": [],
+        "existingInteriorRestartZones": [],
+    }
+    restart_zone = zones.get("rotatingInterface")
+    if zones.get("selectionEvidence", {}).get("interfaceSelectionMode") == "interior_restart" and restart_zone:
+        evidence["existingInteriorRestartZones"] = [restart_zone]
+    if not requested_zones:
+        evidence["mode"] = "none"
+        evidence["reason"] = "no_rotor_stator_wall_shadow_pairs"
+        return evidence
+
+    bc = session.settings.setup.boundary_conditions
+    available_walls = set(bc.wall.get_object_names())
+    wall_zones = [zone for zone in requested_zones if zone in available_walls]
+    non_wall_or_missing = [zone for zone in requested_zones if zone not in available_walls]
+    if wall_zones:
+        bc.set_zone_type(zone_list=wall_zones, new_type="interior")
+    evidence["convertedWallZones"] = wall_zones
+    evidence["alreadyNonWallOrMissingZones"] = non_wall_or_missing
+    return evidence
+
+
 def create_sector_periodic_interface(session, summary, zones, args):
     if zones.get("domainTopology") != "sector_periodic":
         return {"enabled": False, "reason": "Domain topology is not sector_periodic."}
@@ -3057,6 +4503,11 @@ def main():
     parser.add_argument("--iterations", type=int, default=25)
     parser.add_argument("--chunk-iterations", type=int, default=0)
     parser.add_argument("--split-angle-deg", type=float, default=45.0)
+    parser.add_argument("--split-prop-wall-hub-register", action="store_true")
+    parser.add_argument("--hub-wall-register-name", default="prop_hub_axis_cells")
+    parser.add_argument("--hub-wall-register-radius-m", type=float, default=0.060)
+    parser.add_argument("--hub-wall-register-axis-min-x-m", type=float, default=-0.12)
+    parser.add_argument("--hub-wall-register-axis-max-x-m", type=float, default=0.12)
     parser.add_argument(
         "--domain-topology",
         choices=["auto", "full", "sector"],
@@ -3081,6 +4532,11 @@ def main():
         default="preserve",
     )
     parser.add_argument(
+        "--pressure-velocity-coupling",
+        choices=["preserve", "coupled", "simple", "simplec", "piso"],
+        default="preserve",
+    )
+    parser.add_argument(
         "--pressure-scheme",
         choices=["preserve", "second-order", "presto"],
         default="preserve",
@@ -3091,22 +4547,68 @@ def main():
         default="preserve",
     )
     parser.add_argument(
+        "--turbulence-scheme",
+        choices=["preserve", "first-order-upwind", "second-order-upwind"],
+        default="preserve",
+    )
+    parser.add_argument(
         "--implicit-bodyforce-treatment",
         choices=["preserve", "enable", "disable"],
         default="preserve",
+    )
+    parser.add_argument(
+        "--courant-number",
+        type=float,
+        default=0.0,
+        help="Optional coupled-solver Courant number for bounded startup/source-update diagnostics.",
+    )
+    parser.add_argument(
+        "--p-v-explicit-pressure-relaxation",
+        type=float,
+        default=0.0,
+        help="Optional active coupled-solver explicit pressure relaxation for bounded startup/source-update diagnostics.",
+    )
+    parser.add_argument(
+        "--p-v-explicit-momentum-relaxation",
+        type=float,
+        default=0.0,
+        help="Optional active coupled-solver explicit momentum relaxation for bounded startup/source-update diagnostics.",
     )
     parser.add_argument("--inlet-turbulence-intensity", type=float, default=0.05)
     parser.add_argument("--inlet-turbulence-viscosity-ratio", type=float, default=10.0)
     parser.add_argument("--outlet-backflow-turbulence-intensity", type=float, default=None)
     parser.add_argument("--outlet-backflow-turbulence-viscosity-ratio", type=float, default=None)
     parser.add_argument(
+        "--outlet-backflow-direction-method",
+        choices=["normal-to-boundary", "from-neighboring-cell"],
+        default="normal-to-boundary",
+    )
+    parser.add_argument("--outlet-radial-equilibrium", action="store_true")
+    parser.add_argument(
+        "--farfield-boundary-type",
+        choices=["symmetry", "pressure-outlet"],
+        default="symmetry",
+    )
+    parser.add_argument(
         "--prop-wall-mode",
         choices=["relative-zero", "absolute-zero", "stationary", "skip"],
         default="relative-zero",
     )
+    parser.add_argument(
+        "--gearcase-wall-name-tokens",
+        default="gearcase_wall,gearcase,nosecone,nose_cone",
+        help="Comma-separated surface-name tokens that identify stationary gearcase/nose-cone walls for installed-prop load reporting.",
+    )
     parser.add_argument("--skip-prop-wall-relative-motion", action="store_true")
     parser.add_argument("--skip-surface-moment-decomposition", action="store_true")
+    parser.add_argument("--skip-native-force-moment-queries", action="store_true")
+    parser.add_argument("--skip-velocity-triangle-audit", action="store_true")
+    parser.add_argument("--skip-passage-field-sample-audit", action="store_true")
+    parser.add_argument("--skip-wall-field-diagnostics", action="store_true")
+    parser.add_argument("--skip-prop-wall-zone-reports", action="store_true")
+    parser.add_argument("--skip-mesh-check-after-read-case-data", action="store_true")
     parser.add_argument("--fast-screening-reports", action="store_true")
+    parser.add_argument("--skip-case-data-write", action="store_true")
     parser.add_argument("--repair-mesh-before-setup", action="store_true")
     args = parser.parse_args()
     if args.skip_prop_wall_relative_motion:
@@ -3158,17 +4660,31 @@ def main():
         "sectorAngleDeg": args.sector_angle_deg,
         "velocityFormulation": args.velocity_formulation,
         "viscousModelRequest": args.viscous_model,
+        "pressureVelocityCouplingRequest": args.pressure_velocity_coupling,
         "pressureSchemeRequest": args.pressure_scheme,
         "momentumSchemeRequest": args.momentum_scheme,
         "implicitBodyforceTreatmentRequest": args.implicit_bodyforce_treatment,
+        "courantNumberRequest": args.courant_number,
+        "pVExplicitPressureRelaxationRequest": args.p_v_explicit_pressure_relaxation,
+        "pVExplicitMomentumRelaxationRequest": args.p_v_explicit_momentum_relaxation,
         "inletTurbulenceIntensity": args.inlet_turbulence_intensity,
         "inletTurbulenceViscosityRatio": args.inlet_turbulence_viscosity_ratio,
         "outletBackflowTurbulenceIntensity": args.outlet_backflow_turbulence_intensity,
         "outletBackflowTurbulenceViscosityRatio": args.outlet_backflow_turbulence_viscosity_ratio,
+        "outletBackflowDirectionMethod": args.outlet_backflow_direction_method,
+        "outletRadialEquilibrium": args.outlet_radial_equilibrium,
+        "farfieldBoundaryType": args.farfield_boundary_type,
         "propWallMode": args.prop_wall_mode,
+        "gearcaseWallNameTokens": parse_name_tokens(args.gearcase_wall_name_tokens),
         "setPropWallRelativeMotion": args.prop_wall_mode == "relative-zero",
         "skipSurfaceMomentDecomposition": args.skip_surface_moment_decomposition,
+        "skipNativeForceMomentQueries": args.skip_native_force_moment_queries,
+        "skipVelocityTriangleAudit": args.skip_velocity_triangle_audit,
+        "skipPassageFieldSampleAudit": args.skip_passage_field_sample_audit,
+        "skipWallFieldDiagnostics": args.skip_wall_field_diagnostics,
+        "skipPropWallZoneReports": args.skip_prop_wall_zone_reports,
         "fastScreeningReports": args.fast_screening_reports,
+        "skipCaseDataWrite": args.skip_case_data_write,
         "repairMeshBeforeSetup": args.repair_mesh_before_setup,
         "steps": [],
         "errors": [],
@@ -3212,13 +4728,52 @@ def main():
                 lambda: session.settings.file.read_case_data(file_name=str(input_case_data_path)),
                 fatal=True,
             )
-            record(summary, "mesh_check_after_read_case_data", lambda: session.settings.mesh.check())
+            if args.skip_mesh_check_after_read_case_data:
+                skip_note = {
+                    "step": "mesh_check_after_read_case_data",
+                    "skipped": True,
+                    "reason": "restart_integrity_probe",
+                    "note": "Mesh check after read_case_data is skipped only to isolate a Fluent restart crash trigger. This does not release mesh quality or CFD physics.",
+                }
+                summary["meshCheckAfterReadCaseData"] = skip_note
+                summary.setdefault("warnings", []).append(skip_note)
+            else:
+                record(summary, "mesh_check_after_read_case_data", lambda: session.settings.mesh.check())
             surfaces = get_surfaces(session)
             metrics = surface_metrics(session, surfaces)
             summary["surfaceMetrics"] = metrics
             zones = choose_boundary_zones(metrics, args.domain_topology, args.axial_flow_direction)
+            zones = assign_gearcase_wall_groups_from_names(zones, metrics, args.gearcase_wall_name_tokens)
+            if args.split_prop_wall_hub_register:
+                evidence = {
+                    "enabled": True,
+                    "skipped": True,
+                    "reason": "case_data_restart_has_existing_interfaces",
+                    "sourcePropWalls": zones.get("propWalls") or [],
+                    "note": "Face-zone separation after mesh-interface creation triggers Fluent's existing-grid-interface prompt and can invalidate the interface. Run hub splitting only during fresh mesh setup before creating interfaces.",
+                }
+                zones.setdefault("selectionEvidence", {})["hubAxisWallSplit"] = evidence
+                summary.setdefault("warnings", []).append({"step": "hub_axis_wall_split", **evidence})
+                zones = assign_stationary_installed_walls_from_repair(zones, metrics)
             summary["boundaryZoneMap"] = zones
-            if zones.get("selectionEvidence", {}).get("interfaceSelectionMode") == "interior_restart":
+            record(
+                summary,
+                "set_farfield_zone_type",
+                lambda: session.settings.setup.boundary_conditions.set_zone_type(
+                    zone_list=zones.get("farfieldZones", [zones["farfield"]]),
+                    new_type="pressure-outlet" if args.farfield_boundary_type == "pressure-outlet" else "symmetry",
+                ),
+                fatal=True,
+            )
+            _, shadow_pair_coupling = record(
+                summary,
+                "set_all_rotor_stator_shadow_pairs_zone_type_interior",
+                lambda: set_rotor_stator_shadow_pairs_to_interior(session, zones),
+                fatal=bool(zones.get("rotorStatorInteriorShadowPairs")),
+            )
+            if shadow_pair_coupling and shadow_pair_coupling.get("mode") != "none":
+                summary["rotorStatorCoupling"] = shadow_pair_coupling
+            elif zones.get("selectionEvidence", {}).get("interfaceSelectionMode") == "interior_restart":
                 summary["rotorStatorCoupling"] = {
                     "mode": "interior_restart",
                     "zones": [zones["rotatingInterface"]],
@@ -3267,6 +4822,16 @@ def main():
                 metrics = surface_metrics(session, surfaces)
             summary["surfaceMetrics"] = metrics
             zones = choose_boundary_zones(metrics, args.domain_topology, args.axial_flow_direction)
+            zones = assign_gearcase_wall_groups_from_names(zones, metrics, args.gearcase_wall_name_tokens)
+            if args.split_prop_wall_hub_register:
+                summary["surfaceMetricsBeforeHubWallSplit"] = metrics
+                zones, split_metrics = split_prop_wall_by_hub_axis_register(session, summary, zones, args, metrics)
+                if split_metrics is not None:
+                    metrics = split_metrics
+                    summary["surfaceMetrics"] = metrics
+                    summary["surfaceMetricsAfterHubWallSplit"] = metrics
+                    zones = assign_gearcase_wall_groups_from_names(zones, metrics, args.gearcase_wall_name_tokens)
+                    zones = assign_stationary_installed_walls_from_repair(zones, metrics)
             summary["boundaryZoneMap"] = zones
 
             bc = session.settings.setup.boundary_conditions
@@ -3275,23 +4840,20 @@ def main():
             record(
                 summary,
                 "set_farfield_zone_type",
-                lambda: bc.set_zone_type(zone_list=zones.get("farfieldZones", [zones["farfield"]]), new_type="symmetry"),
+                lambda: bc.set_zone_type(
+                    zone_list=zones.get("farfieldZones", [zones["farfield"]]),
+                    new_type="pressure-outlet" if args.farfield_boundary_type == "pressure-outlet" else "symmetry",
+                ),
                 fatal=True,
             )
-            if zones.get("selectionEvidence", {}).get("interfaceSelectionMode") == "rotating_shadow_pair":
-                record(
-                    summary,
-                    "set_rotor_stator_pair_zone_type_interior",
-                    lambda: bc.set_zone_type(
-                        zone_list=[zones["stationaryInterface"], zones["rotatingInterface"]],
-                        new_type="interior",
-                    ),
-                    fatal=True,
-                )
-                summary["rotorStatorCoupling"] = {
-                    "mode": "interior_shadow_pair",
-                    "zones": [zones["stationaryInterface"], zones["rotatingInterface"]],
-                }
+            _, shadow_pair_coupling = record(
+                summary,
+                "set_all_rotor_stator_shadow_pairs_zone_type_interior",
+                lambda: set_rotor_stator_shadow_pairs_to_interior(session, zones),
+                fatal=bool(zones.get("rotorStatorInteriorShadowPairs")),
+            )
+            if shadow_pair_coupling and shadow_pair_coupling.get("mode") != "none":
+                summary["rotorStatorCoupling"] = shadow_pair_coupling
             if zones.get("domainTopology") == "sector_periodic":
                 _, sector_periodic = record(
                     summary,
@@ -3301,18 +4863,17 @@ def main():
                 )
                 summary["sectorPeriodicCoupling"] = sector_periodic
 
+            record(
+                summary,
+                "pre_copy_normalize_fluid_zones_to_air",
+                lambda: assign_material_to_fluid_zones(session, "air"),
+                fatal=True,
+            )
             record(summary, "copy_water_liquid", lambda: session.settings.setup.materials.database.copy_by_name(type="fluid", name="water-liquid"))
             record(
                 summary,
                 "assign_water_to_fluid_zones",
-                lambda: session.settings.setup.cell_zone_conditions.set_state(
-                    {
-                        "fluid": {
-                            "rotating_fluid-solid": {"general": {"material": "water-liquid"}},
-                            "stationary_fluid-solid": {"general": {"material": "water-liquid"}},
-                        }
-                    }
-                ),
+                lambda: assign_water_to_fluid_zones(session, "water-liquid"),
                 fatal=True,
             )
             record(
@@ -3347,18 +4908,29 @@ def main():
             )
             record(
                 summary,
+                "set_p_v_explicit_relaxation",
+                lambda: set_p_v_explicit_relaxation(
+                    session,
+                    args.p_v_explicit_pressure_relaxation,
+                    args.p_v_explicit_momentum_relaxation,
+                ),
+                fatal=True,
+            )
+            record(
+                summary,
+                "set_courant_number",
+                lambda: set_courant_number(session, args.courant_number),
+                fatal=True,
+            )
+            record(
+                summary,
                 "set_inlet_turbulence",
                 lambda: set_inlet_turbulence(session, zones, args),
             )
             record(
                 summary,
                 "set_outlet_pressure",
-                lambda: bc.pressure_outlet[zones["outlet"]].momentum.set_state(
-                    {
-                        "gauge_pressure": {"option": "value", "value": 0.0},
-                        "backflow_dir_spec_method": "Normal to Boundary",
-                    }
-                ),
+                lambda: set_outlet_pressure(session, zones, args),
                 fatal=True,
             )
             record(
@@ -3366,6 +4938,13 @@ def main():
                 "set_outlet_turbulence",
                 lambda: set_outlet_turbulence(session, zones, args),
             )
+            if args.farfield_boundary_type == "pressure-outlet":
+                record(
+                    summary,
+                    "set_farfield_pressure_outlet",
+                    lambda: set_farfield_pressure_outlet(session, zones, args),
+                    fatal=True,
+                )
             if summary.get("rotorStatorCoupling", {}).get("mode") != "interior_shadow_pair":
                 _, rotor_stator_coupling = record(
                     summary,
@@ -3402,6 +4981,22 @@ def main():
             )
             record(
                 summary,
+                "set_p_v_explicit_relaxation",
+                lambda: set_p_v_explicit_relaxation(
+                    session,
+                    args.p_v_explicit_pressure_relaxation,
+                    args.p_v_explicit_momentum_relaxation,
+                ),
+                fatal=True,
+            )
+            record(
+                summary,
+                "set_courant_number",
+                lambda: set_courant_number(session, args.courant_number),
+                fatal=True,
+            )
+            record(
+                summary,
                 "set_inlet_turbulence",
                 lambda: set_inlet_turbulence(session, zones, args),
             )
@@ -3410,6 +5005,13 @@ def main():
                 "set_outlet_turbulence",
                 lambda: set_outlet_turbulence(session, zones, args),
             )
+            if args.farfield_boundary_type == "pressure-outlet":
+                record(
+                    summary,
+                    "set_farfield_pressure_outlet",
+                    lambda: set_farfield_pressure_outlet(session, zones, args),
+                    fatal=True,
+                )
 
         record(
             summary,
@@ -3418,6 +5020,16 @@ def main():
                 session,
                 zones,
                 args.prop_wall_mode,
+                capture_state=not args.fast_screening_reports,
+            ),
+            fatal=True,
+        )
+        record(
+            summary,
+            "set_stationary_installed_wall_mode_absolute-zero",
+            lambda: set_stationary_installed_wall_mode(
+                session,
+                zones,
                 capture_state=not args.fast_screening_reports,
             ),
             fatal=True,
@@ -3451,6 +5063,13 @@ def main():
                 "solutionMethods": session.settings.solution.methods.get_state(),
             }
         record(summary, "mesh_check_after_setup", lambda: session.settings.mesh.check())
+        _, material_gate = record(
+            summary,
+            "validate_fluid_zone_materials_after_setup",
+            lambda: validate_fluid_zone_materials(session, "water-liquid"),
+            fatal=True,
+        )
+        summary["fluidZoneMaterialGate"] = material_gate
         if not input_case_data_path:
             record(summary, "hybrid_initialize", lambda: session.settings.solution.initialization.hybrid_initialize(), fatal=True)
 
@@ -3459,9 +5078,14 @@ def main():
         if final_reports.get("coefficients"):
             summary["forceMomentCoefficients"] = final_reports["coefficients"]
 
-        record(summary, "write_case_data", lambda: session.settings.file.write_case_data(file_name=str(case_data_path)))
-        summary["caseDataExists"] = case_data_path.exists()
-        summary["caseDataBytes"] = case_data_path.stat().st_size if case_data_path.exists() else 0
+        if args.skip_case_data_write:
+            summary["caseDataWriteSkipped"] = True
+            summary["caseDataExists"] = case_data_path.exists()
+            summary["caseDataBytes"] = case_data_path.stat().st_size if case_data_path.exists() else 0
+        else:
+            record(summary, "write_case_data", lambda: session.settings.file.write_case_data(file_name=str(case_data_path)))
+            summary["caseDataExists"] = case_data_path.exists()
+            summary["caseDataBytes"] = case_data_path.stat().st_size if case_data_path.exists() else 0
         coupling_ok = bool(summary["setupState"]["meshInterfaces"].get("interface")) or (
             summary.get("rotorStatorCoupling", {}).get("mode")
             in {"interior_shadow_pair", "interior_restart", "nonconformal_interface_pairs"}
@@ -3477,7 +5101,9 @@ def main():
         sector_ok = zones.get("domainTopology") != "sector_periodic" or (
             max(created_periodic_count, existing_periodic_count) >= max(1, expected_periodic_count)
         )
-        summary["success"] = bool(not summary["errors"] and coupling_ok and sector_ok and summary["caseDataExists"])
+        output_ok = summary["caseDataExists"] or args.skip_case_data_write
+        material_ok = bool((summary.get("fluidZoneMaterialGate") or {}).get("pass"))
+        summary["success"] = bool(not summary["errors"] and coupling_ok and sector_ok and output_ok and material_ok)
         return 0 if summary["success"] else 1
     except Exception:
         summary["fatalTrace"] = traceback.format_exc()
@@ -3496,3 +5122,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -1,0 +1,221 @@
+{
+  "status": "CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_READY_FOR_NO_SOLVE_ACT",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_READY_FOR_ACT_CONTINUATION",
+  "currentSourceEvidenceFresh": true,
+  "geometryReadyForAct": true,
+  "shapeAcceptanceEvidenceAvailable": true,
+  "shapeEvidencePass": true,
+  "shapeSmoothNoseRadiusProfile": true,
+  "shapeRadiusProfileMatchesIntendedEnvelope": true,
+  "shapeProfileMaxReverseGrowthMm": 0.0,
+  "shapeProfileMaxAdjacentDropMm": 13.40592530662726,
+  "shapeProfileEnvelopeMaxAbsErrorMm": 21.65011276846115,
+  "shapeProfileMaxEnvelopeErrorMm": 17.145,
+  "gearcaseSeparatedForLoadAccounting": true,
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+  "manualOperatorCard": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MANUAL_OPERATOR_CARD_20260531.json",
+  "actRefreshGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_REFRESH_GATE_20260531.json",
+  "actContinuationGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_20260531.json",
+  "actContinuationStatus": "CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_READY_NO_SOLVE",
+  "actNoSolveDpTable": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+  "actNoSolveDpTableStatus": "CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_READY_FOR_WORKBENCH_RUN",
+  "postGearcaseNoSolveDpRowCount": 19,
+  "expectedWorkbenchParameterCount": 13,
+  "workbenchParameterMap": [
+    {
+      "workbenchParameter": "P1",
+      "name": "RADIUS",
+      "caesesPath": "|00_parameters|RADIUS",
+      "baseline": 190.5
+    },
+    {
+      "workbenchParameter": "P2",
+      "name": "NOB",
+      "caesesPath": "|00_parameters|NOB",
+      "baseline": 3
+    },
+    {
+      "workbenchParameter": "P3",
+      "name": "RADIUS_HUB_NORMALIZED",
+      "caesesPath": "|00_parameters|RADIUS_HUB_NORMALIZED",
+      "baseline": 0.3
+    },
+    {
+      "workbenchParameter": "P4",
+      "name": "CAMBER_VALUE",
+      "caesesPath": "|00_parameters|CAMBER_VALUE",
+      "baseline": 0.03
+    },
+    {
+      "workbenchParameter": "P5",
+      "name": "CHORD_AT_HUB",
+      "caesesPath": "|00_parameters|CHORD_AT_HUB",
+      "baseline": 0.32
+    },
+    {
+      "workbenchParameter": "P6",
+      "name": "PITCH_DELTA",
+      "caesesPath": "|00_parameters|PITCH_DELTA",
+      "baseline": 0.47855286751601
+    },
+    {
+      "workbenchParameter": "P7",
+      "name": "SKEW_TIP",
+      "caesesPath": "|00_parameters|SKEW_TIP",
+      "baseline": 0.3
+    },
+    {
+      "workbenchParameter": "P8",
+      "name": "RAKE_TIP",
+      "caesesPath": "|00_parameters|RAKE_TIP",
+      "baseline": 0.15
+    },
+    {
+      "workbenchParameter": "P9",
+      "name": "TIP_SMOOTHING",
+      "caesesPath": "|00_parameters|TIP_SMOOTHING",
+      "baseline": 0.15
+    },
+    {
+      "workbenchParameter": "P10",
+      "name": "TIP_PARAMETER",
+      "caesesPath": "|02_solid|tip|TIP_PARAMETER",
+      "baseline": 0.15
+    },
+    {
+      "workbenchParameter": "P11",
+      "name": "GEARCASE_NOSE_LENGTH",
+      "caesesPath": "|00_parameters|GEARCASE_NOSE_LENGTH",
+      "baseline": 142.875
+    },
+    {
+      "workbenchParameter": "P12",
+      "name": "GEARCASE_TIP_RADIUS",
+      "caesesPath": "|00_parameters|GEARCASE_TIP_RADIUS",
+      "baseline": 5.0
+    },
+    {
+      "workbenchParameter": "P13",
+      "name": "GEARCASE_BLEND_LENGTH",
+      "caesesPath": "|00_parameters|GEARCASE_BLEND_LENGTH",
+      "baseline": 7.5
+    }
+  ],
+  "installedActPreferred": true,
+  "customActFallbackOnly": true,
+  "allowedToRunWorkbenchNow": true,
+  "noSolveOnly": true,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "continuationCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+  "bridgeRefreshCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunBridgeRefresh -PassThru",
+  "readbackCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunReadback -PassThru",
+  "dpTableCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunDpTable -PassThru",
+  "noSolveGuard": {
+    "mustNotEditSourceFdb": true,
+    "mustCopyWorkbenchProjectBeforeRun": true,
+    "mustNotRunMeshing": true,
+    "mustNotRunFluent": true,
+    "mustNotRunDesignXplorer": true,
+    "mustNotRunOptiSlang": true,
+    "mustNotRunRso": true,
+    "mustUseInstalledActFirst": true,
+    "customActFallbackOnly": true,
+    "mustRequireCurrentSourceEvidenceFresh": true,
+    "mustRequireShapeAcceptanceEvidenceAvailable": true,
+    "mustRequireShapeEvidencePass": true,
+    "mustRequireSmoothNoseRadiusProfile": true,
+    "mustRequireIntendedProfileEnvelope": true,
+    "mustRequireHubFaceAndCenterBoreCoverage": true,
+    "mustRequireSeparatedGearcaseLoadAccounting": true,
+    "mustConfirmWorkbenchReadbackMatchesP1ToP13": true,
+    "mustRestoreBaselineAtFinalDesignPoint": true
+  },
+  "rows": [
+    {
+      "rowType": "manual_gate",
+      "name": "current_geometry_source",
+      "status": "pass",
+      "value": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+      "note": "Save the same .fdb with |02_solid|gearcase_final and gearcase_wall; stale source evidence must not unlock Workbench."
+    },
+    {
+      "rowType": "geometry_gate",
+      "name": "postsave_domain_gate",
+      "status": "pass",
+      "value": "POSTSAVE_AUTOGATE_READY_FOR_ACT_CONTINUATION + GEARCASE_HANDOFF_DOMAIN_GATE_PASS",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "note": "Requires same source path, newer .fdb timestamp, and axisymmetric_outboard_nose_cap fidelity evidence."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "smooth_nose_radius_profile",
+      "status": "pass",
+      "value": "smoothNoseRadiusProfile=True; maxReverseGrowthMm=0.0; maxAdjacentDropMm=13.40592530662726",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "note": "Reject a flat/bluff hub cap; require a smooth axisymmetric outboard-style nose profile before Workbench refresh."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "intended_profile_envelope",
+      "status": "pass",
+      "value": "radiusProfileMatchesIntendedEnvelope=True; maxAbsErrorMm=21.65011276846115; targetMaxErrorMm=17.145",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "note": "Reject a visually smooth but off-profile hub fairing; require the intended outboard nose-cone envelope before Workbench refresh."
+    },
+    {
+      "rowType": "shape_gate",
+      "name": "hub_face_and_center_bore_coverage",
+      "status": "pass",
+      "value": "shapeEvidencePass=True; hubBoreProbeRadiusMm=25.7175",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "note": "Reject geometry that leaves the flat hub face or center bore exposed to bypass flow."
+    },
+    {
+      "rowType": "domain_gate",
+      "name": "separated_gearcase_load_accounting",
+      "status": "pass",
+      "value": "gearcaseSeparatedForLoadAccounting=True",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -PassThru",
+      "note": "Keep stationary gearcase_wall out of prop-only KT/KQ/eta and shaft-torque reports."
+    },
+    {
+      "rowType": "act_gate",
+      "name": "installed_extension_bridge_refresh",
+      "status": "ready_for_bridge_refresh",
+      "value": "C:\\ansys_projects\\caeses44_act_bridge_refresh_tip015_20260530_002\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE_TIP015.wbpj",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunBridgeRefresh -PassThru",
+      "note": "Use the installed CAESES Workbench extension on a copied project; custom ACT remains fallback only."
+    },
+    {
+      "rowType": "readback_gate",
+      "name": "p1_p13_no_solve_readback",
+      "status": "ready_after_bridge_refresh",
+      "value": "expectedParameterCount=13",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunReadback -PassThru",
+      "note": "Abort if P11-P13 gearcase parameters or regenerated geometry outputs are missing."
+    },
+    {
+      "rowType": "dp_gate",
+      "name": "p1_p13_no_solve_dp_replay",
+      "status": "ready_after_readback",
+      "value": "rowCount=19",
+      "command": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-act-continuation.ps1 -RunId caeses44_current_branch_postgearcase_act_20260531_001 -RunDpTable -PassThru",
+      "note": "Replay copied-project geometry regeneration only; restore baseline at the final design point."
+    },
+    {
+      "rowType": "solver_gate",
+      "name": "mesh_fluent_doe_rso",
+      "status": "blocked",
+      "value": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_BLOCKED_GEOMETRY_DOMAIN",
+      "command": "",
+      "note": "No Meshing, Fluent, DesignXplorer, optiSLang, or RSO until geometry/domain and ACT no-solve gates pass."
+    }
+  ],
+  "industryDecision": "Keep CAESES 4.4 as the geometry master and use the installed CAESES Workbench ACT extension first. Only after the dedicated stationary gearcase_final/gearcase_wall body passes geometry and domain gates should Workbench be refreshed, including proof of a smooth nose radius profile, covered hub face/center bore, and separated gearcase load accounting, and that refresh must be proven by P1-P13 no-solve readback plus no-solve DP replay before any mesh, Fluent, DOE, or RSO release."
+}

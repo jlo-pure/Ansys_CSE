@@ -1,0 +1,16 @@
+rowType,name,status,value,notes
+feature,GearcaseNoseConeBrep,required,Feature Definition,Create under Features > new definition
+source,create_function,required,tools/caeses44-gearcase-final-feature-create-function.fsc,Paste into Create Function tab
+argument,hubRadius,required,FDouble,Instance expression RADIUS * RADIUS_HUB_NORMALIZED
+argument,noseLength,required,FDouble,Instance expression GEARCASE_NOSE_LENGTH
+argument,tipRadius,required,FDouble,Instance expression GEARCASE_TIP_RADIUS
+argument,blendLength,required,FDouble,Instance expression GEARCASE_BLEND_LENGTH
+argument,rootZ,required,FDouble,Default -63.5 CAESES source-coordinate hub station
+argument,wallColor,required,FColor,Custom named color gearcase_wall
+visual_check,root_face_bore_coverage,required,root end >= 51.435 mm,Cover flat hub face and center bore with external fairing
+object_path,|02_solid|gearcase_final,preferred,production BRep,Must be separately selectable/exportable
+object_path,|02_solid|final,rejected,rotating propeller,Do not union stationary fairing into rotating prop
+object_path,|02_solid|hub,rejected,rotating hub scope,Diagnostic only not stationary gearcase
+gate,shape_acceptance,required,SHAPE_GATE_READY_FOR_STATIONARY_DOMAIN_GATE,Required before domain gate
+gate,domain_gate,blocked_until_shape_pass,StationaryOnly,Run only after shape gate passes
+decision,DOE_RSO,blocked,false,Blocked until geometry/domain/mesh/MRF/reporting/reference gates pass

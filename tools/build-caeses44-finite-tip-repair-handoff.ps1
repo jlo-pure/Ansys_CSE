@@ -2,6 +2,15 @@ param(
   [string]$ConfigPath = (Join-Path (Split-Path -Parent $PSScriptRoot) "config\cfd-pipeline.json"),
   [string]$OutputRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) "review_projects"),
   [string]$RunId = "",
+  [string]$BaselinePropStep = "",
+  [string]$SectionCurvesStep = "",
+  [string]$CapPreviewStep = "",
+  [string]$SectionCurveAuditJson = "",
+  [string]$SectionCurveAuditCsv = "",
+  [string]$CapPreviewSummaryJson = "",
+  [string]$CapPreviewCsv = "",
+  [string]$ReconstructionReport = "",
+  [string]$WorkflowPlan = "",
   [switch]$StageRemote,
   [switch]$PassThru
 )
@@ -15,15 +24,15 @@ if (-not $RunId) {
 }
 
 $inputs = [ordered]@{
-  baselinePropStep = Join-Path $repoRoot "caeses_runs\caeses44_15x23p_step_export_syntax_probe_20260527_024022\caeses_15x23p_final_exportStep.step"
-  sectionCurvesStep = Join-Path $repoRoot "caeses_runs\caeses44_15x23p_tip_section_curves_20260528_001\tip_section_curves.step"
-  capPreviewStep = Join-Path $repoRoot "caeses_runs\caeses44_15x23p_section_tip_loft_cap_preview_bestfix_20260528_001\section_loft_o1_b0p05_s0p6.step"
-  sectionCurveAuditJson = Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_AUDIT_20260528.json"
-  sectionCurveAuditCsv = Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_AUDIT_20260528.csv"
-  capPreviewSummaryJson = Join-Path $repoRoot "caeses_runs\caeses44_15x23p_section_tip_loft_cap_preview_bestfix_20260528_001\section_tip_loft_cap_preview_bestfix_summary.json"
-  capPreviewCsv = Join-Path $repoRoot "plans\CAESES44_15X23P_SECTION_TIP_LOFT_CAP_BESTFIX_20260528.csv"
-  reconstructionReport = Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_RECON_PROBE_20260528.md"
-  workflowPlan = Join-Path $repoRoot "plans\OPENPROP_TO_ANSYS_PROP_CFD_WORKFLOW.md"
+  baselinePropStep = if ($BaselinePropStep) { $BaselinePropStep } else { Join-Path $repoRoot "caeses_runs\caeses44_15x23p_step_export_syntax_probe_20260527_024022\caeses_15x23p_final_exportStep.step" }
+  sectionCurvesStep = if ($SectionCurvesStep) { $SectionCurvesStep } else { Join-Path $repoRoot "caeses_runs\caeses44_15x23p_tip_section_curves_20260528_001\tip_section_curves.step" }
+  capPreviewStep = if ($CapPreviewStep) { $CapPreviewStep } else { Join-Path $repoRoot "caeses_runs\caeses44_15x23p_section_tip_loft_cap_preview_bestfix_20260528_001\section_loft_o1_b0p05_s0p6.step" }
+  sectionCurveAuditJson = if ($SectionCurveAuditJson) { $SectionCurveAuditJson } else { Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_AUDIT_20260528.json" }
+  sectionCurveAuditCsv = if ($SectionCurveAuditCsv) { $SectionCurveAuditCsv } else { Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_AUDIT_20260528.csv" }
+  capPreviewSummaryJson = if ($CapPreviewSummaryJson) { $CapPreviewSummaryJson } else { Join-Path $repoRoot "caeses_runs\caeses44_15x23p_section_tip_loft_cap_preview_bestfix_20260528_001\section_tip_loft_cap_preview_bestfix_summary.json" }
+  capPreviewCsv = if ($CapPreviewCsv) { $CapPreviewCsv } else { Join-Path $repoRoot "plans\CAESES44_15X23P_SECTION_TIP_LOFT_CAP_BESTFIX_20260528.csv" }
+  reconstructionReport = if ($ReconstructionReport) { $ReconstructionReport } else { Join-Path $repoRoot "plans\CAESES44_15X23P_TIP_SECTION_CURVE_RECON_PROBE_20260528.md" }
+  workflowPlan = if ($WorkflowPlan) { $WorkflowPlan } else { Join-Path $repoRoot "plans\OPENPROP_TO_ANSYS_PROP_CFD_WORKFLOW.md" }
 }
 
 foreach ($entry in $inputs.GetEnumerator()) {

@@ -1,0 +1,413 @@
+{
+  "status": "GEOMETRY_KINEMATICS_AUDIT",
+  "inputs": {
+    "controlMapCsv": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_GEOMETRY_CONTROL_MAP_20260528.csv",
+    "baselineSignCsv": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_BASELINE_EXPLICIT_AXIS_FLOW_REPRODUCTION_20260528.csv",
+    "step": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.step",
+    "propAxis": "Z"
+  },
+  "kinematics": {
+    "engineRpm": 3800.0,
+    "gearRatio": 2.5,
+    "propRpm": 1520.0,
+    "nRevS": 25.333333333333332,
+    "omegaRadS": 159.17402778188284,
+    "diameterIn": 15.0,
+    "diameterM": 0.381,
+    "speedMph": 29.0,
+    "advanceVelocityMS": 12.96416,
+    "advanceRatioJ": 1.343157894736842,
+    "nominalPitchIn": 23.0,
+    "nominalPitchOverDiameter": 1.5333333333333334,
+    "nominalPitchSpeedMph": 33.10606060606061,
+    "slipPctFromNominalPitch": 12.402745995423349
+  },
+  "pitchControlPoints": [
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": 0.96482259
+    },
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 0.70152732,
+      "value": 1.53333356
+    },
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p02",
+      "point": "p02",
+      "rOverR": 1.0,
+      "value": 1.08028187
+    }
+  ],
+  "chordControlPoints": [
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": 0.32
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 0.3651939,
+      "value": 0.42
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p02",
+      "point": "p02",
+      "rOverR": 0.5312675,
+      "value": 0.66263532
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p03",
+      "point": "p03",
+      "rOverR": 0.80821807,
+      "value": 0.80855778
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p04",
+      "point": "p04",
+      "rOverR": 1.0,
+      "value": 0.59454769
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p05",
+      "point": "p05",
+      "rOverR": 1.0,
+      "value": 0.016160621
+    }
+  ],
+  "rakeControlPoints": [
+    {
+      "path": "|01_blade|functions|rake|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": 0.0
+    },
+    {
+      "path": "|01_blade|functions|rake|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 1.0,
+      "value": 0.1
+    }
+  ],
+  "skewControlPoints": [
+    {
+      "path": "|01_blade|functions|skew|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": -0.08523054
+    },
+    {
+      "path": "|01_blade|functions|skew|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 0.45802448,
+      "value": -0.37383932
+    },
+    {
+      "path": "|01_blade|functions|skew|auxiliary|p03",
+      "point": "p03",
+      "rOverR": 0.8426284,
+      "value": -0.35560802
+    },
+    {
+      "path": "|01_blade|functions|skew|auxiliary|p04",
+      "point": "p04",
+      "rOverR": 1.0,
+      "value": 0.3
+    }
+  ],
+  "pitchEnvelopePointsUsed": [
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": 0.96482259
+    },
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 0.70152732,
+      "value": 1.53333356
+    },
+    {
+      "path": "|01_blade|functions|pitch|auxiliary|p02",
+      "point": "p02",
+      "rOverR": 1.0,
+      "value": 1.08028187
+    }
+  ],
+  "chordEnvelopePointsUsed": [
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p00",
+      "point": "p00",
+      "rOverR": 0.3,
+      "value": 0.32
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p01",
+      "point": "p01",
+      "rOverR": 0.3651939,
+      "value": 0.42
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p02",
+      "point": "p02",
+      "rOverR": 0.5312675,
+      "value": 0.66263532
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p03",
+      "point": "p03",
+      "rOverR": 0.80821807,
+      "value": 0.80855778
+    },
+    {
+      "path": "|01_blade|functions|chord|auxiliary|p04",
+      "point": "p04",
+      "rOverR": 1.0,
+      "value": 0.59454769
+    }
+  ],
+  "duplicatePitchStations": [],
+  "duplicateChordStations": [
+    {
+      "rOverR": 1.0,
+      "values": [
+        0.59454769,
+        0.016160621
+      ],
+      "paths": [
+        "|01_blade|functions|chord|auxiliary|p04",
+        "|01_blade|functions|chord|auxiliary|p05"
+      ]
+    }
+  ],
+  "pitchStations": [
+    {
+      "rOverR": 0.3,
+      "pitchOverDiameter": 0.96482259,
+      "pitchIn": 14.47233885,
+      "pitchMm": 367.59740679,
+      "pitchHelixAngleDeg": 45.67121247798918,
+      "advanceHelixAngleDeg": 54.94312113207012,
+      "pitchMinusAdvanceDeg": -9.271908654080939
+    },
+    {
+      "rOverR": 0.5,
+      "pitchOverDiameter": 1.2479968307963674,
+      "pitchIn": 18.71995246194551,
+      "pitchMm": 475.48679253341595,
+      "pitchHelixAngleDeg": 38.46712256217383,
+      "advanceHelixAngleDeg": 40.53311926418455,
+      "pitchMinusAdvanceDeg": -2.0659967020107217
+    },
+    {
+      "rOverR": 0.6,
+      "pitchOverDiameter": 1.389583951194551,
+      "pitchIn": 20.843759267918262,
+      "pitchMm": 529.4314854051238,
+      "pitchHelixAngleDeg": 36.397535097022946,
+      "advanceHelixAngleDeg": 35.4724332869732,
+      "pitchMinusAdvanceDeg": 0.9251018100497461
+    },
+    {
+      "rOverR": 0.70152732,
+      "pitchOverDiameter": 1.53333356,
+      "pitchIn": 23.0000034,
+      "pitchMm": 584.20008636,
+      "pitchHelixAngleDeg": 34.827583603489636,
+      "advanceHelixAngleDeg": 31.359897782183836,
+      "pitchMinusAdvanceDeg": 3.4676858213057997
+    },
+    {
+      "rOverR": 0.8,
+      "pitchOverDiameter": 1.3838618760494648,
+      "pitchIn": 20.75792814074197,
+      "pitchMm": 527.251374774846,
+      "pitchHelixAngleDeg": 28.838110188832044,
+      "advanceHelixAngleDeg": 28.121185639331248,
+      "pitchMinusAdvanceDeg": 0.7169245495007956
+    },
+    {
+      "rOverR": 0.9,
+      "pitchOverDiameter": 1.2320718730247324,
+      "pitchIn": 18.481078095370986,
+      "pitchMm": 469.419383622423,
+      "pitchHelixAngleDeg": 23.545467328799322,
+      "advanceHelixAngleDeg": 25.40981844887115,
+      "pitchMinusAdvanceDeg": -1.8643511200718272
+    },
+    {
+      "rOverR": 1.0,
+      "pitchOverDiameter": 1.08028187,
+      "pitchIn": 16.20422805,
+      "pitchMm": 411.58739247,
+      "pitchHelixAngleDeg": 18.976269519215244,
+      "advanceHelixAngleDeg": 23.148666667031076,
+      "pitchMinusAdvanceDeg": -4.172397147815833
+    }
+  ],
+  "nominalPitchAnchor": {
+    "rOverR": 0.70152732,
+    "pitchOverDiameter": 1.53333356,
+    "pitchIn": 23.0000034,
+    "pitchMm": 584.20008636,
+    "pitchHelixAngleDeg": 34.827583603489636,
+    "advanceHelixAngleDeg": 31.359897782183836,
+    "pitchMinusAdvanceDeg": 3.4676858213057997
+  },
+  "nominalPitchErrorIn": 3.4000000006528808e-06,
+  "chordAreaProxy": {
+    "assumption": "chord curve values are treated as c/R; duplicate x=1 tip closure uses max chord for a conservative envelope.",
+    "hubStationRoverR": 0.3,
+    "integralChordOverRadius_dRoverR": 0.45228933686738804,
+    "bladeCount": 3.0,
+    "expandedAreaRatioProxy": 0.4319045020212013
+  },
+  "stepAudit": {
+    "available": true,
+    "stepPath": "C:\\AI_projects\\Ansys_CSE\\workbench_runs\\caeses44_current_branch_postgearcase_act_20260603_0148_bridge\\baseline_propeller_final.step",
+    "propAxis": "Z",
+    "objectCount": 1,
+    "objects": [
+      {
+        "name": "Part__Feature",
+        "label": "Shapes",
+        "type": "Part::Feature",
+        "solids": 1,
+        "shells": 1,
+        "faces": 27,
+        "edges": 61,
+        "vertices": 36,
+        "areaMm2": 159243.91383866168,
+        "volumeMm3": 1187779.582797929,
+        "bbox": {
+          "xMin": -142.553430597682,
+          "xMax": 192.182768171244,
+          "yMin": -188.060137934795,
+          "yMax": 169.323429336574,
+          "zMin": -63.5000000000001,
+          "zMax": 53.9751384173851
+        },
+        "radialMaxMm": 190.50000000000026,
+        "radialMinMm": 22.86,
+        "axisMinMm": -63.5,
+        "axisMaxMm": 53.5369109904913
+      }
+    ],
+    "radialMaxMm": 190.50000000000026,
+    "diameterFromVerticesMm": 381.0000000000005,
+    "axisMinMm": -63.5,
+    "axisMaxMm": 53.5369109904913,
+    "axisSpanMm": 117.0369109904913
+  },
+  "signMatrix": {
+    "available": true,
+    "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_15X23P_BASELINE_EXPLICIT_AXIS_FLOW_REPRODUCTION_20260528.csv",
+    "rowCount": 6,
+    "acceptedRows": [
+      {
+        "case": "accepted_baseline_grid",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "-2287.451407",
+        "mx_n_m": "-1065.275816",
+        "abs_kt": "0.169453184",
+        "abs_kq": "0.207126158",
+        "eta0": "0.174888795",
+        "mass_imbalance_pct": "0.000008196",
+        "run_id": "caeses44_15x23p_outboard29mph1520rpm_mrf_cont50_from175_20260527_1846",
+        "decision": "reference_only"
+      },
+      {
+        "case": "accepted_fine_grid",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "-2271.602449",
+        "mx_n_m": "-1056.313068",
+        "abs_kt": "0.168279102",
+        "abs_kq": "0.205383492",
+        "eta0": "0.175150690",
+        "mass_imbalance_pct": "0.000001772",
+        "run_id": "caeses44_15x23p_outboard29mph1520rpm_fine_g35v120_mrf_cont50_from150_20260527_1911",
+        "decision": "reference_only"
+      }
+    ],
+    "rejectedRows": [
+      {
+        "case": "explicit_axis_default_plusomega",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "24319.590",
+        "mx_n_m": "-1378.781",
+        "abs_kt": "1.801582",
+        "abs_kq": "0.268082",
+        "eta0": "1.436591",
+        "mass_imbalance_pct": "0.000519",
+        "run_id": "caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_20260528_001",
+        "decision": "rejected"
+      },
+      {
+        "case": "explicit_axis_reverse_plusomega",
+        "flow_direction": "plus-x-to-minus-x",
+        "omega_rad_s": "159.174027781883",
+        "fx_n": "-12798.150",
+        "mx_n_m": "715.634",
+        "abs_kt": "0.948080",
+        "abs_kq": "0.139144",
+        "eta0": "1.456559",
+        "mass_imbalance_pct": "0.000601",
+        "run_id": "caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_20260528_001",
+        "decision": "rejected"
+      },
+      {
+        "case": "explicit_axis_default_negomega",
+        "flow_direction": "minus-x-to-plus-x",
+        "omega_rad_s": "-159.174027781883",
+        "fx_n": "13592.178",
+        "mx_n_m": "-747.105",
+        "abs_kt": "1.006901",
+        "abs_kq": "0.145263",
+        "eta0": "1.481766",
+        "mass_imbalance_pct": "0.000034",
+        "run_id": "caeses44_baseline_negzaxis_to_x_repaired_defaultflow_mrf_it25_negomega_20260528_001",
+        "decision": "rejected"
+      },
+      {
+        "case": "explicit_axis_reverse_negomega",
+        "flow_direction": "plus-x-to-minus-x",
+        "omega_rad_s": "-159.174027781883",
+        "fx_n": "-23770.978",
+        "mx_n_m": "1436.169",
+        "abs_kt": "1.760941",
+        "abs_kq": "0.279240",
+        "eta0": "1.348074",
+        "mass_imbalance_pct": "0.000148",
+        "run_id": "caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_negomega_20260528_001",
+        "decision": "rejected"
+      }
+    ],
+    "bestRejectedByKT": {
+      "case": "explicit_axis_reverse_plusomega",
+      "flowDirection": "plus-x-to-minus-x",
+      "omegaRadS": 159.174027781883,
+      "absKT": 0.94808,
+      "absKQ": 0.139144,
+      "eta0": 1.456559,
+      "absKtError": 0.778626816,
+      "absKtRatioToAccepted": 5.5949376554647685,
+      "runId": "caeses44_baseline_negzaxis_to_x_repaired_reverseflow_mrf_it25_20260528_001"
+    }
+  },
+  "decision": {
+    "nominalPitchAnchor": "pass",
+    "operatingPoint": "pass",
+    "spanwisePitch": "not_constant_pitch",
+    "flowOmegaConvention": "not_resolved_by_sign_matrix",
+    "nextAction": "Audit actual blade section/chord/area and CAESES curve evaluation before more solver tuning or DOE."
+  }
+}

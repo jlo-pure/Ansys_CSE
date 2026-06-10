@@ -1,0 +1,568 @@
+{
+  "status": "CURRENT_BRANCH_DOE_RSO_MANIFEST_READY_BLOCKED_BY_MRF_INITIALIZER_PHYSICS",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_MRF_INITIALIZER_PHYSICS",
+  "currentSourceEvidenceFresh": true,
+  "geometryReadyForAct": true,
+  "installedActNoSolvePass": true,
+  "readyForMesh": true,
+  "readyForFluentMrf": true,
+  "mrfInitializerPhysicsStatus": "CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_BLOCKED_FLOW_DIRECTION_OR_OUTLET",
+  "mrfInitializerPhysicsBlocked": true,
+  "mrfInitializerPhysicsPass": false,
+  "mrfInitializerExpectedDirectionKT": 20.551032256404554,
+  "mrfInitializerAbsKQFromMx": 0.09816755600040476,
+  "mrfInitializerAbsEta0": 44.75204263748212,
+  "mrfInitializerReverseFlow": {
+    "count": 99,
+    "maxPercent": 59.9,
+    "last": [
+      "21816",
+      "58.2",
+      "pressure-outlet 14"
+    ]
+  },
+  "blockedByMrfPropWallLabels": false,
+  "mrfPropWallSelectionNamed": false,
+  "mrfPropWallSelectionRepaired": true,
+  "mrfPropWallReportingClean": true,
+  "installedMrfReportingPass": true,
+  "readyForSolverDoeRso": false,
+  "readyForWorkbenchDoe": false,
+  "sourceParameterMap": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+  "expectedWorkbenchParameterCount": 13,
+  "parameterMapIncludesP1ToP13": true,
+  "parameterNames": [
+    "CAMBER_VALUE",
+    "CHORD_AT_HUB",
+    "GEARCASE_BLEND_LENGTH",
+    "GEARCASE_NOSE_LENGTH",
+    "GEARCASE_TIP_RADIUS",
+    "NOB",
+    "PITCH_DELTA",
+    "RADIUS",
+    "RADIUS_HUB_NORMALIZED",
+    "RAKE_TIP",
+    "SKEW_TIP",
+    "TIP_PARAMETER",
+    "TIP_SMOOTHING"
+  ],
+  "gearcaseParameters": [
+    "GEARCASE_BLEND_LENGTH",
+    "GEARCASE_NOSE_LENGTH",
+    "GEARCASE_TIP_RADIUS"
+  ],
+  "variables": [
+    {
+      "rowType": "parameter",
+      "name": "RADIUS",
+      "role": "fixed_first_branch",
+      "workbenchParameter": "P1",
+      "caesesPath": "|00_parameters|RADIUS",
+      "baseline": 190.5,
+      "lower": 190.5,
+      "upper": 190.5,
+      "status": "fixed",
+      "note": "Keep the 15 inch diameter fixed for the first installed 15x23p baseline and DOE."
+    },
+    {
+      "rowType": "parameter",
+      "name": "NOB",
+      "role": "fixed_first_branch",
+      "workbenchParameter": "P2",
+      "caesesPath": "|00_parameters|NOB",
+      "baseline": 3,
+      "lower": 3,
+      "upper": 3,
+      "status": "fixed",
+      "note": "Keep blade count fixed at 3 for this outboard propeller family."
+    },
+    {
+      "rowType": "parameter",
+      "name": "RADIUS_HUB_NORMALIZED",
+      "role": "fixed_first_branch",
+      "workbenchParameter": "P3",
+      "caesesPath": "|00_parameters|RADIUS_HUB_NORMALIZED",
+      "baseline": 0.3,
+      "lower": 0.3,
+      "upper": 0.3,
+      "status": "fixed",
+      "note": "Keep 4.5 inch hub scale fixed until the installed gearcase baseline is validated."
+    },
+    {
+      "rowType": "parameter",
+      "name": "TIP_PARAMETER",
+      "role": "geometry_cleanup_no_solve_only",
+      "workbenchParameter": "P10",
+      "caesesPath": "|02_solid|tip|TIP_PARAMETER",
+      "baseline": 0.15,
+      "lower": 0.1,
+      "upper": 0.17,
+      "status": "hold_for_first_cfd",
+      "note": "Use no-solve checks only; broad tip changes can destabilize blade-tip topology before the baseline CFD is trusted."
+    },
+    {
+      "rowType": "parameter",
+      "name": "CAMBER_VALUE",
+      "role": "first_cfd_screening",
+      "workbenchParameter": "P4",
+      "caesesPath": "|00_parameters|CAMBER_VALUE",
+      "baseline": 0.03,
+      "lower": 0.02,
+      "upper": 0.04,
+      "status": "candidate_input",
+      "note": "Low-risk blade loading variable after geometry readback passes."
+    },
+    {
+      "rowType": "parameter",
+      "name": "CHORD_AT_HUB",
+      "role": "first_cfd_screening",
+      "workbenchParameter": "P5",
+      "caesesPath": "|00_parameters|CHORD_AT_HUB",
+      "baseline": 0.32,
+      "lower": 0.28,
+      "upper": 0.38,
+      "status": "candidate_input",
+      "note": "Hub/root chord screening variable; requires mesh-quality and root-clearance checks."
+    },
+    {
+      "rowType": "parameter",
+      "name": "PITCH_DELTA",
+      "role": "first_cfd_screening",
+      "workbenchParameter": "P6",
+      "caesesPath": "|00_parameters|PITCH_DELTA",
+      "baseline": 0.47855286751601,
+      "lower": 0.45855,
+      "upper": 0.49855,
+      "status": "candidate_input",
+      "note": "Primary thrust/loading variable; keep within the proven no-solve envelope before RSO."
+    },
+    {
+      "rowType": "parameter",
+      "name": "SKEW_TIP",
+      "role": "first_cfd_screening",
+      "workbenchParameter": "P7",
+      "caesesPath": "|00_parameters|SKEW_TIP",
+      "baseline": 0.3,
+      "lower": 0.2,
+      "upper": 0.4,
+      "status": "candidate_input",
+      "note": "Swept-back blade planform variable; verify no self-intersection and tip clearance at every DP."
+    },
+    {
+      "rowType": "parameter",
+      "name": "RAKE_TIP",
+      "role": "first_cfd_screening",
+      "workbenchParameter": "P8",
+      "caesesPath": "|00_parameters|RAKE_TIP",
+      "baseline": 0.15,
+      "lower": 0.1,
+      "upper": 0.22,
+      "status": "candidate_input",
+      "note": "Blade axial/rake variable; include because user visually confirmed rake is important for the marine shape."
+    },
+    {
+      "rowType": "parameter",
+      "name": "TIP_SMOOTHING",
+      "role": "geometry_cleanup_no_solve_only",
+      "workbenchParameter": "P9",
+      "caesesPath": "|00_parameters|TIP_SMOOTHING",
+      "baseline": 0.15,
+      "lower": 0.08,
+      "upper": 0.15,
+      "status": "hold_for_first_cfd",
+      "note": "Use to maintain clean tip geometry; do not include in the first solver DOE until topology remains stable."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_NOSE_LENGTH",
+      "role": "installed_geometry_screening_after_baseline",
+      "workbenchParameter": "P11",
+      "caesesPath": "|00_parameters|GEARCASE_NOSE_LENGTH",
+      "baseline": 142.875,
+      "lower": 114.3,
+      "upper": 171.45,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; hold during first prop-only baseline, then screen installed sensitivity."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_TIP_RADIUS",
+      "role": "installed_geometry_screening_after_baseline",
+      "workbenchParameter": "P12",
+      "caesesPath": "|00_parameters|GEARCASE_TIP_RADIUS",
+      "baseline": 5.0,
+      "lower": 3.0,
+      "upper": 8.0,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; smooth finite tip radius must pass shape metrics."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_BLEND_LENGTH",
+      "role": "installed_geometry_screening_after_baseline",
+      "workbenchParameter": "P13",
+      "caesesPath": "|00_parameters|GEARCASE_BLEND_LENGTH",
+      "baseline": 7.5,
+      "lower": 5.0,
+      "upper": 12.0,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; suppresses hub/fairing knuckle and separation risk."
+    }
+  ],
+  "releaseGates": [
+    {
+      "name": "manual_caeses_save",
+      "status": "pass",
+      "note": "Current .fdb must be saved newer than the blocked probe after gearcase_final is created."
+    },
+    {
+      "name": "geometry_shape_gate",
+      "status": "pass",
+      "note": "Require exportable gearcase_final, smoothNoseRadiusProfile, radiusProfileMatchesIntendedEnvelope, hub-face coverage, and center-bore closure."
+    },
+    {
+      "name": "domain_load_accounting_gate",
+      "status": "pass",
+      "note": "Require gearcase_wall as stationary installed-load surface excluded from prop-only KT/KQ/eta and shaft torque."
+    },
+    {
+      "name": "installed_act_no_solve_gate",
+      "status": "pass",
+      "note": "Installed CAESES ACT bridge must read back P1-P13 and regenerate geometry without solving."
+    },
+    {
+      "name": "mesh_fluent_preflight_gate",
+      "status": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "note": "Fluent Meshing is allowed when this gate is READY_FOR_MESH; MRF stays blocked until mesh quality and wall-label checks pass."
+    },
+    {
+      "name": "first_cfd_gate",
+      "status": "CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_BLOCKED_MRF_INITIALIZER_PHYSICS",
+      "note": "First CFD must converge loads before any DOE/RSO release."
+    },
+    {
+      "name": "mrf_initializer_physics_gate",
+      "status": "CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_BLOCKED_FLOW_DIRECTION_OR_OUTLET",
+      "note": "First-order initializer must have physically possible KT/KQ/eta and small outlet reverse flow before second-order continuation."
+    }
+  ],
+  "doeSequence": [
+    {
+      "stage": "S0_no_solve_geometry_envelope",
+      "status": "pass_no_solve_dp_replay",
+      "scope": "Use the 19-row P1-P13 Workbench table to prove parameter transfer and geometry regeneration only."
+    },
+    {
+      "stage": "S1_single_converged_baseline",
+      "status": "blocked_mrf_initializer_physics",
+      "scope": "One accepted mesh and converged MRF baseline at 1520 rpm / 29 mph before reading performance."
+    },
+    {
+      "stage": "S2_small_screening_doe",
+      "status": "blocked_until_converged_baseline_pass",
+      "scope": "Screen P5-P9 only at first; keep diameter, blade count, hub ratio, tip cleanup, and gearcase variables fixed."
+    },
+    {
+      "stage": "S3_installed_geometry_sensitivity",
+      "status": "blocked_until_s2_pass",
+      "scope": "Add P11-P13 gearcase variables after prop baseline and load accounting are stable."
+    },
+    {
+      "stage": "S4_response_surface_optimization",
+      "status": "blocked_until_doe_quality_pass",
+      "scope": "Use DesignXplorer/RSO or optiSLang only after DOE quality, feasibility, and convergence filters are proven."
+    }
+  ],
+  "outputResponses": [
+    "prop_only_thrust_N",
+    "prop_only_torque_Nm",
+    "KT",
+    "KQ",
+    "eta0",
+    "gearcase_wall_axial_force_N",
+    "installed_total_axial_force_N",
+    "mass_imbalance_percent",
+    "load_monitor_flatness_percent",
+    "mesh_cell_count",
+    "wall_yplus_summary",
+    "min_pressure_or_cavitation_margin"
+  ],
+  "nativeNoseconeCard": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_NATIVE_FEATURE_CARD_20260531.json",
+  "noseconeFeatureDefinition": "GearcaseNoseConeBrep",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "solverCorePolicy": "floor(elements / 60000), max 12 cores",
+  "solverReleasePolicy": "Do not run Fluent MRF continuation, DesignXplorer, optiSLang, or RSO until mesh quality, wall labels, first-order initializer physics, convergence, separated reporting, and validation gates pass.",
+  "rows": [
+    {
+      "rowType": "parameter",
+      "name": "RADIUS",
+      "role": "fixed_first_branch",
+      "baseline": 190.5,
+      "lower": 190.5,
+      "upper": 190.5,
+      "status": "fixed",
+      "note": "Keep the 15 inch diameter fixed for the first installed 15x23p baseline and DOE."
+    },
+    {
+      "rowType": "parameter",
+      "name": "NOB",
+      "role": "fixed_first_branch",
+      "baseline": 3,
+      "lower": 3,
+      "upper": 3,
+      "status": "fixed",
+      "note": "Keep blade count fixed at 3 for this outboard propeller family."
+    },
+    {
+      "rowType": "parameter",
+      "name": "RADIUS_HUB_NORMALIZED",
+      "role": "fixed_first_branch",
+      "baseline": 0.3,
+      "lower": 0.3,
+      "upper": 0.3,
+      "status": "fixed",
+      "note": "Keep 4.5 inch hub scale fixed until the installed gearcase baseline is validated."
+    },
+    {
+      "rowType": "parameter",
+      "name": "TIP_PARAMETER",
+      "role": "geometry_cleanup_no_solve_only",
+      "baseline": 0.15,
+      "lower": 0.1,
+      "upper": 0.17,
+      "status": "hold_for_first_cfd",
+      "note": "Use no-solve checks only; broad tip changes can destabilize blade-tip topology before the baseline CFD is trusted."
+    },
+    {
+      "rowType": "parameter",
+      "name": "CAMBER_VALUE",
+      "role": "first_cfd_screening",
+      "baseline": 0.03,
+      "lower": 0.02,
+      "upper": 0.04,
+      "status": "candidate_input",
+      "note": "Low-risk blade loading variable after geometry readback passes."
+    },
+    {
+      "rowType": "parameter",
+      "name": "CHORD_AT_HUB",
+      "role": "first_cfd_screening",
+      "baseline": 0.32,
+      "lower": 0.28,
+      "upper": 0.38,
+      "status": "candidate_input",
+      "note": "Hub/root chord screening variable; requires mesh-quality and root-clearance checks."
+    },
+    {
+      "rowType": "parameter",
+      "name": "PITCH_DELTA",
+      "role": "first_cfd_screening",
+      "baseline": 0.47855286751601,
+      "lower": 0.45855,
+      "upper": 0.49855,
+      "status": "candidate_input",
+      "note": "Primary thrust/loading variable; keep within the proven no-solve envelope before RSO."
+    },
+    {
+      "rowType": "parameter",
+      "name": "SKEW_TIP",
+      "role": "first_cfd_screening",
+      "baseline": 0.3,
+      "lower": 0.2,
+      "upper": 0.4,
+      "status": "candidate_input",
+      "note": "Swept-back blade planform variable; verify no self-intersection and tip clearance at every DP."
+    },
+    {
+      "rowType": "parameter",
+      "name": "RAKE_TIP",
+      "role": "first_cfd_screening",
+      "baseline": 0.15,
+      "lower": 0.1,
+      "upper": 0.22,
+      "status": "candidate_input",
+      "note": "Blade axial/rake variable; include because user visually confirmed rake is important for the marine shape."
+    },
+    {
+      "rowType": "parameter",
+      "name": "TIP_SMOOTHING",
+      "role": "geometry_cleanup_no_solve_only",
+      "baseline": 0.15,
+      "lower": 0.08,
+      "upper": 0.15,
+      "status": "hold_for_first_cfd",
+      "note": "Use to maintain clean tip geometry; do not include in the first solver DOE until topology remains stable."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_NOSE_LENGTH",
+      "role": "installed_geometry_screening_after_baseline",
+      "baseline": 142.875,
+      "lower": 114.3,
+      "upper": 171.45,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; hold during first prop-only baseline, then screen installed sensitivity."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_TIP_RADIUS",
+      "role": "installed_geometry_screening_after_baseline",
+      "baseline": 5.0,
+      "lower": 3.0,
+      "upper": 8.0,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; smooth finite tip radius must pass shape metrics."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_BLEND_LENGTH",
+      "role": "installed_geometry_screening_after_baseline",
+      "baseline": 7.5,
+      "lower": 5.0,
+      "upper": 12.0,
+      "status": "no_solve_then_second_stage",
+      "note": "Promoted gearcase variable; suppresses hub/fairing knuckle and separation risk."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "manual_caeses_save",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "pass",
+      "note": "Current .fdb must be saved newer than the blocked probe after gearcase_final is created."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "geometry_shape_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "pass",
+      "note": "Require exportable gearcase_final, smoothNoseRadiusProfile, radiusProfileMatchesIntendedEnvelope, hub-face coverage, and center-bore closure."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "domain_load_accounting_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "pass",
+      "note": "Require gearcase_wall as stationary installed-load surface excluded from prop-only KT/KQ/eta and shaft torque."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "installed_act_no_solve_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "pass",
+      "note": "Installed CAESES ACT bridge must read back P1-P13 and regenerate geometry without solving."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "mesh_fluent_preflight_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "note": "Fluent Meshing is allowed when this gate is READY_FOR_MESH; MRF stays blocked until mesh quality and wall-label checks pass."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "first_cfd_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_BLOCKED_MRF_INITIALIZER_PHYSICS",
+      "note": "First CFD must converge loads before any DOE/RSO release."
+    },
+    {
+      "rowType": "release_gate",
+      "name": "mrf_initializer_physics_gate",
+      "role": "required_before_downstream",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "CURRENT_BRANCH_MRF_INITIALIZER_PHYSICS_BLOCKED_FLOW_DIRECTION_OR_OUTLET",
+      "note": "First-order initializer must have physically possible KT/KQ/eta and small outlet reverse flow before second-order continuation."
+    },
+    {
+      "rowType": "doe_stage",
+      "name": "S0_no_solve_geometry_envelope",
+      "role": "sequence",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "pass_no_solve_dp_replay",
+      "note": "Use the 19-row P1-P13 Workbench table to prove parameter transfer and geometry regeneration only."
+    },
+    {
+      "rowType": "doe_stage",
+      "name": "S1_single_converged_baseline",
+      "role": "sequence",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "blocked_mrf_initializer_physics",
+      "note": "One accepted mesh and converged MRF baseline at 1520 rpm / 29 mph before reading performance."
+    },
+    {
+      "rowType": "doe_stage",
+      "name": "S2_small_screening_doe",
+      "role": "sequence",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "blocked_until_converged_baseline_pass",
+      "note": "Screen P5-P9 only at first; keep diameter, blade count, hub ratio, tip cleanup, and gearcase variables fixed."
+    },
+    {
+      "rowType": "doe_stage",
+      "name": "S3_installed_geometry_sensitivity",
+      "role": "sequence",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "blocked_until_s2_pass",
+      "note": "Add P11-P13 gearcase variables after prop baseline and load accounting are stable."
+    },
+    {
+      "rowType": "doe_stage",
+      "name": "S4_response_surface_optimization",
+      "role": "sequence",
+      "baseline": "",
+      "lower": "",
+      "upper": "",
+      "status": "blocked_until_doe_quality_pass",
+      "note": "Use DesignXplorer/RSO or optiSLang only after DOE quality, feasibility, and convergence filters are proven."
+    }
+  ],
+  "industryDecision": "Use the installed CAESES ACT bridge to prove P1-P13 geometry regeneration before any solver update. Run DOE in stages: no-solve geometry envelope, one converged baseline, small blade-variable screening DOE, then installed gearcase sensitivity, and only then DesignXplorer/RSO or optiSLang response-surface optimization. MRF convergence is not released until propeller load reports use clean blade/hub wall accounting rather than rotating-domain fallback fragments and the first-order initializer has physically possible coefficients with small pressure-outlet reverse flow; source-named prop_solid walls remain preferred, with Fluent hub-axis split accepted only as a controlled reporting repair.",
+  "references": [
+    {
+      "name": "ANSYS Design Exploration",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb2_help/wb2h_desexplore.html",
+      "note": "Design exploration uses parameters with DOE and optimization methods; licensing/install must be available."
+    },
+    {
+      "name": "ANSYS optiSLang",
+      "url": "https://www.ansys.com/products/connect/ansys-optislang",
+      "note": "optiSLang supports process integration, DOE, sensitivity, optimization, and robustness workflows."
+    },
+    {
+      "name": "CAESES Propeller Design",
+      "url": "https://www.caeses.com/applications/turbomachinery/propeller-design/",
+      "note": "CAESES supports parametric propeller geometry and interfacing to CFD or structural analysis."
+    }
+  ]
+}

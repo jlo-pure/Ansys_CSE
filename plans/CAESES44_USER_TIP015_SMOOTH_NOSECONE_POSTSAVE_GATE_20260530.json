@@ -1,0 +1,60 @@
+{
+  "status": "SMOOTH_NOSECONE_POSTSAVE_GATE_READY_NOT_RUN",
+  "date": "2026-05-30",
+  "script": "tools/invoke-caeses44-smooth-nosecone-postsave-gate.ps1",
+  "purpose": "Safely verify the saved CAESES 4.4 smooth outboard nose-cone/gearcase object after manual GUI edits, without probing while CAESES still has the project open.",
+  "defaultPropFdbRemotePath": "C:\\caeses\\propeller.fdb",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredPropObjectPath": "|02_solid|final",
+  "defaultExportFormat": "step",
+  "defaultMinFileAgeSec": 10,
+  "preflightOnlyMode": {
+    "switch": "-PreflightOnly",
+    "readyStatus": "PREFLIGHT_READY_NO_PROBE",
+    "startsCaesesCrt": false,
+    "purpose": "Check that the .fdb is saved, stable, unlocked, and not open in CAESES before consuming a CAESES batch license."
+  },
+  "defaultBlocks": [
+    "CAESES process still open on CFD host",
+    "propeller.pid lock file present beside the .fdb",
+    ".fdb missing",
+    ".fdb saved too recently"
+  ],
+  "candidateObjectPaths": [
+    "|02_solid|gearcase_final",
+    "|02_solid|gearcase|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase|gearcase_solid",
+    "|02_solid|gearcase",
+    "|02_solid|gearcase|nose_surface",
+    "|02_solid|nosecone",
+    "|02_solid|nose_cone",
+    "|02_solid|hub|gearcase",
+    "|02_solid|hub|nosecone",
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "outputs": [
+    "smooth_nosecone_postsave_summary.json",
+    "smooth_nosecone_postsave_summary.csv",
+    "object_path_probe_summary.json",
+    "object_path_probe_candidates.csv",
+    "gearcase_shape_acceptance_gate.json",
+    "gearcase_shape_acceptance_gate.csv",
+    "gearcase_shape_acceptance_gate.md",
+    "exports/*.step"
+  ],
+  "requiredIntermediateGate": "tools/build-caeses44-gearcase-shape-acceptance-gate.py",
+  "optionalNextGate": "tools/invoke-caeses44-gearcase-domain-gate.ps1",
+  "passCriteria": [
+    "preflight has fdbExists=true",
+    "preflight has caesesProcessCount=0 unless -AllowOpenCaeses is explicitly used",
+    "preflight has pidExists=false unless -AllowPidFile is explicitly used",
+    "preflight-only mode returns PREFLIGHT_READY_NO_PROBE without launching CAESES_crt.exe",
+    "object path probe exports a non-empty dedicated gearcase/nose-cone STEP",
+    "productionObjectPath is not |02_solid|hub and not |02_solid|final",
+    "gearcase shape gate reaches SHAPE_GATE_READY_FOR_STATIONARY_DOMAIN_GATE before domain gate",
+    "domain gate is blocked with BLOCKED_SHAPE_GATE_NOT_READY when shape gate has not passed"
+  ],
+  "industryDecision": "A smooth nose cone is appropriate for an outboard-condition branch, but it should remain a stationary, separately reportable fairing/gearcase object. Open-water prop-only coefficients should not include stationary gearcase thrust or shaft torque; DOE/RSO remains blocked until object-path, shape, domain, wall-zone, mesh, y+, signed-MRF, separated reporting, and reference-data gates pass."
+}

@@ -1,0 +1,702 @@
+{
+  "status": "CURRENT_BRANCH_NOSECONE_NATIVE_FEATURE_CARD_READY_WAITING_FOR_MANUAL_SAVE",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_HUB_BORE_TOPOLOGY",
+  "currentSourceEvidenceFresh": false,
+  "featureDefinitionName": "GearcaseNoseConeBrep",
+  "featureInstancePath": "|02_solid|gearcase_final",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "fscScaffoldPath": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+  "fscScaffoldAuditStatus": "pass",
+  "fscScaffoldAudit": [
+    {
+      "name": "wall_color_argument",
+      "status": "pass",
+      "value": "wallColor",
+      "note": "Color/custom-name argument needed for gearcase_wall transfer."
+    },
+    {
+      "name": "root_close_disk",
+      "status": "pass",
+      "value": "root_close",
+      "note": "Root cap covers the flat hub face and center bore."
+    },
+    {
+      "name": "root_cyl_shoulder",
+      "status": "pass",
+      "value": "root_cyl",
+      "note": "Short hub-radius shoulder avoids an abrupt knuckle at the hub."
+    },
+    {
+      "name": "bore_plug_outer_surface",
+      "status": "pass",
+      "value": "bore_outer_surface",
+      "note": "Stationary plug side wall closes the central hub bore."
+    },
+    {
+      "name": "bore_plug_aft_cap",
+      "status": "pass",
+      "value": "bore_aft_cap_surface",
+      "note": "Aft cap prevents an internal bore through-flow path."
+    },
+    {
+      "name": "bore_plug_colored_brep",
+      "status": "pass",
+      "value": "bore_cyl_brep([bore_outer_surface]).setColor(wallColor)",
+      "note": "Bore plug side wall keeps gearcase_wall identity."
+    },
+    {
+      "name": "smooth_outer_spline",
+      "status": "pass",
+      "value": "nose_outer",
+      "note": "Smooth outer profile from hub shoulder to finite nose tip."
+    },
+    {
+      "name": "tip_cap",
+      "status": "pass",
+      "value": "tip_cap",
+      "note": "Finite nose cap closes the upstream end."
+    },
+    {
+      "name": "solid_from_intersections",
+      "status": "pass",
+      "value": "fbrepsolidfromintersections",
+      "note": "Native CAESES solid body route."
+    },
+    {
+      "name": "gearcase_final_brep",
+      "status": "pass",
+      "value": "brep gearcase_final",
+      "note": "Exportable production BRep object."
+    },
+    {
+      "name": "source_marker",
+      "status": "pass",
+      "value": "CODEX_GEARCASE_FEATURE|created|gearcase_final",
+      "note": "Console marker for manual readback."
+    }
+  ],
+  "profilePreview": [
+    {
+      "station": "root_face",
+      "normalized": 0.0,
+      "zMm": -63.5,
+      "radiusMm": 57.15,
+      "role": "closed disk over flat hub face and center bore"
+    },
+    {
+      "station": "shoulder_end",
+      "normalized": 0.0,
+      "zMm": -71.0,
+      "radiusMm": 57.15,
+      "role": "short hub-radius shoulder before the smooth nose starts"
+    },
+    {
+      "station": "nose_0.125",
+      "normalized": 0.125,
+      "zMm": -87.921875,
+      "radiusMm": 54.9091796875,
+      "role": "smooth monotone radius envelope preview"
+    },
+    {
+      "station": "nose_0.25",
+      "normalized": 0.25,
+      "zMm": -104.84375,
+      "radiusMm": 49.0015625,
+      "role": "smooth monotone radius envelope preview"
+    },
+    {
+      "station": "nose_0.5",
+      "normalized": 0.5,
+      "zMm": -138.6875,
+      "radiusMm": 31.075,
+      "role": "smooth monotone radius envelope preview"
+    },
+    {
+      "station": "nose_0.75",
+      "normalized": 0.75,
+      "zMm": -172.53125,
+      "radiusMm": 13.1484375,
+      "role": "smooth monotone radius envelope preview"
+    },
+    {
+      "station": "nose_0.875",
+      "normalized": 0.875,
+      "zMm": -189.453125,
+      "radiusMm": 7.2408203125,
+      "role": "smooth monotone radius envelope preview"
+    },
+    {
+      "station": "nose_1",
+      "normalized": 1.0,
+      "zMm": -206.375,
+      "radiusMm": 5.0,
+      "role": "smooth monotone radius envelope preview"
+    }
+  ],
+  "profilePreviewMetrics": {
+    "status": "preview_pass_not_fdb_proof",
+    "method": "smoothstep_radius_envelope_preview",
+    "note": "This previews the intended monotone fairing profile; the post-save CAESES shape gate remains authoritative.",
+    "rootZMm": -63.5,
+    "zBlendMm": -71.0,
+    "zTipMm": -206.375,
+    "axialSpanMm": 142.875,
+    "activeNoseSpanMm": 135.375,
+    "previewMaxReverseGrowthMm": 0.0,
+    "previewMaxAdjacentDropMm": 17.9265625,
+    "previewRootCoversHubRadiusMm": 57.15,
+    "previewTipRadiusMm": 5.0
+  },
+  "argumentMap": [
+    {
+      "name": "hubRadius",
+      "status": "set_from_current_prop",
+      "value": "57.15",
+      "note": "Use RADIUS * RADIUS_HUB_NORMALIZED, currently the 4.5 inch hub radius."
+    },
+    {
+      "name": "noseLength",
+      "status": "set_baseline",
+      "value": "142.875",
+      "note": "Baseline upstream bullet length for the first installed branch."
+    },
+    {
+      "name": "tipRadius",
+      "status": "set_baseline",
+      "value": "5.0",
+      "note": "Finite radius avoids a singular sharp point."
+    },
+    {
+      "name": "blendLength",
+      "status": "set_baseline",
+      "value": "7.5",
+      "note": "Short cylindrical/smooth shoulder to suppress a hub knuckle."
+    },
+    {
+      "name": "rootZ",
+      "status": "set_from_current_hub",
+      "value": "-63.5",
+      "note": "Current negative-Z hub front reference used by existing current-branch gates."
+    },
+    {
+      "name": "hubBoreRadius",
+      "status": "set_bore_plug",
+      "value": "25.7175",
+      "note": "Bind to GEARCASE_BORE_PLUG_RADIUS; closes the central bore wall that produced Fluent surface _169."
+    },
+    {
+      "name": "boreAftZ",
+      "status": "set_bore_plug",
+      "value": "50.8",
+      "note": "Bind to GEARCASE_BORE_AFT_Z or the native aft hub-face expression so the plug extends through the hub bore."
+    },
+    {
+      "name": "wallColor",
+      "status": "set_required",
+      "value": "gearcase_wall",
+      "note": "Custom CAESES color/name must transfer as the stationary wall selection."
+    }
+  ],
+  "implementationSteps": [
+    "Open only the active current branch: C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb.",
+    "Do not open or save C:\\caeses\\propeller.fdb for this branch.",
+    "Create/confirm the CAESES Feature Definition named GearcaseNoseConeBrep.",
+    "Paste the create function from C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc.",
+    "Add arguments hubRadius, noseLength, tipRadius, blendLength, rootZ, hubBoreRadius, boreAftZ, and wallColor using the values in the argument map.",
+    "Create a persistent feature instance under 02_solid and expose it as |02_solid|gearcase_final.",
+    "Assign the custom wall/color identity gearcase_wall; keep the body stationary and separate from |02_solid|final.",
+    "Verify the root disk covers the hub face and the bore plug closes the center hole through the hub.",
+    "Save the same .fdb, close CAESES, then run the guarded post-save pipeline."
+  ],
+  "rejectionRules": [
+    "Do not union the nose cone into |02_solid|final.",
+    "Do not use |02_solid|hub or |02_solid|final as the stationary gearcase body.",
+    "Do not leave the center bore open in the water-only baseline branch.",
+    "Do not model the full lower unit/skeg/exhaust path until the axisymmetric installed branch is validated.",
+    "Do not run ACT, mesh, Fluent, DOE, or RSO from this card alone; use it only to create the CAESES body."
+  ],
+  "acceptanceGates": [
+    "|02_solid|gearcase_final exists as an exportable BRep body.",
+    "gearcase_wall exists as a stationary wall identity on the nose-cone body.",
+    "Shape gate reports smoothNoseRadiusProfile=True and radiusProfileMatchesIntendedEnvelope=True from the current saved .fdb.",
+    "Shape gate reports centerBoreClosedAtRoot=True and rootEndCoversHubFace=True.",
+    "Load-accounting gate proves gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque.",
+    "Zero-iteration or short MRF topology gate reports no large unclassified rotating wall like surface _169."
+  ],
+  "currentPropellerParameters": {
+    "RADIUS": "190.5",
+    "RADIUS_HUB_NORMALIZED": "0.3",
+    "NOB": "3",
+    "TIP_PARAMETER": "0.15",
+    "TIP_SMOOTHING": "0.15",
+    "PITCH_DELTA": "0.47855286751601",
+    "SKEW_TIP": "0.30",
+    "RAKE_TIP": "0.15",
+    "CHORD_AT_HUB": "0.32",
+    "CAMBER_VALUE": "0.03"
+  },
+  "targets": {
+    "diameterMm": 381.0,
+    "hubDiameterMm": 114.3,
+    "bulletRadiusMm": 57.15,
+    "noseLengthMm": 142.875,
+    "tipRadiusMm": 5.0,
+    "blendLengthMm": 7.5,
+    "minAxialSpanMm": 107.15625,
+    "minGearcaseRadiusMm": 51.435,
+    "minRootFaceCoverageRadiusMm": 51.435,
+    "minNoseTipRadiusMm": 1.25,
+    "maxNoseTipRadiusMm": 12.5,
+    "maxProfileReverseGrowthMm": 6.858,
+    "maxProfileAdjacentDropMm": 40.004999999999995,
+    "centerBoreClosedAtRoot": "required",
+    "hubBoreProbeRadiusMm": 25.7175,
+    "maxGearcaseRadiusMm": 71.4375,
+    "maxCenterOffsetMm": 2.0,
+    "sourceAxis": "negativez"
+  },
+  "standardReferences": [
+    {
+      "name": "caeses_generic_blade",
+      "url": "https://docs.caeses.com/tutorials/propeller/generic-blade/",
+      "note": "CAESES generic propeller modeling uses radial functions for rake, skew, pitch, chord, thickness, and camber."
+    },
+    {
+      "name": "caeses_propeller_design",
+      "url": "https://www.caeses.com/applications/turbomachinery/propeller-design/",
+      "note": "CAESES documents parametric propeller workflows with tip/hub geometry and external CFD interfacing."
+    },
+    {
+      "name": "ittc_podded_propulsion_2021",
+      "url": "https://www.ittc.info/media/11794/75-02-03-013.pdf",
+      "note": "ITTC podded-propulsor guidance distinguishes fairing/hub effects and supports smooth fairing geometry to avoid knuckles/separation."
+    },
+    {
+      "name": "kongsberg_open_water_test",
+      "url": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+      "note": "Open-water testing practice uses a smooth non-rotating transition between the upstream shaft and propeller hub."
+    },
+    {
+      "name": "ittc_open_water_test",
+      "url": "https://ittc.info/media/11808/75-02-03-021.pdf",
+      "note": "ITTC open-water procedure context supports recording hub/fairing geometry and keeping propeller performance coefficients comparable."
+    }
+  ],
+  "postSaveCommand": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_REPAIR_OPERATOR_20260601.json",
+  "readyForAct": false,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "source",
+      "name": "active_current_branch_fdb",
+      "status": "manual_open",
+      "value": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Open and save this exact file only."
+    },
+    {
+      "rowType": "source_warning",
+      "name": "stale_base_project",
+      "status": "do_not_open",
+      "value": "C:\\caeses\\propeller.fdb",
+      "note": "Historical sample path only."
+    },
+    {
+      "rowType": "feature",
+      "name": "GearcaseNoseConeBrep",
+      "status": "native_caeses_feature_definition",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+      "note": "Feature create function is the source for the smooth stationary nose cone."
+    },
+    {
+      "rowType": "object",
+      "name": "production_object",
+      "status": "required",
+      "value": "|02_solid|gearcase_final",
+      "note": "Dedicated stationary BRep body for ANSYS import and wall selection."
+    },
+    {
+      "rowType": "wall",
+      "name": "stationary_wall_identity",
+      "status": "required",
+      "value": "gearcase_wall",
+      "note": "Separated installed-load wall; not a prop-only torque wall."
+    },
+    {
+      "rowType": "argument",
+      "name": "hubRadius",
+      "status": "set_from_current_prop",
+      "value": "57.15",
+      "note": "Use RADIUS * RADIUS_HUB_NORMALIZED, currently the 4.5 inch hub radius."
+    },
+    {
+      "rowType": "argument",
+      "name": "noseLength",
+      "status": "set_baseline",
+      "value": "142.875",
+      "note": "Baseline upstream bullet length for the first installed branch."
+    },
+    {
+      "rowType": "argument",
+      "name": "tipRadius",
+      "status": "set_baseline",
+      "value": "5.0",
+      "note": "Finite radius avoids a singular sharp point."
+    },
+    {
+      "rowType": "argument",
+      "name": "blendLength",
+      "status": "set_baseline",
+      "value": "7.5",
+      "note": "Short cylindrical/smooth shoulder to suppress a hub knuckle."
+    },
+    {
+      "rowType": "argument",
+      "name": "rootZ",
+      "status": "set_from_current_hub",
+      "value": "-63.5",
+      "note": "Current negative-Z hub front reference used by existing current-branch gates."
+    },
+    {
+      "rowType": "argument",
+      "name": "hubBoreRadius",
+      "status": "set_bore_plug",
+      "value": "25.7175",
+      "note": "Bind to GEARCASE_BORE_PLUG_RADIUS; closes the central bore wall that produced Fluent surface _169."
+    },
+    {
+      "rowType": "argument",
+      "name": "boreAftZ",
+      "status": "set_bore_plug",
+      "value": "50.8",
+      "note": "Bind to GEARCASE_BORE_AFT_Z or the native aft hub-face expression so the plug extends through the hub bore."
+    },
+    {
+      "rowType": "argument",
+      "name": "wallColor",
+      "status": "set_required",
+      "value": "gearcase_wall",
+      "note": "Custom CAESES color/name must transfer as the stationary wall selection."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "wall_color_argument",
+      "status": "pass",
+      "value": "wallColor",
+      "note": "Color/custom-name argument needed for gearcase_wall transfer."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "root_close_disk",
+      "status": "pass",
+      "value": "root_close",
+      "note": "Root cap covers the flat hub face and center bore."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "root_cyl_shoulder",
+      "status": "pass",
+      "value": "root_cyl",
+      "note": "Short hub-radius shoulder avoids an abrupt knuckle at the hub."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "bore_plug_outer_surface",
+      "status": "pass",
+      "value": "bore_outer_surface",
+      "note": "Stationary plug side wall closes the central hub bore."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "bore_plug_aft_cap",
+      "status": "pass",
+      "value": "bore_aft_cap_surface",
+      "note": "Aft cap prevents an internal bore through-flow path."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "bore_plug_colored_brep",
+      "status": "pass",
+      "value": "bore_cyl_brep([bore_outer_surface]).setColor(wallColor)",
+      "note": "Bore plug side wall keeps gearcase_wall identity."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "smooth_outer_spline",
+      "status": "pass",
+      "value": "nose_outer",
+      "note": "Smooth outer profile from hub shoulder to finite nose tip."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "tip_cap",
+      "status": "pass",
+      "value": "tip_cap",
+      "note": "Finite nose cap closes the upstream end."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "solid_from_intersections",
+      "status": "pass",
+      "value": "fbrepsolidfromintersections",
+      "note": "Native CAESES solid body route."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "gearcase_final_brep",
+      "status": "pass",
+      "value": "brep gearcase_final",
+      "note": "Exportable production BRep object."
+    },
+    {
+      "rowType": "fsc_audit",
+      "name": "source_marker",
+      "status": "pass",
+      "value": "CODEX_GEARCASE_FEATURE|created|gearcase_final",
+      "note": "Console marker for manual readback."
+    },
+    {
+      "rowType": "profile_metric",
+      "name": "smoothstep_radius_preview",
+      "status": "preview_pass_not_fdb_proof",
+      "value": "reverseGrowth=0; adjacentDrop=17.9266",
+      "note": "This previews the intended monotone fairing profile; the post-save CAESES shape gate remains authoritative."
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "root_face",
+      "status": "intended_shape",
+      "value": "zMm=-63.5; radiusMm=57.15",
+      "note": "closed disk over flat hub face and center bore"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "shoulder_end",
+      "status": "intended_shape",
+      "value": "zMm=-71; radiusMm=57.15",
+      "note": "short hub-radius shoulder before the smooth nose starts"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_0.125",
+      "status": "intended_shape",
+      "value": "zMm=-87.9219; radiusMm=54.9092",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_0.25",
+      "status": "intended_shape",
+      "value": "zMm=-104.844; radiusMm=49.0016",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_0.5",
+      "status": "intended_shape",
+      "value": "zMm=-138.688; radiusMm=31.075",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_0.75",
+      "status": "intended_shape",
+      "value": "zMm=-172.531; radiusMm=13.1484",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_0.875",
+      "status": "intended_shape",
+      "value": "zMm=-189.453; radiusMm=7.24082",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "profile_preview",
+      "name": "nose_1",
+      "status": "intended_shape",
+      "value": "zMm=-206.375; radiusMm=5",
+      "note": "smooth monotone radius envelope preview"
+    },
+    {
+      "rowType": "step",
+      "name": "Open only the active current branch: C:\\ansys_pr",
+      "status": "required",
+      "value": "Open only the active current branch: C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Do not open or save C:\\caeses\\propeller.fdb for ",
+      "status": "required",
+      "value": "Do not open or save C:\\caeses\\propeller.fdb for this branch.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Create/confirm the CAESES Feature Definition nam",
+      "status": "required",
+      "value": "Create/confirm the CAESES Feature Definition named GearcaseNoseConeBrep.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Paste the create function from C:\\AI_projects\\An",
+      "status": "required",
+      "value": "Paste the create function from C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Add arguments hubRadius, noseLength, tipRadius, ",
+      "status": "required",
+      "value": "Add arguments hubRadius, noseLength, tipRadius, blendLength, rootZ, hubBoreRadius, boreAftZ, and wallColor using the values in the argument map.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Create a persistent feature instance under 02_so",
+      "status": "required",
+      "value": "Create a persistent feature instance under 02_solid and expose it as |02_solid|gearcase_final.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Assign the custom wall/color identity gearcase_w",
+      "status": "required",
+      "value": "Assign the custom wall/color identity gearcase_wall; keep the body stationary and separate from |02_solid|final.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Verify the root disk covers the hub face and the",
+      "status": "required",
+      "value": "Verify the root disk covers the hub face and the bore plug closes the center hole through the hub.",
+      "note": ""
+    },
+    {
+      "rowType": "step",
+      "name": "Save the same .fdb, close CAESES, then run the g",
+      "status": "required",
+      "value": "Save the same .fdb, close CAESES, then run the guarded post-save pipeline.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not union the nose cone into |02_solid|final.",
+      "status": "required",
+      "value": "Do not union the nose cone into |02_solid|final.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not use |02_solid|hub or |02_solid|final as t",
+      "status": "required",
+      "value": "Do not use |02_solid|hub or |02_solid|final as the stationary gearcase body.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not leave the center bore open in the water-o",
+      "status": "required",
+      "value": "Do not leave the center bore open in the water-only baseline branch.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not model the full lower unit/skeg/exhaust pa",
+      "status": "required",
+      "value": "Do not model the full lower unit/skeg/exhaust path until the axisymmetric installed branch is validated.",
+      "note": ""
+    },
+    {
+      "rowType": "reject",
+      "name": "Do not run ACT, mesh, Fluent, DOE, or RSO from t",
+      "status": "required",
+      "value": "Do not run ACT, mesh, Fluent, DOE, or RSO from this card alone; use it only to create the CAESES body.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "|02_solid|gearcase_final exists as an exportable",
+      "status": "required",
+      "value": "|02_solid|gearcase_final exists as an exportable BRep body.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "gearcase_wall exists as a stationary wall identi",
+      "status": "required",
+      "value": "gearcase_wall exists as a stationary wall identity on the nose-cone body.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "Shape gate reports smoothNoseRadiusProfile=True ",
+      "status": "required",
+      "value": "Shape gate reports smoothNoseRadiusProfile=True and radiusProfileMatchesIntendedEnvelope=True from the current saved .fdb.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "Shape gate reports centerBoreClosedAtRoot=True a",
+      "status": "required",
+      "value": "Shape gate reports centerBoreClosedAtRoot=True and rootEndCoversHubFace=True.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "Load-accounting gate proves gearcase_wall is exc",
+      "status": "required",
+      "value": "Load-accounting gate proves gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque.",
+      "note": ""
+    },
+    {
+      "rowType": "acceptance_gate",
+      "name": "Zero-iteration or short MRF topology gate report",
+      "status": "required",
+      "value": "Zero-iteration or short MRF topology gate reports no large unclassified rotating wall like surface _169.",
+      "note": ""
+    },
+    {
+      "rowType": "standard_reference",
+      "name": "caeses_generic_blade",
+      "status": "referenced",
+      "value": "https://docs.caeses.com/tutorials/propeller/generic-blade/",
+      "note": "CAESES generic propeller modeling uses radial functions for rake, skew, pitch, chord, thickness, and camber."
+    },
+    {
+      "rowType": "standard_reference",
+      "name": "caeses_propeller_design",
+      "status": "referenced",
+      "value": "https://www.caeses.com/applications/turbomachinery/propeller-design/",
+      "note": "CAESES documents parametric propeller workflows with tip/hub geometry and external CFD interfacing."
+    },
+    {
+      "rowType": "standard_reference",
+      "name": "ittc_podded_propulsion_2021",
+      "status": "referenced",
+      "value": "https://www.ittc.info/media/11794/75-02-03-013.pdf",
+      "note": "ITTC podded-propulsor guidance distinguishes fairing/hub effects and supports smooth fairing geometry to avoid knuckles/separation."
+    },
+    {
+      "rowType": "standard_reference",
+      "name": "kongsberg_open_water_test",
+      "status": "referenced",
+      "value": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+      "note": "Open-water testing practice uses a smooth non-rotating transition between the upstream shaft and propeller hub."
+    },
+    {
+      "rowType": "standard_reference",
+      "name": "ittc_open_water_test",
+      "status": "referenced",
+      "value": "https://ittc.info/media/11808/75-02-03-021.pdf",
+      "note": "ITTC open-water procedure context supports recording hub/fairing geometry and keeping propeller performance coefficients comparable."
+    }
+  ],
+  "industryDecision": "Use a native CAESES 4.4 parametric smooth stationary nose-cone feature as the first installed outboard approximation. This follows propeller/fairing practice better than leaving a blunt flat hub face or open bore, while keeping gearcase_wall load accounting separate from prop-only KT/KQ/eta and shaft torque."
+}

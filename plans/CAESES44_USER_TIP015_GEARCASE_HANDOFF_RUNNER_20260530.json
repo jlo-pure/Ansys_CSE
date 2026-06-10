@@ -1,0 +1,56 @@
+{
+  "status": "GEARCASE_HANDOFF_RUNNER_READY_NOT_RUN",
+  "date": "2026-05-30",
+  "script": "tools/invoke-caeses44-gearcase-handoff-runner.ps1",
+  "defaultMode": "preflight_only",
+  "requiresRunProbeForCaesesBatch": true,
+  "skipsUnchangedFdbAfterBlockedProbe": true,
+  "skipProbeIfFdbUnchangedSinceUtc": "2026-05-27T04:39:12",
+  "forceProbeOverride": "-ForceProbeUnchangedFdb",
+  "runDomainGateRequiresRunProbe": true,
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "rejectedProductionObjectPaths": [
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "candidateObjectPaths": [
+    "|02_solid|gearcase_final",
+    "|02_solid|gearcase|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase|gearcase_solid",
+    "|02_solid|gearcase",
+    "|02_solid|gearcase|nose_surface",
+    "|02_solid|nosecone",
+    "|02_solid|nose_cone",
+    "|02_solid|hub|gearcase",
+    "|02_solid|hub|nosecone",
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "statuses": [
+    "BLOCKED_PREFLIGHT",
+    "BLOCKED_PREFLIGHT_RECHECK",
+    "PREFLIGHT_READY_WAITING_FOR_RUNPROBE",
+    "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+    "GEARCASE_HANDOFF_BLOCKED_NO_DEDICATED_GEARCASE",
+    "GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND",
+    "GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_SHAPE_BLOCKED",
+    "GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_SHAPE_READY",
+    "GEARCASE_HANDOFF_DEDICATED_EXPORT_FOUND_DOMAIN_BLOCKED",
+    "GEARCASE_HANDOFF_DOMAIN_GATE_PASS"
+  ],
+  "outputs": [
+    "gearcase_handoff_summary.json",
+    "gearcase_handoff_summary.csv",
+    "smooth_nosecone_postsave_summary.json",
+    "object_path_probe_summary.json",
+    "object_path_probe_candidates.csv",
+    "shapeAcceptanceEvidence",
+    "gearcase_shape_acceptance_gate.json",
+    "gearcase_shape_acceptance_gate.csv",
+    "gearcase_shape_acceptance_gate.md",
+    "caeses44_gearcase_domain_gate_summary.json"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_GEOMETRY_DOMAIN_WALL_MESH_MRF_REPORTING_REFERENCE_GATES_PASS",
+  "industryDecision": "A CAESES-master outboard handoff should preflight without license use, then require an explicit probe to export a dedicated stationary gearcase body, then require shape acceptance before stationary-domain and wall-label gates before Fluent mesh or DOE/RSO."
+}

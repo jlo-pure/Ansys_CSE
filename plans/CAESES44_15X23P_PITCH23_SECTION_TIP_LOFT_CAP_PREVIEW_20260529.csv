@@ -1,0 +1,2 @@
+name,capOnly,offsetMm,terminalBackoffMm,terminalScale,stepPath,stepBytes,isValid,solids,faces,edges,minEdgeLengthMm,edgesLt0p1,edgesLt0p5
+section_loft_o1_b0p05_s0p6,True,1.0,0.05,0.6,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_pitch23_tip_section_repair_refs_20260529_001\cap_preview\section_loft_o1_b0p05_s0p6.step,7710,True,0,3,12,1.7266170493050685,0,0

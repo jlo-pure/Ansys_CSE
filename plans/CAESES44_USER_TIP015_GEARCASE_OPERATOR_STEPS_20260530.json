@@ -1,0 +1,60 @@
+{
+  "status": "OPERATOR_STEPS_READY_WAITING_FOR_MANUAL_CAESES_EDIT",
+  "date": "2026-05-30",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "featureDefinition": "GearcaseNoseConeBrep",
+  "createFunctionSource": "tools/caeses44-gearcase-final-feature-create-function.fsc",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredArguments": [
+    {
+      "name": "hubRadius",
+      "type": "FDouble",
+      "default": 57.15,
+      "instanceValue": "RADIUS * RADIUS_HUB_NORMALIZED"
+    },
+    {
+      "name": "noseLength",
+      "type": "FDouble",
+      "default": 142.875,
+      "instanceValue": "GEARCASE_NOSE_LENGTH"
+    },
+    {
+      "name": "tipRadius",
+      "type": "FDouble",
+      "default": 5.0,
+      "instanceValue": "GEARCASE_TIP_RADIUS"
+    },
+    {
+      "name": "blendLength",
+      "type": "FDouble",
+      "default": 7.5,
+      "instanceValue": "GEARCASE_BLEND_LENGTH"
+    },
+    {
+      "name": "rootZ",
+      "type": "FDouble",
+      "default": -63.5,
+      "instanceValue": "-63.5"
+    },
+    {
+      "name": "wallColor",
+      "type": "FColor",
+      "default": "gearcase_wall",
+      "instanceValue": "custom named color gearcase_wall"
+    }
+  ],
+  "acceptance": {
+    "dedicatedObjectPathRequired": true,
+    "surfaceOnlyAllowed": false,
+    "wallColorRequired": true,
+    "separateFromRotatingProp": true,
+    "minimumHubCoverageRadiusMm": 51.435,
+    "rootFaceCoverageRequired": true,
+    "centerBoreCoveredByFairing": true,
+    "minimumRootFaceCoverageRadiusMm": 51.435,
+    "fdbMustBeNewerThanUtc": "2026-05-27T04:39:12"
+  },
+  "nextCommandAfterSave": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -RunId caeses44_user_tip015_gearcase_after_manual_save_001 -RunProbe -PassThru",
+  "readyForDoeRso": false,
+  "industryDecision": "Use a dedicated stationary gearcase_wall BRep for the installed outboard branch, keep it separate from rotating prop torque, and only proceed to ANSYS domain/mesh gates after shape acceptance."
+}

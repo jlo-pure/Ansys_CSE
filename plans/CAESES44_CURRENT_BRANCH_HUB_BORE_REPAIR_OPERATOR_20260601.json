@@ -1,0 +1,77 @@
+{
+  "status": "CURRENT_BRANCH_HUB_BORE_REPAIR_OPERATOR_READY_MANUAL_CAESES_EDIT_REQUIRED",
+  "date": "2026-06-01",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "topologyGate": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ROTATING_WALL_TOPOLOGY_GATE_20260601.json",
+  "topologyGateStatus": "CURRENT_BRANCH_ROTATING_WALL_TOPOLOGY_BLOCKED_HUB_BORE_REPAIR",
+  "surface169UnclassifiedWall": {
+    "name": "rotating_fluid-solid:1-stationary_fluid-solid_169",
+    "areaM2": 0.02473582168349564,
+    "areaFractionOfCoeff": 0.18929697250403932,
+    "centroidX": 0.0129091586351972,
+    "centroidRadiusYZ": 1.5316656836629663e-05,
+    "large": true
+  },
+  "largeUnclassifiedRotatingWalls": [
+    {
+      "name": "rotating_fluid-solid:1-stationary_fluid-solid_169",
+      "areaM2": 0.02473582168349564,
+      "areaFractionOfCoeff": 0.18929697250403932,
+      "centroidX": 0.0129091586351972,
+      "centroidRadiusYZ": 1.5316656836629663e-05,
+      "large": true
+    }
+  ],
+  "featureScaffold": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+  "featureScaffoldChecks": {
+    "hasHubBoreRadiusArgument": true,
+    "hasBoreAftZArgument": true,
+    "hasBorePlugPoints": true,
+    "hasBorePlugSurfaces": true,
+    "hasBorePlugBreps": true,
+    "borePlugIncludedInSolidSources": true,
+    "wallColorAppliedToPlug": true
+  },
+  "featureScaffoldReadyForBorePlugEdit": true,
+  "targetDimensionsMm": {
+    "hubDiameterMm": 114.3,
+    "hubRadiusMm": 57.15,
+    "hubBorePlugRadiusMm": 25.7175,
+    "rootZMm": -63.5,
+    "boreAftZMm": 50.8,
+    "noseLengthMm": 142.875,
+    "tipRadiusMm": 5.0,
+    "blendLengthMm": 7.5
+  },
+  "propellerParametersToPreserve": {
+    "RADIUS": "190.5",
+    "RADIUS_HUB_NORMALIZED": "0.3",
+    "NOB": "3",
+    "TIP_PARAMETER": "0.15",
+    "TIP_SMOOTHING": "0.15",
+    "PITCH_DELTA": "0.47855286751601",
+    "SKEW_TIP": "0.30",
+    "RAKE_TIP": "0.15",
+    "CHORD_AT_HUB": "0.32",
+    "CAMBER_VALUE": "0.03"
+  },
+  "manualEditRequired": true,
+  "manualEditRule": "Ask the user to close CAESES before scripted probes or automation; do not mutate the .fdb while it is open.",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallIdentity": "gearcase_wall",
+  "domainModeRequired": "CutBoth installed-nose topology with stationary wall treatment for gearcase_wall in Fluent",
+  "postSaveCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+  "domainCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+  "topologyGateCommandTemplate": "python C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-current-branch-rotating-wall-topology-gate.py --mrf-summary <new_zero_iteration_or_short_mrf_summary.json>",
+  "passCriteriaBeforeBaseline": [
+    "current .fdb opens normally in CAESES 4.4",
+    "key prop/nosecone/bore-plug parameters are visible under 00_parameters or the feature instance",
+    "dedicated gearcase_final STEP/SAT exports include the stationary nose cap and bore plug",
+    "prepared fluid-domain STEP meshes with BLs and separated wall labels",
+    "zero-iteration MRF audit reports no large unclassified rotating wall like surface _169",
+    "gearcase_wall is excluded from prop coefficients and shaft torque"
+  ],
+  "readyForBaselineContinuation": false,
+  "readyForDoeRso": false,
+  "industryDecision": "The repair keeps CAESES as the geometry master and adds only the axisymmetric stationary fairing/shaft plug needed to remove nonphysical hub-bore wetted walls. This follows propeller open-water CFD practice: intended external wetted surfaces are modeled explicitly, appendage/fairing loads are separated, and optimization waits for a clean converged baseline."
+}

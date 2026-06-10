@@ -1,0 +1,422 @@
+{
+  "status": "CURRENT_BRANCH_AUTHORITATIVE_INDEX_READY_WAITING_FOR_MANUAL_SAVE",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_BLOCKED_HUB_BORE_TOPOLOGY",
+  "currentSourceEvidenceFresh": true,
+  "sourceChangedSinceBlockedProbe": false,
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "modelFidelityClass": "axisymmetric_outboard_nose_cap",
+  "nextGate": "manual_caeses_hub_bore_repair",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_GUI_CHECKLIST_20260601.md",
+  "recommendedWaitForSaveCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+  "directPostsaveProbeCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+  "waitHelperGeometryEvidencePropagation": true,
+  "readyForAct": false,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "geometryReadyForAct": false,
+  "authoritativeArtifacts": [
+    {
+      "rowType": "authoritative_artifact",
+      "key": "current_branch_status",
+      "status": "CURRENT_BRANCH_STATUS_BLOCKED_HUB_BORE_TOPOLOGY",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "note": "Current source timestamp/process gate and next-action router."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "manual_operator_card",
+      "status": "CURRENT_BRANCH_MANUAL_OPERATOR_CARD_READY_WAITING_FOR_CAESES_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MANUAL_OPERATOR_CARD_20260531.json",
+      "note": "Manual CAESES card for the smooth stationary gearcase/nose-cone object."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "nosecone_gui_runbook",
+      "status": "CURRENT_BRANCH_NOSECONE_GUI_RUNBOOK_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_GUI_RUNBOOK_20260531.json",
+      "note": "GUI runbook for opening only the active branch and preserving the current 15x23p prop setup."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "gearcase_exposure_checklist",
+      "status": "CURRENT_BRANCH_GEARCASE_EXPOSURE_CHECKLIST_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_EXPOSURE_CHECKLIST_20260531.json",
+      "note": "Checklist for exposing |02_solid|gearcase_final and gearcase_wall separately from the rotating prop."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "nosecone_geometry_spec",
+      "status": "CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_20260531.json",
+      "note": "Shape contract for smooth nose radius, hub-face coverage, and center-bore closure."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_pipeline",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_PIPELINE_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_PIPELINE_20260531.json",
+      "note": "Guarded post-save pipeline that must run before ACT, meshing, or solver release."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_refresh_gate",
+      "status": "CURRENT_BRANCH_ACT_REFRESH_GATE_READY_WAITING_FOR_GEARCASE_FINAL",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_REFRESH_GATE_20260531.json",
+      "note": "Installed ACT extension refresh gate after current-source geometry proof."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_fallback_decision_gate",
+      "status": "CURRENT_BRANCH_ACT_FALLBACK_DECISION_GATE_READY_HOLD_INSTALLED_ACT_FIRST",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_FALLBACK_DECISION_GATE_20260531.json",
+      "note": "Decision gate for installed ACT primary path versus custom ACT fallback."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_act_continuation",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_READY_NO_SOLVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_20260531.json",
+      "note": "No-solve Workbench continuation once geometry and source freshness gates pass."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_act_nosolve_dp_table",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_READY_FOR_WORKBENCH_RUN",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+      "note": "Design-point parameter-table readback plan before any solver run."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_nosolve_operator_card",
+      "status": "CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_READY_FOR_NO_SOLVE_ACT",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_20260531.json",
+      "note": "Operator card for refreshing Workbench parameters without solving."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "mesh_fluent_preflight_gate",
+      "status": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json",
+      "note": "Mesh/Fluent preflight gate, including core-count policy and load accounting checks."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "first_cfd_operator_card",
+      "status": "CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_BLOCKED_MRF_INITIALIZER_PHYSICS",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_20260531.json",
+      "note": "First CFD run card, blocked until current geometry, ACT, mesh, and MRF gates pass."
+    }
+  ],
+  "supersededArtifacts": [
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_smooth_nosecone_gui_runbook",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_SMOOTH_NOSECONE_GUI_RUNBOOK_20260530.md",
+      "note": "Historical sample-path runbook; do not use to open or edit this current branch."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_final_exposure_checklist",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_FINAL_GUI_EXPOSURE_CHECKLIST_20260530.md",
+      "note": "Historical checklist that can point operators back to the stale base file."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_operator_steps",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_OPERATOR_STEPS_20260530.md",
+      "note": "Historical operator sequence superseded by the current-branch operator card."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_native_gearcase_feature_scaffold",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_NATIVE_GEARCASE_FEATURE_SCAFFOLD_20260530.md",
+      "note": "Historical scaffold notes; use only as evidence for feature intent."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_postsave_autogate",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_POSTSAVE_AUTOGATE_20260531.md",
+      "note": "Historical post-save gate superseded by current-branch status and pipeline gates."
+    }
+  ],
+  "policies": [
+    {
+      "rowType": "policy",
+      "key": "open_current_branch_only",
+      "status": "required",
+      "path": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Open and save only this active CAESES .fdb for the current branch; never use C:\\caeses\\propeller.fdb for this handoff."
+    },
+    {
+      "rowType": "policy",
+      "key": "smooth_stationary_outboard_nose",
+      "status": "required",
+      "path": "|02_solid|gearcase_final",
+      "note": "Create/expose a smooth stationary outboard gearcase/nose-cone body as |02_solid|gearcase_final with wall identity gearcase_wall."
+    },
+    {
+      "rowType": "policy",
+      "key": "separate_load_accounting",
+      "status": "required",
+      "path": "gearcase_wall",
+      "note": "Exclude gearcase_wall from prop-only KT/KQ/eta and shaft torque; report installed gearcase loads separately."
+    },
+    {
+      "rowType": "policy",
+      "key": "installed_act_primary",
+      "status": "required",
+      "path": "Workbench installed CAESES ACT extension",
+      "note": "Use the installed ACT extension first; custom ACT remains fallback only after current-source post-save gates fail the primary path."
+    },
+    {
+      "rowType": "policy",
+      "key": "solver_release_block",
+      "status": "blocked",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_GUI_CHECKLIST_20260601.md",
+      "note": "No mesh, Fluent, DOE, RSO, or solver release until current-source geometry, domain, ACT, mesh, MRF, and reporting gates pass."
+    },
+    {
+      "rowType": "operator_command",
+      "key": "recommended_wait_for_save",
+      "status": "ready_after_caeses_edit_starts",
+      "path": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+      "note": "Polls for the current .fdb to be saved/closed, then runs the post-save wrapper and records shape/load-accounting evidence in its own summary."
+    },
+    {
+      "rowType": "operator_command",
+      "key": "direct_postsave_probe",
+      "status": "ready_after_caeses_save_close",
+      "path": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+      "note": "Use when the current .fdb is already saved newer than the blocked probe and CAESES is closed."
+    },
+    {
+      "rowType": "policy",
+      "key": "no_gui_or_solver_launched",
+      "status": "observed",
+      "path": "",
+      "note": "This index is a local documentation/gate artifact only; it does not launch CAESES, Workbench, Fluent, or the CFD PC."
+    }
+  ],
+  "rows": [
+    {
+      "rowType": "status",
+      "key": "current_branch_authoritative_index",
+      "status": "CURRENT_BRANCH_AUTHORITATIVE_INDEX_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_AUTHORITATIVE_INDEX_20260531.md",
+      "note": "Single routing index for current-branch CAESES-to-ANSYS artifacts."
+    },
+    {
+      "rowType": "status",
+      "key": "source_project",
+      "status": "CURRENT_BRANCH_STATUS_BLOCKED_HUB_BORE_TOPOLOGY",
+      "path": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Active source evidence is still not fresh until the manual CAESES save occurs."
+    },
+    {
+      "rowType": "status",
+      "key": "stale_base_project",
+      "status": "historical_only",
+      "path": "C:\\caeses\\propeller.fdb",
+      "note": "Do not open for this branch."
+    },
+    {
+      "rowType": "next_gate",
+      "key": "manual_caeses_hub_bore_repair",
+      "status": "waiting",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_GUI_CHECKLIST_20260601.md",
+      "note": "Run only after the current CAESES file is saved newer than the blocked probe and CAESES is closed."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "current_branch_status",
+      "status": "CURRENT_BRANCH_STATUS_BLOCKED_HUB_BORE_TOPOLOGY",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+      "note": "Current source timestamp/process gate and next-action router."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "manual_operator_card",
+      "status": "CURRENT_BRANCH_MANUAL_OPERATOR_CARD_READY_WAITING_FOR_CAESES_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MANUAL_OPERATOR_CARD_20260531.json",
+      "note": "Manual CAESES card for the smooth stationary gearcase/nose-cone object."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "nosecone_gui_runbook",
+      "status": "CURRENT_BRANCH_NOSECONE_GUI_RUNBOOK_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_GUI_RUNBOOK_20260531.json",
+      "note": "GUI runbook for opening only the active branch and preserving the current 15x23p prop setup."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "gearcase_exposure_checklist",
+      "status": "CURRENT_BRANCH_GEARCASE_EXPOSURE_CHECKLIST_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_EXPOSURE_CHECKLIST_20260531.json",
+      "note": "Checklist for exposing |02_solid|gearcase_final and gearcase_wall separately from the rotating prop."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "nosecone_geometry_spec",
+      "status": "CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_20260531.json",
+      "note": "Shape contract for smooth nose radius, hub-face coverage, and center-bore closure."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_pipeline",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_PIPELINE_READY_WAITING_FOR_MANUAL_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_PIPELINE_20260531.json",
+      "note": "Guarded post-save pipeline that must run before ACT, meshing, or solver release."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_refresh_gate",
+      "status": "CURRENT_BRANCH_ACT_REFRESH_GATE_READY_WAITING_FOR_GEARCASE_FINAL",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_REFRESH_GATE_20260531.json",
+      "note": "Installed ACT extension refresh gate after current-source geometry proof."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_fallback_decision_gate",
+      "status": "CURRENT_BRANCH_ACT_FALLBACK_DECISION_GATE_READY_HOLD_INSTALLED_ACT_FIRST",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_FALLBACK_DECISION_GATE_20260531.json",
+      "note": "Decision gate for installed ACT primary path versus custom ACT fallback."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_act_continuation",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_READY_NO_SOLVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_CONTINUATION_20260531.json",
+      "note": "No-solve Workbench continuation once geometry and source freshness gates pass."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "postgearcase_act_nosolve_dp_table",
+      "status": "CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_READY_FOR_WORKBENCH_RUN",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_POSTGEARCASE_ACT_NOSOLVE_DP_TABLE_20260531.json",
+      "note": "Design-point parameter-table readback plan before any solver run."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "act_nosolve_operator_card",
+      "status": "CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_READY_FOR_NO_SOLVE_ACT",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_20260531.json",
+      "note": "Operator card for refreshing Workbench parameters without solving."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "mesh_fluent_preflight_gate",
+      "status": "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json",
+      "note": "Mesh/Fluent preflight gate, including core-count policy and load accounting checks."
+    },
+    {
+      "rowType": "authoritative_artifact",
+      "key": "first_cfd_operator_card",
+      "status": "CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_BLOCKED_MRF_INITIALIZER_PHYSICS",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_FIRST_CFD_OPERATOR_CARD_20260531.json",
+      "note": "First CFD run card, blocked until current geometry, ACT, mesh, and MRF gates pass."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_smooth_nosecone_gui_runbook",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_SMOOTH_NOSECONE_GUI_RUNBOOK_20260530.md",
+      "note": "Historical sample-path runbook; do not use to open or edit this current branch."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_final_exposure_checklist",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_FINAL_GUI_EXPOSURE_CHECKLIST_20260530.md",
+      "note": "Historical checklist that can point operators back to the stale base file."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_operator_steps",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_OPERATOR_STEPS_20260530.md",
+      "note": "Historical operator sequence superseded by the current-branch operator card."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_native_gearcase_feature_scaffold",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_NATIVE_GEARCASE_FEATURE_SCAFFOLD_20260530.md",
+      "note": "Historical scaffold notes; use only as evidence for feature intent."
+    },
+    {
+      "rowType": "superseded_artifact",
+      "key": "old_gearcase_postsave_autogate",
+      "status": "historical_only",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_POSTSAVE_AUTOGATE_20260531.md",
+      "note": "Historical post-save gate superseded by current-branch status and pipeline gates."
+    },
+    {
+      "rowType": "policy",
+      "key": "open_current_branch_only",
+      "status": "required",
+      "path": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Open and save only this active CAESES .fdb for the current branch; never use C:\\caeses\\propeller.fdb for this handoff."
+    },
+    {
+      "rowType": "policy",
+      "key": "smooth_stationary_outboard_nose",
+      "status": "required",
+      "path": "|02_solid|gearcase_final",
+      "note": "Create/expose a smooth stationary outboard gearcase/nose-cone body as |02_solid|gearcase_final with wall identity gearcase_wall."
+    },
+    {
+      "rowType": "policy",
+      "key": "separate_load_accounting",
+      "status": "required",
+      "path": "gearcase_wall",
+      "note": "Exclude gearcase_wall from prop-only KT/KQ/eta and shaft torque; report installed gearcase loads separately."
+    },
+    {
+      "rowType": "policy",
+      "key": "installed_act_primary",
+      "status": "required",
+      "path": "Workbench installed CAESES ACT extension",
+      "note": "Use the installed ACT extension first; custom ACT remains fallback only after current-source post-save gates fail the primary path."
+    },
+    {
+      "rowType": "policy",
+      "key": "solver_release_block",
+      "status": "blocked",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_GUI_CHECKLIST_20260601.md",
+      "note": "No mesh, Fluent, DOE, RSO, or solver release until current-source geometry, domain, ACT, mesh, MRF, and reporting gates pass."
+    },
+    {
+      "rowType": "operator_command",
+      "key": "recommended_wait_for_save",
+      "status": "ready_after_caeses_edit_starts",
+      "path": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru",
+      "note": "Polls for the current .fdb to be saved/closed, then runs the post-save wrapper and records shape/load-accounting evidence in its own summary."
+    },
+    {
+      "rowType": "operator_command",
+      "key": "direct_postsave_probe",
+      "status": "ready_after_caeses_save_close",
+      "path": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+      "note": "Use when the current .fdb is already saved newer than the blocked probe and CAESES is closed."
+    },
+    {
+      "rowType": "policy",
+      "key": "no_gui_or_solver_launched",
+      "status": "observed",
+      "path": "",
+      "note": "This index is a local documentation/gate artifact only; it does not launch CAESES, Workbench, Fluent, or the CFD PC."
+    }
+  ],
+  "industryDecision": "The current branch should emulate the outboard gearcase with a smooth stationary nose-cone/bullet body, not by changing the rotating prop hub into a load-reporting surface. Industry-standard CFD load accounting keeps prop-only KT/KQ/eta and shaft torque on rotating prop walls, while gearcase_wall is a separate installed-body report."
+}

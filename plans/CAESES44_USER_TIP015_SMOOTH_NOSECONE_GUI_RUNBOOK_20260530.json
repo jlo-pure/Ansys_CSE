@@ -1,0 +1,66 @@
+{
+  "status": "SMOOTH_NOSECONE_GUI_RUNBOOK_READY_NOT_APPLIED",
+  "date": "2026-05-30",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "geometryMaster": "CAESES 4.4",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredPropObjectPath": "|02_solid|final",
+  "template": "tools/caeses44-gearcase-nosecone-create-template.fsc",
+  "manualOnly": true,
+  "scriptedFdbMutation": false,
+  "axisConvention": {
+    "caesesSourceAxis": "+Z",
+    "fluentAxis": "+X",
+    "upstreamFairingDirectionInCaeses": "-Z"
+  },
+  "guiSteps": [
+    "Create or confirm GEARCASE_ENABLE",
+    "Create or confirm GEARCASE_BULLET_RADIUS",
+    "Create or confirm GEARCASE_NOSE_LENGTH",
+    "Create or confirm GEARCASE_TIP_RADIUS",
+    "Create or confirm GEARCASE_BLEND_RADIUS",
+    "Create |02_solid|gearcase scope",
+    "Create native smooth nose_profile curve",
+    "Create nose_surface as Surface of Revolution",
+    "Create gearcase_solid BRep",
+    "Expose |02_solid|gearcase_final",
+    "Export |02_solid|final and |02_solid|gearcase_final separately"
+  ],
+  "parameters": [
+    {
+      "name": "GEARCASE_ENABLE",
+      "value": "1"
+    },
+    {
+      "name": "GEARCASE_BULLET_RADIUS",
+      "value": "RADIUS * RADIUS_HUB_NORMALIZED"
+    },
+    {
+      "name": "GEARCASE_NOSE_LENGTH",
+      "value": "2.5 * GEARCASE_BULLET_RADIUS"
+    },
+    {
+      "name": "GEARCASE_TIP_RADIUS",
+      "value": "5"
+    },
+    {
+      "name": "GEARCASE_BLEND_RADIUS",
+      "value": "7.5"
+    }
+  ],
+  "visualAcceptance": [
+    "fairing points toward CAESES -Z",
+    "finite nose radius, no hard flat upstream disk",
+    "smooth hub transition",
+    "gearcase_final selectable separately from |02_solid|final",
+    "stationary fairing can become gearcase_wall",
+    "prop blade/tip/pitch/rake/skew unchanged"
+  ],
+  "postSaveGates": [
+    "tools/invoke-caeses44-object-path-probe.ps1",
+    "tools/invoke-caeses44-gearcase-domain-gate.ps1",
+    "Fluent wall recovery with gearcase_wall",
+    "short signed MRF separated-reporting screen"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_MANUAL_NOSECONE_EDIT_AND_GATES_PASS"
+}

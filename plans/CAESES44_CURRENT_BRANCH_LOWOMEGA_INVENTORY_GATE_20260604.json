@@ -1,0 +1,99 @@
+{
+  "status": "CURRENT_BRANCH_LOWOMEGA_INVENTORY_PASS_READY_FOR_PATCHED_LOWOMEGA_GROWTH_TRACE",
+  "date": "2026-06-04",
+  "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_case_data_inventory_restartfix_20260604_001\\openprop_pyfluent_mrf_summary.json",
+  "gearcaseWalls": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_336"
+  ],
+  "propCoefficientSurfaces": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_337",
+    "rotating_fluid-solid:1-stationary_fluid-solid_337:005"
+  ],
+  "fullSystemAxialForceSurfaces": [
+    "rotating_fluid-solid:1-stationary_fluid-solid_337",
+    "rotating_fluid-solid:1-stationary_fluid-solid_337:005",
+    "rotating_fluid-solid:1-stationary_fluid-solid_336"
+  ],
+  "installedLoadTopologyGate": {
+    "pass": true,
+    "mode": "per_surface_opposing_force_pair_gate",
+    "surfaceCount": 1,
+    "combinedFxN": 8390.879076643876,
+    "pairs": [],
+    "suspiciousPairs": [],
+    "decision": "Installed gearcase load is acceptable for continuation."
+  },
+  "missingGearcaseWalls": false,
+  "fullSystemEqualsPropSurfaces": false,
+  "stationaryWallCountZero": false,
+  "massFlowImbalancePctOfInlet": 11.389206736444402,
+  "forceXReportN": -6910.428360548864,
+  "rotorStatorCoupling": {
+    "mode": "interior_restart",
+    "zones": [
+      "rotating_fluid-solid-stationary_fluid-solid_2"
+    ]
+  },
+  "nextGate": "patched_lowomega_growth_trace",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_zero_initialized_case_data_20260604_001\\op_0057_mrf_smoke.cas.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -OmegaRadS 15.9174027782 -AdvanceRatio 13.4315789474 -InletVelocityMS '12.96416' -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 5 -ChunkIterations 1 -PressureVelocityCoupling coupled -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod normal-to-boundary -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipMeshCheckAfterReadCaseData -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001 -PassThru",
+  "decision": "The low-omega inventory found separated installed surfaces and no accounting collapse. The previous low-omega force numbers did not change after restoring stationary gearcase wall motion, so run only a bounded 5-iteration low-omega growth trace to see whether the low-source case settles or diverges.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "lowomega_case_data_inventory",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_lowomega010_case_data_inventory_restartfix_20260604_001\\openprop_pyfluent_mrf_summary.json",
+      "limit": "required",
+      "note": "Zero-iteration inventory from the low-omega checkpoint."
+    },
+    {
+      "rowType": "topology",
+      "name": "stationary_gearcase_walls",
+      "status": "pass",
+      "value": "rotating_fluid-solid:1-stationary_fluid-solid_336",
+      "limit": "at least one physical gearcase_wall/nosecone wall",
+      "note": "Prop-only KT/KQ/eta can exclude gearcase only if the gearcase is present and separately recoverable."
+    },
+    {
+      "rowType": "accounting",
+      "name": "full_system_vs_prop_surfaces",
+      "status": "pass",
+      "value": "prop=2; fullSystem=3",
+      "limit": "full-system installed loads include gearcase surfaces separately",
+      "note": "Current full-system surfaces are identical to prop-only surfaces when gearcase is missing."
+    },
+    {
+      "rowType": "setup",
+      "name": "stationary_wall_mode_step",
+      "status": "pass",
+      "value": "{'mode': 'absolute-zero', 'requestedWallCount': 1, 'wallCount': 1, 'missingWalls': [], 'applied': {'rotating_fluid-solid:1-stationary_fluid-solid_336': {'applied': True}}}",
+      "limit": "stationary installed wall count > 0",
+      "note": "The runner applied no stationary installed wall mode because it found no requested walls."
+    },
+    {
+      "rowType": "solver_trace",
+      "name": "lowomega_inventory_state",
+      "status": "diagnostic_only",
+      "value": "forceX=-6910.42836055 N; massImbalance=11.3892067364%",
+      "limit": "not a converged result",
+      "note": "This records the saved one-iteration low-omega state without advancing iterations."
+    },
+    {
+      "rowType": "interface",
+      "name": "rotor_stator_coupling",
+      "status": "inventory",
+      "value": "mode=interior_restart; zones=rotating_fluid-solid-stationary_fluid-solid_2",
+      "limit": "documented before next solve",
+      "note": "p-v=Coupled"
+    },
+    {
+      "rowType": "next_gate",
+      "name": "patched_lowomega_growth_trace",
+      "status": "current",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -CaseDataRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_zero_initialized_case_data_20260604_001\\op_0057_mrf_smoke.cas.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -OmegaRadS 15.9174027782 -AdvanceRatio 13.4315789474 -InletVelocityMS '12.96416' -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 5 -ChunkIterations 1 -PressureVelocityCoupling coupled -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod normal-to-boundary -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipMeshCheckAfterReadCaseData -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_lowomega010_growth_trace_restartfix_iter005_20260604_001 -PassThru",
+      "limit": "no additional solver iterations",
+      "note": "The low-omega inventory found separated installed surfaces and no accounting collapse. The previous low-omega force numbers did not change after restoring stationary gearcase wall motion, so run only a bounded 5-iteration low-omega growth trace to see whether the low-source case settles or diverges."
+    }
+  ],
+  "industryDecision": "Installed propeller CFD can only compare prop-only and installed loads if the stationary fairing is a separate wetted wall in the solver model. A pass-by-empty accounting gate is not acceptable."
+}

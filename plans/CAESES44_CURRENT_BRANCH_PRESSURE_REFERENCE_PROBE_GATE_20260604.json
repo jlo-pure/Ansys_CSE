@@ -1,0 +1,88 @@
+{
+  "status": "CURRENT_BRANCH_PRESSURE_REFERENCE_PROBE_BLOCKED_BOUNDARY_PRESSURE_FIELD",
+  "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_after_shadowpair_repair_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+  "boundaryCsvPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_after_shadowpair_repair_20260604_001\\caeses44_pressure_reference_boundary_pressure.csv",
+  "success": true,
+  "operatingPressurePa": 101325.0,
+  "referencePressureLocation": [
+    0,
+    0,
+    0
+  ],
+  "boundaryRowsAvailable": true,
+  "maxAbsPhysicalBoundaryPressurePa": 19536500.016195666,
+  "maxAbsAnyBoundaryPressurePa": 19536500.016195666,
+  "inletAreaWeightedPressurePa": 4783833.278129272,
+  "outletAreaWeightedPressurePa": -1028878.716230661,
+  "farfieldAreaWeightedPressurePa": 19536500.016195666,
+  "propPressureFractionAbsFx": 1.0001690592077135,
+  "propPressureForceXN": -100190.0033256587,
+  "bladePressureForceXN": -72402.64740521272,
+  "hubPressureForceXN": -27787.35592044597,
+  "gearcasePressureForceXN": 98244.57610779868,
+  "sourceEtaPhysicallyImpossible": true,
+  "pressureFieldUnphysical": true,
+  "propPressureDominated": true,
+  "invalidBoundaryRows": [],
+  "nextGate": "bounded_fluent_boundary_condition_audit",
+  "nextCommand": "Build/run a no-iteration Fluent case-data audit that reads inlet/outlet/farfield boundary-condition types and values, pressure reference settings, initialization method, outlet/backflow settings, and wall-motion assignments. Do not run more solver iterations.",
+  "decision": "The surface-force split and boundary pressures show a nonphysical pressure field, not a simple installed-load accounting issue. Pressure reference is nominal, but inlet/farfield static pressures are multi-MPa while prop thrust is nearly all pressure force.",
+  "rows": [
+    {
+      "rowType": "input",
+      "name": "pressure_reference_probe",
+      "status": "found",
+      "value": "C:\\AI_projects\\Ansys_CSE\\pyfluent_postprocess_runs\\caeses44_current_branch_pressure_reference_probe_after_shadowpair_repair_20260604_001\\caeses44_pressure_reference_probe_summary.json",
+      "limit": "latest pressure-reference probe summary",
+      "note": "No-iteration case/data read from the saved first-order initializer."
+    },
+    {
+      "rowType": "setup",
+      "name": "operating_pressure_reference",
+      "status": "nominal",
+      "value": "operatingPressure=101325, referenceLocation=[0, 0, 0]",
+      "limit": "101325 Pa, reference near origin",
+      "note": "The reference setting itself is not enough to explain the multi-MPa pressure field."
+    },
+    {
+      "rowType": "boundary",
+      "name": "physical_boundary_pressure",
+      "status": "blocked",
+      "value": "inlet=4783833.27813, outlet=-1028878.71623, farfield=19536500.0162, maxAbsPhysical=19536500.0162",
+      "limit": "order of dynamic pressure, not multi-MPa",
+      "note": "Open-water static pressure should not be dominated by multi-MPa inlet/farfield values at this operating point."
+    },
+    {
+      "rowType": "force_split",
+      "name": "prop_pressure_fraction",
+      "status": "blocked",
+      "value": "propPressureFraction=1.00016905921, propPressureFx=-100190.003326",
+      "limit": "pressure load cannot drive eta>1 baseline",
+      "note": "The prop-only blade/hub load remains almost entirely pressure force."
+    },
+    {
+      "rowType": "force_split",
+      "name": "blade_hub_gearcase_pressure_fx",
+      "status": "evidence",
+      "value": "blade=-72402.6474052, hub=-27787.3559204, gearcase=98244.5761078",
+      "limit": "separate prop-only and installed loads",
+      "note": "Gearcase load opposes prop load but is excluded from prop KT/KQ/eta."
+    },
+    {
+      "rowType": "boundary",
+      "name": "invalid_boundary_surfaces",
+      "status": "pass",
+      "value": "",
+      "limit": "invalid optional interface rows should not block inlet/outlet/farfield evidence",
+      "note": "The stale stationary interface shadow name is not the main pressure-field blocker."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "bounded_fluent_boundary_condition_audit",
+      "status": "current",
+      "value": "Build/run a no-iteration Fluent case-data audit that reads inlet/outlet/farfield boundary-condition types and values, pressure reference settings, initialization method, outlet/backflow settings, and wall-motion assignments. Do not run more solver iterations.",
+      "limit": "before more Fluent iterations",
+      "note": "The surface-force split and boundary pressures show a nonphysical pressure field, not a simple installed-load accounting issue. Pressure reference is nominal, but inlet/farfield static pressures are multi-MPa while prop thrust is nearly all pressure force."
+    }
+  ]
+}

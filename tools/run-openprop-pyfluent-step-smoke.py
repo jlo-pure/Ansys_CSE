@@ -290,6 +290,49 @@ def apply_scoped_prism_growth_options(session, args):
     }
 
 
+def parse_tui_arg(value):
+    text = str(value).strip()
+    if text.lower() in {"yes", "no"}:
+        return text.lower()
+    if text.lower() in {"true", "false"}:
+        return "yes" if text.lower() == "true" else "no"
+    try:
+        number = float(text)
+    except ValueError:
+        return text
+    if number.is_integer():
+        return int(number)
+    return number
+
+
+def parse_tui_arg_list(value):
+    if not str(value).strip():
+        return []
+    return [parse_tui_arg(item) for item in str(value).split(",") if str(item).strip()]
+
+
+def apply_scoped_prism_advanced_controls(session, args):
+    if not args.boundary_layer_advanced_controls:
+        return {"enabled": False}
+
+    command_args = parse_tui_arg_list(args.boundary_layer_advanced_control_args)
+    if not command_args:
+        raise RuntimeError("BoundaryLayerAdvancedControls requires BoundaryLayerAdvancedControlArgs.")
+
+    result = session.tui.mesh.scoped_prisms.set_advanced_controls(*command_args)
+    return {
+        "enabled": True,
+        "command": "mesh/scoped-prisms/set-advanced-controls",
+        "args": command_args,
+        "result": stringify(result),
+    }
+
+
+def list_scoped_prisms(session):
+    result = session.tui.mesh.scoped_prisms.list()
+    return {"command": "mesh/scoped-prisms/list", "result": stringify(result)}
+
+
 def is_task_up_to_date(summary, task_name):
     evidence = summary.get("taskEvidence", {}).get(task_name, {})
     return evidence.get("State") == "Up-to-date"
@@ -434,6 +477,9 @@ def main():
     parser.add_argument("--boundary-layer-max-aspect-ratio", type=float, default=80.0)
     parser.add_argument("--boundary-layer-prism-quality-method", default="skewness")
     parser.add_argument("--boundary-layer-stairstep-quality-threshold", type=float, default=0.05)
+    parser.add_argument("--boundary-layer-advanced-controls", action="store_true")
+    parser.add_argument("--boundary-layer-advanced-control-args", default="")
+    parser.add_argument("--boundary-layer-list-controls", action="store_true")
     parser.add_argument("--improve-volume-mesh", action="store_true")
     parser.add_argument("--improve-volume-quality-method", default="Orthogonal")
     parser.add_argument("--improve-volume-cell-quality-limit", type=float, default=0.04)
@@ -510,6 +556,11 @@ def main():
                 "maxAspectRatio": args.boundary_layer_max_aspect_ratio,
                 "prismQualityMethod": args.boundary_layer_prism_quality_method,
                 "stairstepQualityThreshold": args.boundary_layer_stairstep_quality_threshold,
+            },
+            "advancedControls": {
+                "enabled": bool(args.boundary_layer_advanced_controls),
+                "args": parse_tui_arg_list(args.boundary_layer_advanced_control_args),
+                "listControls": bool(args.boundary_layer_list_controls),
             },
         },
     }
@@ -661,6 +712,27 @@ def main():
                     fatal=args.boundary_layer_growth_options,
                 )
                 summary["boundaryLayer"]["growthOptions"]["result"] = growth_options_result
+                if args.boundary_layer_list_controls:
+                    _, list_before_advanced = record(
+                        summary,
+                        "list_scoped_prisms_before_advanced_controls",
+                        lambda: list_scoped_prisms(session),
+                    )
+                    summary["boundaryLayer"]["advancedControls"]["listBefore"] = list_before_advanced
+                _, advanced_controls_result = record(
+                    summary,
+                    "apply_scoped_prism_advanced_controls",
+                    lambda: apply_scoped_prism_advanced_controls(session, args),
+                    fatal=args.boundary_layer_advanced_controls,
+                )
+                summary["boundaryLayer"]["advancedControls"]["result"] = advanced_controls_result
+                if args.boundary_layer_list_controls:
+                    _, list_after_advanced = record(
+                        summary,
+                        "list_scoped_prisms_after_advanced_controls",
+                        lambda: list_scoped_prisms(session),
+                    )
+                    summary["boundaryLayer"]["advancedControls"]["listAfter"] = list_after_advanced
 
             volume_mesh = tasks["Generate the Volume Mesh"]
             volume_args = {

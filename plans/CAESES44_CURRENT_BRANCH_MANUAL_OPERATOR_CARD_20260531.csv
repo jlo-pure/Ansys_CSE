@@ -1,0 +1,17 @@
+rowType,name,status,value,note
+open,source_project,manual_open,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Open this exact CAESES file. Do not edit the stale C:\caeses\propeller.fdb sample for this branch.
+create,production_object,required,|02_solid|gearcase_final,Persistent GearcaseNoseConeBrep instance under 02_solid.
+create,stationary_wall_identity,required,gearcase_wall,Named wall identity for separated installed-load reporting in ANSYS/Fluent.
+geometry_decision,hub_plus_stationary_nose_cone,required,Keep the existing hub as propeller geometry; add the smooth outboard-style nose cone as a separate stationary gearcase_final body that covers the flat hub face and center bore.,Do not remodel the hub as a full lower unit; add a smooth upstream stationary nose/bullet and keep load accounting separate.
+parameter,GEARCASE_NOSE_LENGTH,create_or_reset,142.875,Global CAESES parameter for future installed-branch DOE.
+parameter,GEARCASE_TIP_RADIUS,create_or_reset,5.0,Finite nose tip radius to avoid a singular point.
+parameter,GEARCASE_BLEND_LENGTH,create_or_reset,7.5,Hub/fairing transition length.
+parameter,GEARCASE_BORE_PLUG_RADIUS,create_or_reset,25.7175,Bind feature argument hubBoreRadius to this value; closes the central bore that produced surface _169.
+parameter,GEARCASE_BORE_AFT_Z,create_or_reset,50.8,Bind feature argument boreAftZ to this value or the native aft hub-face expression.
+acceptance,flat_hub_face_and_bore,manual_visual_check_then_shape_gate,hubBoreProbeRadiusMm=25.7175; rootCoverageRadiusMm=51.435,Root disk covers center bore; hub-radius shoulder covers flat hub face.
+acceptance,smooth_outboard_nose_profile,manual_visual_check_then_shape_gate,"The root close disk covers the visible center bore.; The short cylindrical shoulder stays near the 57.15 mm hub radius before the nose spline begins.; The smooth nose points upstream and does not merge into |02_solid|final as a rotating prop wall.; The final BRep is a persistent feature instance, not a transient Execute Definition result.; gearcase_wall color/name is applied to the BRep patches/final body.","Nose points upstream, has a finite tip, stays smooth at the hub shoulder, and remains separate from |02_solid|final."
+acceptance,separated_reporting,required,gearcase_wall excluded from prop-only KT/KQ/eta and shaft torque,Installed-system load is reported separately from rotating prop loads.
+reference,create_function_scaffold,ROOT_DISK_SHOULDER_SOLID_SCAFFOLD_READY,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc,Paste into the CAESES Feature Definition create function.
+reference,copy_paste_aid,GEARCASE_PREEDIT_APPLICATION_AID_READY_MANUAL_APPLY_ONLY,C:\AI_projects\Ansys_CSE\plans\CAESES44_USER_TIP015_GEARCASE_PREEDIT_APPLICATION_AID_20260530.md,Use one block at a time; the FSC aid remains commented/inert if run whole.
+post_save,guarded_pipeline,run_after_save_and_close,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru,"Runs object-path, shape, and later gates only when source evidence is fresh."
+post_save,wait_then_run_guarded_pipeline,optional_run_before_or_after_save,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru,Polls the CAESES file timestamp/process/PID state and then invokes the guarded pipeline once the saved file is newer and closed.

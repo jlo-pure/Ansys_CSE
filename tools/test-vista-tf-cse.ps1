@@ -1,5 +1,5 @@
 param(
-  [string]$CsePath = (Join-Path $PSScriptRoot '..\CSE_files\VistaTFCentrifugalCompressorReport.cse'),
+  [string]$CsePath = (Join-Path $PSScriptRoot '..\CSE_files\save\VistaTFCentrifugalCompressorReport.cse'),
   [switch]$FailOnError
 )
 

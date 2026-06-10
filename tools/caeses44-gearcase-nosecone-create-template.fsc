@@ -1,0 +1,126 @@
+// CAESES 4.4 smooth outboard gearcase/nose-cone template
+//
+// Purpose:
+// - Keep the propeller geometry CAESES-native.
+// - Add or expose a separately exportable stationary fairing object.
+// - Preserve rotating propeller surfaces separately from gearcase_wall.
+//
+// This is a Script Editor/runbook template, not an unattended batch script.
+// Build the BRep in the GUI or Feature Definition first, then use the
+// readback/export lines below after the objects exist.
+//
+// CAESES 4.4 probe result:
+// - fsplinecurve + revSurface can create the intended smooth nose surface.
+// - Direct revSurface STEP/SAT/IGES export is diagnostic only. ANSYS/FreeCAD
+//   may read it as a geometric face/surface, not as a usable closed solid.
+// - Production export must be a real BRep/body, preferably from a Feature
+//   Definition using FBrepSolidFromIntersections or equivalent BRep operation.
+
+// Source project expected on the left CFD PC for the current branch:
+// openProject("C:/ansys_projects/caeses44_propeller_15x23p_tip014_smooth020_20260529_001/propeller.fdb")
+//
+// Do not use the stale sample/base file for this branch:
+// openProject("C:/caeses/propeller.fdb")
+
+// Recommended top-level parameters if they do not already exist:
+// parameter(1).setName("GEARCASE_ENABLE")
+// |GEARCASE_ENABLE.setScope(|00_parameters)
+// parameter(|00_parameters|RADIUS * |00_parameters|RADIUS_HUB_NORMALIZED).setName("GEARCASE_BULLET_RADIUS")
+// |GEARCASE_BULLET_RADIUS.setScope(|00_parameters)
+// parameter(|00_parameters|GEARCASE_BULLET_RADIUS * 2.5).setName("GEARCASE_NOSE_LENGTH")
+// |GEARCASE_NOSE_LENGTH.setScope(|00_parameters)
+// parameter(5).setName("GEARCASE_TIP_RADIUS")
+// |GEARCASE_TIP_RADIUS.setScope(|00_parameters)
+// parameter(7.5).setName("GEARCASE_BLEND_LENGTH")
+// |GEARCASE_BLEND_LENGTH.setScope(|00_parameters)
+
+// Preferred object layout:
+// |02_solid|gearcase
+// |02_solid|gearcase|nose_profile
+// |02_solid|gearcase|nose_surface
+// |02_solid|gearcase|gearcase_solid
+// |02_solid|gearcase_final
+//
+// Geometry intent:
+// - Axis is the same CAESES prop axis used by the current source model.
+// - CAESES +Z maps to Fluent +X, so the upstream fairing/nose extends toward
+//   CAESES -Z for the current open-water setup.
+// - Use a Surface of Revolution or equivalent BRep from a smooth profile.
+// - Use a finite nose radius, not a mathematical point.
+// - Blend into the hub-region body smoothly; avoid a flat upstream face.
+// - Name/color the fairing BRep so STEP carries a stable gearcase_wall token.
+
+// Validated surface-construction syntax from CAESES 4.4 temp probes:
+//
+// double hubRadius(|00_parameters|RADIUS * |00_parameters|RADIUS_HUB_NORMALIZED)
+// double zRoot(-|02_solid|hub|Z_MINUS)
+// double noseLength(hubRadius * 2.5)
+// double tipRadius(5)
+// double zTip(zRoot - noseLength)
+//
+// double blendLength(|00_parameters|GEARCASE_BLEND_LENGTH)
+// double zBlend(zRoot - blendLength)
+//
+// point nose_root(hubRadius, 0, zRoot)
+// point nose_blend(hubRadius, 0, zBlend)
+// point nose_tip(tipRadius, 0, zTip)
+// point axis_tip(0, 0, zTip)
+// point axis_root(0, 0, zRoot)
+// line nose_axis(axis_tip, axis_root)
+// line nose_root_close(axis_root, nose_root)
+// line nose_root_cyl(nose_root, nose_blend)
+// line nose_tip_close(nose_tip, axis_tip)
+// fsplinecurve nose_outer(nose_blend, nose_tip){
+//   .setActivePlaneZX()
+//   .setStartTan(-90)
+//   .setEndTan(180)
+// }
+// line gearcase_axis(axis_tip, axis_root)
+// revSurface root_cap_surface(gearcase_axis, nose_root_close, 0, 360)
+// revSurface root_cyl_surface(gearcase_axis, nose_root_cyl, 0, 360)
+// revSurface nose_surface(gearcase_axis, nose_outer, 0, 360)
+// revSurface tip_cap_surface(gearcase_axis, nose_tip_close, 0, 360)
+//
+// Feature Definition create-function pattern from installed CAESES 4.4
+// examples (DomainBoxBrep.fdf):
+//
+// brep root_cap_brep([root_cap_surface]).setColor(gearcase_wall)
+// brep root_cyl_brep([root_cyl_surface]).setColor(gearcase_wall)
+// brep nose_brep([nose_surface]).setColor(gearcase_wall)
+// brep tip_cap_brep([tip_cap_surface]).setColor(gearcase_wall)
+// fbrepsolidfromintersections gearcase_sfi(){
+//   .setActive(1)
+//   .setSources([root_cap_brep, root_cyl_brep, nose_brep, tip_cap_brep])
+// }
+// brep gearcase_final()
+// gearcase_final.setOperations([gearcase_sfi])
+//
+// The separate patch sources mirror DomainBoxBrep's multiple colored surface
+// source pattern and are preferred over a one-shell revSurface. Do not accept
+// a surface-only export as production.
+
+// Required readback after the gearcase object exists:
+echo("CODEX_GEARCASE|RADIUS")
+|00_parameters|RADIUS.getValue()
+echo("CODEX_GEARCASE|RADIUS_HUB_NORMALIZED")
+|00_parameters|RADIUS_HUB_NORMALIZED.getValue()
+echo("CODEX_GEARCASE|TIP_PARAMETER")
+|02_solid|tip|TIP_PARAMETER.getValue()
+echo("CODEX_GEARCASE|GEARCASE_BULLET_RADIUS")
+|00_parameters|GEARCASE_BULLET_RADIUS.getValue()
+echo("CODEX_GEARCASE|GEARCASE_NOSE_LENGTH")
+|00_parameters|GEARCASE_NOSE_LENGTH.getValue()
+echo("CODEX_GEARCASE|GEARCASE_TIP_RADIUS")
+|00_parameters|GEARCASE_TIP_RADIUS.getValue()
+echo("CODEX_GEARCASE|GEARCASE_BLEND_LENGTH")
+|00_parameters|GEARCASE_BLEND_LENGTH.getValue()
+
+// Required object-path proof after the gearcase object exists:
+echo("CODEX_GEARCASE|gearcase_final_type")
+|02_solid|gearcase_final.getTypeName()
+echo("CODEX_GEARCASE|gearcase_final_suppliers")
+|02_solid|gearcase_final.getSuppliers(true)
+
+// Required exports after successful visual/topology check:
+|02_solid|final.exportStep("propeller_final.step")
+|02_solid|gearcase_final.exportStep("gearcase_final.step")

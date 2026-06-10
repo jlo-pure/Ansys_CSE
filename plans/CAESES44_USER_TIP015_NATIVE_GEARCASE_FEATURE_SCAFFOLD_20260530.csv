@@ -1,0 +1,18 @@
+rowType,name,status,value,notes
+feature,GearcaseNoseConeBrep,ready_not_applied,tools/caeses44-gearcase-final-feature-create-function.fsc,Create function scaffold for CAESES Feature Definition Editor
+object_path,|02_solid|gearcase_final,preferred,production BRep body,Target path for object-path probe
+object_path,|02_solid|gearcase|gearcase_final,fallback,child BRep body,Probe if feature instance exposes child attributes
+object_path,|02_solid|gearcase|gearcase_solid,fallback,child BRep body,Probe if final wrapper is not exposed
+object_path,|02_solid|gearcase|nose_surface,diagnostic_only,surface scaffold,Shape gate must reject surface-only export
+argument,hubRadius,required,FDouble,Project expression RADIUS * RADIUS_HUB_NORMALIZED
+argument,noseLength,required,FDouble,Project expression GEARCASE_NOSE_LENGTH
+argument,tipRadius,required,FDouble,Finite nose tip radius
+argument,blendLength,required,FDouble,Project expression GEARCASE_BLEND_LENGTH
+argument,rootZ,required,FDouble,CAESES source-coordinate hub/fairing root station
+argument,wallColor,required,FColor,Custom named color gearcase_wall for downstream named-selection recovery
+brep_patch,root_cap_brep,required,wallColor,Covers flat hub face and center bore at fairing root
+brep_patch,root_cyl_brep,required,wallColor,Short hub-radius shoulder before smooth nose
+brep_patch,nose_brep,required,wallColor,Smooth revolved nose surface
+brep_patch,tip_cap_brep,required,wallColor,Finite upstream tip cap
+gate,shape_gate_surface_rejection,required,SHAPE_GATE_REJECTED_SURFACE_ONLY_EXPORT,Prevents direct revSurface export from entering CFD
+doe_rso,status,blocked,until feature object passes probe shape domain mesh MRF gates,No optimization from scaffold alone

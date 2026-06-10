@@ -1,0 +1,111 @@
+{
+  "status": "PHYSICAL_GEARCASE_NOSECONE_BRANCH_PREFERRED",
+  "date": "2026-05-30",
+  "geometryMaster": "CAESES 4.4",
+  "sourceBranch": {
+    "description": "Current user-cleaned CAESES TIP_PARAMETER=0.15 propeller branch",
+    "requiredBackupBeforeEdit": true,
+    "preferredFirstFairingTipParameter": 0.10,
+    "fallbackTipParameter": 0.15
+  },
+  "targetPropeller": {
+    "diameter_in": 15.0,
+    "pitchReference_in": 23.0,
+    "bladeCount": 3,
+    "hubDiameter_in": 4.5,
+    "propellerRpm": 1520.0,
+    "advanceSpeedMph": 29.0
+  },
+  "axisConvention": {
+    "caesesSourceAxis": "+Z",
+    "fluentAxis": "+X",
+    "waterMotion": "-X to +X",
+    "upstreamFairingDirectionInCaeses": "-Z"
+  },
+  "recommendedParameters": [
+    {
+      "name": "GEARCASE_ENABLE",
+      "startingValue": 1,
+      "purpose": "Toggle the simplified outboard fairing branch"
+    },
+    {
+      "name": "GEARCASE_BULLET_RADIUS",
+      "startingValue": "RADIUS * RADIUS_HUB_NORMALIZED",
+      "purpose": "Match the 4.5 in hub radius, about 57.15 mm"
+    },
+    {
+      "name": "GEARCASE_NOSE_LENGTH",
+      "startingValue": "1.0-1.5 * 2 * GEARCASE_BULLET_RADIUS",
+      "purpose": "Smooth upstream bullet length"
+    },
+    {
+      "name": "GEARCASE_TIP_RADIUS",
+      "startingValue": "3-8 mm",
+      "purpose": "Avoid a mathematical nose point"
+    },
+    {
+      "name": "GEARCASE_BLEND_RADIUS",
+      "startingValue": "5-10 mm",
+      "purpose": "Blend bullet/fairing into the hub-region body"
+    },
+    {
+      "name": "HUB_AFT_ROUNDING",
+      "startingValue": "5-10 mm",
+      "purpose": "Avoid a hard aft hub shoulder if present"
+    },
+    {
+      "name": "TIP_PARAMETER",
+      "startingValue": "0.08-0.12 first sweep, 0.15 fallback",
+      "purpose": "Keep the user-observed clean tip geometry band explicit"
+    }
+  ],
+  "surfaceGroups": [
+    {
+      "name": "prop_blade_wall",
+      "motion": "rotating",
+      "reportUse": "prop thrust and shaft torque"
+    },
+    {
+      "name": "prop_hub_wall",
+      "motion": "rotating",
+      "reportUse": "rotating prop hub contribution, reported separately"
+    },
+    {
+      "name": "gearcase_wall",
+      "motion": "stationary",
+      "reportUse": "system drag/thrust only, not shaft torque"
+    },
+    {
+      "name": "full_system_wall",
+      "motion": "mixed",
+      "reportUse": "total axial force for system-level comparison"
+    }
+  ],
+  "acceptanceGates": [
+    {
+      "name": "caeses_source_readback",
+      "requirement": "Diameter, pitch reference, blade count, hub diameter, fairing parameters, and TIP_PARAMETER are read back from CAESES"
+    },
+    {
+      "name": "step_sat_topology",
+      "requirement": "Valid prop body plus intended fairing body or clean partitions, no unexpected zero-length edges or non-manifold contacts"
+    },
+    {
+      "name": "wall_group_recovery",
+      "requirement": "Fluent import preserves or reconstructs prop_blade_wall, prop_hub_wall, and gearcase_wall"
+    },
+    {
+      "name": "mrf_motion_accounting",
+      "requirement": "Shaft torque integrates rotating prop surfaces only; gearcase_wall is reported separately as stationary system load"
+    },
+    {
+      "name": "short_mrf_screen",
+      "requirement": "Mass balance, load trend, signed coefficient, and monitor checks pass before long convergence"
+    },
+    {
+      "name": "wall_function_or_wall_resolved_mesh",
+      "requirement": "Wall treatment is explicitly accepted by y+ evidence or repaired before DOE/RSO"
+    }
+  ],
+  "doeStatus": "BLOCKED_UNTIL_GEOMETRY_AND_MESH_GATES_PASS"
+}

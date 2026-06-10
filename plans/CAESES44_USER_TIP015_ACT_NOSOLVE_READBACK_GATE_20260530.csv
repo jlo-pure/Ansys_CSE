@@ -1,0 +1,11 @@
+workbenchParameter,caesesPath,name,expectedExpression,expectedNumericValue,statusIfDifferent,note
+P1,|00_parameters|RADIUS,RADIUS,190.5,190.5,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P2,|00_parameters|NOB,NOB,3,3,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P3,|00_parameters|RADIUS_HUB_NORMALIZED,RADIUS_HUB_NORMALIZED,0.3,0.3,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P4,|02_solid|tip|TIP_PARAMETER,TIP_PARAMETER,0.15,0.15,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P5,|00_parameters|CAMBER_VALUE,CAMBER_VALUE,0.03,0.03,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P6,|00_parameters|CHORD_AT_HUB,CHORD_AT_HUB,0.32,0.32,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P7,|00_parameters|PITCH_DELTA,PITCH_DELTA,0.47855286751601,0.47855286751601,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P8,|00_parameters|SKEW_TIP,SKEW_TIP,0.3,0.3,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P9,|00_parameters|RAKE_TIP,RAKE_TIP,0.15,0.15,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.
+P10,|00_parameters|TIP_SMOOTHING,TIP_SMOOTHING,0.15,0.15,abort_refresh_act_bridge,No-solve readback must match the installed DOE manifest before any design-point table is run.

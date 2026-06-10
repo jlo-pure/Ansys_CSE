@@ -1,0 +1,40 @@
+{
+  "status": "NATIVE_BREP_FEATURE_ROUTE_READY_FOR_GUI_TEST",
+  "geometryMaster": "CAESES 4.4",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "surfaceScaffold": {
+    "profile": "fsplinecurve/polycurve",
+    "surface": "revSurface",
+    "status": "diagnostic_source_only",
+    "productionExportAllowed": false
+  },
+  "nativeBrepRoute": {
+    "preferredOperation": "fbrepsolidfromintersections",
+    "sourcePattern": "separate colored BRep patch sources: root_cap_brep, root_cyl_brep, nose_brep, tip_cap_brep; gearcase_sfi.setSources([...]); gearcase_final.setOperations([gearcase_sfi])",
+    "fallbackIfPatchSolidDoesNotClose": "debug individual patch intersections and keep any direct revSurface/nose_surface export diagnostic-only"
+  },
+  "caesesEvidence": [
+    {
+      "file": "DomainBoxBrep.fdf",
+      "finding": "uses surface breps plus fbrepsolidfromintersections to produce an FBrep body"
+    },
+    {
+      "file": "CylinderDomain.fdf",
+      "finding": "uses BRep operations assigned to an output brep"
+    },
+    {
+      "file": "POD.fdf",
+      "finding": "uses fsplinecurve, polycurve, and revSurface for smooth marine pod/gondola geometry"
+    }
+  ],
+  "acceptanceGates": [
+    "object_path_probe_exports_dedicated_gearcase_final",
+    "shape_gate_rejects_surface_only_export",
+    "shape_gate_ready_for_stationary_domain_gate",
+    "domain_gate_recovers_gearcase_wall",
+    "mrf_reports_prop_and_gearcase_loads_separately"
+  ],
+  "readyForDomainGate": false,
+  "readyForDoeRso": false,
+  "industryDecision": "Use a smooth, separately reportable, stationary fairing for the outboard-condition branch. Do not count gearcase loads in shaft torque, and do not accept a direct revSurface export as production geometry."
+}

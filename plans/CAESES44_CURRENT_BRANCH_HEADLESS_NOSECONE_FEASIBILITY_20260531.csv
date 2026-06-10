@@ -1,0 +1,9 @@
+rowType,name,status,evidence,decision
+status,current_branch,CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Do not unlock mesh/ACT/Fluent until the saved current branch proves gearcase_final.
+copy_probe,caeses_crt_launch,pass,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_current_branch_gearcase_headless_syntax_20260531_001\native_command_probe_summary.json,CAESES_crt can be used for copy-only probes when no GUI source edit is active.
+copy_probe,production_source_mutation,not_mutated,invoke-caeses44-native-command-probe.ps1 copies the .fdb into the remote run directory before opening propeller.fdb.,Keep production-source changes behind a manual save or a separately approved source-apply gate.
+copy_probe,direct_create_function_as_batch_commands,rejected,Could not resolve creator for double/fbrepsolidfromintersections in top-level command script.,Do not paste Feature Definition create-function syntax into a top-level batch mutator for the production .fdb.
+native_route,persistent_feature_definition,required,resources\CAESES Help\Features\Creating_a_Feature.html,"Use a persistent GearcaseNoseConeBrep feature instance, not transient execute-definition output."
+native_route,brep_solid_and_color_identity,required,resources\CAESES Help\Geometry_Modeling\BReps_and_Solids.html,Build a real BRep/solid with gearcase_wall color/name so ANSYS can preserve stationary wall identity.
+ansys_route,workbench_act_export_contract,blocked_until_feature_exists,resources\CAESES Help\Integrations\ANSYS_ACT_App.html,Use exportSat/named colors through the installed ACT extension after the native CAESES feature exists.
+batch_route,post_feature_design_points,allowed_after_persistent_feature,resources\CAESES Help\Batch_Mode\Introduction.html,"Batch/Workbench updates should drive existing parameters and exports, not create the feature definition from scratch."

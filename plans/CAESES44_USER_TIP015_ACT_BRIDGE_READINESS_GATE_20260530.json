@@ -1,0 +1,44 @@
+{
+  "status": "ACT_BRIDGE_READY_GEARCASE_BLOCKED",
+  "date": "2026-05-30",
+  "script": "tools/invoke-caeses44-act-bridge-readiness-gate.ps1",
+  "runId": "caeses44_act_bridge_readiness_20260530_001",
+  "runSummaryPath": "workbench_runs/caeses44_act_bridge_readiness_20260530_001/act_bridge_readiness_summary.json",
+  "runCsvPath": "workbench_runs/caeses44_act_bridge_readiness_20260530_001/act_bridge_readiness_summary.csv",
+  "installedExtensionDecision": "Use the installed CAESES Workbench ACT app as the primary bridge. Keep a thin custom ACT fallback only if the installed app cannot expose parameters or refresh geometry.",
+  "geometryHandoffDecision": "Workbench ACT uses SAT export scopes and CAESES color/name identifiers. STEP remains the direct PyFluent diagnostic path.",
+  "liveEvidence": {
+    "caesesWbApp": {
+      "path": "C:\\Program Files (x86)\\FRIENDSHIP-SYSTEMS\\CAESES\\etc\\ansys\\CAESES_WB_App.wbex",
+      "exists": true,
+      "bytes": 530152
+    },
+    "caesesTurboGridApp": {
+      "path": "C:\\Program Files (x86)\\FRIENDSHIP-SYSTEMS\\CAESES\\etc\\ansys\\CAESES_TurboGrid_Engine.wbex",
+      "exists": true,
+      "bytes": 530152
+    },
+    "transferXml": {
+      "path": "C:\\Program Files\\ANSYS Inc\\v252\\Addins\\ACT\\bin\\Win64\\TransferTypeDirectPropertyAccessList.xml",
+      "exists": true,
+      "hasFemSetup": true,
+      "hasTurboGeometry": true
+    },
+    "currentNativeActBridge": {
+      "path": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_act_bridge_20260529_001\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE.wbpj",
+      "exists": true,
+      "bytes": 59343
+    },
+    "sourcePropellerFdb": {
+      "path": "C:\\caeses\\propeller.fdb",
+      "exists": true,
+      "bytes": 870400,
+      "lastWriteTimeUtc": "2026-05-27T04:39:12"
+    },
+    "caesesProcessCount": 0,
+    "workbenchProcessCount": 4
+  },
+  "gearcaseStatus": "BLOCKED_UNTIL_DEDICATED_STATIONARY_GEARCASE_FINAL_EXPORT_PASSES_OBJECT_PATH_PROBE",
+  "doeStatus": "BLOCKED_UNTIL_GEARCASE_DOMAIN_MESH_MRF_AND_VALIDATION_GATES_PASS",
+  "nextGate": "tools/invoke-caeses44-gearcase-handoff-runner.ps1 -RunProbe -RunDomainGate"
+}

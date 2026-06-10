@@ -34,6 +34,9 @@ param(
   [double]$BoundaryLayerMaxAspectRatio = 80.0,
   [string]$BoundaryLayerPrismQualityMethod = "skewness",
   [double]$BoundaryLayerStairstepQualityThreshold = 0.05,
+  [switch]$BoundaryLayerAdvancedControls,
+  [string]$BoundaryLayerAdvancedControlArgs = "",
+  [switch]$BoundaryLayerListControls,
   [switch]$ImproveVolumeMesh,
   [string]$ImproveVolumeQualityMethod = "Orthogonal",
   [double]$ImproveVolumeCellQualityLimit = 0.04,
@@ -46,12 +49,16 @@ param(
   [int]$ElementCount = 0,
   [int]$ElementsPerCore = 60000,
   [int]$MaxProcessorCount = 12,
+  [string]$InstalledGearcasePreflightJson = (Join-Path (Split-Path -Parent $PSScriptRoot) "plans\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json"),
+  [switch]$AllowUngatedLegacyPropRun,
   [int]$TimeoutSec = 900,
   [switch]$PassThru
 )
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "cfd-common.ps1")
+
+Assert-CfdInstalledGearcasePreflight -GatePath $InstalledGearcasePreflightJson -RequiredStage "mesh" -AllowUngatedLegacyPropRun:$AllowUngatedLegacyPropRun
 
 if ($TimeoutSec -lt 120) { throw "TimeoutSec must be at least 120." }
 if ($ElementCount -gt 0 -and -not $PSBoundParameters.ContainsKey("ProcessorCount")) {
@@ -120,6 +127,9 @@ $payload64 = ConvertTo-CfdBase64Json ([ordered]@{
   boundaryLayerMaxAspectRatio = $BoundaryLayerMaxAspectRatio
   boundaryLayerPrismQualityMethod = $BoundaryLayerPrismQualityMethod
   boundaryLayerStairstepQualityThreshold = $BoundaryLayerStairstepQualityThreshold
+  boundaryLayerAdvancedControls = [bool]$BoundaryLayerAdvancedControls
+  boundaryLayerAdvancedControlArgs = $BoundaryLayerAdvancedControlArgs
+  boundaryLayerListControls = [bool]$BoundaryLayerListControls
   improveVolumeMesh = [bool]$ImproveVolumeMesh
   improveVolumeQualityMethod = $ImproveVolumeQualityMethod
   improveVolumeCellQualityLimit = $ImproveVolumeCellQualityLimit
@@ -169,6 +179,7 @@ New-Item -ItemType Directory -Force -Path `$p.remoteRunDir | Out-Null
   '--boundary-layer-max-aspect-ratio', [string]`$p.boundaryLayerMaxAspectRatio,
   '--boundary-layer-prism-quality-method', [string]`$p.boundaryLayerPrismQualityMethod,
   '--boundary-layer-stairstep-quality-threshold', [string]`$p.boundaryLayerStairstepQualityThreshold,
+  '--boundary-layer-advanced-control-args', [string]`$p.boundaryLayerAdvancedControlArgs,
   '--improve-volume-quality-method', [string]`$p.improveVolumeQualityMethod,
   '--improve-volume-cell-quality-limit', [string]`$p.improveVolumeCellQualityLimit,
   '--improve-volume-iterations', [string]`$p.improveVolumeIterations,
@@ -193,6 +204,12 @@ if ([bool]`$p.boundaryLayerGrowthOptions) {
 }
 if ([bool]`$p.boundaryLayerFixFirstHeight) {
   `$args += @('--boundary-layer-fix-first-height')
+}
+if ([bool]`$p.boundaryLayerAdvancedControls) {
+  `$args += @('--boundary-layer-advanced-controls')
+}
+if ([bool]`$p.boundaryLayerListControls) {
+  `$args += @('--boundary-layer-list-controls')
 }
 if ([bool]`$p.improveVolumeMesh) {
   `$args += @('--improve-volume-mesh')
@@ -238,7 +255,9 @@ catch {
 `$filesForArchive = @(Get-ChildItem -LiteralPath `$p.remoteRunDir -File | Where-Object {
   `$_.FullName -ne `$archivePath -and
     `$_.Name -notlike 'cleanup-fluent-*.bat' -and
-    `$_.Extension -ne '.trn'
+    `$_.Extension -ne '.trn' -and
+    `$_.Name -notlike '*.msh.h5' -and
+    `$_.Name -notlike '*.cas.h5'
 })
 if (`$filesForArchive.Count -gt 0) {
   try {

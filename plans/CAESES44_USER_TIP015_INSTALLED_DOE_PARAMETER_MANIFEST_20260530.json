@@ -1,0 +1,294 @@
+{
+  "status": "INSTALLED_DOE_PARAMETER_MANIFEST_READY_CFD_DOE_BLOCKED",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "stalePathWarning": "Do not open C:\\caeses\\propeller.fdb for this branch.",
+  "currentSourceEvidence": {
+    "latestPostsaveSourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+    "latestPostsaveFdbLastWriteUtc": "2026-05-30T06:52:00.1368947Z",
+    "latestPostsaveSourceMatchesCurrentBranch": true,
+    "latestPostsaveTimestampNewerThanBlockedProbe": false,
+    "postSaveProbeActuallyRan": false,
+    "currentSourceEvidenceFresh": false
+  },
+  "currentGeometryProof": {
+    "shapeAcceptanceEvidenceAvailable": false,
+    "shapeEvidencePass": false,
+    "shapeSmoothNoseRadiusProfile": false,
+    "shapeRadiusProfileMatchesIntendedEnvelope": false,
+    "shapeProfileMaxReverseGrowthMm": null,
+    "shapeProfileMaxAdjacentDropMm": null,
+    "shapeProfileEnvelopeMaxAbsErrorMm": null,
+    "shapeProfileMaxEnvelopeErrorMm": null,
+    "gearcaseSeparatedForLoadAccounting": false,
+    "geometryReadyForAct": false,
+    "readyForMesh": false,
+    "readyForSolverDoeRso": false
+  },
+  "currentBranchStatus": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json",
+  "currentBranchOperator": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_OPERATOR_20260531.json",
+  "currentWorkbenchBridge": "C:\\ansys_projects\\caeses44_propeller_15x23p_native_act_bridge_20260529_001\\CAESES44_PROPELLER_NATIVE_ACT_BRIDGE.wbpj",
+  "currentReadinessStatus": "INSTALLED_GEARCASE_READINESS_BLOCKED_WAITING_FOR_DEDICATED_GEARCASE_FINAL",
+  "readyForWorkbenchParameterProof": true,
+  "readyForPostGearcaseParameterProof": false,
+  "readyForSolverDoeRso": false,
+  "parameters": [
+    {
+      "name": "RADIUS",
+      "caesesPath": "|00_parameters|RADIUS",
+      "baseline": 190.5,
+      "firstProofLow": "",
+      "firstProofHigh": "",
+      "units": "mm",
+      "role": "fixed_baseline",
+      "stage": "fixed_for_15in_baseline",
+      "gate": "do_not_vary_first_doe",
+      "note": "Controls the 15 inch propeller diameter; keep fixed until a separate diameter family study is defined."
+    },
+    {
+      "name": "NOB",
+      "caesesPath": "|00_parameters|NOB",
+      "baseline": 3,
+      "firstProofLow": "",
+      "firstProofHigh": "",
+      "units": "count",
+      "role": "fixed_baseline",
+      "stage": "fixed_for_3_blade_baseline",
+      "gate": "do_not_vary_first_doe",
+      "note": "Blade count changes topology and should be a separate family, not a continuous RSO variable."
+    },
+    {
+      "name": "RADIUS_HUB_NORMALIZED",
+      "caesesPath": "|00_parameters|RADIUS_HUB_NORMALIZED",
+      "baseline": 0.3,
+      "firstProofLow": "",
+      "firstProofHigh": "",
+      "units": "fraction_R",
+      "role": "fixed_baseline",
+      "stage": "fixed_for_4p5in_hub_baseline",
+      "gate": "do_not_vary_first_doe",
+      "note": "Matches the requested 4.5 inch hub on a 15 inch propeller."
+    },
+    {
+      "name": "PITCH_DELTA",
+      "caesesPath": "|00_parameters|PITCH_DELTA",
+      "baseline": 0.47855286751601,
+      "firstProofLow": 0.45855,
+      "firstProofHigh": 0.49855,
+      "units": "CAESES_project_units",
+      "role": "design_variable",
+      "stage": "act_regen_then_cfd_screen",
+      "gate": "source_pitch_anchor_and_mesh_gate",
+      "note": "Bounded narrowly around the direct source-curve 23P anchor at 0.70R."
+    },
+    {
+      "name": "CHORD_AT_HUB",
+      "caesesPath": "|00_parameters|CHORD_AT_HUB",
+      "baseline": 0.32,
+      "firstProofLow": 0.28,
+      "firstProofHigh": 0.38,
+      "units": "normalized",
+      "role": "design_variable",
+      "stage": "act_regen_then_cfd_screen",
+      "gate": "hub_blade_intersection_and_mesh_gate",
+      "note": "First DOE range should remain conservative because hub/blade intersections drive topology failures."
+    },
+    {
+      "name": "CAMBER_VALUE",
+      "caesesPath": "|00_parameters|CAMBER_VALUE",
+      "baseline": 0.03,
+      "firstProofLow": 0.02,
+      "firstProofHigh": 0.04,
+      "units": "normalized",
+      "role": "design_variable",
+      "stage": "act_regen_then_cfd_screen",
+      "gate": "source_section_and_mesh_gate",
+      "note": "Modest hydrofoil loading perturbation for first response-surface proof."
+    },
+    {
+      "name": "SKEW_TIP",
+      "caesesPath": "|00_parameters|SKEW_TIP",
+      "baseline": 0.3,
+      "firstProofLow": 0.2,
+      "firstProofHigh": 0.4,
+      "units": "normalized",
+      "role": "design_variable",
+      "stage": "act_regen_then_cfd_screen",
+      "gate": "planform_visual_and_mesh_gate",
+      "note": "Marine props commonly use swept/skewed blades; keep as a first-pass planform variable."
+    },
+    {
+      "name": "RAKE_TIP",
+      "caesesPath": "|00_parameters|RAKE_TIP",
+      "baseline": 0.15,
+      "firstProofLow": 0.1,
+      "firstProofHigh": 0.22,
+      "units": "normalized",
+      "role": "design_variable",
+      "stage": "act_regen_then_cfd_screen",
+      "gate": "rake_regen_proof_and_mesh_gate",
+      "note": "Already visually proven through the native Workbench bridge; useful first parameter for ACT refresh checks."
+    },
+    {
+      "name": "TIP_PARAMETER",
+      "caesesPath": "|02_solid|tip|TIP_PARAMETER",
+      "baseline": 0.15,
+      "firstProofLow": "",
+      "firstProofHigh": "",
+      "units": "normalized",
+      "role": "fixed_topology_guard",
+      "stage": "fixed_until_tip_mesh_sweep_passes",
+      "gate": "tip_meshability_gate",
+      "note": "User-observed clean range is about 0.08-0.17, but automated mesh evidence currently keeps this fixed before DOE."
+    },
+    {
+      "name": "TIP_SMOOTHING",
+      "caesesPath": "|00_parameters|TIP_SMOOTHING",
+      "baseline": 0.15,
+      "firstProofLow": 0.1,
+      "firstProofHigh": 0.15,
+      "units": "normalized",
+      "role": "guarded_design_variable",
+      "stage": "act_regen_only_until_tip_topology_gate",
+      "gate": "tip_topology_and_solver_read_gate",
+      "note": "Can be exposed in Workbench, but should not vary in solver DOE until tip topology is robust."
+    },
+    {
+      "name": "GEARCASE_NOSE_LENGTH",
+      "caesesPath": "|00_parameters|GEARCASE_NOSE_LENGTH",
+      "baseline": 142.875,
+      "firstProofLow": 114.3,
+      "firstProofHigh": 171.45,
+      "units": "mm",
+      "role": "installed_branch_design_variable",
+      "stage": "blocked_until_gearcase_final_exists",
+      "gate": "gearcase_shape_gate",
+      "note": "Expose as a global CAESES parameter feeding GearcaseNoseConeBrep.noseLength after the feature is created."
+    },
+    {
+      "name": "GEARCASE_TIP_RADIUS",
+      "caesesPath": "|00_parameters|GEARCASE_TIP_RADIUS",
+      "baseline": 5.0,
+      "firstProofLow": 3.0,
+      "firstProofHigh": 8.0,
+      "units": "mm",
+      "role": "installed_branch_design_variable",
+      "stage": "blocked_until_gearcase_final_exists",
+      "gate": "gearcase_shape_gate",
+      "note": "Finite nose tip radius prevents a singular centerline bullet and improves CAD/mesh robustness."
+    },
+    {
+      "name": "GEARCASE_BLEND_LENGTH",
+      "caesesPath": "|00_parameters|GEARCASE_BLEND_LENGTH",
+      "baseline": 7.5,
+      "firstProofLow": 5.0,
+      "firstProofHigh": 12.0,
+      "units": "mm",
+      "role": "installed_branch_design_variable",
+      "stage": "blocked_until_gearcase_final_exists",
+      "gate": "gearcase_shape_gate",
+      "note": "Controls hub/fairing transition smoothness and should preserve root face/bore coverage."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "KT_prop",
+      "source": "PyFluent propCoefficientSurfaces",
+      "role": "objective_or_constraint",
+      "gate": "installed_mrf_reporting_gate",
+      "note": "Prop-only thrust coefficient; must exclude gearcase_wall."
+    },
+    {
+      "name": "KQ_prop",
+      "source": "PyFluent shaftTorqueSurfaces",
+      "role": "objective_or_constraint",
+      "gate": "installed_mrf_reporting_gate",
+      "note": "Prop-only torque coefficient; must exclude gearcase_wall."
+    },
+    {
+      "name": "eta0_prop",
+      "source": "PyFluent propCoefficientSurfaces",
+      "role": "objective",
+      "gate": "physics_gate",
+      "note": "Must be signed and physically possible before ranking candidates."
+    },
+    {
+      "name": "gearcase_axial_force",
+      "source": "PyFluent installedWallGroupReports.gearcase",
+      "role": "constraint_or_report",
+      "gate": "installed_mrf_reporting_gate",
+      "note": "Stationary installed-system contribution, not propeller shaft output."
+    },
+    {
+      "name": "full_system_axial_force",
+      "source": "PyFluent installedWallGroupReports.full_system",
+      "role": "report",
+      "gate": "installed_mrf_reporting_gate",
+      "note": "Prop plus stationary gearcase axial force for installed comparisons."
+    },
+    {
+      "name": "mass_imbalance_percent",
+      "source": "PyFluent inlet/outlet reports",
+      "role": "hard_constraint",
+      "gate": "solver_gate",
+      "note": "Reject unconverged or leaking cases."
+    },
+    {
+      "name": "yplus_p95",
+      "source": "PyFluent wall y+ report",
+      "role": "mesh_constraint",
+      "gate": "mesh_yplus_gate",
+      "note": "Wall-treatment proof before DOE/RSO."
+    },
+    {
+      "name": "mesh_cell_count",
+      "source": "Fluent mesh summary",
+      "role": "run_control",
+      "gate": "mesh_gate",
+      "note": "CPU cores follow floor(elements/60000), capped at 12."
+    },
+    {
+      "name": "domain_gate_status",
+      "source": "gearcase domain summary",
+      "role": "hard_constraint",
+      "gate": "stationary_domain_gate",
+      "note": "Must pass before Fluent mesh for installed branch."
+    },
+    {
+      "name": "reference_validation_status",
+      "source": "OpenProp/Wageningen-style comparison",
+      "role": "hard_constraint",
+      "gate": "validation_gate",
+      "note": "Required before trusting RSO optimum ranking."
+    }
+  ],
+  "requiredUpstreamEvidence": {
+    "currentBranchStatus": {
+      "status": "CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_STATUS_LATEST.json"
+    },
+    "currentBranchOperator": {
+      "status": "CURRENT_BRANCH_GEARCASE_OPERATOR_READY_WAITING_FOR_MANUAL_CAESES_EDIT",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_GEARCASE_OPERATOR_20260531.json"
+    },
+    "readinessMatrix": {
+      "status": "INSTALLED_GEARCASE_READINESS_BLOCKED_WAITING_FOR_DEDICATED_GEARCASE_FINAL",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_GEARCASE_READINESS_MATRIX_20260530.json"
+    },
+    "actBridge": {
+      "status": "ACT_BRIDGE_READY_GEARCASE_BLOCKED",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_ACT_BRIDGE_READINESS_GATE_20260530.json"
+    },
+    "installedLoadAccounting": {
+      "status": "INSTALLED_LOAD_ACCOUNTING_CONTRACT_IMPLEMENTED_WAITING_FOR_GEARCASE_MESH",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_LOAD_ACCOUNTING_CONTRACT_20260530.json"
+    },
+    "installedMrfReporting": {
+      "status": "INSTALLED_MRF_REPORTING_BLOCKED_MISSING_SUMMARY",
+      "path": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_INSTALLED_GEARCASE_MRF_REPORTING_GATE_20260530.json"
+    }
+  },
+  "firstProofDesignPointPolicy": "Use Workbench/CAESES ACT to regenerate geometry for a small no-solve design table first. Do not run solver DOE/RSO until the installed branch passes geometry, domain, wall, mesh, signed-MRF, reporting, and validation gates.",
+  "industryDecision": "CAESES remains the geometry master. Workbench/DesignXplorer/optiSLang may drive only promoted CAESES parameters with tight first-proof bounds. Topology-changing controls stay fixed until their own mesh gates pass, and stationary gearcase outputs stay separate from propeller coefficients."
+}

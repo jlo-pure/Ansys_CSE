@@ -1,0 +1,18 @@
+rowType,name,status,value,note
+source,active_current_branch_fdb,manual_open,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Open this exact file in CAESES for the gearcase nose-cone edit.
+source_warning,C:\caeses\propeller.fdb,do_not_open_for_this_branch,C:\caeses\propeller.fdb,Historical sample path only; do not use it for the current installed outboard branch.
+geometry_decision,hub_plus_stationary_nose_cone,required,Keep the existing hub as propeller geometry; add the smooth outboard-style nose cone as a separate stationary gearcase_final body that covers the flat hub face and center bore.,The hub remains prop geometry; the new outboard-context fairing is a separate stationary body.
+identity,production_object,required,|02_solid|gearcase_final,Post-save object-path probe must export this dedicated fairing object.
+identity,stationary_wall,required,gearcase_wall,"Recovered in ANSYS/Fluent as installed-system load, excluded from prop-only torque/KT/KQ/eta."
+parameter,GEARCASE_NOSE_LENGTH,create_or_reset,142.875,Upstream outboard bullet length in mm.
+parameter,GEARCASE_TIP_RADIUS,create_or_reset,5.0,Finite nose tip radius in mm.
+parameter,GEARCASE_BLEND_LENGTH,create_or_reset,7.5,Hub/fairing transition length in mm.
+acceptance,flat_face_and_bore_coverage,manual_check_then_shape_gate,hubBoreProbeRadiusMm=25.7175; rootCoverageRadiusMm=51.435,"Reject exposed center bore or flat hub-face bypass before ACT, mesh, Fluent, DOE, or RSO."
+acceptance,smooth_radius_profile,manual_check_then_shape_gate,smoothNoseRadiusProfile required,"Shape gate must reject a lumpy, reverse-growing, or abrupt-kink profile."
+post_save,wait_then_run,optional,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru,Can be started before or after the manual edit; waits for a newer closed .fdb.
+post_save,guarded_pipeline,run_after_save_and_close,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-wait-for-save.ps1 -PollIntervalSec 10 -MaxChecks 90 -PassThru,"Runs object-path, shape, domain, ACT, mesh, and solver-release gates only as allowed."
+visual_acceptance,The root close disk covers the visible center bo,required,The root close disk covers the visible center bore.,Manual CAESES visual check before save; automated shape/domain gates verify after save.
+visual_acceptance,The short cylindrical shoulder stays near the 57,required,The short cylindrical shoulder stays near the 57.15 mm hub radius before the nose spline begins.,Manual CAESES visual check before save; automated shape/domain gates verify after save.
+visual_acceptance,The smooth nose points upstream and does not mer,required,The smooth nose points upstream and does not merge into |02_solid|final as a rotating prop wall.,Manual CAESES visual check before save; automated shape/domain gates verify after save.
+visual_acceptance,"The final BRep is a persistent feature instance,",required,"The final BRep is a persistent feature instance, not a transient Execute Definition result.",Manual CAESES visual check before save; automated shape/domain gates verify after save.
+visual_acceptance,gearcase_wall color/name is applied to the BRep ,required,gearcase_wall color/name is applied to the BRep patches/final body.,Manual CAESES visual check before save; automated shape/domain gates verify after save.

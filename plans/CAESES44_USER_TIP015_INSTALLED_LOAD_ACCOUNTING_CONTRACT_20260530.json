@@ -1,0 +1,69 @@
+{
+  "status": "INSTALLED_LOAD_ACCOUNTING_CONTRACT_IMPLEMENTED_WAITING_FOR_GEARCASE_MESH",
+  "date": "2026-05-30",
+  "geometryMaster": "CAESES 4.4",
+  "solverRoute": "PyFluent MRF runner",
+  "runner": {
+    "script": "tools/run-openprop-pyfluent-mrf-smoke.py",
+    "newArgument": "--gearcase-wall-name-tokens",
+    "defaultTokens": [
+      "gearcase_wall",
+      "gearcase",
+      "nosecone",
+      "nose_cone"
+    ],
+    "boundaryMapKeys": [
+      "gearcaseWalls",
+      "selectionEvidence.gearcaseWallSelection"
+    ],
+    "reportKeys": [
+      "reports.installedWallGroupReports",
+      "reports.installedLoadAccounting"
+    ]
+  },
+  "wrapper": {
+    "script": "tools/invoke-openprop-pyfluent-mrf-smoke.ps1",
+    "newParameter": "-GearcaseWallNameTokens"
+  },
+  "loadAccounting": {
+    "propCoefficientSurfaces": "propWalls",
+    "shaftTorqueSurfaces": "propWalls",
+    "gearcaseWallSurfaces": "gearcaseWalls",
+    "gearcaseIncludedInShaftTorque": false,
+    "fullSystemAxialForceSurfaces": "propWalls + gearcaseWalls"
+  },
+  "reportGroups": [
+    {
+      "name": "prop_coefficient",
+      "surfaces": "propWalls",
+      "use": "KT, KQ, eta0, and prop-only thrust/torque"
+    },
+    {
+      "name": "gearcase",
+      "surfaces": "gearcaseWalls",
+      "use": "Stationary gearcase drag/thrust contribution only"
+    },
+    {
+      "name": "full_system",
+      "surfaces": "propWalls + gearcaseWalls",
+      "use": "Installed axial force comparison, not propeller shaft torque"
+    }
+  ],
+  "regression": {
+    "latestStatus": "pass",
+    "checkCount": 99,
+    "newCheck": "installed_gearcase_wall_selector"
+  },
+  "sources": [
+    {
+      "label": "ITTC 7.5-02-03-02.1 Open Water Test Revision 04",
+      "url": "https://ittc.info/media/11808/75-02-03-021.pdf"
+    },
+    {
+      "label": "Ansys Fluent 2025 R2 Theory Guide MRF model",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_th/flu_th_sec_mrf.html"
+    }
+  ],
+  "readyForDoeRso": false,
+  "blockedBy": "Missing proven CAESES |02_solid|gearcase_final export and installed-gearcase mesh gate"
+}

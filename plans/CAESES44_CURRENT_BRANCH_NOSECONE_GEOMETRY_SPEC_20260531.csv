@@ -1,0 +1,27 @@
+rowType,name,status,value,unit,note
+source,current_branch_fdb,manual_save_required,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,,Do not use the stale C:\caeses\propeller.fdb sample for this branch.
+identity,production_object,required,|02_solid|gearcase_final,,Persistent stationary CAESES BRep object under 02_solid.
+identity,wall_name,required,gearcase_wall,,Named stationary gearcase wall for installed-load reporting.
+model_fidelity,axisymmetric_outboard_nose_cap,first_branch_scope,axisymmetric_outboard_nose_cap,,"Smooth outboard gearcase-emulating bullet, not a full lower-unit/skeg/exhaust model."
+axis,source_axis,current_shape_gate_convention,negativez,,Keep this convention synchronized with the existing CAESES/export probes.
+dimension,DIAMETER,target,381,mm,Current 15 inch propeller diameter.
+dimension,HUB_DIAMETER,target,114.3,mm,Current 4.5 inch hub diameter.
+dimension,GEARCASE_BULLET_RADIUS,target,57.15,mm,Derived from RADIUS * RADIUS_HUB_NORMALIZED; this is not a rotating prop-wall load surface.
+dimension,GEARCASE_NOSE_LENGTH,target,142.875,mm,Baseline upstream bullet/nose length for the first installed branch.
+dimension,GEARCASE_TIP_RADIUS,target,5,mm,Finite nose radius; prevents a singular sharp point.
+dimension,GEARCASE_BLEND_LENGTH,target,7.5,mm,Short smooth hub/fairing transition length.
+dimension,MIN_AXIAL_SPAN,target,107.15625,mm,Shape gate lower bound for a real fairing instead of a flat cap.
+dimension,MIN_GEARCASE_RADIUS,target,51.435,mm,Rejects undersized nose cones that do not cover the hub face.
+dimension,MIN_ROOT_FACE_COVERAGE_RADIUS,target,51.435,mm,Coverage requirement for the flat hub face.
+dimension,HUB_BORE_PROBE_RADIUS,target,25.7175,mm,Probe radius used to reject an open water bypass through the center bore.
+dimension,MIN_NOSE_TIP_RADIUS,target,1.25,mm,Lower acceptable tip radius bound.
+dimension,MAX_NOSE_TIP_RADIUS,target,12.5,mm,Upper acceptable tip radius bound for this first branch.
+dimension,MAX_PROFILE_REVERSE_GROWTH,target,6.858,mm,Rejects reverse-growing/lumpy radius profiles after the root shoulder peak.
+dimension,MAX_PROFILE_ADJACENT_DROP,target,40.005,mm,Rejects abrupt nose radius kinks that can pass a bounding-box-only check.
+dimension,MAX_GEARCASE_RADIUS,target,71.4375,mm,Rejects geometry that grows well beyond the hub scale.
+dimension,MAX_CENTER_OFFSET,target,2,mm,Axisymmetry/centering tolerance for the accepted shape.
+acceptance,closed_or_covered_center_bore,required,closed_or_covered_for_water_only_branch,,First water-only CFD branch rejects an open bore bypass unless exhaust/shaft leakage is intentionally modeled.
+acceptance,smooth_radius_profile,required,maxReverseGrowthMm=6.858; maxAdjacentDropMm=40.005,,"A fairing with a lumpy, reverse-growing, or abrupt radius profile is rejected even if its bounding box is acceptable."
+acceptance,prop_load_accounting,required,"Propeller KT, KQ, eta0, and shaft torque stay on rotating propeller walls only.",,Prop-only KT/KQ/eta and shaft torque stay on rotating propeller walls only.
+acceptance,installed_load_accounting,required,gearcase_wall axial force reported separately,,"Installed-system load can include gearcase_wall, but prop-only efficiency cannot."
+downstream_gate,act_no_solve,CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_READY_BLOCKED_BY_GEOMETRY_GATE,P1-P13; rowCount=19,,Workbench ACT refresh/readback/DP replay starts only after the geometry/domain gate passes.

@@ -1,0 +1,23 @@
+{
+  "status": "PREFLIGHT_READY_WAITING_FOR_RUNPROBE",
+  "date": "2026-05-30",
+  "runId": "caeses44_user_tip015_gearcase_handoff_preflight_20260530_001",
+  "runSummaryPath": "caeses_runs/caeses44_user_tip015_gearcase_handoff_preflight_20260530_001/gearcase_handoff_summary.json",
+  "runCsvPath": "caeses_runs/caeses44_user_tip015_gearcase_handoff_preflight_20260530_001/gearcase_handoff_summary.csv",
+  "nestedPreflightSummaryPath": "caeses_runs/caeses44_user_tip015_gearcase_handoff_preflight_20260530_001_preflight/smooth_nosecone_postsave_summary.json",
+  "propFdbRemotePath": "C:\\caeses\\propeller.fdb",
+  "runProbe": false,
+  "runDomainGate": false,
+  "startedCaesesCrt": false,
+  "startedDomainGate": false,
+  "nestedPreflightStatus": "PREFLIGHT_READY_NO_PROBE",
+  "fdbExists": true,
+  "fdbLastWriteTimeUtc": "2026-05-27T04:39:12",
+  "pidExists": false,
+  "caesesProcessCount": 0,
+  "geometryStatus": "NOT_PROVEN_BY_PREFLIGHT",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "nextRunnableCommand": ".\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -RunId caeses44_user_tip015_gearcase_handoff_probe_001 -RunProbe -RunDomainGate -PassThru",
+  "doeStatus": "BLOCKED_UNTIL_GEARCASE_FINAL_EXPORT_AND_CFD_GATES_PASS",
+  "industryDecision": "The handoff runner default proves safe readiness without CAESES batch/license use. It is not geometry evidence; continue only after the CAESES model is manually saved with a dedicated stationary gearcase_final object."
+}

@@ -1,0 +1,322 @@
+{
+  "status": "CURRENT_BRANCH_NOSECONE_GEOMETRY_SPEC_READY_WAITING_FOR_MANUAL_SAVE",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE",
+  "currentSourceEvidenceFresh": false,
+  "geometryReadyForAct": false,
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "modelFidelity": {
+    "class": "axisymmetric_outboard_nose_cap",
+    "description": "Smooth axisymmetric upstream nose cap/bullet that emulates the outboard gearcase nose at the propeller hub.",
+    "notFullLowerUnit": true,
+    "notModeled": [
+      "complete lower-unit/skeg geometry",
+      "anti-ventilation plate",
+      "exhaust flow through the hub",
+      "shaft leakage through an open center bore"
+    ],
+    "upgradeGate": "full_lower_unit_geometry_after_axisymmetric_installed_branch_validation"
+  },
+  "notFullLowerUnit": true,
+  "notModeled": [
+    "complete lower-unit/skeg geometry",
+    "anti-ventilation plate",
+    "exhaust flow through the hub",
+    "shaft leakage through an open center bore"
+  ],
+  "currentPropellerParameters": {
+    "RADIUS": "190.5",
+    "RADIUS_HUB_NORMALIZED": "0.3",
+    "NOB": "3",
+    "TIP_PARAMETER": "0.15",
+    "TIP_SMOOTHING": "0.15",
+    "PITCH_DELTA": "0.47855286751601",
+    "SKEW_TIP": "0.30",
+    "RAKE_TIP": "0.15",
+    "CHORD_AT_HUB": "0.32",
+    "CAMBER_VALUE": "0.03"
+  },
+  "targets": {
+    "diameterMm": 381.0,
+    "hubDiameterMm": 114.3,
+    "bulletRadiusMm": 57.15,
+    "noseLengthMm": 142.875,
+    "tipRadiusMm": 5.0,
+    "blendLengthMm": 7.5,
+    "minAxialSpanMm": 107.15625,
+    "minGearcaseRadiusMm": 51.435,
+    "minRootFaceCoverageRadiusMm": 51.435,
+    "minNoseTipRadiusMm": 1.25,
+    "maxNoseTipRadiusMm": 12.5,
+    "maxProfileReverseGrowthMm": 6.858,
+    "maxProfileAdjacentDropMm": 40.004999999999995,
+    "centerBoreClosedAtRoot": "required",
+    "hubBoreProbeRadiusMm": 25.7175,
+    "maxGearcaseRadiusMm": 71.4375,
+    "maxCenterOffsetMm": 2.0,
+    "sourceAxis": "negativez"
+  },
+  "standardCheck": {
+    "source": "ITTC Recommended Procedure 7.5-02-03-02.1 Open Water Test",
+    "url": "https://ittc.info/media/11808/75-02-03-021.pdf",
+    "supplementalSources": [
+      {
+        "source": "Kongsberg Maritime Propeller Open Water Test",
+        "url": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+        "appliesTo": "non-rotating smooth transition between upstream shaft and propeller hub"
+      }
+    ],
+    "appliedDecisions": [
+      {
+        "name": "streamlined_upstream_cap",
+        "status": "required_design_intent",
+        "note": "Use a streamlined upstream cap/fairing long enough to condition hub inflow, rather than a blunt flat hub face."
+      },
+      {
+        "name": "smooth_gap_free_hub_connection",
+        "status": "required_shape_gate",
+        "note": "The fairing-to-hub transition must be smooth and gap-free; the local gate enforces root-end hub-face and bore coverage."
+      },
+      {
+        "name": "record_cap_size_and_shape",
+        "status": "required_report_metadata",
+        "note": "Record the nose/fairing size and shape through target dimensions and measured STEP shape metrics."
+      },
+      {
+        "name": "separate_appendage_force_accounting",
+        "status": "required_reporting_gate",
+        "note": "For pod/Z-drive-style appendages, track axial force separately from prop-only thrust and shaft torque."
+      },
+      {
+        "name": "non_rotating_smooth_transition",
+        "status": "required_load_split",
+        "url": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+        "note": "Open-water tunnel practice arranges a non-rotating smooth transition between upstream shaft and propeller hub; model that as stationary gearcase_wall, not a rotating prop wall."
+      }
+    ],
+    "localInterpretation": "The installed outboard branch should remove the isolated flat hub-face flow path by adding a smooth upstream fairing with a gap-free hub connection and covered center bore for the first water-only CFD branch, while keeping gearcase_wall loads separate from prop-only coefficients and shaft torque."
+  },
+  "firstCfdBorePolicy": {
+    "status": "closed_or_covered_for_water_only_branch",
+    "reason": "A visible hub hole is a real geometry detail, but leaving it open in a water-only propeller CFD setup creates an artificial bypass unless exhaust or shaft leakage is intentionally modeled.",
+    "futureFeatureTrigger": "Only open or parameterize the bore after the baseline installed-water solution is validated and exhaust/shaft leakage is part of the study objective."
+  },
+  "propellerLoadPolicy": "Propeller KT, KQ, eta0, and shaft torque stay on rotating propeller walls only.",
+  "gearcaseLoadPolicy": "gearcase_wall loads are stationary installed-system reports and are excluded from prop-only KT/KQ/eta and shaft torque.",
+  "readyForAct": false,
+  "readyForMesh": false,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "source",
+      "name": "current_branch_fdb",
+      "status": "manual_save_required",
+      "value": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "unit": "",
+      "note": "Do not use the stale C:\\caeses\\propeller.fdb sample for this branch."
+    },
+    {
+      "rowType": "identity",
+      "name": "production_object",
+      "status": "required",
+      "value": "|02_solid|gearcase_final",
+      "unit": "",
+      "note": "Persistent stationary CAESES BRep object under 02_solid."
+    },
+    {
+      "rowType": "identity",
+      "name": "wall_name",
+      "status": "required",
+      "value": "gearcase_wall",
+      "unit": "",
+      "note": "Named stationary gearcase wall for installed-load reporting."
+    },
+    {
+      "rowType": "model_fidelity",
+      "name": "axisymmetric_outboard_nose_cap",
+      "status": "first_branch_scope",
+      "value": "axisymmetric_outboard_nose_cap",
+      "unit": "",
+      "note": "Smooth outboard gearcase-emulating bullet, not a full lower-unit/skeg/exhaust model."
+    },
+    {
+      "rowType": "axis",
+      "name": "source_axis",
+      "status": "current_shape_gate_convention",
+      "value": "negativez",
+      "unit": "",
+      "note": "Keep this convention synchronized with the existing CAESES/export probes."
+    },
+    {
+      "rowType": "dimension",
+      "name": "DIAMETER",
+      "status": "target",
+      "value": "381",
+      "unit": "mm",
+      "note": "Current 15 inch propeller diameter."
+    },
+    {
+      "rowType": "dimension",
+      "name": "HUB_DIAMETER",
+      "status": "target",
+      "value": "114.3",
+      "unit": "mm",
+      "note": "Current 4.5 inch hub diameter."
+    },
+    {
+      "rowType": "dimension",
+      "name": "GEARCASE_BULLET_RADIUS",
+      "status": "target",
+      "value": "57.15",
+      "unit": "mm",
+      "note": "Derived from RADIUS * RADIUS_HUB_NORMALIZED; this is not a rotating prop-wall load surface."
+    },
+    {
+      "rowType": "dimension",
+      "name": "GEARCASE_NOSE_LENGTH",
+      "status": "target",
+      "value": "142.875",
+      "unit": "mm",
+      "note": "Baseline upstream bullet/nose length for the first installed branch."
+    },
+    {
+      "rowType": "dimension",
+      "name": "GEARCASE_TIP_RADIUS",
+      "status": "target",
+      "value": "5",
+      "unit": "mm",
+      "note": "Finite nose radius; prevents a singular sharp point."
+    },
+    {
+      "rowType": "dimension",
+      "name": "GEARCASE_BLEND_LENGTH",
+      "status": "target",
+      "value": "7.5",
+      "unit": "mm",
+      "note": "Short smooth hub/fairing transition length."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MIN_AXIAL_SPAN",
+      "status": "target",
+      "value": "107.15625",
+      "unit": "mm",
+      "note": "Shape gate lower bound for a real fairing instead of a flat cap."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MIN_GEARCASE_RADIUS",
+      "status": "target",
+      "value": "51.435",
+      "unit": "mm",
+      "note": "Rejects undersized nose cones that do not cover the hub face."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MIN_ROOT_FACE_COVERAGE_RADIUS",
+      "status": "target",
+      "value": "51.435",
+      "unit": "mm",
+      "note": "Coverage requirement for the flat hub face."
+    },
+    {
+      "rowType": "dimension",
+      "name": "HUB_BORE_PROBE_RADIUS",
+      "status": "target",
+      "value": "25.7175",
+      "unit": "mm",
+      "note": "Probe radius used to reject an open water bypass through the center bore."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MIN_NOSE_TIP_RADIUS",
+      "status": "target",
+      "value": "1.25",
+      "unit": "mm",
+      "note": "Lower acceptable tip radius bound."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MAX_NOSE_TIP_RADIUS",
+      "status": "target",
+      "value": "12.5",
+      "unit": "mm",
+      "note": "Upper acceptable tip radius bound for this first branch."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MAX_PROFILE_REVERSE_GROWTH",
+      "status": "target",
+      "value": "6.858",
+      "unit": "mm",
+      "note": "Rejects reverse-growing/lumpy radius profiles after the root shoulder peak."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MAX_PROFILE_ADJACENT_DROP",
+      "status": "target",
+      "value": "40.005",
+      "unit": "mm",
+      "note": "Rejects abrupt nose radius kinks that can pass a bounding-box-only check."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MAX_GEARCASE_RADIUS",
+      "status": "target",
+      "value": "71.4375",
+      "unit": "mm",
+      "note": "Rejects geometry that grows well beyond the hub scale."
+    },
+    {
+      "rowType": "dimension",
+      "name": "MAX_CENTER_OFFSET",
+      "status": "target",
+      "value": "2",
+      "unit": "mm",
+      "note": "Axisymmetry/centering tolerance for the accepted shape."
+    },
+    {
+      "rowType": "acceptance",
+      "name": "closed_or_covered_center_bore",
+      "status": "required",
+      "value": "closed_or_covered_for_water_only_branch",
+      "unit": "",
+      "note": "First water-only CFD branch rejects an open bore bypass unless exhaust/shaft leakage is intentionally modeled."
+    },
+    {
+      "rowType": "acceptance",
+      "name": "smooth_radius_profile",
+      "status": "required",
+      "value": "maxReverseGrowthMm=6.858; maxAdjacentDropMm=40.005",
+      "unit": "",
+      "note": "A fairing with a lumpy, reverse-growing, or abrupt radius profile is rejected even if its bounding box is acceptable."
+    },
+    {
+      "rowType": "acceptance",
+      "name": "prop_load_accounting",
+      "status": "required",
+      "value": "Propeller KT, KQ, eta0, and shaft torque stay on rotating propeller walls only.",
+      "unit": "",
+      "note": "Prop-only KT/KQ/eta and shaft torque stay on rotating propeller walls only."
+    },
+    {
+      "rowType": "acceptance",
+      "name": "installed_load_accounting",
+      "status": "required",
+      "value": "gearcase_wall axial force reported separately",
+      "unit": "",
+      "note": "Installed-system load can include gearcase_wall, but prop-only efficiency cannot."
+    },
+    {
+      "rowType": "downstream_gate",
+      "name": "act_no_solve",
+      "status": "CURRENT_BRANCH_ACT_NOSOLVE_OPERATOR_CARD_READY_BLOCKED_BY_GEOMETRY_GATE",
+      "value": "P1-P13; rowCount=19",
+      "unit": "",
+      "note": "Workbench ACT refresh/readback/DP replay starts only after the geometry/domain gate passes."
+    }
+  ],
+  "industryDecision": "Use a smooth stationary outboard-style nose cone/bullet to remove the flat hub-face/open-bore flow artifact, but keep it as a separate gearcase_wall body. This follows open-water test practice of a smooth non-rotating upstream hub transition and keeps appendage/fairing loads separate from prop-only KT/KQ/eta and shaft torque."
+}

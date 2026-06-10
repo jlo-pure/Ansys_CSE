@@ -58,7 +58,7 @@ $cseCheck = Invoke-HealthScript -Name "cse_static" -ScriptBlock {
 $vistaTfCseCheck = Invoke-HealthScript -Name "vista_tf_cse_static" -ScriptBlock {
   $status = & (Join-Path $PSScriptRoot "test-vista-tf-cse.ps1")
   if ([string]$status.status -eq "pass") {
-    Add-HealthCheck -Name "vista_tf_cse_static" -Status "pass" -Summary "CSE_files\VistaTFCentrifugalCompressorReport.cse passed dedicated static checks." -Details $status
+    Add-HealthCheck -Name "vista_tf_cse_static" -Status "pass" -Summary "CSE_files\save\VistaTFCentrifugalCompressorReport.cse passed dedicated static checks." -Details $status
   }
   else {
     Add-HealthCheck -Name "vista_tf_cse_static" -Status "fail" -Summary "Vista TF CSE static check failed." -Details $status
@@ -66,11 +66,11 @@ $vistaTfCseCheck = Invoke-HealthScript -Name "vista_tf_cse_static" -ScriptBlock 
 }
 
 $vistaTfOverlayCheck = Invoke-HealthScript -Name "vista_tf_overlay_static" -ScriptBlock {
-  $path = Join-Path $cseRoot "VistaTF_AutomotiveCW_OutputOverlay_1.cse"
+  $path = Join-Path $cseRoot "save\VistaTF_AutomotiveCW_OutputOverlay_1.cse"
   $output = & (Join-Path $PSScriptRoot "check-cse.ps1") -Files $path 2>&1
   $exit = $LASTEXITCODE
   if ($exit -eq 0) {
-    Add-HealthCheck -Name "vista_tf_overlay_static" -Status "pass" -Summary "CSE_files\VistaTF_AutomotiveCW_OutputOverlay_1.cse passed static checks." -Details ([ordered]@{ output = @($output | ForEach-Object { [string]$_ }) })
+    Add-HealthCheck -Name "vista_tf_overlay_static" -Status "pass" -Summary "CSE_files\save\VistaTF_AutomotiveCW_OutputOverlay_1.cse passed static checks." -Details ([ordered]@{ output = @($output | ForEach-Object { [string]$_ }) })
   }
   else {
     Add-HealthCheck -Name "vista_tf_overlay_static" -Status "fail" -Summary "Vista TF scalar overlay static check failed." -Details ([ordered]@{ exitCode = $exit; output = @($output | ForEach-Object { [string]$_ }) })

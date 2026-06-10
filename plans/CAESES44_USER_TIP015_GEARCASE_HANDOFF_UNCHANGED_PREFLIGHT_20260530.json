@@ -1,0 +1,20 @@
+{
+  "status": "PREFLIGHT_READY_UNCHANGED_FDB_NO_PROBE",
+  "date": "2026-05-30",
+  "runId": "caeses44_goal_preflight_20260530_001",
+  "runSummaryPath": "caeses_runs/caeses44_goal_preflight_20260530_001/gearcase_handoff_summary.json",
+  "propFdbRemotePath": "C:\\caeses\\propeller.fdb",
+  "fdbExists": true,
+  "fdbLastWriteTimeUtc": "2026-05-27T04:39:12",
+  "lastBlockedProbeFdbLastWriteTimeUtc": "2026-05-27T04:39:12",
+  "pidExists": false,
+  "caesesProcessCount": 0,
+  "runProbe": false,
+  "runDomainGate": false,
+  "startedCaesesCrt": false,
+  "startedDomainGate": false,
+  "newRunnerGuardStatus": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+  "forceProbeOverride": "-ForceProbeUnchangedFdb",
+  "readyForDoeRso": false,
+  "industryDecision": "Do not consume CAESES license time rerunning an object-path export when the geometry database has not changed since the last no-dedicated-gearcase result. Save the CAESES model after creating gearcase_final, then rerun the guarded probe."
+}

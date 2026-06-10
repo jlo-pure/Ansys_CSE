@@ -1,0 +1,14 @@
+designPoint,action,parameterUnderTest,perturbation,satBytes,satSha256,localSatExists,localSatBytes,localFscExists,pitchDelta,chordAtHub,camberValue,skewTip,rakeTip,tipSmoothing,tipParameter
+DP000_baseline,readback_and_regenerate,,baseline,2727498,8e88cc9282ff6846613a6d1d68b102d92b495823a03914773a943a197247252e,True,2727498,True,0.47855286751601,0.32,0.03,0.3,0.15,0.15,0.15
+DP001_pitch_delta_low,single_factor_geometry_regen,PITCH_DELTA,low,2742832,a4d1e631b3b72a0f705deb3ae2ae6f08c30c39c7e720399e53f770f2504716be,True,2742832,True,0.45855,0.32,0.03,0.3,0.15,0.15,0.15
+DP002_pitch_delta_high,single_factor_geometry_regen,PITCH_DELTA,high,2766219,94d1f84ac28e95aa7a1363fbf4df4689bd6e7059d120321f9031e61912c1f709,True,2766219,True,0.49855,0.32,0.03,0.3,0.15,0.15,0.15
+DP003_chord_at_hub_low,single_factor_geometry_regen,CHORD_AT_HUB,low,2722529,1861c24d4865fa2db3c146686094c7aa134695f0f5b9c58c9a7683277a92d26e,True,2722529,True,0.47855286751601,0.28,0.03,0.3,0.15,0.15,0.15
+DP004_chord_at_hub_high,single_factor_geometry_regen,CHORD_AT_HUB,high,2892785,051ac2f69c64ea1906cf64eecce2201d8f5218fcd795e58b7fedd537b3e9dfbf,True,2892785,True,0.47855286751601,0.38,0.03,0.3,0.15,0.15,0.15
+DP005_camber_value_low,single_factor_geometry_regen,CAMBER_VALUE,low,2749046,58a44bea1a33cc62528d2a542b3149cb8cd9863a09b00cfdc0d13b2f7d91d6bb,True,2749046,True,0.47855286751601,0.32,0.02,0.3,0.15,0.15,0.15
+DP006_camber_value_high,single_factor_geometry_regen,CAMBER_VALUE,high,2860910,b9dd46fdd2953f32e32c215cc25d9cc52a1c5d749d1e40460600551c4af5b836,True,2860910,True,0.47855286751601,0.32,0.04,0.3,0.15,0.15,0.15
+DP007_skew_tip_low,single_factor_geometry_regen,SKEW_TIP,low,2723971,13c1dd48e30f49158007eb76f42f76276070c6033d938a3eba4fca6cb23bd6e7,True,2723971,True,0.47855286751601,0.32,0.03,0.2,0.15,0.15,0.15
+DP008_skew_tip_high,single_factor_geometry_regen,SKEW_TIP,high,2717707,47f695e486af1bd66370c560f0ca9266a9309bd1f69301981df6cdd071a171c1,True,2717707,True,0.47855286751601,0.32,0.03,0.4,0.15,0.15,0.15
+DP009_rake_tip_low,single_factor_geometry_regen,RAKE_TIP,low,2718465,d68ccd82d46cb5116a8e6ec8f1426a5211cfec7c2d673d4b2bb2c78acd60e253,True,2718465,True,0.47855286751601,0.32,0.03,0.3,0.1,0.15,0.15
+DP010_rake_tip_high,single_factor_geometry_regen,RAKE_TIP,high,2719278,4730a6ed94ffddbec858220f3dc130a2d2a832afcd194d90e7d55e085442cd66,True,2719278,True,0.47855286751601,0.32,0.03,0.3,0.22,0.15,0.15
+DP011_tip_smoothing_low,single_factor_geometry_regen,TIP_SMOOTHING,low,2727558,5ed208ed1e6455a175e8401200949c3d6d47ac7bee82caa9ac609c2893ac1825,True,2727558,True,0.47855286751601,0.32,0.03,0.3,0.15,0.1,0.15
+DP012_final_restore,restore_baseline,,baseline_restore,2727498,495ab7cae3d7a5584936c885da617d1ed2c1ce94078a9c8dd93ca23e69ebb24f,True,2727498,True,0.47855286751601,0.32,0.03,0.3,0.15,0.15,0.15

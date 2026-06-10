@@ -1,0 +1,10 @@
+rowType,name,status,value,notes
+preflight,fdb,present,C:\caeses\propeller.fdb,Remote CAESES source project
+preflight,fdbLastWriteTimeUtc,unchanged,2026-05-27T04:39:12,Same timestamp as last no-dedicated-gearcase probe
+preflight,pid,absent,false,No CAESES pid lock file reported
+preflight,caeses_process_count,clear,0,No CAESES process reported
+safety,caeses_crt,not_started,false,Preflight-only run did not consume a CAESES license
+safety,domain_gate,not_started,false,No geometry export was available
+guard,unchanged_fdb_probe_skip,enabled,GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE,Blocks duplicate RunProbe while fdb timestamp is unchanged
+override,ForceProbeUnchangedFdb,manual,false,Only use for deliberate duplicate probe
+decision,DOE_RSO,blocked,false,Blocked until gearcase_final exists and shape/domain/mesh/MRF gates pass

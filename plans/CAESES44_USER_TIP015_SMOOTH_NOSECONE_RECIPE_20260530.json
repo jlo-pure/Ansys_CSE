@@ -1,0 +1,85 @@
+{
+  "status": "SMOOTH_NOSECONE_RECIPE_READY_NOT_APPLIED",
+  "date": "2026-05-30",
+  "geometryMaster": "CAESES 4.4",
+  "sourceProject": "C:\\caeses\\propeller.fdb",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "template": "tools/caeses44-gearcase-nosecone-create-template.fsc",
+  "axisConvention": {
+    "caesesSourceAxis": "+Z",
+    "fluentAxis": "+X",
+    "upstreamFairingDirectionInCaeses": "-Z"
+  },
+  "recommendedParameters": [
+    {
+      "name": "GEARCASE_ENABLE",
+      "startingValue": 1,
+      "purpose": "Toggle the outboard fairing branch"
+    },
+    {
+      "name": "GEARCASE_BULLET_RADIUS",
+      "startingValue": "RADIUS * RADIUS_HUB_NORMALIZED",
+      "purpose": "Match the hub/gearcase bullet radius"
+    },
+    {
+      "name": "GEARCASE_NOSE_LENGTH",
+      "startingValue": "2.5 * GEARCASE_BULLET_RADIUS",
+      "purpose": "Upstream smooth nose length"
+    },
+    {
+      "name": "GEARCASE_TIP_RADIUS",
+      "startingValue": "5 mm",
+      "purpose": "Finite nose tip radius"
+    },
+    {
+      "name": "GEARCASE_BLEND_RADIUS",
+      "startingValue": "7.5 mm",
+      "purpose": "Smooth blend into the hub/gearcase body"
+    },
+    {
+      "name": "TIP_PARAMETER",
+      "startingValue": 0.15,
+      "purpose": "Current clean blade-tip fallback"
+    }
+  ],
+  "objectPaths": [
+    {
+      "path": "|02_solid|gearcase_final",
+      "role": "preferred separately exportable stationary fairing body"
+    },
+    {
+      "path": "|02_solid|final",
+      "role": "rotating propeller final object, diagnostic/full prop only"
+    }
+  ],
+  "surfaceGroups": [
+    {
+      "name": "prop_blade_wall",
+      "motion": "rotating",
+      "coefficientUse": "prop thrust and shaft torque"
+    },
+    {
+      "name": "prop_hub_wall",
+      "motion": "rotating",
+      "coefficientUse": "rotating hub contribution"
+    },
+    {
+      "name": "gearcase_wall",
+      "motion": "stationary",
+      "coefficientUse": "system drag/thrust only, not shaft torque"
+    },
+    {
+      "name": "full_system_wall",
+      "motion": "mixed",
+      "coefficientUse": "system axial force only"
+    }
+  ],
+  "acceptanceGates": [
+    "caeses_readback_confirms_parameters_and_object_path",
+    "object_path_probe_exports_gearcase_final_step",
+    "gearcase_domain_gate_passes_stationary_domain",
+    "fluent_wall_recovery_contains_gearcase_wall",
+    "signed_mrf_reports_rotating_torque_separate_from_gearcase_load"
+  ],
+  "doeStatus": "BLOCKED_UNTIL_NOSECONE_OBJECT_DOMAIN_MESH_MRF_GATES_PASS"
+}

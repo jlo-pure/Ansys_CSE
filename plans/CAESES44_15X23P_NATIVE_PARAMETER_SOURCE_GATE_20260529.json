@@ -1,0 +1,1942 @@
+{
+  "status": "SOURCE_SECTION_AUDIT_DIRECT_CURVE_23P_PASS",
+  "inputs": {
+    "controlMapCsv": "plans\\CAESES44_15X23P_GEOMETRY_CONTROL_MAP_20260528.csv",
+    "nativeTipJson": "plans\\CAESES44_15X23P_NATIVE_TIP_SMOOTHING_ANSYS_GATE_20260528.json",
+    "rakeReadbackJson": "plans\\CAESES44_15X23P_RAKE_TIP_INPLACE_20260528.json",
+    "directSamplesCsv": "caeses_runs\\caeses44_native_current_param_readback_20260529_001\\source_curve_samples.csv",
+    "diameterIn": 15.0,
+    "nominalPitchIn": 23.0,
+    "advanceRatioJ": 1.343157894736842
+  },
+  "curvePointsUsed": {
+    "pitch": [
+      {
+        "path": "direct:pitch",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.3,
+        "value": 1.21745746
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.32001196,
+        "value": 1.24524453
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.3398951,
+        "value": 1.27175465
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.35964942,
+        "value": 1.29698781
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.37927492,
+        "value": 1.32094402
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.3987716,
+        "value": 1.34362328
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.41813947,
+        "value": 1.36502559
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.43737851,
+        "value": 1.38515094
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.45648874,
+        "value": 1.40399934
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.47547015,
+        "value": 1.42157078
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.49432275,
+        "value": 1.43786528
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.51304652,
+        "value": 1.45288281
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.53164148,
+        "value": 1.4666234
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.55010761,
+        "value": 1.47908703
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.56844493,
+        "value": 1.49027371
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.58665343,
+        "value": 1.50018344
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.60473311,
+        "value": 1.50881621
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.62268398,
+        "value": 1.51617203
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.64050602,
+        "value": 1.52225089
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.65819925,
+        "value": 1.5270528
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.67576366,
+        "value": 1.53057776
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.69319925,
+        "value": 1.53282577
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.71050602,
+        "value": 1.53379682
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.72768398,
+        "value": 1.53349092
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.74473311,
+        "value": 1.53190806
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.76165343,
+        "value": 1.52904826
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.77844493,
+        "value": 1.52491149
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.79510761,
+        "value": 1.51949778
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.81164148,
+        "value": 1.51280711
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.82804652,
+        "value": 1.50483949
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.84432275,
+        "value": 1.49559492
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.86047015,
+        "value": 1.48507339
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.87648874,
+        "value": 1.47327491
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.89237851,
+        "value": 1.46019947
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.90813947,
+        "value": 1.44584708
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.9237716,
+        "value": 1.43021774
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.93927492,
+        "value": 1.41331145
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.95464942,
+        "value": 1.3951282
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.9698951,
+        "value": 1.375668
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.98501196,
+        "value": 1.35493085
+      },
+      {
+        "path": "direct:pitch",
+        "point": "t=1.000000",
+        "t": 1.0,
+        "rOverR": 1.0,
+        "value": 1.33291674
+      }
+    ],
+    "chord": [
+      {
+        "path": "direct:chord",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.3,
+        "value": 0.32
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.31331115,
+        "value": 0.3402971
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.3271842,
+        "value": 0.36109834
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.34164106,
+        "value": 0.38227007
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.35669845,
+        "value": 0.40368052
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.37236795,
+        "value": 0.42519982
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.388656,
+        "value": 0.44669999
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.40556384,
+        "value": 0.46805492
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.42308759,
+        "value": 0.4891404
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.44121819,
+        "value": 0.50983412
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.45994144,
+        "value": 0.53001564
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.47923798,
+        "value": 0.54956642
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.49908327,
+        "value": 0.56836981
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.51944764,
+        "value": 0.58631105
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.54029626,
+        "value": 0.60327726
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.56158912,
+        "value": 0.61915745
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.58328108,
+        "value": 0.63384252
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.60532182,
+        "value": 0.64722528
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.62765589,
+        "value": 0.65920039
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.65022265,
+        "value": 0.66966444
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.67295633,
+        "value": 0.67851587
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.69578588,
+        "value": 0.68565279
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.71863394,
+        "value": 0.69094808
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.74141572,
+        "value": 0.69422463
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.76403891,
+        "value": 0.69525305
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.78640371,
+        "value": 0.69375167
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.80840277,
+        "value": 0.68938654
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.82992126,
+        "value": 0.68177146
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.85083682,
+        "value": 0.67046791
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.87101957,
+        "value": 0.65498516
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.89033214,
+        "value": 0.63478014
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.90862961,
+        "value": 0.60925755
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.92575958,
+        "value": 0.57776979
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.94156213,
+        "value": 0.53961701
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.9558698,
+        "value": 0.49404707
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.96850764,
+        "value": 0.44025555
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.97929318,
+        "value": 0.37738576
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.98803644,
+        "value": 0.30452875
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.99453993,
+        "value": 0.22072327
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.99859862,
+        "value": 0.12495583
+      },
+      {
+        "path": "direct:chord",
+        "point": "t=1.000000",
+        "t": 1.0,
+        "rOverR": 1.0,
+        "value": 0.016160621
+      }
+    ],
+    "rake": [
+      {
+        "path": "direct:rake",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.3,
+        "value": 0.0
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.3175,
+        "value": 0.00375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.335,
+        "value": 0.0075
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.3525,
+        "value": 0.01125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.37,
+        "value": 0.015
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.3875,
+        "value": 0.01875
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.405,
+        "value": 0.0225
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.4225,
+        "value": 0.02625
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.44,
+        "value": 0.03
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.4575,
+        "value": 0.03375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.475,
+        "value": 0.0375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.4925,
+        "value": 0.04125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.51,
+        "value": 0.045
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.5275,
+        "value": 0.04875
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.545,
+        "value": 0.0525
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.5625,
+        "value": 0.05625
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.58,
+        "value": 0.06
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.5975,
+        "value": 0.06375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.615,
+        "value": 0.0675
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.6325,
+        "value": 0.07125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.65,
+        "value": 0.075
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.6675,
+        "value": 0.07875
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.685,
+        "value": 0.0825
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.7025,
+        "value": 0.08625
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.72,
+        "value": 0.09
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.7375,
+        "value": 0.09375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.755,
+        "value": 0.0975
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.7725,
+        "value": 0.10125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.79,
+        "value": 0.105
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.8075,
+        "value": 0.10875
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.825,
+        "value": 0.1125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.8425,
+        "value": 0.11625
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.86,
+        "value": 0.12
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.8775,
+        "value": 0.12375
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.895,
+        "value": 0.1275
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.9125,
+        "value": 0.13125
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.93,
+        "value": 0.135
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.9475,
+        "value": 0.13875
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.965,
+        "value": 0.1425
+      },
+      {
+        "path": "direct:rake",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.9825,
+        "value": 0.14625
+      },
+      {
+        "path": "|01_blade|functions|rake|auxiliary|p01",
+        "point": "p01",
+        "rOverR": 1.0,
+        "value": 0.15,
+        "override": true,
+        "note": "Added from later readback evidence."
+      }
+    ],
+    "skew": [
+      {
+        "path": "direct:skew",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.3,
+        "value": -0.08523054
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.31226958,
+        "value": -0.10629571
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.32534629,
+        "value": -0.12617924
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.33918758,
+        "value": -0.14485014
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.35375092,
+        "value": -0.16227744
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.36899374,
+        "value": -0.17843012
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.38487351,
+        "value": -0.19327722
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.40134769,
+        "value": -0.20678775
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.41837373,
+        "value": -0.21893071
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.43590908,
+        "value": -0.22967511
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.4539112,
+        "value": -0.23898998
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.47233754,
+        "value": -0.24684431
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.49114556,
+        "value": -0.25320713
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.51029272,
+        "value": -0.25804745
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.52973647,
+        "value": -0.26133427
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.54943426,
+        "value": -0.26303662
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.56934355,
+        "value": -0.26312349
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.5894218,
+        "value": -0.26156391
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.60962646,
+        "value": -0.25832689
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.62991498,
+        "value": -0.25338144
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.65024483,
+        "value": -0.24669657
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.67057345,
+        "value": -0.23824129
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.6908583,
+        "value": -0.22798462
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.71105684,
+        "value": -0.21589557
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.73112652,
+        "value": -0.20194314
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.75102479,
+        "value": -0.18609636
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.77070912,
+        "value": -0.16832423
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.79013695,
+        "value": -0.14859577
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.80926575,
+        "value": -0.12687999
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.82805296,
+        "value": -0.1031459
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.84645605,
+        "value": -0.077362513
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.86443246,
+        "value": -0.049498841
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.88193965,
+        "value": -0.019523897
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.89893509,
+        "value": 0.012593307
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.91537621,
+        "value": 0.04688376
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.93122048,
+        "value": 0.083378448
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.94642536,
+        "value": 0.12210836
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.9609483,
+        "value": 0.16310448
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.97474674,
+        "value": 0.20639781
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.98777816,
+        "value": 0.25201932
+      },
+      {
+        "path": "direct:skew",
+        "point": "t=1.000000",
+        "t": 1.0,
+        "rOverR": 1.0,
+        "value": 0.3
+      }
+    ],
+    "camber": [
+      {
+        "path": "direct:camber",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.0,
+        "value": 0.03
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.069917418,
+        "value": 0.029999062
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.13579307,
+        "value": 0.0299925
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.19776287,
+        "value": 0.029974687
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.25596272,
+        "value": 0.02994
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.31052853,
+        "value": 0.029882812
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.3615962,
+        "value": 0.0297975
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.40930164,
+        "value": 0.029678437
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.45378076,
+        "value": 0.02952
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.49516946,
+        "value": 0.029316562
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.53360366,
+        "value": 0.0290625
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.56921925,
+        "value": 0.028752187
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.60215214,
+        "value": 0.02838
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.63253824,
+        "value": 0.027940312
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.66051346,
+        "value": 0.0274275
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.6862137,
+        "value": 0.026835937
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.70977488,
+        "value": 0.02616
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.73133288,
+        "value": 0.025394062
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.75102364,
+        "value": 0.0245325
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.76898304,
+        "value": 0.023569687
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.78534699,
+        "value": 0.0225
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.80025306,
+        "value": 0.021321562
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.81384533,
+        "value": 0.0200475
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.82626955,
+        "value": 0.018694687
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.83767149,
+        "value": 0.01728
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.84819687,
+        "value": 0.015820312
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.85799145,
+        "value": 0.0143325
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.86720098,
+        "value": 0.012833437
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.87597121,
+        "value": 0.01134
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.88444787,
+        "value": 0.0098690625
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.89277672,
+        "value": 0.0084375
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.90110351,
+        "value": 0.0070621875
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.90957398,
+        "value": 0.00576
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.91833388,
+        "value": 0.0045478125
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.92752896,
+        "value": 0.0034425
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.93730496,
+        "value": 0.0024609375
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.94780764,
+        "value": 0.00162
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.95918273,
+        "value": 0.0009365625
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.97157599,
+        "value": 0.0004275
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.98513317,
+        "value": 0.0001096875
+      },
+      {
+        "path": "direct:camber",
+        "point": "t=1.000000",
+        "t": 1.0,
+        "rOverR": 1.0,
+        "value": 0.0
+      }
+    ],
+    "thickness": [
+      {
+        "path": "direct:thickness",
+        "point": "t=0.000000",
+        "t": 0.0,
+        "rOverR": 0.3,
+        "value": 0.25
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.025000",
+        "t": 0.025,
+        "rOverR": 0.30361632,
+        "value": 0.23864691
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.050000",
+        "t": 0.05,
+        "rOverR": 0.30828602,
+        "value": 0.22758179
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.075000",
+        "t": 0.075,
+        "rOverR": 0.31398216,
+        "value": 0.21680456
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.100000",
+        "t": 0.1,
+        "rOverR": 0.32067777,
+        "value": 0.20631518
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.125000",
+        "t": 0.125,
+        "rOverR": 0.32834589,
+        "value": 0.19611358
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.150000",
+        "t": 0.15,
+        "rOverR": 0.33695956,
+        "value": 0.18619969
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.175000",
+        "t": 0.175,
+        "rOverR": 0.34649183,
+        "value": 0.17657346
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.200000",
+        "t": 0.2,
+        "rOverR": 0.35691574,
+        "value": 0.16723482
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.225000",
+        "t": 0.225,
+        "rOverR": 0.36820433,
+        "value": 0.15818371
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.250000",
+        "t": 0.25,
+        "rOverR": 0.38033063,
+        "value": 0.14942008
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.275000",
+        "t": 0.275,
+        "rOverR": 0.3932677,
+        "value": 0.14094386
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.300000",
+        "t": 0.3,
+        "rOverR": 0.40698856,
+        "value": 0.13275498
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.325000",
+        "t": 0.325,
+        "rOverR": 0.42146628,
+        "value": 0.12485339
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.350000",
+        "t": 0.35,
+        "rOverR": 0.43667388,
+        "value": 0.11723902
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.375000",
+        "t": 0.375,
+        "rOverR": 0.45258446,
+        "value": 0.10991182
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.400000",
+        "t": 0.4,
+        "rOverR": 0.46917116,
+        "value": 0.10287173
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.425000",
+        "t": 0.425,
+        "rOverR": 0.48640711,
+        "value": 0.096118698
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.450000",
+        "t": 0.45,
+        "rOverR": 0.50426542,
+        "value": 0.089652658
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.475000",
+        "t": 0.475,
+        "rOverR": 0.52271924,
+        "value": 0.083473558
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.500000",
+        "t": 0.5,
+        "rOverR": 0.54174169,
+        "value": 0.07758134
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.525000",
+        "t": 0.525,
+        "rOverR": 0.5613059,
+        "value": 0.071975949
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.550000",
+        "t": 0.55,
+        "rOverR": 0.58138499,
+        "value": 0.066657327
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.575000",
+        "t": 0.575,
+        "rOverR": 0.60195211,
+        "value": 0.061625418
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.600000",
+        "t": 0.6,
+        "rOverR": 0.62298037,
+        "value": 0.056880165
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.625000",
+        "t": 0.625,
+        "rOverR": 0.64444291,
+        "value": 0.052421511
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.650000",
+        "t": 0.65,
+        "rOverR": 0.66631286,
+        "value": 0.048249399
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.675000",
+        "t": 0.675,
+        "rOverR": 0.68856334,
+        "value": 0.044363775
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.700000",
+        "t": 0.7,
+        "rOverR": 0.71116727,
+        "value": 0.040764682
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.725000",
+        "t": 0.725,
+        "rOverR": 0.73409724,
+        "value": 0.037452315
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.750000",
+        "t": 0.75,
+        "rOverR": 0.75732582,
+        "value": 0.034426884
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.775000",
+        "t": 0.775,
+        "rOverR": 0.78082558,
+        "value": 0.031688597
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.800000",
+        "t": 0.8,
+        "rOverR": 0.80456909,
+        "value": 0.029237664
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.825000",
+        "t": 0.825,
+        "rOverR": 0.82852891,
+        "value": 0.027074293
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.850000",
+        "t": 0.85,
+        "rOverR": 0.85267761,
+        "value": 0.025198694
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.875000",
+        "t": 0.875,
+        "rOverR": 0.87698775,
+        "value": 0.023611075
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.900000",
+        "t": 0.9,
+        "rOverR": 0.90143191,
+        "value": 0.022311645
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.925000",
+        "t": 0.925,
+        "rOverR": 0.92598264,
+        "value": 0.021300614
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.950000",
+        "t": 0.95,
+        "rOverR": 0.95061253,
+        "value": 0.02057819
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=0.975000",
+        "t": 0.975,
+        "rOverR": 0.97529412,
+        "value": 0.020144582
+      },
+      {
+        "path": "direct:thickness",
+        "point": "t=1.000000",
+        "t": 1.0,
+        "rOverR": 1.0,
+        "value": 0.02
+      }
+    ]
+  },
+  "duplicateStations": {
+    "pitch": [],
+    "chord": [],
+    "rake": [
+      {
+        "rOverR": 1.0,
+        "values": [
+          0.15,
+          0.15
+        ],
+        "paths": [
+          "|01_blade|functions|rake|auxiliary|p01",
+          "direct:rake"
+        ]
+      }
+    ],
+    "skew": [],
+    "camber": [],
+    "thickness": []
+  },
+  "stations": [
+    {
+      "rOverR": 0.3,
+      "pitchOverDiameter": 1.21745746,
+      "pitchIn": 18.261861900000003,
+      "pitchMm": 463.85129226000004,
+      "pitchAngleDeg": 52.25525192450913,
+      "advanceAngleDeg": 54.94312113207012,
+      "pitchMinusAdvanceDeg": -2.6878692075609862,
+      "chordOverRadius": 0.32,
+      "chordMm": 60.959999999999994,
+      "rakeOverRadius": 0.0,
+      "rakeMm": 0.0,
+      "skewValue": -0.08523054,
+      "camberOverChord": 0.02989384648429777,
+      "thicknessOverChord": 0.25,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.4,
+      "pitchOverDiameter": 1.3449807136054508,
+      "pitchIn": 20.17471070408176,
+      "pitchMm": 512.4376518836767,
+      "pitchAngleDeg": 46.944856876479825,
+      "advanceAngleDeg": 46.90609249685102,
+      "pitchMinusAdvanceDeg": 0.038764379628808854,
+      "chordOverRadius": 0.46102768211915895,
+      "chordMm": 87.82577344369977,
+      "rakeOverRadius": 0.02142857142857143,
+      "rakeMm": 4.082142857142857,
+      "skewValue": -0.20568250493313175,
+      "camberOverChord": 0.029701651986871937,
+      "thicknessOverChord": 0.1369258905123731,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.5,
+      "pitchOverDiameter": 1.4424187578622307,
+      "pitchIn": 21.63628136793346,
+      "pitchMm": 549.5615467455099,
+      "pitchAngleDeg": 42.560397442326625,
+      "advanceAngleDeg": 40.53311926418455,
+      "pitchMinusAdvanceDeg": 2.027278178142076,
+      "chordOverRadius": 0.5691774594851153,
+      "chordMm": 108.42830603191447,
+      "rakeOverRadius": 0.04285714285714286,
+      "rakeMm": 8.164285714285715,
+      "skewValue": -0.2554454944896058,
+      "camberOverChord": 0.029284630630191863,
+      "thicknessOverChord": 0.0911970581328681,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.6,
+      "pitchOverDiameter": 1.5065562225436568,
+      "pitchIn": 22.59834333815485,
+      "pitchMm": 573.9979207891332,
+      "pitchAngleDeg": 38.63369770182716,
+      "advanceAngleDeg": 35.4724332869732,
+      "pitchMinusAdvanceDeg": 3.16126441485396,
+      "chordOverRadius": 0.6439939620032721,
+      "chordMm": 122.68084976162334,
+      "rakeOverRadius": 0.06428571428571428,
+      "rakeMm": 12.24642857142857,
+      "skewValue": -0.25986916012724787,
+      "camberOverChord": 0.028404322145131507,
+      "thicknessOverChord": 0.062103017191232915,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.7,
+      "pitchOverDiameter": 1.5332073471682124,
+      "pitchIn": 22.998110207523187,
+      "pitchMm": 584.1519992710889,
+      "pitchAngleDeg": 34.88393628688327,
+      "advanceAngleDeg": 31.41541914107343,
+      "pitchMinusAdvanceDeg": 3.468517145809841,
+      "chordOverRadius": 0.6866294588066646,
+      "chordMm": 130.80291190266962,
+      "rakeOverRadius": 0.0857142857142857,
+      "rakeMm": 16.328571428571426,
+      "skewValue": -0.2225132112553581,
+      "camberOverChord": 0.026440427510954885,
+      "thicknessOverChord": 0.04254278179442115,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.8,
+      "pitchOverDiameter": 1.5175180035168596,
+      "pitchIn": 22.762770052752895,
+      "pitchMm": 578.1743593399235,
+      "pitchAngleDeg": 31.123630919048214,
+      "advanceAngleDeg": 28.121185639331248,
+      "pitchMinusAdvanceDeg": 3.002445279716966,
+      "chordOverRadius": 0.6910538468490245,
+      "chordMm": 131.64575782473915,
+      "rakeOverRadius": 0.10714285714285715,
+      "rakeMm": 20.410714285714285,
+      "skewValue": -0.13739884055701343,
+      "camberOverChord": 0.021341568314225002,
+      "thicknessOverChord": 0.029709310081854363,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.9,
+      "pitchOverDiameter": 1.4532591188500004,
+      "pitchIn": 21.798886782750007,
+      "pitchMm": 553.6917242818502,
+      "pitchAngleDeg": 27.20249643466291,
+      "advanceAngleDeg": 25.40981844887115,
+      "pitchMinusAdvanceDeg": 1.7926779857917587,
+      "chordOverRadius": 0.6212947331673943,
+      "chordMm": 118.3566466683886,
+      "rakeOverRadius": 0.1285714285714286,
+      "rakeMm": 24.492857142857144,
+      "skewValue": 0.01481433855406865,
+      "camberOverChord": 0.0072444511450390795,
+      "thicknessOverChord": 0.02238776407348422,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 0.95,
+      "pitchOverDiameter": 1.4006270172763342,
+      "pitchIn": 21.009405259145012,
+      "pitchMm": 533.6388935822832,
+      "pitchAngleDeg": 25.140587506134842,
+      "advanceAngleDeg": 24.229773381982586,
+      "pitchMinusAdvanceDeg": 0.9108141241522567,
+      "chordOverRadius": 0.5127423875333231,
+      "chordMm": 97.67742482509806,
+      "rakeOverRadius": 0.1392857142857143,
+      "rakeMm": 26.53392857142857,
+      "skewValue": 0.1321990420793034,
+      "camberOverChord": 0.0014882787531790957,
+      "thicknessOverChord": 0.020596156234226788,
+      "thicknessStatus": "direct_caeses_curve"
+    },
+    {
+      "rOverR": 1.0,
+      "pitchOverDiameter": 1.33291674,
+      "pitchIn": 19.993751099999997,
+      "pitchMm": 507.8412779399999,
+      "pitchAngleDeg": 22.990569282907437,
+      "advanceAngleDeg": 23.148666667031076,
+      "pitchMinusAdvanceDeg": -0.15809738412363927,
+      "chordOverRadius": 0.016160621,
+      "chordMm": 3.0785983005,
+      "rakeOverRadius": 0.15,
+      "rakeMm": 28.575,
+      "skewValue": 0.3,
+      "camberOverChord": 0.0,
+      "thicknessOverChord": 0.02,
+      "thicknessStatus": "direct_caeses_curve"
+    }
+  ],
+  "findings": [
+    "Nominal 0.70R pitch anchor is 22.998 in, error -0.002 in versus the 23P target.",
+    "Pitch distribution is highly non-constant: 18.262 to 22.998 in over the audited stations.",
+    "Chord distribution is broad: 3.08 to 131.65 mm in the direct CAESES curve.",
+    "Rake now ramps from 0.00 to 28.57 mm after applying the latest RAKE_TIP=0.15 readback.",
+    "Skew changes sign toward the tip, which matches the desired swept-back visual direction but remains blocked from CFD ranking until baseline physics is solved.",
+    "Thickness is now direct-sampled from CAESES and ranges from 0.0200 to 0.2500 thickness/chord over the audited stations."
+  ],
+  "decision": [
+    "Accept the CAESES source pitch-anchor repair: direct source-curve pitch now matches the intended 23P reference at 0.70R within 0.05 in.",
+    "This is a source-geometry gate pass only; do not start DOE or RSO until STEP export, topology, mesh, and short real-operating-point MRF gates pass on this saved file.",
+    "The next executable gate is to use the repaired STEP from the saved CAESES project for Ansys geometry/topology and Fluent mesh checks before any longer CFD run."
+  ],
+  "directCaesesEvaluation": {
+    "status": "PASS",
+    "mode": "direct_caeses_curve_samples",
+    "evidence": "Sampled CAESES source curves with getPos(t), parsed returned x=r/R and y values, then interpolated by x to standard stations."
+  }
+}

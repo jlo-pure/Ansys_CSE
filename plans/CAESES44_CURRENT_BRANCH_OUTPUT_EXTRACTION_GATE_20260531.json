@@ -1,0 +1,602 @@
+{
+  "status": "CURRENT_BRANCH_OUTPUT_EXTRACTION_GATE_READY_BLOCKED_MISSING_CONVERGED_MRF",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "currentBranchStatus": "CURRENT_BRANCH_STATUS_WAITING_FOR_MANUAL_GEARCASE_SAVE",
+  "currentSourceEvidenceFresh": false,
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "requiredWallName": "gearcase_wall",
+  "outputObjectiveContract": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_OUTPUT_OBJECTIVE_CONTRACT_20260531.json",
+  "expectedWorkbenchOutputs": [
+    "O01_PROP_THRUST_N",
+    "O02_PROP_TORQUE_NM",
+    "O03_KT_PROP_ONLY",
+    "O04_KQ_PROP_ONLY",
+    "O05_ETA0_PROP_ONLY",
+    "O06_GEARCASE_AXIAL_N",
+    "O07_INSTALLED_TOTAL_AXIAL_N",
+    "O08_MASS_IMBALANCE_PCT",
+    "O09_LOAD_FLATNESS_PCT",
+    "O10_PROP_YPLUS_P95",
+    "O11_GEARCASE_YPLUS_P95",
+    "O12_MIN_PRESSURE_MARGIN"
+  ],
+  "expectedConstraints": [
+    "C01_ETA0_LE_1",
+    "C02_KQ_POSITIVE",
+    "C03_MASS_IMBALANCE_MAX",
+    "C04_LOAD_FLATNESS_MAX",
+    "C05_GEARCASE_EXCLUDED"
+  ],
+  "workbenchOutputRowSchema": [
+    {
+      "rowType": "schema",
+      "name": "designPointId",
+      "workbenchName": "",
+      "status": "required",
+      "source": "Workbench/CAESES design point identifier",
+      "note": "Stable key for joining geometry, mesh, solver, and optimizer artifacts."
+    },
+    {
+      "rowType": "schema",
+      "name": "sourceMrfSummary",
+      "workbenchName": "",
+      "status": "required",
+      "source": "converged PyFluent MRF summary JSON",
+      "note": "Path to the exact MRF run used to produce O01-O12 and C01-C05."
+    },
+    {
+      "rowType": "schema",
+      "name": "sourceFdbLastWriteUtc",
+      "workbenchName": "",
+      "status": "required",
+      "source": "active CAESES .fdb timestamp",
+      "note": "Freshness guard against stale geometry-to-CFD row pairing."
+    },
+    {
+      "rowType": "schema",
+      "name": "O01_PROP_THRUST_N",
+      "workbenchName": "O01_PROP_THRUST_N",
+      "status": "required",
+      "source": "Fluent force report on rotating propeller walls only",
+      "note": "Axial force on prop walls; excludes stationary gearcase_wall."
+    },
+    {
+      "rowType": "schema",
+      "name": "O02_PROP_TORQUE_NM",
+      "workbenchName": "O02_PROP_TORQUE_NM",
+      "status": "required",
+      "source": "Fluent moment report about shaft axis on rotating propeller walls only",
+      "note": "Shaft torque/moment on prop walls; excludes stationary gearcase_wall."
+    },
+    {
+      "rowType": "schema",
+      "name": "O03_KT_PROP_ONLY",
+      "workbenchName": "O03_KT_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from O01_PROP_THRUST_N",
+      "note": "Use the prop-only thrust coefficient for DOE/RSO ranking."
+    },
+    {
+      "rowType": "schema",
+      "name": "O04_KQ_PROP_ONLY",
+      "workbenchName": "O04_KQ_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from O02_PROP_TORQUE_NM",
+      "note": "Use the prop-only torque coefficient; do not mix with 10*KQ plotting convention."
+    },
+    {
+      "rowType": "schema",
+      "name": "O05_ETA0_PROP_ONLY",
+      "workbenchName": "O05_ETA0_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from KT and KQ",
+      "note": "Candidate objective after convergence and physical-validity gates pass."
+    },
+    {
+      "rowType": "schema",
+      "name": "O06_GEARCASE_AXIAL_N",
+      "workbenchName": "O06_GEARCASE_AXIAL_N",
+      "status": "required",
+      "source": "Fluent force report on stationary gearcase_wall",
+      "note": "Report installed appendage/fairing force separately from prop-only coefficients."
+    },
+    {
+      "rowType": "schema",
+      "name": "O07_INSTALLED_TOTAL_AXIAL_N",
+      "workbenchName": "O07_INSTALLED_TOTAL_AXIAL_N",
+      "status": "required",
+      "source": "sum of prop-only axial force and gearcase_wall axial force with consistent sign convention",
+      "note": "Installed-system axial metric; not a substitute for prop-only KT/KQ/eta."
+    },
+    {
+      "rowType": "schema",
+      "name": "O08_MASS_IMBALANCE_PCT",
+      "workbenchName": "O08_MASS_IMBALANCE_PCT",
+      "status": "required",
+      "source": "Fluent inlet/outlet/farfield mass balance",
+      "note": "Hard optimization filter; stale or imbalanced rows must not enter RSO."
+    },
+    {
+      "rowType": "schema",
+      "name": "O09_LOAD_FLATNESS_PCT",
+      "workbenchName": "O09_LOAD_FLATNESS_PCT",
+      "status": "required",
+      "source": "last monitor window for thrust and torque",
+      "note": "Reject rows whose thrust or torque monitor has not flattened."
+    },
+    {
+      "rowType": "schema",
+      "name": "O10_PROP_YPLUS_P95",
+      "workbenchName": "O10_PROP_YPLUS_P95",
+      "status": "required",
+      "source": "Fluent wall y+ statistics on prop walls",
+      "note": "Track wall treatment quality for prop walls at every design point."
+    },
+    {
+      "rowType": "schema",
+      "name": "O11_GEARCASE_YPLUS_P95",
+      "workbenchName": "O11_GEARCASE_YPLUS_P95",
+      "status": "required",
+      "source": "Fluent wall y+ statistics on gearcase_wall",
+      "note": "Track wall treatment quality for the stationary fairing separately."
+    },
+    {
+      "rowType": "schema",
+      "name": "O12_MIN_PRESSURE_MARGIN",
+      "workbenchName": "O12_MIN_PRESSURE_MARGIN",
+      "status": "required",
+      "source": "Fluent pressure field postprocess",
+      "note": "Record for screening; do not use as a hard cavitation claim until cavitation model/validation exists."
+    },
+    {
+      "rowType": "schema",
+      "name": "C01_ETA0_LE_1",
+      "workbenchName": "C01_ETA0_LE_1",
+      "status": "required",
+      "source": "O05_ETA0_PROP_ONLY",
+      "note": "Open-water efficiency above 1.0 is physically impossible and indicates reporting, convergence, or setup failure."
+    },
+    {
+      "rowType": "schema",
+      "name": "C02_KQ_POSITIVE",
+      "workbenchName": "C02_KQ_POSITIVE",
+      "status": "required",
+      "source": "O04_KQ_PROP_ONLY",
+      "note": "KQ must have the accepted sign convention after signed postprocessing."
+    },
+    {
+      "rowType": "schema",
+      "name": "C03_MASS_IMBALANCE_MAX",
+      "workbenchName": "C03_MASS_IMBALANCE_MAX",
+      "status": "required",
+      "source": "O08_MASS_IMBALANCE_PCT",
+      "note": "Rows with poor mass conservation are not valid optimizer samples."
+    },
+    {
+      "rowType": "schema",
+      "name": "C04_LOAD_FLATNESS_MAX",
+      "workbenchName": "C04_LOAD_FLATNESS_MAX",
+      "status": "required",
+      "source": "O09_LOAD_FLATNESS_PCT",
+      "note": "Thrust and torque must be flat before coefficients are accepted."
+    },
+    {
+      "rowType": "schema",
+      "name": "C05_GEARCASE_EXCLUDED",
+      "workbenchName": "C05_GEARCASE_EXCLUDED",
+      "status": "required",
+      "source": "gearcase_wall",
+      "note": "gearcase_wall must be absent from prop-only coefficient and shaft-torque surface lists."
+    },
+    {
+      "rowType": "schema",
+      "name": "rowStatus",
+      "workbenchName": "",
+      "status": "required",
+      "source": "output extraction gate",
+      "note": "accepted or rejected."
+    },
+    {
+      "rowType": "schema",
+      "name": "rowRejectReason",
+      "workbenchName": "",
+      "status": "required",
+      "source": "first hard-fail reject rule",
+      "note": "Non-empty whenever rowStatus is rejected."
+    }
+  ],
+  "rejectRules": [
+    {
+      "name": "missing_converged_mrf_summary",
+      "condition": "no accepted converged MRF summary",
+      "rowRejectReason": "missing converged MRF summary",
+      "note": "Do not create Workbench/RSO output rows from mesh setup, transient startup, or dry-run evidence."
+    },
+    {
+      "name": "stale_mrf_summary",
+      "condition": "MRF summary older than source .fdb, design point, or mesh/run evidence",
+      "rowRejectReason": "stale MRF summary",
+      "note": "Prevents older CFD rows from being attached to a newer CAESES geometry state."
+    },
+    {
+      "name": "stale_current_source",
+      "condition": "currentSourceEvidenceFresh is false",
+      "rowRejectReason": "current CAESES source evidence is not fresh",
+      "note": "The active branch still requires a real manual save and post-save probe before solver release."
+    },
+    {
+      "name": "missing_or_merged_gearcase_wall",
+      "condition": "gearcase_wall missing or gearcase_wall merged into prop-only surfaces",
+      "rowRejectReason": "gearcase_wall merged with prop report surfaces",
+      "note": "Prop-only KT/KQ/eta and shaft torque must exclude the stationary installed fairing."
+    },
+    {
+      "name": "unphysical_efficiency",
+      "condition": "eta0 > 1.0 or eta0 <= 0.0",
+      "rowRejectReason": "eta0 > 1.0 or eta0 <= 0.0",
+      "note": "Open-water efficiency outside physical bounds indicates convergence, sign, or reporting failure."
+    },
+    {
+      "name": "nonpositive_torque",
+      "condition": "KQ <= 0",
+      "rowRejectReason": "KQ <= 0",
+      "note": "Reject rows before RSO if the accepted torque sign convention is not positive."
+    },
+    {
+      "name": "mass_balance_fail",
+      "condition": "mass imbalance > 0.5%",
+      "rowRejectReason": "mass imbalance > 0.5%",
+      "note": "Optimization rows must conserve mass tightly enough to be comparable."
+    },
+    {
+      "name": "load_monitor_unsettled",
+      "condition": "load flatness > 2%",
+      "rowRejectReason": "load flatness > 2%",
+      "note": "Do not accept startup-transient force or moment values as steady MRF outputs."
+    },
+    {
+      "name": "missing_load_separation",
+      "condition": "prop-only and gearcase installed loads are not reported separately",
+      "rowRejectReason": "missing prop-only and gearcase load separation",
+      "note": "Installed-system axial force is allowed, but it cannot replace prop-only coefficients."
+    },
+    {
+      "name": "missing_wall_quality_metrics",
+      "condition": "missing prop_yplus_p95 or gearcase_yplus_p95",
+      "rowRejectReason": "missing y+ metrics",
+      "note": "Every accepted CFD design point must retain wall-quality evidence."
+    }
+  ],
+  "reportFiles": [
+    {
+      "name": "workbench_outputs.csv",
+      "purpose": "Flat DesignXplorer/RSO import row containing O01-O12, C01-C05, row status, and rejection reason.",
+      "freshness": "newer than the accepted Fluent MRF summary and current design point evidence"
+    },
+    {
+      "name": "workbench_outputs.json",
+      "purpose": "Auditable companion to the CSV row with source paths, timestamps, formulas, and gate decisions.",
+      "freshness": "same timestamp as workbench_outputs.csv"
+    },
+    {
+      "name": "prop_load_history.csv",
+      "purpose": "Time/iteration history for prop-only thrust, torque, KT, KQ, and eta0.",
+      "freshness": "from the converged MRF run used for the Workbench row"
+    },
+    {
+      "name": "gearcase_load_history.csv",
+      "purpose": "Time/iteration history for stationary gearcase_wall axial force and installed total axial force.",
+      "freshness": "from the same converged MRF run as prop_load_history.csv"
+    },
+    {
+      "name": "quality_history.csv",
+      "purpose": "Mass imbalance, load flatness, y+, and pressure/cavitation screening history.",
+      "freshness": "from the same converged MRF run as the accepted Workbench row"
+    }
+  ],
+  "passStatusWhenSatisfied": "CURRENT_BRANCH_OUTPUT_EXTRACTION_GATE_PASS_READY_FOR_WORKBENCH_OUTPUT_IMPORT",
+  "readyForWorkbenchOutputs": false,
+  "readyForDoeRso": false,
+  "rows": [
+    {
+      "rowType": "schema",
+      "name": "designPointId",
+      "workbenchName": "",
+      "status": "required",
+      "source": "Workbench/CAESES design point identifier",
+      "note": "Stable key for joining geometry, mesh, solver, and optimizer artifacts."
+    },
+    {
+      "rowType": "schema",
+      "name": "sourceMrfSummary",
+      "workbenchName": "",
+      "status": "required",
+      "source": "converged PyFluent MRF summary JSON",
+      "note": "Path to the exact MRF run used to produce O01-O12 and C01-C05."
+    },
+    {
+      "rowType": "schema",
+      "name": "sourceFdbLastWriteUtc",
+      "workbenchName": "",
+      "status": "required",
+      "source": "active CAESES .fdb timestamp",
+      "note": "Freshness guard against stale geometry-to-CFD row pairing."
+    },
+    {
+      "rowType": "schema",
+      "name": "O01_PROP_THRUST_N",
+      "workbenchName": "O01_PROP_THRUST_N",
+      "status": "required",
+      "source": "Fluent force report on rotating propeller walls only",
+      "note": "Axial force on prop walls; excludes stationary gearcase_wall."
+    },
+    {
+      "rowType": "schema",
+      "name": "O02_PROP_TORQUE_NM",
+      "workbenchName": "O02_PROP_TORQUE_NM",
+      "status": "required",
+      "source": "Fluent moment report about shaft axis on rotating propeller walls only",
+      "note": "Shaft torque/moment on prop walls; excludes stationary gearcase_wall."
+    },
+    {
+      "rowType": "schema",
+      "name": "O03_KT_PROP_ONLY",
+      "workbenchName": "O03_KT_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from O01_PROP_THRUST_N",
+      "note": "Use the prop-only thrust coefficient for DOE/RSO ranking."
+    },
+    {
+      "rowType": "schema",
+      "name": "O04_KQ_PROP_ONLY",
+      "workbenchName": "O04_KQ_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from O02_PROP_TORQUE_NM",
+      "note": "Use the prop-only torque coefficient; do not mix with 10*KQ plotting convention."
+    },
+    {
+      "rowType": "schema",
+      "name": "O05_ETA0_PROP_ONLY",
+      "workbenchName": "O05_ETA0_PROP_ONLY",
+      "status": "required",
+      "source": "postprocess from KT and KQ",
+      "note": "Candidate objective after convergence and physical-validity gates pass."
+    },
+    {
+      "rowType": "schema",
+      "name": "O06_GEARCASE_AXIAL_N",
+      "workbenchName": "O06_GEARCASE_AXIAL_N",
+      "status": "required",
+      "source": "Fluent force report on stationary gearcase_wall",
+      "note": "Report installed appendage/fairing force separately from prop-only coefficients."
+    },
+    {
+      "rowType": "schema",
+      "name": "O07_INSTALLED_TOTAL_AXIAL_N",
+      "workbenchName": "O07_INSTALLED_TOTAL_AXIAL_N",
+      "status": "required",
+      "source": "sum of prop-only axial force and gearcase_wall axial force with consistent sign convention",
+      "note": "Installed-system axial metric; not a substitute for prop-only KT/KQ/eta."
+    },
+    {
+      "rowType": "schema",
+      "name": "O08_MASS_IMBALANCE_PCT",
+      "workbenchName": "O08_MASS_IMBALANCE_PCT",
+      "status": "required",
+      "source": "Fluent inlet/outlet/farfield mass balance",
+      "note": "Hard optimization filter; stale or imbalanced rows must not enter RSO."
+    },
+    {
+      "rowType": "schema",
+      "name": "O09_LOAD_FLATNESS_PCT",
+      "workbenchName": "O09_LOAD_FLATNESS_PCT",
+      "status": "required",
+      "source": "last monitor window for thrust and torque",
+      "note": "Reject rows whose thrust or torque monitor has not flattened."
+    },
+    {
+      "rowType": "schema",
+      "name": "O10_PROP_YPLUS_P95",
+      "workbenchName": "O10_PROP_YPLUS_P95",
+      "status": "required",
+      "source": "Fluent wall y+ statistics on prop walls",
+      "note": "Track wall treatment quality for prop walls at every design point."
+    },
+    {
+      "rowType": "schema",
+      "name": "O11_GEARCASE_YPLUS_P95",
+      "workbenchName": "O11_GEARCASE_YPLUS_P95",
+      "status": "required",
+      "source": "Fluent wall y+ statistics on gearcase_wall",
+      "note": "Track wall treatment quality for the stationary fairing separately."
+    },
+    {
+      "rowType": "schema",
+      "name": "O12_MIN_PRESSURE_MARGIN",
+      "workbenchName": "O12_MIN_PRESSURE_MARGIN",
+      "status": "required",
+      "source": "Fluent pressure field postprocess",
+      "note": "Record for screening; do not use as a hard cavitation claim until cavitation model/validation exists."
+    },
+    {
+      "rowType": "schema",
+      "name": "C01_ETA0_LE_1",
+      "workbenchName": "C01_ETA0_LE_1",
+      "status": "required",
+      "source": "O05_ETA0_PROP_ONLY",
+      "note": "Open-water efficiency above 1.0 is physically impossible and indicates reporting, convergence, or setup failure."
+    },
+    {
+      "rowType": "schema",
+      "name": "C02_KQ_POSITIVE",
+      "workbenchName": "C02_KQ_POSITIVE",
+      "status": "required",
+      "source": "O04_KQ_PROP_ONLY",
+      "note": "KQ must have the accepted sign convention after signed postprocessing."
+    },
+    {
+      "rowType": "schema",
+      "name": "C03_MASS_IMBALANCE_MAX",
+      "workbenchName": "C03_MASS_IMBALANCE_MAX",
+      "status": "required",
+      "source": "O08_MASS_IMBALANCE_PCT",
+      "note": "Rows with poor mass conservation are not valid optimizer samples."
+    },
+    {
+      "rowType": "schema",
+      "name": "C04_LOAD_FLATNESS_MAX",
+      "workbenchName": "C04_LOAD_FLATNESS_MAX",
+      "status": "required",
+      "source": "O09_LOAD_FLATNESS_PCT",
+      "note": "Thrust and torque must be flat before coefficients are accepted."
+    },
+    {
+      "rowType": "schema",
+      "name": "C05_GEARCASE_EXCLUDED",
+      "workbenchName": "C05_GEARCASE_EXCLUDED",
+      "status": "required",
+      "source": "gearcase_wall",
+      "note": "gearcase_wall must be absent from prop-only coefficient and shaft-torque surface lists."
+    },
+    {
+      "rowType": "schema",
+      "name": "rowStatus",
+      "workbenchName": "",
+      "status": "required",
+      "source": "output extraction gate",
+      "note": "accepted or rejected."
+    },
+    {
+      "rowType": "schema",
+      "name": "rowRejectReason",
+      "workbenchName": "",
+      "status": "required",
+      "source": "first hard-fail reject rule",
+      "note": "Non-empty whenever rowStatus is rejected."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "missing_converged_mrf_summary",
+      "status": "hard_fail",
+      "condition": "no accepted converged MRF summary",
+      "note": "Do not create Workbench/RSO output rows from mesh setup, transient startup, or dry-run evidence."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "stale_mrf_summary",
+      "status": "hard_fail",
+      "condition": "MRF summary older than source .fdb, design point, or mesh/run evidence",
+      "note": "Prevents older CFD rows from being attached to a newer CAESES geometry state."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "stale_current_source",
+      "status": "hard_fail",
+      "condition": "currentSourceEvidenceFresh is false",
+      "note": "The active branch still requires a real manual save and post-save probe before solver release."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "missing_or_merged_gearcase_wall",
+      "status": "hard_fail",
+      "condition": "gearcase_wall missing or gearcase_wall merged into prop-only surfaces",
+      "note": "Prop-only KT/KQ/eta and shaft torque must exclude the stationary installed fairing."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "unphysical_efficiency",
+      "status": "hard_fail",
+      "condition": "eta0 > 1.0 or eta0 <= 0.0",
+      "note": "Open-water efficiency outside physical bounds indicates convergence, sign, or reporting failure."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "nonpositive_torque",
+      "status": "hard_fail",
+      "condition": "KQ <= 0",
+      "note": "Reject rows before RSO if the accepted torque sign convention is not positive."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "mass_balance_fail",
+      "status": "hard_fail",
+      "condition": "mass imbalance > 0.5%",
+      "note": "Optimization rows must conserve mass tightly enough to be comparable."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "load_monitor_unsettled",
+      "status": "hard_fail",
+      "condition": "load flatness > 2%",
+      "note": "Do not accept startup-transient force or moment values as steady MRF outputs."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "missing_load_separation",
+      "status": "hard_fail",
+      "condition": "prop-only and gearcase installed loads are not reported separately",
+      "note": "Installed-system axial force is allowed, but it cannot replace prop-only coefficients."
+    },
+    {
+      "rowType": "reject_rule",
+      "name": "missing_wall_quality_metrics",
+      "status": "hard_fail",
+      "condition": "missing prop_yplus_p95 or gearcase_yplus_p95",
+      "note": "Every accepted CFD design point must retain wall-quality evidence."
+    },
+    {
+      "rowType": "report_file",
+      "name": "workbench_outputs.csv",
+      "status": "required",
+      "source": "Flat DesignXplorer/RSO import row containing O01-O12, C01-C05, row status, and rejection reason.",
+      "note": "newer than the accepted Fluent MRF summary and current design point evidence"
+    },
+    {
+      "rowType": "report_file",
+      "name": "workbench_outputs.json",
+      "status": "required",
+      "source": "Auditable companion to the CSV row with source paths, timestamps, formulas, and gate decisions.",
+      "note": "same timestamp as workbench_outputs.csv"
+    },
+    {
+      "rowType": "report_file",
+      "name": "prop_load_history.csv",
+      "status": "required",
+      "source": "Time/iteration history for prop-only thrust, torque, KT, KQ, and eta0.",
+      "note": "from the converged MRF run used for the Workbench row"
+    },
+    {
+      "rowType": "report_file",
+      "name": "gearcase_load_history.csv",
+      "status": "required",
+      "source": "Time/iteration history for stationary gearcase_wall axial force and installed total axial force.",
+      "note": "from the same converged MRF run as prop_load_history.csv"
+    },
+    {
+      "rowType": "report_file",
+      "name": "quality_history.csv",
+      "status": "required",
+      "source": "Mass imbalance, load flatness, y+, and pressure/cavitation screening history.",
+      "note": "from the same converged MRF run as the accepted Workbench row"
+    }
+  ],
+  "industryDecision": "Fail closed between Fluent and Workbench: only a fresh, converged MRF summary with prop-only force/moment reports, separate gearcase_wall installed-load reports, mass-balance/load-flatness proof, y+ evidence, and physical KT/KQ/eta may populate DesignXplorer, optiSLang, or RSO rows.",
+  "references": [
+    {
+      "name": "PyFluent force monitors",
+      "url": "https://fluent.docs.pyansys.com/version/stable/api/solver/tui/solve/monitors/force/force_contents.html",
+      "note": "Fluent exposes force and moment monitors, including coefficient and moment monitor setup."
+    },
+    {
+      "name": "Fluent Report Definitions",
+      "url": "https://storage.ansys.com/mbu-assets/exombu/fluent/SolMonitor/Using%20Report%20Definitions%20for%20Solution%20Monitoring%20in%20Fluent.pdf",
+      "note": "Report Definitions compute and write force, moment, surface, volume, flux, and expression quantities."
+    },
+    {
+      "name": "Ansys Design Exploration",
+      "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb2_help/wb2h_desexplore.html",
+      "note": "DesignXplorer uses parameters, DOE, optimization methods, and response surfaces under Workbench."
+    }
+  ]
+}

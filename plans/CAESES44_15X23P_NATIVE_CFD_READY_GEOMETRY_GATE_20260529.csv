@@ -1,0 +1,4 @@
+"case","xMax","minTipFace","edgesLt0p1","volumeMeshSuccess","cells","tinyFace","meshCheckFailed","minFaceAreaM2"
+"tp050_ts015_current","189.023695116661","66.9795548307753","3","True","358871","False","False","1.537639E-13"
+"tp075_ts015","189.960354559874","176.61242009625374","3","True","358296","True","True","1.146341E-14"
+"tp100_ts015","190.815606300187","348.87748636541875","3","True","355782","True","True","2.048809E-14"

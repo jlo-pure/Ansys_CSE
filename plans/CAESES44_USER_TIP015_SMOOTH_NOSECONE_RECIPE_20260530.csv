@@ -1,0 +1,19 @@
+rowType,name,status,requirement,startingValue,notes
+decision,smooth_nosecone_recipe,ready,Use a CAESES-native stationary outboard gearcase/nose-cone fairing before CFD DOE,,Not applied to live fdb
+object_path,|02_solid|gearcase_final,preferred,Separately exportable stationary fairing body,,Required before domain gate
+object_path,|02_solid|final,diagnostic_only,Rotating/full prop object must not be used as stationary gearcase,,Export propeller separately
+parameter,GEARCASE_ENABLE,recommended,Toggle outboard fairing branch,1,
+parameter,GEARCASE_BULLET_RADIUS,recommended,Match hub/gearcase bullet radius,RADIUS * RADIUS_HUB_NORMALIZED,
+parameter,GEARCASE_NOSE_LENGTH,recommended,Upstream smooth nose length,2.5 * GEARCASE_BULLET_RADIUS,
+parameter,GEARCASE_TIP_RADIUS,recommended,Finite nose tip radius,5 mm,Avoid mathematical point
+parameter,GEARCASE_BLEND_RADIUS,recommended,Smooth blend into hub/gearcase body,7.5 mm,
+parameter,TIP_PARAMETER,recommended,Current clean blade-tip fallback,0.15,
+surface_group,prop_blade_wall,required,Prop thrust and shaft torque,rotating,
+surface_group,prop_hub_wall,required,Rotating hub contribution,rotating,
+surface_group,gearcase_wall,required,System drag/thrust only not shaft torque,stationary,
+surface_group,full_system_wall,required,System axial force only,mixed,
+gate,caeses_readback,required,Confirm parameters and object path before export,,Blocks object export if failing
+gate,object_path_probe,required,Export gearcase_final.step from dedicated object,,Blocks domain gate if missing
+gate,gearcase_domain_gate,required,Keep gearcase in stationary domain and reject bad MRF overlap,,Blocks mesh/MRF if failing
+gate,fluent_wall_recovery,required,Recover prop_blade_wall prop_hub_wall and gearcase_wall,,Blocks solve if failing
+gate,signed_mrf_reporting,required,Separate rotating torque from stationary gearcase load,,Blocks DOE/RSO if failing

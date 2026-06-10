@@ -160,3 +160,88 @@ function Get-CfdRecommendedCoreCount {
   if ($cores -gt $MaxCores) { $cores = $MaxCores }
   return [int]$cores
 }
+
+function Get-CfdJsonBool {
+  param(
+    [Parameter(Mandatory=$true)]$Object,
+    [Parameter(Mandatory=$true)][string]$Name
+  )
+  if ($null -eq $Object) { return $false }
+  if (-not ($Object.PSObject.Properties.Name -contains $Name)) { return $false }
+  return [bool]$Object.$Name
+}
+
+function Assert-CfdInstalledGearcasePreflight {
+  param(
+    [Parameter(Mandatory=$true)][string]$GatePath,
+    [ValidateSet("mesh", "mrf", "mrf-label-repair")]
+    [string]$RequiredStage = "mesh",
+    [switch]$AllowUngatedLegacyPropRun
+  )
+
+  if ($AllowUngatedLegacyPropRun) {
+    Write-Warning "Bypassing installed gearcase preflight for an explicit legacy prop-only run."
+    return
+  }
+
+  if (-not (Test-Path -LiteralPath $GatePath)) {
+    throw "Installed gearcase preflight gate not found: $GatePath. Run tools\build-caeses44-current-branch-mesh-fluent-preflight-gate.py before launching mesh or Fluent."
+  }
+
+  $gate = Get-Content -Raw -LiteralPath $GatePath | ConvertFrom-Json
+  $checks = $gate.checks
+  $required = @(
+    "sourceBranchCurrent",
+    "sourceProjectMatchesExpected",
+    "sourceTimestampNewerThanBlockedProbe",
+    "postSaveProbeActuallyRan",
+    "currentSourceEvidenceFresh",
+    "acceptedGeometryDomain",
+    "shapeIntendedProfileEnvelopePass",
+    "modelFidelityAxisymmetricNoseCap",
+    "modelFidelityNotFullLowerUnit",
+    "domainWallGroupsSeparated",
+    "gearcaseWallSeparatedFromPropWalls",
+    "workbenchActContinuationPass",
+    "actNoSolveReadbackP1P13",
+    "actNoSolveDpReplayP1P13"
+  )
+  if ($RequiredStage -eq "mesh") {
+    $required += @("readyForMesh")
+  } elseif ($RequiredStage -eq "mrf-label-repair") {
+    $required += @(
+      "readyForMesh",
+      "meshGatePass",
+      "meshWallLabelSeparationPass"
+    )
+  } else {
+    $required += @(
+      "readyForMesh",
+      "meshGatePass",
+      "meshWallLabelSeparationPass",
+      "readyForFluentMrf"
+    )
+  }
+
+  $missing = @()
+  foreach ($name in $required) {
+    if (-not (Get-CfdJsonBool -Object $checks -Name $name)) {
+      $missing += $name
+    }
+  }
+
+  $status = [string]$gate.status
+  $statusOk = $status -eq "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_PASS"
+  if ($RequiredStage -eq "mesh") {
+    $statusOk = $statusOk -or $status -eq "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_READY_FOR_MESH"
+    $statusOk = $statusOk -or $status -eq "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_BLOCKED_INSTALLED_SOLID_ZONE"
+  } elseif ($RequiredStage -eq "mrf-label-repair") {
+    $statusOk = $statusOk -or $status -eq "CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_BLOCKED_MRF_PROP_WALL_LABELS"
+  }
+
+  if ($missing.Count -gt 0 -or -not $statusOk) {
+    $stageLabel = if ($RequiredStage -eq "mesh") { "Fluent Meshing" } elseif ($RequiredStage -eq "mrf-label-repair") { "Fluent MRF label-repair audit" } else { "Fluent MRF" }
+    $decision = [string]$gate.decision
+    throw "$stageLabel launch blocked by installed gearcase preflight ($status): $decision Missing/false checks: $($missing -join ', '). Use -AllowUngatedLegacyPropRun only for explicit old prop-only branches."
+  }
+}

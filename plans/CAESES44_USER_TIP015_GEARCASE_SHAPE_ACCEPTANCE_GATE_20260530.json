@@ -1,0 +1,128 @@
+{
+  "status": "SHAPE_GATE_BLOCKED_NO_DEDICATED_GEARCASE_EXPORT",
+  "decision": "No dedicated stationary gearcase/nose-cone object has been exported; do not mesh a hub or full-prop diagnostic fallback.",
+  "objectProbeSummary": "",
+  "domainSummary": "",
+  "productionGearcaseObjectPath": "",
+  "disallowedObjectPaths": [
+    "|02_solid|final",
+    "|02_solid|hub"
+  ],
+  "gearcaseStep": "",
+  "gearcaseStepExists": false,
+  "gearcaseStepBytes": 0,
+  "checks": {
+    "dedicatedGearcaseObjectFound": false,
+    "objectPathIsProduction": false,
+    "stepExists": false,
+    "stepNonEmpty": false,
+    "domainGateNotFailed": true,
+    "radiusProfileMostlyTapered": null,
+    "radiusProfileNoAbruptKink": null,
+    "smoothNoseRadiusProfile": null,
+    "radiusProfileMatchesIntendedEnvelope": null,
+    "freecadInspectionAvailable": null
+  },
+  "shape": {
+    "inspected": false
+  },
+  "inspectionError": "",
+  "targets": {
+    "diameterMm": 381.0,
+    "hubDiameterMm": 114.3,
+    "bulletRadiusMm": 57.15,
+    "noseLengthMm": 142.875,
+    "tipRadiusMm": 5.0,
+    "blendLengthMm": 7.5,
+    "minAxialSpanMm": 107.15625,
+    "minGearcaseRadiusMm": 51.435,
+    "minRootFaceCoverageRadiusMm": 51.435,
+    "minNoseTipRadiusMm": 1.25,
+    "maxNoseTipRadiusMm": 12.5,
+    "maxProfileReverseGrowthMm": 6.858,
+    "maxProfileAdjacentDropMm": 40.004999999999995,
+    "maxProfileEnvelopeErrorMm": 17.145,
+    "centerBoreClosedAtRoot": "required",
+    "hubBoreProbeRadiusMm": 25.7175,
+    "maxGearcaseRadiusMm": 71.4375,
+    "maxCenterOffsetMm": 2.0,
+    "sourceAxis": "negativez"
+  },
+  "industryDecision": "Use a smooth, separately reportable, stationary fairing for the outboard-condition branch. For the first CFD branch this is an axisymmetric gearcase-emulating nose cap, not a full lower-unit/skeg. Do not count gearcase loads in shaft torque, and do not use a rotating rounded hub cap as the installed outboard fairing.",
+  "modelFidelity": {
+    "class": "axisymmetric_outboard_nose_cap",
+    "description": "Axisymmetric smooth upstream nose cap/bullet that emulates the outboard gearcase nose at the propeller hub.",
+    "modeled": [
+      "smooth upstream hub fairing",
+      "covered/closed hub-center bore for the first water-only CFD branch",
+      "separate stationary gearcase_wall reporting group"
+    ],
+    "notModeled": [
+      "complete lower-unit/skeg geometry",
+      "anti-ventilation plate",
+      "exhaust flow through the hub",
+      "shaft leakage through an open center bore"
+    ],
+    "futureUpgrade": "Promote to a full outboard lower-unit model only after the axisymmetric installed branch passes geometry, mesh, MRF, separated-reporting, and validation gates."
+  },
+  "standardCheck": {
+    "source": "ITTC Recommended Procedure 7.5-02-03-02.1 Open Water Test",
+    "url": "https://ittc.info/media/11808/75-02-03-021.pdf",
+    "supplementalSources": [
+      {
+        "source": "Kongsberg Maritime Propeller Open Water Test",
+        "url": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+        "appliesTo": "non-rotating smooth transition between upstream shaft and propeller hub"
+      }
+    ],
+    "appliedDecisions": [
+      {
+        "name": "streamlined_upstream_cap",
+        "status": "required_design_intent",
+        "note": "Use a streamlined upstream cap/fairing long enough to condition hub inflow, rather than a blunt flat hub face."
+      },
+      {
+        "name": "smooth_gap_free_hub_connection",
+        "status": "required_shape_gate",
+        "note": "The fairing-to-hub transition must be smooth and gap-free; the local gate enforces root-end hub-face and bore coverage."
+      },
+      {
+        "name": "record_cap_size_and_shape",
+        "status": "required_report_metadata",
+        "note": "Record the nose/fairing size and shape through target dimensions and measured STEP shape metrics."
+      },
+      {
+        "name": "separate_appendage_force_accounting",
+        "status": "required_reporting_gate",
+        "note": "For pod/Z-drive-style appendages, track axial force separately from prop-only thrust and shaft torque."
+      },
+      {
+        "name": "non_rotating_smooth_transition",
+        "status": "required_load_split",
+        "url": "https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/",
+        "note": "Open-water tunnel practice arranges a non-rotating smooth transition between upstream shaft and propeller hub; model that as stationary gearcase_wall, not a rotating prop wall."
+      }
+    ],
+    "localInterpretation": "The installed outboard branch should remove the isolated flat hub-face flow path by adding a smooth upstream fairing with a gap-free hub connection and covered center bore for the first water-only CFD branch, while keeping gearcase_wall loads separate from prop-only coefficients and shaft torque."
+  },
+  "researchBasis": [
+    "ITTC Open Water Test procedure defines KT, KQ, eta0, and requires fairing geometry and setup details to be recorded: https://ittc.info/media/11808/75-02-03-021.pdf",
+    "The same ITTC procedure recommends a streamlined nose cap upstream of the hub with a smooth, gap-free connection for conventional propeller tests.",
+    "It also calls for axial forces from pod/Z-drive-style devices to be measured separately, matching our gearcase_wall reporting split.",
+    "Kongsberg describes open-water tests with a non-rotating smooth transition between the upstream shaft and propeller hub: https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/"
+  ],
+  "intendedProfileEnvelope": {
+    "method": "smoothstep_radius_envelope_after_hub_shoulder",
+    "shoulderFraction": 0.05249343832020997,
+    "maxEnvelopeErrorMm": 17.145,
+    "comparison": {
+      "rows": [],
+      "maxAbsErrorMm": null,
+      "maxOversizeMm": null,
+      "maxUndersizeMm": null
+    },
+    "note": "This is a loose geometry sanity check against the CAESES native feature intent; smoothNoseRadiusProfile and bore/root checks remain primary."
+  },
+  "readyForDomainGate": false,
+  "readyForDoeRso": false
+}

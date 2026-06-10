@@ -1,0 +1,33 @@
+rowType,name,status,requirement,value,notes
+checklist,gearcase_final_gui_exposure,ready,Focused CAESES 4.4 GUI checklist for exposing the stationary outboard fairing,,Not applied to live fdb
+object_path,|02_solid|gearcase_final,preferred,Dedicated stationary fairing export object,,Must be separately selectable and exportable
+object_path,|02_solid|final,required,Rotating propeller export object,,Do not union gearcase into this object
+object_path,|02_solid|hub,rejected,Do not use as stationary gearcase,,Diagnostic fallback only
+object_path,|02_solid|gearcase|gearcase_solid,acceptable_fallback,Use only if exposed object path is configured in probe,,Preferred final path remains |02_solid|gearcase_final
+parameter,GEARCASE_ENABLE,required,Toggle the outboard fairing branch,1,
+parameter,GEARCASE_BULLET_RADIUS,required,Match hub/gearcase bullet radius,RADIUS * RADIUS_HUB_NORMALIZED,57.15 mm for current radius settings
+parameter,GEARCASE_NOSE_LENGTH,required,Smooth upstream bullet length,2.5 * GEARCASE_BULLET_RADIUS,
+parameter,GEARCASE_TIP_RADIUS,required,Finite upstream nose radius,5,No mathematical point
+parameter,GEARCASE_BLEND_RADIUS,required,Smooth transition into hub/gearcase region,7.5,
+gui_step,create_gearcase_scope,required,Create |02_solid|gearcase,CAD > Scope,
+gui_step,create_nose_profile,required,Create smooth nose_profile,F-Spline or interpolation curve,No hard polyline cone
+gui_step,revolve_nose_surface,required,Create nose_surface as Surface of Revolution,prop axis,
+gui_step,build_gearcase_solid,required,Create BRep gearcase_solid,native BRep operation chain,
+gui_step,expose_gearcase_final,required,Expose |02_solid|gearcase_final,separate object,Do not union into |02_solid|final
+quick_step,existing_fairing_select,preferred,If fairing already exists select the finished smooth body,not hub or final,
+quick_step,existing_fairing_expose,preferred,Expose existing fairing as |02_solid|gearcase_final,separate object,
+quick_step,existing_fairing_name,required,Assign stable downstream wall identity,gearcase_wall,Custom name or color
+quick_step,compact_create_scope,required,Create gearcase scope under 02_solid,|02_solid|gearcase,
+quick_step,compact_profile_revolve,required,Create nose_profile then revolve to nose_surface,smooth curve,
+quick_step,compact_brep_expose,required,Build gearcase_solid then expose gearcase_final,|02_solid|gearcase_final,
+quick_step,save_close,required,Save fdb and close CAESES before probe,C:\caeses\propeller.fdb,
+visual_check,no_flat_upstream_disk,required,Original flat hub face not exposed to main inflow,pass_before_export,
+visual_check,finite_nose_tip,required,Nose tip has finite radius,GEARCASE_TIP_RADIUS,
+visual_check,bore_branch_explicit,required,Central bore is capped/hidden or explicitly modeled as exhaust,pass_before_export,Do not create accidental flow path
+readback,gearcase_final_step,required,Export dedicated STEP,|02_solid|gearcase_final.exportStep("gearcase_final.step"),
+readback,gearcase_final_sat,required,Export dedicated SAT,|02_solid|gearcase_final.exportSat("gearcase_final.sat"),
+gate,object_path_probe,required,Dedicated gearcase_final export exists,tools/invoke-caeses44-smooth-nosecone-postsave-gate.ps1,
+gate,domain_gate,required,StationaryOnly gearcase domain passes,tools/invoke-caeses44-gearcase-domain-gate.ps1,
+gate,wall_recovery,required,Recover stationary wall name,gearcase_wall,
+gate,signed_mrf,required,Prop torque separated from gearcase load,short_screen_only,
+decision,DOE_RSO,blocked,Do not start DOE/RSO before gearcase export and CFD gates pass,BLOCKED_UNTIL_GEARCASE_FINAL_EXPORT_AND_CFD_GATES_PASS,

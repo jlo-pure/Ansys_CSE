@@ -1,0 +1,5 @@
+"label","iterations","outletRadialEquilibrium","massPct","fxN","mxNm","expectedKT","absKQ","absEta","note"
+"it125_radial_eq_on","25","True","0.014996","3766.71","909.7","-0.279036","0.176877","0.337238","accepted checkpoint but still towed/braking by expected thrust sign"
+"it175_first_radial_eq_on","50","True","0.227394","-76052.4","6184.03","5.633921","1.202387","1.001645","rejected high-load continuation"
+"it125_restart_radial_eq_off_setup0","0","False","0.014996","3766.71","909.7","-0.279036","0.176877","0.337238","patched runner proves restart can disable radial equilibrium"
+"it150_radial_eq_off_diag","25","False","0.686013","-81476.6","7500.5","6.035743","1.458354","0.884739","radial-equilibrium-off diagnostic still jumps to high load"

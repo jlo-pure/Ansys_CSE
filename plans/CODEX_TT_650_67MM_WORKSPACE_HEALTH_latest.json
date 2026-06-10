@@ -1,5 +1,5 @@
 {
-    "generatedAtLocal":  "2026-05-29T01:27:59",
+    "generatedAtLocal":  "2026-05-29T02:19:00",
     "repoRoot":  "C:\\AI_projects\\Ansys_CSE",
     "status":  "pass",
     "checkCount":  11,
@@ -10,7 +10,7 @@
                    {
                        "name":  "cse_static",
                        "status":  "pass",
-                       "summary":  "CW_8.cse and TW_7.cse passed static checks.",
+                       "summary":  "CW_8.cse, TW_7.cse, and automotive_helpers.cse passed static checks.",
                        "details":  {
                                        "output":  [
 
@@ -22,7 +22,7 @@
                        "status":  "pass",
                        "summary":  "CSE_files\\VistaTFCentrifugalCompressorReport.cse passed dedicated static checks.",
                        "details":  {
-                                       "generatedAtLocal":  "2026-05-29T01:27:50",
+                                       "generatedAtLocal":  "2026-05-29T02:18:49",
                                        "csePath":  "C:\\AI_projects\\Ansys_CSE\\CSE_files\\VistaTFCentrifugalCompressorReport.cse",
                                        "status":  "pass",
                                        "issueCount":  0,
@@ -44,9 +44,9 @@
                    {
                        "name":  "powershell_parse",
                        "status":  "pass",
-                       "summary":  "Parsed 91 PowerShell tool scripts.",
+                       "summary":  "Parsed 93 PowerShell tool scripts.",
                        "details":  {
-                                       "scriptCount":  91
+                                       "scriptCount":  93
                                    }
                    },
                    {
@@ -6718,7 +6718,7 @@
                        "status":  "pass",
                        "summary":  "No unexpected Codex-owned CFD process found, but external solver/post or GUI ANSYS process exists.",
                        "details":  {
-                                       "generatedAtLocal":  "2026-05-29T01:27:59",
+                                       "generatedAtLocal":  "2026-05-29T02:18:59",
                                        "sshHost":  "cfd",
                                        "baselinePath":  "C:\\AI_projects\\Ansys_CSE\\plans\\CODEX_TT_650_67MM_PROCESS_BASELINE.json",
                                        "baselineUpdated":  false,
@@ -6765,16 +6765,16 @@
                                                             "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
                                                         },
                                                         {
-                                                            "Name":  "cfxtg.exe",
-                                                            "ProcessId":  18552,
-                                                            "ParentProcessId":  24196,
+                                                            "Name":  "cfx5solve.exe",
+                                                            "ProcessId":  21400,
+                                                            "ParentProcessId":  8188,
                                                             "CreationDate":  "",
                                                             "IsBaseline":  false,
                                                             "IsCodexOwnedCommandLine":  false,
                                                             "Severity":  "warn",
                                                             "Status":  "active_external_solver_or_post",
-                                                            "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe",
-                                                            "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe\" -control-port 64041 -nogui"
+                                                            "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5solve.exe",
+                                                            "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5solve.exe\" -batch -ccl \"runInput.ccl\" -fullname \"Turbomachinery Fluid Flow_013\""
                                                         },
                                                         {
                                                             "Name":  "RunWB2.exe",
@@ -6827,16 +6827,16 @@
                                                              "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\Framework\\bin\\Win64\\AnsysFWW.exe\" "
                                                          },
                                                          {
-                                                             "Name":  "cfxtg.exe",
-                                                             "ProcessId":  18552,
-                                                             "ParentProcessId":  24196,
+                                                             "Name":  "cfx5solve.exe",
+                                                             "ProcessId":  21400,
+                                                             "ParentProcessId":  8188,
                                                              "CreationDate":  "",
                                                              "IsBaseline":  false,
                                                              "IsCodexOwnedCommandLine":  false,
                                                              "Severity":  "warn",
                                                              "Status":  "active_external_solver_or_post",
-                                                             "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe",
-                                                             "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\TurboGrid\\bin\\cfxtg.exe\" -control-port 64041 -nogui"
+                                                             "ExecutablePath":  "C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5solve.exe",
+                                                             "CommandLine":  "\"C:\\Program Files\\ANSYS Inc\\v252\\CFX\\bin\\cfx5solve.exe\" -batch -ccl \"runInput.ccl\" -fullname \"Turbomachinery Fluid Flow_013\""
                                                          },
                                                          {
                                                              "Name":  "RunWB2.exe",

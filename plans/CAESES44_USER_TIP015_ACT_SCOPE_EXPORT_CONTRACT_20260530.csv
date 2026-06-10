@@ -1,0 +1,15 @@
+type,name,status,value
+template,caeses44-ansys-act-scope-export-contract.fsc,ready,Workbench ACT uses one combined SAT export scope
+act_export,installed_propeller_final.sat,required_next_scope,"|02_solid|ansys_installed_export containing |02_solid|final and |02_solid|gearcase:gearcase_final"
+act_export,propeller_final.sat,available_sidecar,|02_solid|final
+act_export,gearcase_final.sat,available_sidecar,|02_solid|gearcase:gearcase_final
+fluent_export,propeller_final.step,available_diagnostic,direct PyFluent diagnostic path
+fluent_export,gearcase_final.step,available_diagnostic,direct PyFluent diagnostic path
+named_identifier,prop_blade_wall,required,rotating prop blade load report
+named_identifier,prop_hub_wall,required,rotating hub load report
+named_identifier,gearcase_wall,required,stationary fairing report
+named_identifier,mrf_interface,required,rotor-stator MRF interface
+named_identifier,inlet,required,open-water domain boundary
+named_identifier,outlet,required,open-water domain boundary
+named_identifier,farfield,required,open-water domain boundary
+decision,DOE_RSO,blocked,combined installed ACT geometry/domain/wall/mesh/yplus/signed-MRF/reference gates still required

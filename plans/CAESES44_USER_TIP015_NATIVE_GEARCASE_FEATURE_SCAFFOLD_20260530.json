@@ -1,0 +1,66 @@
+{
+  "status": "FEATURE_CREATE_FUNCTION_SCAFFOLD_READY_NOT_APPLIED",
+  "geometryMaster": "CAESES 4.4",
+  "featureTypeName": "GearcaseNoseConeBrep",
+  "createFunctionSource": "tools/caeses44-gearcase-final-feature-create-function.fsc",
+  "preferredInstancePath": "|02_solid|gearcase_final",
+  "fallbackProbePaths": [
+    "|02_solid|gearcase|gearcase_final",
+    "|02_solid|gearcase|gearcase_solid",
+    "|02_solid|gearcase|nose_surface"
+  ],
+  "arguments": [
+    {
+      "name": "hubRadius",
+      "type": "FDouble",
+      "default": 57.15,
+      "projectExpression": "RADIUS * RADIUS_HUB_NORMALIZED"
+    },
+    {
+      "name": "noseLength",
+      "type": "FDouble",
+      "default": 142.875,
+      "projectExpression": "GEARCASE_NOSE_LENGTH"
+    },
+    {
+      "name": "tipRadius",
+      "type": "FDouble",
+      "default": 5.0,
+      "projectExpression": "GEARCASE_TIP_RADIUS"
+    },
+    {
+      "name": "blendLength",
+      "type": "FDouble",
+      "default": 7.5,
+      "projectExpression": "GEARCASE_BLEND_LENGTH"
+    },
+    {
+      "name": "rootZ",
+      "type": "FDouble",
+      "default": -63.5,
+      "projectExpression": "hub/fairing root station"
+    },
+    {
+      "name": "wallColor",
+      "type": "FColor",
+      "default": "gearcase_wall",
+      "projectExpression": "custom named CAESES color for gearcase_wall",
+      "required": true
+    }
+  ],
+  "productionRules": {
+    "surfaceOnlyAllowed": false,
+    "preferredBrepOperation": "fbrepsolidfromintersections",
+    "sourcePattern": "separate colored BRep patches: root_cap_brep, root_cyl_brep, nose_brep, tip_cap_brep",
+    "mustRemainSeparateFromRotatingProp": true,
+    "mustBeReportedAs": "gearcase_wall",
+    "wallColorRequired": true,
+    "workbenchActExportType": "exportSat",
+    "mustCoverHubRadius": true,
+    "mustCoverFlatHubFaceAndCenterBore": true,
+    "defaultBlendLengthMm": 7.5
+  },
+  "readyForProbe": false,
+  "readyForDoeRso": false,
+  "industryDecision": "Use a CAESES-native Feature Definition/BRep body for the stationary outboard fairing; require a gearcase_wall color/name for ACT named-selection transfer, reject surface-only or skinny shaft-bullet scaffolds, and keep shaft torque limited to rotating propeller walls."
+}

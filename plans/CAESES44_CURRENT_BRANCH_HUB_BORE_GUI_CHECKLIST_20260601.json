@@ -1,0 +1,306 @@
+{
+  "status": "CURRENT_BRANCH_HUB_BORE_GUI_CHECKLIST_READY",
+  "date": "2026-06-01",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "repairOperator": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_HUB_BORE_REPAIR_OPERATOR_20260601.json",
+  "featureScaffold": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+  "surface169UnclassifiedWall": {
+    "name": "rotating_fluid-solid:1-stationary_fluid-solid_169",
+    "areaM2": 0.02473582168349564,
+    "areaFractionOfCoeff": 0.18929697250403932,
+    "centroidX": 0.0129091586351972,
+    "centroidRadiusYZ": 1.5316656836629663e-05,
+    "large": true
+  },
+  "checks": {
+    "repairOperatorPresent": true,
+    "topologyBlockerIdentified": true,
+    "featureScaffoldPresent": true,
+    "featureScaffoldReadyForBorePlugEdit": true,
+    "hasBorePlugScaffoldText": true,
+    "currentFdbPathFixed": true
+  },
+  "quickRepairSequence": [
+    {
+      "step": 1,
+      "action": "Open only C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb in CAESES 4.4.",
+      "pass": "The current 15x23p branch opens; do not use C:\\caeses\\propeller.fdb."
+    },
+    {
+      "step": 2,
+      "action": "Preserve the propeller controls; do not change pitch, blade, skew/rake, tip, or hub parameters during this repair.",
+      "pass": "RADIUS=190.5, NOB=3, TIP_PARAMETER=0.15, TIP_SMOOTHING=0.15, RAKE_TIP=0.15, SKEW_TIP=0.30 remain unchanged."
+    },
+    {
+      "step": 3,
+      "action": "Update or recreate GearcaseNoseConeBrep from the scaffold so it includes the stationary central bore plug.",
+      "pass": "The feature has hubRadius, noseLength, tipRadius, blendLength, rootZ, hubBoreRadius, boreAftZ, and wallColor arguments."
+    },
+    {
+      "step": 4,
+      "action": "Bind hubBoreRadius to GEARCASE_BORE_PLUG_RADIUS=25.7175 mm and boreAftZ to GEARCASE_BORE_AFT_Z=50.8 mm or the hub aft-face expression.",
+      "pass": "The stationary plug extends through the hub bore instead of leaving an internal fluid passage."
+    },
+    {
+      "step": 5,
+      "action": "Expose the result as |02_solid|gearcase_final or |02_solid|gearcase|gearcase_final, with all nose and plug patches colored/named gearcase_wall.",
+      "pass": "The object is separate from |02_solid|final and visible as stationary installed geometry."
+    },
+    {
+      "step": 6,
+      "action": "Visually inspect gearcase_final with the propeller shown: the flat hub face and center hole are covered, but the plug is not merged into the rotating propeller.",
+      "pass": "No apparent through-hole or unnamed/default wall patch remains at the hub center."
+    },
+    {
+      "step": 7,
+      "action": "Save the same .fdb, then close CAESES before Codex probes it.",
+      "pass": "No CAESES process or propeller.pid should hold the project open."
+    },
+    {
+      "step": 8,
+      "action": "Run the post-save/domain/mesh/topology gates; do not run MRF convergence until the topology gate reports no large unclassified rotating wall like _169.",
+      "pass": "readyForMesh and readyForFluentMrf stay false until the repaired geometry passes topology."
+    }
+  ],
+  "stepCount": 29,
+  "checklist": [
+    {
+      "phase": "preflight",
+      "step": 1,
+      "status": "manual",
+      "action": "Open C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb in CAESES 4.4.",
+      "expected": "The current 15x23p branch opens normally.",
+      "why": "The objective requires a clean .fdb; do not edit the stale sample file."
+    },
+    {
+      "phase": "preflight",
+      "step": 2,
+      "status": "manual",
+      "action": "Confirm CAESES is editing this same file, not C:\\caeses\\propeller.fdb.",
+      "expected": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "why": "Prior branches can look similar; wrong-file edits waste the next probe."
+    },
+    {
+      "phase": "preflight",
+      "step": 3,
+      "status": "manual",
+      "action": "Confirm existing propeller controls and do not change them during this repair.",
+      "expected": "RADIUS=190.5; RADIUS_HUB_NORMALIZED=0.3; NOB=3; TIP_PARAMETER=0.15; TIP_SMOOTHING=0.15; PITCH_DELTA=0.47855286751601; SKEW_TIP=0.30; RAKE_TIP=0.15; CHORD_AT_HUB=0.32; CAMBER_VALUE=0.03",
+      "why": "This repair is only for stationary hub-bore/nosecone topology."
+    },
+    {
+      "phase": "parameters",
+      "step": 1,
+      "status": "manual",
+      "action": "Create or confirm parameter GEARCASE_BULLET_RADIUS under 00_parameters.",
+      "expected": "RADIUS * RADIUS_HUB_NORMALIZED = 57.15 mm",
+      "why": "Matches the 4.5 inch hub radius."
+    },
+    {
+      "phase": "parameters",
+      "step": 2,
+      "status": "manual",
+      "action": "Create or confirm parameter GEARCASE_NOSE_LENGTH.",
+      "expected": "142.875 mm",
+      "why": "Maintains the axisymmetric outboard nose-cap length."
+    },
+    {
+      "phase": "parameters",
+      "step": 3,
+      "status": "manual",
+      "action": "Create or confirm parameter GEARCASE_TIP_RADIUS.",
+      "expected": "5.0 mm",
+      "why": "Keeps a finite nose radius instead of a singular point."
+    },
+    {
+      "phase": "parameters",
+      "step": 4,
+      "status": "manual",
+      "action": "Create or confirm parameter GEARCASE_BLEND_LENGTH.",
+      "expected": "7.5 mm",
+      "why": "Keeps the hub shoulder to nose transition smooth."
+    },
+    {
+      "phase": "parameters",
+      "step": 5,
+      "status": "manual",
+      "action": "Create parameter GEARCASE_BORE_PLUG_RADIUS.",
+      "expected": "25.7175 mm",
+      "why": "This stationary plug radius covers the central bore responsible for the _169 wall."
+    },
+    {
+      "phase": "parameters",
+      "step": 6,
+      "status": "manual",
+      "action": "Create parameter GEARCASE_BORE_AFT_Z.",
+      "expected": "50.8 mm, or bind to the native hub aft-face/Z_PLUS expression",
+      "why": "The plug should extend aft through the hub bore so the rotating fluid does not see an internal bore passage."
+    },
+    {
+      "phase": "feature_definition",
+      "step": 1,
+      "status": "manual",
+      "action": "Create or update Feature Definition GearcaseNoseConeBrep.",
+      "expected": "Persistent feature definition exists.",
+      "why": "CAESES and Workbench design points need a regenerating geometry feature."
+    },
+    {
+      "phase": "feature_definition",
+      "step": 2,
+      "status": "manual",
+      "action": "Add FDouble arguments hubRadius, noseLength, tipRadius, blendLength, rootZ, hubBoreRadius, boreAftZ.",
+      "expected": "All FDouble arguments allow expressions.",
+      "why": "These expose the geometry knobs needed for later ANSYS/CAESES parameter replay."
+    },
+    {
+      "phase": "feature_definition",
+      "step": 3,
+      "status": "manual",
+      "action": "Add FColor argument wallColor.",
+      "expected": "wallColor is set to custom color/name gearcase_wall.",
+      "why": "The ANSYS handoff relies on gearcase_wall staying separate from prop walls."
+    },
+    {
+      "phase": "feature_definition",
+      "step": 4,
+      "status": "manual",
+      "action": "Paste the create-function scaffold from C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc.",
+      "expected": "Create function contains bore_outer_surface, bore_aft_cap_surface, bore_cyl_brep, and bore_aft_cap_brep.",
+      "why": "The updated scaffold makes the stationary bore plug part of the BRep solid."
+    },
+    {
+      "phase": "feature_definition",
+      "step": 5,
+      "status": "manual",
+      "action": "In Attributes, keep gearcase_final accessible and make it the type provider if CAESES asks.",
+      "expected": "gearcase_final is visible from outside the feature.",
+      "why": "The object-path probe must find a BRep body, not just a wrapper feature."
+    },
+    {
+      "phase": "instance",
+      "step": 1,
+      "status": "manual",
+      "action": "Instantiate GearcaseNoseConeBrep under 02_solid.",
+      "expected": "Preferred object path is |02_solid|gearcase_final; accepted fallback is |02_solid|gearcase|gearcase_final.",
+      "why": "Keeps the stationary installed body separate from |02_solid|final."
+    },
+    {
+      "phase": "instance",
+      "step": 2,
+      "status": "manual",
+      "action": "Bind hubRadius.",
+      "expected": "|00_parameters|GEARCASE_BULLET_RADIUS",
+      "why": "Tracks hub radius if the prop hub ratio changes later."
+    },
+    {
+      "phase": "instance",
+      "step": 3,
+      "status": "manual",
+      "action": "Bind noseLength, tipRadius, and blendLength.",
+      "expected": "|00_parameters|GEARCASE_NOSE_LENGTH; |00_parameters|GEARCASE_TIP_RADIUS; |00_parameters|GEARCASE_BLEND_LENGTH",
+      "why": "Exposes the main nosecone controls for no-solve DP proof."
+    },
+    {
+      "phase": "instance",
+      "step": 4,
+      "status": "manual",
+      "action": "Bind rootZ.",
+      "expected": "Prefer -|02_solid|hub|Z_MINUS; otherwise use -63.5 mm",
+      "why": "Places the fairing root at the upstream hub face in the CAESES Z-axis convention."
+    },
+    {
+      "phase": "instance",
+      "step": 5,
+      "status": "manual",
+      "action": "Bind hubBoreRadius and boreAftZ.",
+      "expected": "|00_parameters|GEARCASE_BORE_PLUG_RADIUS; |00_parameters|GEARCASE_BORE_AFT_Z",
+      "why": "Closes the bore path that produced the large unclassified rotating wall."
+    },
+    {
+      "phase": "instance",
+      "step": 6,
+      "status": "manual",
+      "action": "Bind wallColor.",
+      "expected": "gearcase_wall",
+      "why": "Stationary installed load accounting depends on this wall identity."
+    },
+    {
+      "phase": "visual_qa",
+      "step": 1,
+      "status": "manual",
+      "action": "Show |02_solid|gearcase_final by itself.",
+      "expected": "It is a solid-looking smooth nose cap plus central bore plug, not a surface sheet.",
+      "why": "Shape gate will reject surface-only exports."
+    },
+    {
+      "phase": "visual_qa",
+      "step": 2,
+      "status": "manual",
+      "action": "Show |02_solid|gearcase_final together with |02_solid|final.",
+      "expected": "The nose cap covers the flat hub face and the bore plug runs through the center hole without becoming part of the rotating prop object.",
+      "why": "This is the physical water-only outboard baseline geometry."
+    },
+    {
+      "phase": "visual_qa",
+      "step": 3,
+      "status": "manual",
+      "action": "Confirm the blades/hub parameters are unchanged.",
+      "expected": "RADIUS=190.5; RADIUS_HUB_NORMALIZED=0.3; NOB=3; TIP_PARAMETER=0.15; TIP_SMOOTHING=0.15; PITCH_DELTA=0.47855286751601; SKEW_TIP=0.30; RAKE_TIP=0.15; CHORD_AT_HUB=0.32; CAMBER_VALUE=0.03",
+      "why": "Do not mix blade design changes into the topology repair."
+    },
+    {
+      "phase": "visual_qa",
+      "step": 4,
+      "status": "manual",
+      "action": "Confirm gearcase_wall color/name is applied to all nose and bore-plug patches.",
+      "expected": "No plug or cap patch is left with an unnamed/default wall identity.",
+      "why": "Fluent must exclude gearcase_wall from KT/KQ/eta and shaft torque."
+    },
+    {
+      "phase": "save_close",
+      "step": 1,
+      "status": "manual",
+      "action": "Save the same .fdb.",
+      "expected": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "why": "The post-save autogate checks the current branch timestamp."
+    },
+    {
+      "phase": "save_close",
+      "step": 2,
+      "status": "manual",
+      "action": "Close CAESES before asking Codex to probe.",
+      "expected": "No CAESES process has the .fdb locked.",
+      "why": "The user requested close-before-proceed behavior and it prevents stale/locked probe failures."
+    },
+    {
+      "phase": "codex_gate",
+      "step": 1,
+      "status": "manual",
+      "action": "Run the current-branch post-save wrapper.",
+      "expected": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+      "why": "Proves the object path, shape, parameter readback, and current-source timestamp."
+    },
+    {
+      "phase": "codex_gate",
+      "step": 2,
+      "status": "manual",
+      "action": "After shape pass, run the domain gate wrapper.",
+      "expected": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "why": "Builds the prepared fluid domain and verifies prop/gearcase wall separation."
+    },
+    {
+      "phase": "codex_gate",
+      "step": 3,
+      "status": "manual",
+      "action": "After remesh and zero-iteration MRF audit, rerun topology gate.",
+      "expected": "python C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-current-branch-rotating-wall-topology-gate.py --mrf-summary <new_zero_iteration_or_short_mrf_summary.json>",
+      "why": "Baseline convergence remains blocked until no large unclassified rotating wall like _169 remains."
+    }
+  ],
+  "postSaveCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+  "domainCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+  "topologyGateCommandTemplate": "python C:\\AI_projects\\Ansys_CSE\\tools\\build-caeses44-current-branch-rotating-wall-topology-gate.py --mrf-summary <new_zero_iteration_or_short_mrf_summary.json>",
+  "readyForBaselineContinuation": false,
+  "readyForDoeRso": false,
+  "industryDecision": "Use CAESES as the geometry master, keep the axisymmetric outboard nose/bore plug as stationary gearcase_wall installed geometry, and release Fluent convergence/DOE only after wall labels, MRF setup, and separated load reports are clean."
+}

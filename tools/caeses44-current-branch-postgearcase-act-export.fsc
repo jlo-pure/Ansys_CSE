@@ -1,0 +1,89 @@
+// CAESES 4.4 current-branch post-gearcase ACT export contract
+//
+// CAESES Project C:/ansys_projects/caeses44_propeller_15x23p_tip014_smooth020_20260529_001/propeller.fdb
+// CAESES Executable C:/Program Files (x86)/FRIENDSHIP-SYSTEMS/CAESES/bin/win64/CAESES.exe
+// export file name of |02_solid|ansys_installed_export: installed_propeller_final.sat
+//
+// Deploy this FSC beside:
+// C:/ansys_projects/caeses44_propeller_15x23p_tip014_smooth020_20260529_001/propeller.fdb
+//
+// It is intentionally a Workbench ACT export contract, not the direct Fluent
+// open-water diagnostic path. SAT remains the preferred CAESES Workbench app
+// geometry handoff because named colors/selections are more likely to survive
+// the installed ACT import path. STEP exports are retained as independent
+// object-path/domain diagnostics.
+
+openProject("propeller.fdb")
+
+// Current accepted 15x23p baseline values.
+|00_parameters|RADIUS.setValue(190.5)
+|00_parameters|NOB.setValue(3)
+|00_parameters|RADIUS_HUB_NORMALIZED.setValue(0.30)
+|00_parameters|CAMBER_VALUE.setValue(0.03)
+|00_parameters|CHORD_AT_HUB.setValue(0.32)
+|00_parameters|PITCH_DELTA.setValue(0.47855286751601)
+|00_parameters|SKEW_TIP.setValue(0.30)
+|00_parameters|RAKE_TIP.setValue(0.15)
+|00_parameters|TIP_SMOOTHING.setValue(0.15)
+|02_solid|tip|TIP_PARAMETER.setValue(0.15)
+
+// Execution-copy gearcase parameter shims. The current .fdb has the accepted
+// gearcase feature, but these three DOE knobs are created here so the installed
+// ACT bridge can expose P11-P13 before the active source is manually cleaned up.
+parameter(142.875).setName("GEARCASE_NOSE_LENGTH")
+|GEARCASE_NOSE_LENGTH.setScope(|00_parameters)
+parameter(5.0).setName("GEARCASE_TIP_RADIUS")
+|GEARCASE_TIP_RADIUS.setScope(|00_parameters)
+parameter(7.5).setName("GEARCASE_BLEND_LENGTH")
+|GEARCASE_BLEND_LENGTH.setScope(|00_parameters)
+|00_parameters|GEARCASE_NOSE_LENGTH.setValue(142.875)
+|00_parameters|GEARCASE_TIP_RADIUS.setValue(5.0)
+|00_parameters|GEARCASE_BLEND_LENGTH.setValue(7.5)
+
+// Gearcase parameters must exist in the execution copy.
+echo("CODEX_ACT_POSTGEARCASE|gearcase_nose_length")
+|00_parameters|GEARCASE_NOSE_LENGTH.getValue()
+echo("CODEX_ACT_POSTGEARCASE|gearcase_tip_radius")
+|00_parameters|GEARCASE_TIP_RADIUS.getValue()
+echo("CODEX_ACT_POSTGEARCASE|gearcase_blend_length")
+|00_parameters|GEARCASE_BLEND_LENGTH.getValue()
+
+// Required object proof. Do not substitute |02_solid|hub or |02_solid|final.
+echo("CODEX_ACT_POSTGEARCASE|gearcase_final_type")
+|02_solid|gearcase:gearcase_final.getTypeName()
+echo("CODEX_ACT_POSTGEARCASE|gearcase_final_suppliers")
+|02_solid|gearcase:gearcase_final.getSuppliers(true)
+
+// Workbench ACT installed geometry export. Create a temporary scope in the
+// execution copy, move the propeller and stationary gearcase into it, then
+// export one combined SAT for the ANSYS geometry cell. Keep this as the first
+// SAT export because the installed ACT app registers the first generated SAT.
+echo("CODEX_ACT_EXPORT|installed_scope_create")
+scope().setName("ansys_installed_export")
+ansys_installed_export.setScope(|02_solid)
+echo("CODEX_ACT_EXPORT|installed_scope_move_bodies")
+|02_solid|final.setScope(|02_solid|ansys_installed_export)
+|02_solid|gearcase.setScope(|02_solid|ansys_installed_export)
+echo("CODEX_ACT_EXPORT|installed_scope_readback")
+|02_solid|ansys_installed_export.getTypeName()
+|02_solid|ansys_installed_export|final.getTypeName()
+|02_solid|ansys_installed_export|gearcase:gearcase_final.getTypeName()
+echo("CODEX_ACT_EXPORT|installed_propeller_final_sat")
+|02_solid|ansys_installed_export.exportSat("installed_propeller_final.sat")
+echo("CODEX_ACT_EXPORT|installed_propeller_final_step")
+|02_solid|ansys_installed_export.exportStep("installed_propeller_final.step")
+
+// Diagnostic sidecars retained for object-path and load-accounting checks.
+// These use the execution-copy paths after the temporary scope move.
+echo("CODEX_ACT_EXPORT|propeller_final_sat")
+|02_solid|ansys_installed_export|final.exportSat("propeller_final.sat")
+echo("CODEX_ACT_EXPORT|gearcase_final_sat")
+|02_solid|ansys_installed_export|gearcase:gearcase_final.exportSat("gearcase_final.sat")
+
+// Independent direct-domain diagnostic exports.
+echo("CODEX_FLUENT_EXPORT|propeller_final_step")
+|02_solid|ansys_installed_export|final.exportStep("propeller_final.step")
+echo("CODEX_FLUENT_EXPORT|gearcase_final_step")
+|02_solid|ansys_installed_export|gearcase:gearcase_final.exportStep("gearcase_final.step")
+
+exit()

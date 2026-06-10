@@ -1,0 +1,11 @@
+rowType,name,status,value,notes
+evidence,DomainBoxBrep.fdf,accepted,multiple colored brep patches plus fbrepsolidfromintersections,Primary source pattern for gearcase_final
+evidence,CylinderDomain.fdf,accepted,brep.setOperations output,Confirms output BRep operation assignment
+evidence,RotationalSolid.fdf,accepted,revSurface rotational source,Use revSurface as source geometry not direct production export
+evidence,POD.fdf,accepted,fsplinecurve polycurve revSurface,Supports smooth marine pod/nose shape family
+patch_source,root_cap_brep,required,wallColor,Covers flat hub face and center bore
+patch_source,root_cyl_brep,required,wallColor,Short hub-radius shoulder
+patch_source,nose_brep,required,wallColor,Smooth outer nose
+patch_source,tip_cap_brep,required,wallColor,Finite upstream tip cap
+decision,one_shell_revSurface,rejected,surface_or_shell_risk,Diagnostic only not production CFD geometry
+decision,DOE_RSO,blocked,false,Blocked until manual CAESES apply and shape/domain/mesh/MRF gates pass

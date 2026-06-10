@@ -1,0 +1,18 @@
+rowType,name,status,evidence,nextAction
+wrapper,invoke-caeses44-gearcase-postsave-autogate.ps1,ready,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-gearcase-postsave-autogate.ps1,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-gearcase-postsave-autogate.ps1 -RunId caeses44_user_tip015_gearcase_postsave_autogate_001 -PassThru
+run,latest_autogate_dry_run,POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_goal_postsave_autogate_20260531_001\postsave_autogate_summary.json,"Open CAESES 4.4, create/save a dedicated |02_solid|gearcase_final BRep/solid with gearcase_wall, close CAESES, then rerun this autogate."
+source,C:\caeses\propeller.fdb,unchanged_since_blocked_probe,fdbLastWriteTimeUtc=2026-05-27T04:39:12; skipProbeIfFdbUnchangedSinceUtc=2026-05-27T04:39:12,"Save CAESES after creating |02_solid|gearcase_final, then rerun autogate."
+safety,caeses_launch_guard,SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_goal_postsave_autogate_20260531_001\gearcase_handoff_summary.json,Unchanged files skip before CAESES_crt; changed files proceed through object-path and shape gates.
+gate,ready_for_workbench_act_continuation,not_ready,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_goal_postsave_autogate_20260531_001\postsave_autogate_summary.json,"Open CAESES 4.4, create/save a dedicated |02_solid|gearcase_final BRep/solid with gearcase_wall, close CAESES, then rerun this autogate."
+gate,ready_for_fluent_mesh,not_ready,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_goal_postsave_autogate_20260531_001\postsave_autogate_summary.json,Blocked until Workbench ACT no-solve continuation/readback/table gates pass.
+shape_evidence,center_bore_closed_at_root,not_available,,Reject the first water-only CFD branch until the hub-center bore is closed or covered by the stationary gearcase.
+shape_evidence,root_centerline_solid,not_available,,Require solid material along the hub-root centerline before domain or mesh promotion.
+shape_evidence,radial_envelope_covers_hub,not_available,radialMaxMm=; minRootFaceCoverageRadiusMm=,Require the stationary gearcase root to cover the hub face instead of a skinny shaft bullet.
+shape_evidence,root_end_covers_hub_face,not_available,endRadialMaxMm=; targetCenterBoreClosedAtRoot=,Do not promote geometry that leaves the flat hub face or center bore exposed to water bypass.
+shape_evidence,radius_profile_mostly_tapered,not_available,maxReverseGrowthMm=None,Reject a lumpy or reverse-growing nose profile before stationary-domain meshing.
+shape_evidence,radius_profile_no_abrupt_kink,not_available,maxAdjacentDropMm=None,Reject abrupt axial radius drops that would create a non-gearcase-like blunt shoulder.
+shape_evidence,smooth_nose_radius_profile,not_available,populatedBins=None,"Require smoothNoseRadiusProfile before Workbench ACT refresh, mesh, Fluent, DOE, or RSO."
+shape_evidence,intended_profile_envelope,not_available,maxAbsErrorMm=None; targetMaxErrorMm=None,"Require the exported gearcase nose to match the intended smooth outboard nose-cone envelope before ACT, mesh, Fluent, DOE, or RSO."
+shape_evidence,model_fidelity_class,not_available,,Require axisymmetric_outboard_nose_cap evidence before Workbench ACT refresh.
+shape_evidence,not_full_lower_unit,not_available,,Do not treat this first branch as a complete lower-unit/skeg/exhaust model.
+gate,solver_doe_rso,blocked,C:\AI_projects\Ansys_CSE\caeses_runs\caeses44_goal_postsave_autogate_20260531_001\postsave_autogate_summary.json,"Require gearcase object, shape, domain, wall labels, mesh/y+, signed MRF, separated reporting, and validation."

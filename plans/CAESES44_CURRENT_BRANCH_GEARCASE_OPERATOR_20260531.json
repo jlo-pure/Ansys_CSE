@@ -1,0 +1,283 @@
+{
+  "status": "CURRENT_BRANCH_GEARCASE_OPERATOR_READY_WAITING_FOR_MANUAL_CAESES_EDIT",
+  "date": "2026-05-31",
+  "sourceProject": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+  "staleBaseProject": "C:\\caeses\\propeller.fdb",
+  "staleOperatorSheet": "C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_USER_TIP015_GEARCASE_OPERATOR_STEPS_20260530.md",
+  "stalePathWarning": "Do not open C:\\caeses\\propeller.fdb for this branch.",
+  "sourceProjectLastWriteUtcAtProbe": "2026-05-30T06:52:00.1368947Z",
+  "createFunctionSource": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+  "latestProbeSummary": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_user_tip014_smooth020_final_probe_detached_20260531_002\\object_path_probe_summary.json",
+  "latestProbeCompleted": true,
+  "latestProbeDurationSec": 7.85,
+  "latestProbeHasDedicatedGearcase": false,
+  "latestDiagnosticFinalStepBytes": 4268553,
+  "latestAutogateSkipProof": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_postsave_autogate_commandfixed_20260531_001\\postsave_autogate_summary.json",
+  "latestAutogateStatus": "POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE",
+  "latestAutogateHandoffStatus": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+  "currentBlockerClassification": "WAITING_FOR_MANUAL_CAESES_GEARCASE_FINAL_SAVE",
+  "preferredObjectPath": "|02_solid|gearcase_final",
+  "requiredObjectPath": "|02_solid|gearcase_final",
+  "acceptedFallbackObjectPaths": [
+    "|02_solid|gearcase|gearcase_final",
+    "|02_solid|gearcase_solid",
+    "|02_solid|gearcase|gearcase_solid"
+  ],
+  "rejectedProductionObjectPaths": [
+    "|02_solid|hub",
+    "|02_solid|final"
+  ],
+  "requiredWallIdentity": "gearcase_wall",
+  "requiredWallName": "gearcase_wall",
+  "featureDefinitionExposureContract": {
+    "instanceMode": "persistent_feature_instance",
+    "requiredAccessibleAttribute": "gearcase_final",
+    "requiredTypeProvider": "gearcase_final",
+    "debugAttributesCanRemainVisibleUntilAccepted": true,
+    "productionExportObjectPath": "|02_solid|gearcase_final",
+    "localHelpEvidence": [
+      "CAESES Help/Features/Creating_a_Feature.html: persistent feature instances update when input values change.",
+      "CAESES Help/Features/Creating_a_Feature.html: accessible attributes are visible from outside the feature.",
+      "CAESES Help/Features/Creating_a_Feature.html: type provider lets a feature integrate as the specific result object type.",
+      "CAESES Help/Integrations/ANSYS_ACT_App.html: exportSat scopes preserve colors as named selections."
+    ]
+  },
+  "featureScaffoldAudit": {
+    "sourcePath": "C:\\AI_projects\\Ansys_CSE\\tools\\caeses44-gearcase-final-feature-create-function.fsc",
+    "status": "ROOT_DISK_SHOULDER_SOLID_SCAFFOLD_READY",
+    "rootCloseDiskCoversBore": true,
+    "hubRadiusShoulderCoversFlatFace": true,
+    "fourPatchBrepSolid": true,
+    "wallColorApplied": true,
+    "productionResult": true,
+    "manualCheck": "The root_close disk closes the center bore, root_cyl keeps a hub-radius shoulder over the flat face, and the final BRep must be exposed as a persistent gearcase_final object."
+  },
+  "currentPropellerParameters": {
+    "RADIUS": "190.5",
+    "RADIUS_HUB_NORMALIZED": "0.3",
+    "NOB": "3",
+    "TIP_PARAMETER": "0.15",
+    "TIP_SMOOTHING": "0.15",
+    "PITCH_DELTA": "0.47855286751601",
+    "SKEW_TIP": "0.30",
+    "RAKE_TIP": "0.15",
+    "CHORD_AT_HUB": "0.32",
+    "CAMBER_VALUE": "0.03"
+  },
+  "noseConeDecision": "Keep the existing hub as propeller geometry; add the smooth outboard-style nose cone as a separate stationary gearcase_final body that covers the flat hub face and center bore.",
+  "modelFidelity": {
+    "class": "axisymmetric_outboard_nose_cap",
+    "description": "Smooth axisymmetric upstream nose cap/bullet that emulates the outboard gearcase nose at the propeller hub.",
+    "notFullLowerUnit": true,
+    "notModeled": [
+      "complete lower-unit/skeg geometry",
+      "anti-ventilation plate",
+      "exhaust flow through the hub",
+      "shaft leakage through an open center bore"
+    ]
+  },
+  "operatorInstructions": [
+    "Open the sourceProject in CAESES 4.4.",
+    "Do not open C:\\caeses\\propeller.fdb for this branch.",
+    "Work in the same file; do not create another branch folder for this edit unless you intentionally make a manual backup.",
+    "Create or confirm GEARCASE_NOSE_LENGTH=142.875, GEARCASE_TIP_RADIUS=5.0, and GEARCASE_BLEND_LENGTH=7.5 under 00_parameters.",
+    "Create Feature Definition GearcaseNoseConeBrep using the createFunctionSource scaffold.",
+    "Create a persistent GearcaseNoseConeBrep instance under 02_solid; do not use transient Execute Definition for the production object.",
+    "Expose the final BRep solid as |02_solid|gearcase_final.",
+    "In the Feature Definition Attributes tab, keep gearcase_final accessible and set it as the type provider when available.",
+    "Assign gearcase_wall as the wall color/name on the BRep patches/final body.",
+    "Keep the hub as propeller geometry; the smooth nose cone is a separate stationary outboard gearcase fairing.",
+    "Treat this first body as an axisymmetric outboard nose-cap branch, not as a complete lower-unit/skeg model.",
+    "Visually confirm the fairing points upstream, covers the flat hub face/center bore, and is separate from |02_solid|final.",
+    "Save the same sourceProject, then close CAESES before Codex runs the post-save probe."
+  ],
+  "manualChecklist": [
+    "Open the sourceProject in CAESES 4.4, not the stale base sample.",
+    "Create or confirm the GEARCASE_* globals under 00_parameters.",
+    "Create a persistent GearcaseNoseConeBrep instance under 02_solid.",
+    "Expose the final BRep as exactly |02_solid|gearcase_final.",
+    "Apply gearcase_wall identity to the stationary fairing body.",
+    "Visually confirm the fairing covers the flat hub face and center bore.",
+    "Save the same sourceProject and close CAESES before probing."
+  ],
+  "postSaveProbeCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_20260531_001 -RunProbe -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru",
+  "postShapeDomainCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_domain_20260531_001 -RunProbe -RunDomainGate -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru",
+  "postSaveWrapperCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+  "postShapeDomainWrapperCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+  "readyForDoeRso": false,
+  "externalResearchCheck": {
+    "source": "Marine Propulsors 2019 MB1-2",
+    "url": "https://www.marinepropulsors.com/proceedings/2019/MB1-2.pdf",
+    "supports": [
+      "CAESES parametric propeller DOE using rake, skew, and camber variables",
+      "rotating/stationary CFD domain split with an interface",
+      "propeller blades and hub treated as rotating walls for open-water coefficients",
+      "KT, KQ, and open-water efficiency reported from thrust and torque"
+    ],
+    "localDecision": "The outboard nose cone is an installed stationary fairing, so it should be separately named as gearcase_wall and excluded from prop-only KT/KQ/eta."
+  },
+  "industryDecision": "A smooth outboard-style nose cone is appropriate only as a separate stationary gearcase_wall body. Prop-only KT/KQ/eta and shaft torque must remain on rotating propeller walls; gearcase force is an installed-system load report. Do not promote solver DOE/RSO until the object-path, shape, stationary-domain, wall-label, mesh/y+, signed-MRF convergence, separated-reporting, and validation gates pass.",
+  "rows": [
+    {
+      "rowType": "source",
+      "name": "current_branch_fdb",
+      "status": "open_this_file",
+      "value": "C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb",
+      "note": "Use this current branch in place; do not make another branch folder for this edit unless a manual backup is needed."
+    },
+    {
+      "rowType": "source_warning",
+      "name": "stale_base_fdb",
+      "status": "do_not_open_for_this_branch",
+      "value": "C:\\caeses\\propeller.fdb",
+      "note": "That older sample/base file is not the current tip014/smooth020 branch and can cause edits to land in the wrong model."
+    },
+    {
+      "rowType": "probe_evidence",
+      "name": "latest_detached_probe",
+      "status": "completed",
+      "value": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_user_tip014_smooth020_final_probe_detached_20260531_002\\object_path_probe_summary.json",
+      "note": "Probe completed=True durationSec=7.85."
+    },
+    {
+      "rowType": "probe_evidence",
+      "name": "dedicated_gearcase",
+      "status": "missing",
+      "value": "False",
+      "note": "Current saved file still needs a separate stationary gearcase_final object."
+    },
+    {
+      "rowType": "autogate_evidence",
+      "name": "unchanged_guard",
+      "status": "POSTSAVE_AUTOGATE_WAITING_FOR_MANUAL_CAESES_SAVE",
+      "value": "C:\\AI_projects\\Ansys_CSE\\caeses_runs\\caeses44_current_branch_postsave_autogate_commandfixed_20260531_001\\postsave_autogate_summary.json",
+      "note": "Latest guard proof skipped before CAESES_crt because the source .fdb has not changed."
+    },
+    {
+      "rowType": "autogate_evidence",
+      "name": "handoff_status",
+      "status": "GEARCASE_HANDOFF_SKIPPED_UNCHANGED_FDB_SINCE_BLOCKED_PROBE",
+      "value": "2026-05-30T06:52:00.1368947Z",
+      "note": "This is a waiting/manual-edit state, not a solver or geometry export failure."
+    },
+    {
+      "rowType": "diagnostic_export",
+      "name": "|02_solid|final",
+      "status": "diagnostic_only",
+      "value": "4268553",
+      "note": "Full propeller STEP export works, but it is not the stationary outboard gearcase body."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_NOSE_LENGTH",
+      "status": "create_or_confirm",
+      "value": "142.875",
+      "note": "Bind feature argument noseLength to this global parameter."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_TIP_RADIUS",
+      "status": "create_or_confirm",
+      "value": "5.0",
+      "note": "Finite nose radius; avoids a singular point."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_BLEND_LENGTH",
+      "status": "create_or_confirm",
+      "value": "7.5",
+      "note": "Hub/fairing transition length."
+    },
+    {
+      "rowType": "parameter",
+      "name": "GEARCASE_BULLET_RADIUS",
+      "status": "derived_from_current_branch",
+      "value": "57.15",
+      "note": "Use RADIUS * RADIUS_HUB_NORMALIZED; this matches the current 4.5 inch diameter hub radius."
+    },
+    {
+      "rowType": "object_path",
+      "name": "|02_solid|gearcase_final",
+      "status": "required",
+      "value": "GearcaseNoseConeBrep instance",
+      "note": "Preferred separately selectable/exportable stationary BRep solid."
+    },
+    {
+      "rowType": "wall_identity",
+      "name": "gearcase_wall",
+      "status": "required",
+      "value": "custom CAESES color/name",
+      "note": "Required for Fluent/Workbench separated installed-load reporting."
+    },
+    {
+      "rowType": "feature_definition",
+      "name": "GearcaseNoseConeBrep_instance_mode",
+      "status": "persistent_required",
+      "value": "Create Feature",
+      "note": "Use a persistent feature instance so CAESES/Workbench can regenerate it for design points."
+    },
+    {
+      "rowType": "feature_attribute",
+      "name": "gearcase_final_accessible",
+      "status": "required",
+      "value": "|02_solid|gearcase_final",
+      "note": "Keep the final BRep result accessible so object-path probes and export scopes can find it."
+    },
+    {
+      "rowType": "feature_attribute",
+      "name": "gearcase_final_type_provider",
+      "status": "required",
+      "value": "gearcase_final",
+      "note": "Set the final BRep as type provider if CAESES asks which attribute represents the feature."
+    },
+    {
+      "rowType": "feature_scaffold",
+      "name": "root_close_disk",
+      "status": "required_present",
+      "value": "root_close + root_cap_surface",
+      "note": "Revolved root disk must close/cover the center bore at the upstream hub face."
+    },
+    {
+      "rowType": "feature_scaffold",
+      "name": "hub_radius_shoulder",
+      "status": "required_present",
+      "value": "root_cyl + root_cyl_surface",
+      "note": "Short hub-radius cylindrical shoulder keeps the fairing at gearcase scale before the smooth nose starts."
+    },
+    {
+      "rowType": "feature_scaffold",
+      "name": "four_patch_solid",
+      "status": "required_present",
+      "value": "root_cap_brep; root_cyl_brep; nose_brep; tip_cap_brep",
+      "note": "The production object must be a BRep solid from colored patches, not a surface-only diagnostic object."
+    },
+    {
+      "rowType": "post_save_command",
+      "name": "preferred_current_branch_wrapper",
+      "status": "run_after_save_and_close",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru",
+      "note": "Preferred command because it is bound to the active current branch and preserves the post-save guards."
+    },
+    {
+      "rowType": "post_save_command",
+      "name": "object_path_and_shape_probe",
+      "status": "underlying_handoff_command",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_20260531_001 -RunProbe -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru",
+      "note": "Lower-level command retained for audit/debug; prefer the current-branch wrapper above."
+    },
+    {
+      "rowType": "post_save_command",
+      "name": "preferred_domain_wrapper_after_shape_pass",
+      "status": "hold_until_shape_passes",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru",
+      "note": "Preferred domain continuation after the shape gate proves a real stationary gearcase solid."
+    },
+    {
+      "rowType": "post_save_command",
+      "name": "domain_gate_after_shape_pass",
+      "status": "underlying_handoff_command",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-caeses44-gearcase-handoff-runner.ps1 -PropFdbRemotePath 'C:\\ansys_projects\\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\\propeller.fdb' -RunId caeses44_current_branch_gearcase_after_manual_save_domain_20260531_001 -RunProbe -RunDomainGate -SkipProbeIfFdbUnchangedSinceUtc '2026-05-30T06:52:00.1368947Z' -PassThru",
+      "note": "Lower-level domain command retained for audit/debug; prefer the current-branch wrapper above."
+    }
+  ]
+}

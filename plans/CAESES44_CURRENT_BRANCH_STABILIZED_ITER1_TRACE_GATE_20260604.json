@@ -1,0 +1,54 @@
+{
+  "status": "CURRENT_BRANCH_STABILIZED_ITER1_TRACE_REJECTED_FULL_OMEGA_STILL_BLOWS_UP",
+  "date": "2026-06-04",
+  "trace": {
+    "success": true,
+    "summaryPath": "C:\\AI_projects\\Ansys_CSE\\pyfluent_mrf_runs\\caeses44_current_branch_stabilized_simple_ibf_iter001_wallonly_meshfresh_20260604_001\\openprop_pyfluent_mrf_summary.json",
+    "iterations": 1,
+    "pressureVelocityCouplingRequest": "simple",
+    "pressureVelocityCouplingApplied": "SIMPLE",
+    "implicitBodyforceTreatmentApplied": true,
+    "outletBackflowDirectionMethod": "from-neighboring-cell",
+    "omegaRadS": 159.174027781883,
+    "inletVelocityMS": 12.96416,
+    "expectedDirectionKT": 18.226431694727825,
+    "absKQFromMx": 0.08678746164431271,
+    "absEta0": 44.89436847669673,
+    "thrustAlongExpectedDirectionN": 246038.9107772368,
+    "momentXNm": -446.3588041250432,
+    "massFlowImbalancePctOfInlet": 235.765011338661,
+    "caseDataPath": "C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_mrf_smoke\\caeses44_current_branch_stabilized_simple_ibf_iter001_wallonly_meshfresh_20260604_001\\op_0057_mrf_smoke.cas.h5"
+  },
+  "traceNonphysical": true,
+  "controlsApplied": true,
+  "nextGate": "low_omega_bodyforce_isolation_trace",
+  "nextCommand": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_roundtip_fluidonly_mesh_bl_20260603_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -OmegaRadS 15.9174027782 -AdvanceRatio 13.4315789474 -InletVelocityMS '12.96416' -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 1 -ChunkIterations 1 -PressureVelocityCoupling coupled -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod normal-to-boundary -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipPropWallZoneReports -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_lowomega010_ibf_iter001_wallonly_meshfresh_20260604_001 -PassThru",
+  "decision": "The conservative SIMPLE/implicit-body-force trace applied correctly but full omega is still nonphysical after one iteration. Next isolate MRF body-force magnitude with a 10% omega, one-iteration trace from the current mesh at the same 29 mph inlet; do not run convergence.",
+  "rows": [
+    {
+      "rowType": "trace",
+      "name": "stabilized_full_omega_iter1",
+      "status": "blocked",
+      "value": "KT=18.2264316947, KQ=0.0867874616443, eta=44.8943684767, massImbalance=235.765011339",
+      "limit": "KT <= 1, eta <= 1, mass imbalance <= 5%",
+      "note": "One iteration only; this is a diagnostic setup screen, not a converged result."
+    },
+    {
+      "rowType": "controls",
+      "name": "stabilization_controls_applied",
+      "status": "pass",
+      "value": "pvc=SIMPLE, ibf=True, backflow=from-neighboring-cell",
+      "limit": "SIMPLE and implicit body-force applied",
+      "note": "This rejects pressure-velocity coupling alone as the fix."
+    },
+    {
+      "rowType": "next_gate",
+      "name": "low_omega_bodyforce_isolation_trace",
+      "status": "current",
+      "value": "C:\\AI_projects\\Ansys_CSE\\tools\\invoke-openprop-pyfluent-mrf-smoke.ps1 -MeshRemotePath 'C:\\Users\\ohara\\codex_cse_runs\\openprop_pyfluent_step_smoke\\caeses44_current_branch_large_domain_roundtip_fluidonly_mesh_bl_20260603_001\\op_0057_volume_mesh.msh.h5' -OperatingPoint outboard_15x23_29mph_1520rpm -OmegaRadS 15.9174027782 -AdvanceRatio 13.4315789474 -InletVelocityMS '12.96416' -DomainTopology full -AxialFlowDirection minus-x-to-plus-x -Iterations 1 -ChunkIterations 1 -PressureVelocityCoupling coupled -PressureScheme presto -MomentumScheme first-order-upwind -TurbulenceScheme first-order-upwind -ImplicitBodyforceTreatment enable -OutletBackflowDirectionMethod normal-to-boundary -SplitPropWallHubRegister -HubWallRegisterRadiusM 0.060 -HubWallRegisterAxisMinXM -0.12 -HubWallRegisterAxisMaxXM 0.12 -GearcaseWallNameTokens 'gearcase_wall,gearcase,nosecone,nose_cone' -ElementCount 6944356 -MaxProcessorCount 12 -FastScreeningReports -SkipSurfaceMomentDecomposition -SkipPropWallZoneReports -SkipCaseDataWrite -SkipLocalCaseDataCopy -TimeoutSec 3600 -InstalledGearcasePreflightJson 'C:\\AI_projects\\Ansys_CSE\\plans\\CAESES44_CURRENT_BRANCH_MESH_FLUENT_PREFLIGHT_GATE_20260531.json' -RunId caeses44_current_branch_lowomega010_ibf_iter001_wallonly_meshfresh_20260604_001 -PassThru",
+      "limit": "one iteration only",
+      "note": "The conservative SIMPLE/implicit-body-force trace applied correctly but full omega is still nonphysical after one iteration. Next isolate MRF body-force magnitude with a 10% omega, one-iteration trace from the current mesh at the same 29 mph inlet; do not run convergence."
+    }
+  ],
+  "industryDecision": "After a conservative full-omega one-iteration rejection, isolate source-term magnitude with an omega ramp before changing geometry, running second order, or starting DOE/RSO."
+}

@@ -1,0 +1,21 @@
+rowType,name,status,requirement,value,notes
+runbook,smooth_nosecone_gui_runbook,ready,Manual CAESES 4.4 GUI sequence for native outboard fairing,,Not applied to live fdb
+object_path,|02_solid|gearcase_final,preferred,Separately exportable stationary fairing body,,Do not union into rotating prop final
+object_path,|02_solid|final,required,Propeller final object for separate prop export,,Diagnostic only for gearcase probe
+parameter,GEARCASE_ENABLE,required,Toggle outboard fairing branch,1,
+parameter,GEARCASE_BULLET_RADIUS,required,Match hub/gearcase bullet radius,RADIUS * RADIUS_HUB_NORMALIZED,
+parameter,GEARCASE_NOSE_LENGTH,required,Set upstream smooth nose length,2.5 * GEARCASE_BULLET_RADIUS,
+parameter,GEARCASE_TIP_RADIUS,required,Finite nose tip radius,5,
+parameter,GEARCASE_BLEND_RADIUS,required,Smooth blend into hub/gearcase body,7.5,
+gui_step,create_scope,required,Create |02_solid|gearcase scope,CAD > Scope,Drag under 02_solid
+gui_step,create_profile,required,Create smooth native profile curve,nose_profile,Use F-Spline or interpolation curve
+gui_step,revolve_surface,required,Create Surface of Revolution,nose_surface,Axis is prop axis
+gui_step,create_brep,required,Create BRep fairing body,gearcase_solid,Use native BRep operation chain
+gui_step,expose_final,required,Expose final fairing object,gearcase_final,Preferred path |02_solid|gearcase_final
+visual_check,nose_direction,required,Fairing points upstream toward CAESES -Z,pass_before_export,
+visual_check,separate_object,required,gearcase_final selectable separately from |02_solid|final,pass_before_export,
+visual_check,no_flat_face,required,No hard flat upstream disk or mathematical point,pass_before_export,
+gate,object_path_probe,required,Find and export dedicated fairing STEP,tools/invoke-caeses44-object-path-probe.ps1,
+gate,gearcase_domain_gate,required,Keep gearcase in stationary domain,tools/invoke-caeses44-gearcase-domain-gate.ps1,
+gate,wall_recovery,required,Recover gearcase_wall in Fluent,gearcase_wall,
+gate,signed_mrf,required,Separate rotating prop torque from stationary gearcase load,short_screen_only,

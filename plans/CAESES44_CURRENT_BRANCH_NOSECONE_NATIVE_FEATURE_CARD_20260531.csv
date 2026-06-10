@@ -1,0 +1,59 @@
+rowType,name,status,value,note
+source,active_current_branch_fdb,manual_open,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Open and save this exact file only.
+source_warning,stale_base_project,do_not_open,C:\caeses\propeller.fdb,Historical sample path only.
+feature,GearcaseNoseConeBrep,native_caeses_feature_definition,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc,Feature create function is the source for the smooth stationary nose cone.
+object,production_object,required,|02_solid|gearcase_final,Dedicated stationary BRep body for ANSYS import and wall selection.
+wall,stationary_wall_identity,required,gearcase_wall,Separated installed-load wall; not a prop-only torque wall.
+argument,hubRadius,set_from_current_prop,57.15,"Use RADIUS * RADIUS_HUB_NORMALIZED, currently the 4.5 inch hub radius."
+argument,noseLength,set_baseline,142.875,Baseline upstream bullet length for the first installed branch.
+argument,tipRadius,set_baseline,5.0,Finite radius avoids a singular sharp point.
+argument,blendLength,set_baseline,7.5,Short cylindrical/smooth shoulder to suppress a hub knuckle.
+argument,rootZ,set_from_current_hub,-63.5,Current negative-Z hub front reference used by existing current-branch gates.
+argument,hubBoreRadius,set_bore_plug,25.7175,Bind to GEARCASE_BORE_PLUG_RADIUS; closes the central bore wall that produced Fluent surface _169.
+argument,boreAftZ,set_bore_plug,50.8,Bind to GEARCASE_BORE_AFT_Z or the native aft hub-face expression so the plug extends through the hub bore.
+argument,wallColor,set_required,gearcase_wall,Custom CAESES color/name must transfer as the stationary wall selection.
+fsc_audit,wall_color_argument,pass,wallColor,Color/custom-name argument needed for gearcase_wall transfer.
+fsc_audit,root_close_disk,pass,root_close,Root cap covers the flat hub face and center bore.
+fsc_audit,root_cyl_shoulder,pass,root_cyl,Short hub-radius shoulder avoids an abrupt knuckle at the hub.
+fsc_audit,bore_plug_outer_surface,pass,bore_outer_surface,Stationary plug side wall closes the central hub bore.
+fsc_audit,bore_plug_aft_cap,pass,bore_aft_cap_surface,Aft cap prevents an internal bore through-flow path.
+fsc_audit,bore_plug_colored_brep,pass,bore_cyl_brep([bore_outer_surface]).setColor(wallColor),Bore plug side wall keeps gearcase_wall identity.
+fsc_audit,smooth_outer_spline,pass,nose_outer,Smooth outer profile from hub shoulder to finite nose tip.
+fsc_audit,tip_cap,pass,tip_cap,Finite nose cap closes the upstream end.
+fsc_audit,solid_from_intersections,pass,fbrepsolidfromintersections,Native CAESES solid body route.
+fsc_audit,gearcase_final_brep,pass,brep gearcase_final,Exportable production BRep object.
+fsc_audit,source_marker,pass,CODEX_GEARCASE_FEATURE|created|gearcase_final,Console marker for manual readback.
+profile_metric,smoothstep_radius_preview,preview_pass_not_fdb_proof,reverseGrowth=0; adjacentDrop=17.9266,This previews the intended monotone fairing profile; the post-save CAESES shape gate remains authoritative.
+profile_preview,root_face,intended_shape,zMm=-63.5; radiusMm=57.15,closed disk over flat hub face and center bore
+profile_preview,shoulder_end,intended_shape,zMm=-71; radiusMm=57.15,short hub-radius shoulder before the smooth nose starts
+profile_preview,nose_0.125,intended_shape,zMm=-87.9219; radiusMm=54.9092,smooth monotone radius envelope preview
+profile_preview,nose_0.25,intended_shape,zMm=-104.844; radiusMm=49.0016,smooth monotone radius envelope preview
+profile_preview,nose_0.5,intended_shape,zMm=-138.688; radiusMm=31.075,smooth monotone radius envelope preview
+profile_preview,nose_0.75,intended_shape,zMm=-172.531; radiusMm=13.1484,smooth monotone radius envelope preview
+profile_preview,nose_0.875,intended_shape,zMm=-189.453; radiusMm=7.24082,smooth monotone radius envelope preview
+profile_preview,nose_1,intended_shape,zMm=-206.375; radiusMm=5,smooth monotone radius envelope preview
+step,Open only the active current branch: C:\ansys_pr,required,Open only the active current branch: C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb.,
+step,Do not open or save C:\caeses\propeller.fdb for ,required,Do not open or save C:\caeses\propeller.fdb for this branch.,
+step,Create/confirm the CAESES Feature Definition nam,required,Create/confirm the CAESES Feature Definition named GearcaseNoseConeBrep.,
+step,Paste the create function from C:\AI_projects\An,required,Paste the create function from C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc.,
+step,"Add arguments hubRadius, noseLength, tipRadius, ",required,"Add arguments hubRadius, noseLength, tipRadius, blendLength, rootZ, hubBoreRadius, boreAftZ, and wallColor using the values in the argument map.",
+step,Create a persistent feature instance under 02_so,required,Create a persistent feature instance under 02_solid and expose it as |02_solid|gearcase_final.,
+step,Assign the custom wall/color identity gearcase_w,required,Assign the custom wall/color identity gearcase_wall; keep the body stationary and separate from |02_solid|final.,
+step,Verify the root disk covers the hub face and the,required,Verify the root disk covers the hub face and the bore plug closes the center hole through the hub.,
+step,"Save the same .fdb, close CAESES, then run the g",required,"Save the same .fdb, close CAESES, then run the guarded post-save pipeline.",
+reject,Do not union the nose cone into |02_solid|final.,required,Do not union the nose cone into |02_solid|final.,
+reject,Do not use |02_solid|hub or |02_solid|final as t,required,Do not use |02_solid|hub or |02_solid|final as the stationary gearcase body.,
+reject,Do not leave the center bore open in the water-o,required,Do not leave the center bore open in the water-only baseline branch.,
+reject,Do not model the full lower unit/skeg/exhaust pa,required,Do not model the full lower unit/skeg/exhaust path until the axisymmetric installed branch is validated.,
+reject,"Do not run ACT, mesh, Fluent, DOE, or RSO from t",required,"Do not run ACT, mesh, Fluent, DOE, or RSO from this card alone; use it only to create the CAESES body.",
+acceptance_gate,|02_solid|gearcase_final exists as an exportable,required,|02_solid|gearcase_final exists as an exportable BRep body.,
+acceptance_gate,gearcase_wall exists as a stationary wall identi,required,gearcase_wall exists as a stationary wall identity on the nose-cone body.,
+acceptance_gate,Shape gate reports smoothNoseRadiusProfile=True ,required,Shape gate reports smoothNoseRadiusProfile=True and radiusProfileMatchesIntendedEnvelope=True from the current saved .fdb.,
+acceptance_gate,Shape gate reports centerBoreClosedAtRoot=True a,required,Shape gate reports centerBoreClosedAtRoot=True and rootEndCoversHubFace=True.,
+acceptance_gate,Load-accounting gate proves gearcase_wall is exc,required,Load-accounting gate proves gearcase_wall is excluded from prop-only KT/KQ/eta and shaft torque.,
+acceptance_gate,Zero-iteration or short MRF topology gate report,required,Zero-iteration or short MRF topology gate reports no large unclassified rotating wall like surface _169.,
+standard_reference,caeses_generic_blade,referenced,https://docs.caeses.com/tutorials/propeller/generic-blade/,"CAESES generic propeller modeling uses radial functions for rake, skew, pitch, chord, thickness, and camber."
+standard_reference,caeses_propeller_design,referenced,https://www.caeses.com/applications/turbomachinery/propeller-design/,CAESES documents parametric propeller workflows with tip/hub geometry and external CFD interfacing.
+standard_reference,ittc_podded_propulsion_2021,referenced,https://www.ittc.info/media/11794/75-02-03-013.pdf,ITTC podded-propulsor guidance distinguishes fairing/hub effects and supports smooth fairing geometry to avoid knuckles/separation.
+standard_reference,kongsberg_open_water_test,referenced,https://www.kongsbergmaritime.com/services/hydrodynamic-research-centre/cavitation-tunnel-testing/propeller-open-water-test/,Open-water testing practice uses a smooth non-rotating transition between the upstream shaft and propeller hub.
+standard_reference,ittc_open_water_test,referenced,https://ittc.info/media/11808/75-02-03-021.pdf,ITTC open-water procedure context supports recording hub/fairing geometry and keeping propeller performance coefficients comparable.

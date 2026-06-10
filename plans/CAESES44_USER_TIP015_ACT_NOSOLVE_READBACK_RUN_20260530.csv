@@ -1,0 +1,4 @@
+step,status,evidence,decision
+current_bridge_readback,ACT_NOSOLVE_READBACK_FAIL_REFRESH_ACT_BRIDGE,C:\AI_projects\Ansys_CSE\workbench_runs\caeses44_act_nosolve_readback_20260530_001\parameter_readback.csv,Rejected as stale because P4 TIP_PARAMETER read 0.05 instead of 0.15.
+corrected_bridge_refresh,BRIDGE_REFRESH_TIP015_PASS,C:\AI_projects\Ansys_CSE\workbench_runs\caeses44_act_bridge_refresh_tip015_20260530_002\summary.json,Accepted copied bridge after prep script set recreated Workbench expressions before the second component update.
+refreshed_bridge_readback,ACT_NOSOLVE_READBACK_PASS,C:\AI_projects\Ansys_CSE\workbench_runs\caeses44_act_nosolve_readback_tip015_20260530_002\readback_summary.json,Accepted no-solve ACT readback; all P1-P10 values match and baseline SAT regenerated.

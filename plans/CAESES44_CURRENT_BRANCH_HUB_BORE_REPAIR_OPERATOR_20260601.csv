@@ -1,0 +1,29 @@
+rowType,name,status,value,note
+source,current_fdb,edit_this_file_only_after_closing_caeses,C:\ansys_projects\caeses44_propeller_15x23p_tip014_smooth020_20260529_001\propeller.fdb,Use the current branch in place; avoid creating another branch folder unless a manual backup is intentionally made.
+blocker,large_unclassified_rotating_wall,blocked,rotating_fluid-solid:1-stationary_fluid-solid_169,area=0.02473582168349564; fractionOfCoeff=0.18929697250403932
+repair_intent,axisymmetric_stationary_nosecone_plus_bore_plug,required,gearcase_wall,Still not a full lower-unit/skeg model; this adds only the smooth nose/fairing and central stationary bore plug needed for water-only CFD.
+parameter,GEARCASE_BORE_PLUG_RADIUS,create_or_confirm,25.7175,Bind feature argument hubBoreRadius to this value; it plugs the center bore region that generated surface _169.
+parameter,GEARCASE_BORE_AFT_Z,create_or_confirm,50.8,"Bind feature argument boreAftZ to the aft hub face, preferably the native hub Z_PLUS expression if available."
+parameter,GEARCASE_NOSE_LENGTH,preserve_or_confirm,142.875,The upstream fairing remains the same axisymmetric outboard nose-cap concept.
+object_path,|02_solid|gearcase_final,required,persistent GearcaseNoseConeBrep result,The final export object must include both the nose-cap/fairing and the central bore plug.
+wall_identity,gearcase_wall,required,custom color/name on all stationary fairing and plug BRep patches,"This is excluded from prop KT/KQ/eta and shaft torque, and reported separately as installed axial load."
+scaffold_check,hasHubBoreRadiusArgument,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,hasBoreAftZArgument,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,hasBorePlugPoints,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,hasBorePlugSurfaces,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,hasBorePlugBreps,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,borePlugIncludedInSolidSources,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+scaffold_check,wallColorAppliedToPlug,pass,true,C:\AI_projects\Ansys_CSE\tools\caeses44-gearcase-final-feature-create-function.fsc
+preserve_parameter,RADIUS,preserve,190.5,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,RADIUS_HUB_NORMALIZED,preserve,0.3,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,NOB,preserve,3,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,TIP_PARAMETER,preserve,0.15,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,TIP_SMOOTHING,preserve,0.15,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,PITCH_DELTA,preserve,0.47855286751601,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,SKEW_TIP,preserve,0.30,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,RAKE_TIP,preserve,0.15,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,CHORD_AT_HUB,preserve,0.32,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+preserve_parameter,CAMBER_VALUE,preserve,0.03,Do not change propeller blade geometry while repairing the stationary hub-bore topology.
+post_save_gate,object_path_shape_probe,run_after_manual_save_and_close,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -PassThru,"Proves the current .fdb changed, exports the dedicated gearcase object, and checks shape readiness."
+post_save_gate,domain_gate,run_after_shape_pass,C:\AI_projects\Ansys_CSE\tools\invoke-caeses44-current-branch-postgearcase-pipeline.ps1 -RunDomainGate -PassThru,Builds the prepared fluid domain and verifies prop/gearcase wall separation.
+post_mesh_gate,rotating_wall_topology_gate,run_after_zero_iteration_mrf_audit,python C:\AI_projects\Ansys_CSE\tools\build-caeses44-current-branch-rotating-wall-topology-gate.py --mrf-summary <new_zero_iteration_or_short_mrf_summary.json>,Must pass with no large unclassified rotating wall before baseline convergence resumes.
