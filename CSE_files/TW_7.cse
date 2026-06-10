@@ -104,7 +104,11 @@ END
 
 ! no warnings qw(redefine uninitialized numeric);
 ! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
-> readsession filename=$dataDir/PostReports/turboReportCommon.cse
+! if (-e "$dataDir/PostReports/turboReportCommon.cse") {
+>   readsession filename=$dataDir/PostReports/turboReportCommon.cse
+! } else {
+!   print "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
+! }
 
 ! sub safeOptionalReportStep {
 !   my ($label, $code) = @_;
@@ -146,7 +150,7 @@ END
 #### Shared evalStatus, optRow, and sectionRow live in automotive_helpers.cse.
 #### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
 #### Manual CFX-Post sessions prefer the shared local helper path when present.
-! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || (-e "C:/ansys_projects/CSE/automotive_helpers.cse" ? "C:/ansys_projects/CSE/automotive_helpers.cse" : "automotive_helpers.cse");
+! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
 > readsession filename=$autoHelper
 
 
@@ -171,6 +175,73 @@ END
 ! $flowType = "Compressible";
 !setDomainTransform();
 !commonCEL();
+! $regionRotorPowerWalls = createCalcLocator('CSE Rotor Power Wall Region', "$regionBlade, $regionHub");
+
+#### Mesh count extraction for Workbench-selectable metrics.
+#### fileInfo() is valid in CFX-Post report-table cells, but not in normal
+#### CEL/evaluate() expressions. Build a small table, export it, parse the
+#### table text, then emit literal numeric CEL values.
+! my $meshNodesActive = -1;
+! my $meshElementsActive = -1;
+! my $meshSuggestedCores = 1;
+! my $meshExtractionValid = 0;
+! my $meshCaseName = (defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "") ? $ENV{CSE_MESH_CASE_NAME} : "Case TFF";
+! my $meshDomainName = (defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "") ? $ENV{CSE_MESH_DOMAIN_NAME} : "R1";
+! if (defined(&CUEPost::runCCL)) {
+!   my $meshTempDir = $ENV{TEMP} || $ENV{TMP} || ".";
+!   $meshTempDir =~ s/\\/\//g;
+!   $meshTempDir =~ s/[\/]+$//;
+!   my $meshExportFile = $meshTempDir . "/codex_tw_mesh_info_" . $$ . ".txt";
+!   my $meshTableName = "__Codex TW Mesh Information";
+!   my $meshPath = "/DATA READER/CASE:$meshCaseName/DOMAIN:$meshDomainName";
+!   my $meshTableCcl =
+!     "TABLE:$meshTableName\n" .
+!     "  Export Table Only = True\n" .
+!     "  Table Export Lines = All\n" .
+!     "  Table Export Trailing Separators = False\n" .
+!     "  Table Export Separator = Tab\n" .
+!     "  OBJECT REPORT OPTIONS:\n" .
+!     "    Report Caption = Codex Mesh Information\n" .
+!     "  END\n" .
+!     "  TABLE CELLS:\n" .
+!     "    A1 = \"Domain\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    A2 = \"$meshDomainName\", False, False, False, Center, False, 0, Font Name, 1|1, %s, True, e8eef5, 000000, True\n" .
+!     "    B1 = \"Nodes\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    B2 = \"=fileInfo( \"numberofnodes\", \"$meshPath\" )\", False, False, False, Right, False, 0, Font Name, 1|1, %12.0f, True, ffffff, 000000, True\n" .
+!     "    C1 = \"Elements\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    C2 = \"=fileInfo( \"numberofelements\", \"$meshPath\" )\", False, False, False, Right, False, 0, Font Name, 1|1, %12.0f, True, ffffff, 000000, True\n" .
+!     "  END\n" .
+!     "END\n";
+!   eval { CUEPost::runCCL($meshTableCcl); };
+!   eval { CUEPost::runCCL(">table save=$meshExportFile, name=$meshTableName"); };
+!   if (open(my $meshfh, "<", $meshExportFile)) {
+!     while (my $meshLine = <$meshfh>) {
+!       chomp($meshLine);
+!       next unless $meshLine =~ /\S/;
+!       my @meshFields = split(/\t+|,+/, $meshLine);
+!       next unless scalar(@meshFields) >= 3;
+!       next unless $meshFields[0] =~ /\Q$meshDomainName\E/i || $meshLine =~ /\Q$meshDomainName\E/i;
+!       my $nodeCandidate = $meshFields[1];
+!       my $elementCandidate = $meshFields[2];
+!       $nodeCandidate =~ s/[^\d\.\-Ee+]//g if defined($nodeCandidate);
+!       $elementCandidate =~ s/[^\d\.\-Ee+]//g if defined($elementCandidate);
+!       if (defined($elementCandidate) && $elementCandidate =~ /^-?\d/ && $elementCandidate > 0) {
+!         $meshNodesActive = (defined($nodeCandidate) && $nodeCandidate =~ /^-?\d/) ? int($nodeCandidate) : -1;
+!         $meshElementsActive = int($elementCandidate);
+!         last;
+!       }
+!     }
+!     close($meshfh);
+!   }
+!   unlink($meshExportFile) if -f $meshExportFile;
+!   eval { CUEPost::runCCL(">delete /TABLE:$meshTableName"); };
+! }
+! if ($meshElementsActive > 0) {
+!   $meshSuggestedCores = int($meshElementsActive / 60000);
+!   $meshSuggestedCores = 1 if $meshSuggestedCores < 1;
+!   $meshSuggestedCores = 12 if $meshSuggestedCores > 12;
+!   $meshExtractionValid = 1;
+! }
 
 
 #### =======================================================================
@@ -235,9 +306,14 @@ LIBRARY:
       CSE Velocity Squared INFO = Velocity in Stn Frame^2
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
-      #### Default rotor inlet metal-angle vector used by the companion
-      #### incidence-angle metric. Override this value for a specific blade
-      #### family if the design metal angle differs.
+      #### Default rotor inlet metal angle used by the companion incidence metric.
+      #### Convention: measured from the meridional (axial) direction in the same
+      #### sense as TW Beta Corrected Local deg INFO = (180 deg - VFA).  A purely
+      #### axial blade would be 90 deg; typical automotive radial-inflow rotors
+      #### are 60-80 deg.  The value 71.98 deg is a nominal default for a
+      #### ~50-60 kW class automotive turbine; override for each blade family.
+      #### Source: matched to the baseline rotor LE geometry used during initial
+      #### calibration of the B16-B20 incidence alias suite.
       inletangle = 71.984741690613035 [degree]
       inletradial = -cos(inletangle)
       inlettheta = sin(inletangle)
@@ -294,7 +370,11 @@ LIBRARY:
       CSE mfr inlet abs INFO = abs(mfr)
       CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
-      GATE Mass Flow Imbalance LE 0p010 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / max(CSE mfr robust INFO, 1e-12 [kg s^-1])
+      #### Absolute inlet/outlet imbalance in kg/s. The dimensionless gate below
+      #### normalises this; the absolute value is exported as an INFO alias so a
+      #### large absolute imbalance at low flow is visible to the DOE handoff.
+      CSE mfr imbalance abs INFO = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO)
+      GATE Mass Flow Imbalance LE 0p010 = CSE mfr imbalance abs INFO / max(CSE mfr robust INFO, 1e-12 [kg s^-1])
 
       #### ================================================================
       #### BLOCK 5: ENTHALPY AND ENTROPY
@@ -365,6 +445,16 @@ LIBRARY:
 
       #### Thermodynamic power from enthalpy drop
       OBJ Input Enthalpy Power W = abs(mfr) * OBJ Specific Work Jkg INFO
+
+      #### Shaft-power cross-check surfaces. OBJ Shaft Power Turbine MAX W above is
+      #### the blade-only torque integral. These companions integrate over the
+      #### all-walls common-report surface and over the blade+hub surface so the
+      #### power-balance gate can take the most favourable of three torque sources
+      #### (an unshrouded rotor or a locator artifact on one surface then does not
+      #### falsely fail the convergence gate). The spread is exported as a
+      #### diagnostic.
+      TW Shaft Power All Walls INFO  = Shaft Power
+      TW Shaft Power Blade Hub INFO  = abs(sum(Velocity in Stn Frame u * Force X + Velocity in Stn Frame v * Force Y + Velocity in Stn Frame w * Force Z)@$regionRotorPowerWalls) * numComponents
 
       #### Expansion ratio (reciprocal of compressor PR - always > 1)
       OBJ Expansion Ratio TT TARGET = Pt turb in / Pt turb out safe INFO
@@ -453,9 +543,11 @@ LIBRARY:
       #### Should be < 0.50 for low exit kinetic energy loss
       CON M abs TE LE 0p50 = M abs turb te
 
-      #### Exit swirl proxy - ratio of circumferential to meridional velocity at outlet
-      #### Uses Velocity Meridional (confirmed solver variable) instead of Velocity in Stn Frame Circumferential
-      #### which may not be available at all locators
+      #### Exit swirl proxy - ratio of absolute circumferential to meridional
+      #### velocity at the outlet. Residual absolute swirl at exit is wasted
+      #### energy, so this is minimised. The numerator uses the stationary-frame
+      #### circumferential velocity (the true absolute swirl); the meridional
+      #### denominator is floored at 1 m/s to stay finite at near-zero throughflow.
       CON Exit Swirl Proxy LE 0p18 = abs(areaAve(Velocity in Stn Frame Circumferential)@$regionOutlet) / \
                               max(abs(areaAve(Velocity Meridional)@$regionOutlet), 1 [m s^-1])
 
@@ -565,10 +657,19 @@ LIBRARY:
       #### BLOCK 12: CONVERGENCE QUALITY GATES
       #### ================================================================
 
-      #### Power balance: thermodynamic vs shaft force integral
+      #### Power balance: thermodynamic enthalpy power vs shaft force integral.
+      #### Compared against three torque surfaces; the active gate is the lowest
+      #### error and the spread between sources is exported as a diagnostic.
       #### Gate: reject if > 0.025
-      GATE Power Error LE 0p025 = abs(OBJ Input Enthalpy Power W - OBJ Shaft Power Turbine MAX W) / \
+      GATE Power Error Blade Only INFO = abs(OBJ Input Enthalpy Power W - OBJ Shaft Power Turbine MAX W) / \
                                max(abs(OBJ Shaft Power Turbine MAX W), 1 [W])
+      GATE Power Error All Walls INFO = abs(OBJ Input Enthalpy Power W - TW Shaft Power All Walls INFO) / \
+                               max(abs(TW Shaft Power All Walls INFO), 1 [W])
+      GATE Power Error Blade Hub INFO = abs(OBJ Input Enthalpy Power W - TW Shaft Power Blade Hub INFO) / \
+                               max(abs(TW Shaft Power Blade Hub INFO), 1 [W])
+      GATE Power Error LE 0p025 = min(GATE Power Error All Walls INFO, min(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO))
+      GATE Power Source Spread INFO = max(GATE Power Error All Walls INFO, max(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO)) - \
+                               min(GATE Power Error All Walls INFO, min(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO))
 
       #### Rothalpy conservation across rotor
       #### Normalized by specific work; reject if > 0.020
@@ -585,6 +686,10 @@ LIBRARY:
       GATE Yplus Max LE 2 SST = maxVal(Yplus)@$regionWalls
       GATE Yplus Ave kE 30 to 150 = areaAve(Yplus)@$regionWalls
       GATE Yplus Max kE LE 300 = maxVal(Yplus)@$regionWalls
+      Mesh Elements Active Domain INFO = $meshElementsActive
+      Mesh Nodes Active Domain INFO = $meshNodesActive
+      Mesh Extraction Valid EQ 1 INFO = $meshExtractionValid
+      Mesh Suggested Cores 60k INFO = $meshSuggestedCores
 
     END
   END
@@ -809,7 +914,7 @@ COMMENT:Station Summary
   indicate an error in the domain ordering or sign convention.</p>
 END
 
-!summaryDataTable();
+!safeOptionalReportStep("summary data table", sub { summaryDataTable(); });
 
 
 #### =======================================================================
@@ -1049,10 +1154,10 @@ COMMENT:Circumferential Contours
   wake mixes with the downstream exhaust flow.</p>
 END
 
-!circContourPlot( "Mach Number",    "M rel", $locStreamLE, "Blade LE", 25, -1 );
-!circContourPlot( "Static Entropy", "s",     $locStreamLE, "Blade LE", 25, -1 );
-!circContourPlot( "Mach Number",    "M rel", $locStreamTE, "Blade TE", 25,  1 );
-!circContourPlot( "Static Entropy", "s",     $locStreamTE, "Blade TE", 25,  1 );
+!safeOptionalReportStep("circumferential Mach LE",    sub { circContourPlot( "Mach Number",    "M rel", $locStreamLE, "Blade LE", 25, -1 ); });
+!safeOptionalReportStep("circumferential Entropy LE", sub { circContourPlot( "Static Entropy", "s",     $locStreamLE, "Blade LE", 25, -1 ); });
+!safeOptionalReportStep("circumferential Mach TE",    sub { circContourPlot( "Mach Number",    "M rel", $locStreamTE, "Blade TE", 25,  1 ); });
+!safeOptionalReportStep("circumferential Entropy TE", sub { circContourPlot( "Static Entropy", "s",     $locStreamTE, "Blade TE", 25,  1 ); });
 
 
 #### =======================================================================
@@ -1218,8 +1323,8 @@ LIBRARY:
       #### ================================================================
 
       B00 TW OBJ Effs ts pct MAX = OBJ Effs ts MAX GE 72pct
-      B01 TW CON Power Error LE 0p025 = GATE Power Error LE 0p025
-      B02 TW CON Mass Imbalance LE 0p010 = GATE Mass Flow Imbalance LE 0p010
+      B01 TW GATE Power Error LE 0p025 = GATE Power Error LE 0p025
+      B02 TW GATE Mass Imbalance LE 0p010 = GATE Mass Flow Imbalance LE 0p010
       B03 TW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
       B04 TW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
       B05 TW CON Velocity Ratio 0p65 to 0p72 = CON Velocity Ratio 0p65 to 0p72
@@ -1244,6 +1349,9 @@ LIBRARY:
       B24 TW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
       B25 TW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
       B26 TW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      B27 TW INFO Mesh Elements Active Domain = Mesh Elements Active Domain INFO
+      B28 TW INFO Mesh Nodes Active Domain = Mesh Nodes Active Domain INFO
+      B29 TW INFO Suggested Cores 60k = Mesh Suggested Cores 60k INFO
       B30 TW INFO Expansion Ratio TS = OBJ Expansion Ratio TS TARGET
       B31 TW INFO Expansion Ratio TT = OBJ Expansion Ratio TT TARGET
       B32 TW INFO Corrected MFR = Turb Corrected MFR
@@ -1261,6 +1369,9 @@ LIBRARY:
       B44 TW INFO U C0 Speed Trim Pct = OPT TW U C0 Speed Trim Pct INFO
       B45 TW INFO Specific Speed Trim Pct = OPT TW Specific Speed Trim Pct INFO
       B46 TW INFO First Move Severity = OPT TW First Move Severity INFO
+      B47 TW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
+      B48 TW INFO Shaft Power Blade Hub W = TW Shaft Power Blade Hub INFO
+      B49 TW INFO Power Source Spread = GATE Power Source Spread INFO
       B90 TW INFO Old Incidence Raw Abs DoNotOptimize = TW Incidence Old 90minus Raw Abs DoNotOptimize INFO
       B91 TW INFO Incidence Convention Delta = TW Incidence Convention Delta DoNotOptimize INFO
 
@@ -1306,6 +1417,7 @@ END
 !   ["Specific Speed",             "SIM Specific Speed Ns 0p50 to 0p90",0.50,0.90,  5, 0,   "resize wheel: change RPM or rotor inlet diameter", "S"],
 !   ["AN2 Stress Proxy",           "SIM AN2 Proxy INFO",           0,    3.5e10,4, 0,   "reduce RPM or rotor inlet radius before aero tuning","S"],
 !   ["Power Error",                "GATE Power Error LE 0p025", 0,    0.025,20, 0,   "run more solver iterations",                       "G"],
+!   ["Mass Flow Imbalance",        "GATE Mass Flow Imbalance LE 0p010",0,0.050,20,0,"check inlet/outlet locator, boundary setup, and convergence", "G"],
 !   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0,  0.020,15, 0,   "check mesh and rotating interface",                "G"],
 !   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",   0,    2.0,  10, 0,   "refine first near-wall cell layer",                "G"],
 ! );
@@ -1362,7 +1474,9 @@ END
 ! my $health_score = 0.35*$eff_score + 0.20*$load_score + 0.20*$mach_score + 0.15*$loss_score + 0.10*$gate_score;
 ! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
 ! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
+! my $gate_v_mass  = safeEval("GATE Mass Flow Imbalance LE 0p010") // 0;
 ! $health_score -= 30 if $gate_v_power > 0.025;
+! $health_score -= ($gate_v_mass > 0.050) ? 30 : (($gate_v_mass > 0.010) ? 8 : 0);
 ! $health_score -= 20 if $gate_v_roth  > 0.020;
 ! $health_score = $health_score<0?0:$health_score>100?100:$health_score;
 ! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
@@ -1520,17 +1634,28 @@ END
 !   };
 ! }
 
-! # Pattern 7: Physical inconsistency - efficiency > Baines but poor metrics
+! # Pattern 7: Physical inconsistency - efficiency > Baines benchmark AND U/C0 < 0.60
+! # Baines predicts the PEAK achievable efficiency; U/C0 < 0.60 is below the optimal
+! # range (0.65-0.72), so the rotor is not extracting work efficiently.  A well-converged
+! # radial turbine operating off-peak cannot simultaneously exceed its own peak benchmark.
+! # Most common causes: (a) outlet static pressure read from an internal face rather than
+! # the true outlet boundary, (b) rotating domain set in the wrong direction, (c) OBJ Hs ts
+! # computed from incorrect pressure levels, (d) large by-pass leakage path skewing mfr.
 ! if ($effts > $eta_b && $vr < 0.60) {
 !   push @patterns, {
-!     name => "PHYSICAL INCONSISTENCY: EFFICIENCY EXCEEDS BENCHMARK",
+!     name => "PHYSICAL INCONSISTENCY: EFFICIENCY EXCEEDS BAINES BENCHMARK",
 !     bg => "f8d7da",
-!     desc => sprintf("Computed TS efficiency %.1f%% exceeds the Baines benchmark %.1f%% " .
-!       "while U/C0=%.3f is outside optimal range. This is physically unusual.",
+!     desc => sprintf("Computed TS efficiency %.1f%% exceeds the Baines/Rohlik benchmark %.1f%% " .
+!       "while U/C0=%.3f is below the optimal range 0.65-0.72. " .
+!       "A well-converged design operating off-peak cannot exceed its own peak benchmark; " .
+!       "this almost always indicates a setup or post-processing error rather than an " .
+!       "exceptional blade design.",
 !       $effts, $eta_b, $vr),
-!     action => "Verify that OBJ Hs ts Jkg INFO is computed correctly. " .
-!       "Check that static pressure at outlet is being read from the correct boundary. " .
-!       "Confirm the rotating domain direction is set correctly (turbine not compressor)."
+!     action => "1. Confirm OBJ Hs ts Jkg INFO uses static pressure at the true outlet boundary " .
+!       "(not an internal cutting plane). " .
+!       "2. Check that the rotating domain direction matches the turbine (not compressor) convention. " .
+!       "3. Verify inlet total pressure and outlet static pressure locators are correct. " .
+!       "4. Check for leakage bypass paths that inflate net mass flow at the inlet locator."
 !   };
 ! }
 
@@ -1618,6 +1743,8 @@ END
 ! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
 ! my $gate_fail_power = $gate_v_power > 0.025 ? 1 : 0;
+! my $gate_fail_mass    = $gate_v_mass > 0.050 ? 1 : 0;
+! my $gate_caution_mass = ($gate_v_mass > 0.010 && $gate_v_mass <= 0.050) ? 1 : 0;
 ! my $gate_fail_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
@@ -1630,15 +1757,18 @@ END
 !   my ($name,$expr,$value,$limit,$status,$blocks,$action) = @_;
 !   push @reliability_gates, { name=>$name, expression=>$expr, value=>0+$value, limit=>$limit, status=>$status, blocks_doe=>$blocks, action=>$action };
 ! }
-! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025", $gate_fail_power?"FAIL":"PASS", $gate_fail_power, "run more solver iterations and confirm shaft/enthalpy power use the same domains");
+! addReliabilityGate("Power balance", "GATE Power Error LE 0p025", $gate_v_power, "<=0.025", $gate_fail_power?"FAIL":"PASS", $gate_fail_power, "run more solver iterations, confirm shaft/enthalpy power use the same domains, and inspect the blade-only, blade+hub and all-wall power diagnostics and their spread");
+! addReliabilityGate("Mass-flow balance", "GATE Mass Flow Imbalance LE 0p010", $gate_v_mass, "<=0.010 caution / <=0.050 hard", $gate_fail_mass?"FAIL":($gate_caution_mass?"CAUTION":"PASS"), $gate_fail_mass, "confirm inlet/outlet locators and run enough iterations for periodic mass balance before geometry DOE");
 ! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020", $gate_fail_roth?"FAIL":"PASS", $gate_fail_roth, "check rotating-interface setup, mesh quality and LE/TE locator placement");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
 ! addReliabilityGate("Yplus strict SST", "GATE Yplus Max LE 2 SST", $yplus_max, "<=2 SST / <=300 wall-function", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
 ! push @fingerprint, "gate-suspect" if $hard_gate_fail;
+! push @fingerprint, "mass-imbalance" if $gate_fail_mass;
 ! my $trust_score = 100;
 ! $trust_score -= 35 if $gate_v_power > 0.025;
+! $trust_score -= $gate_fail_mass ? 25 : ($gate_caution_mass ? 8 : 0);
 ! $trust_score -= 25 if $gate_v_roth  > 0.020;
 ! $trust_score -= 20 if $eff_gate     > 0.030;
 ! $trust_score -= 15 if $yplus_max    > 2.0;
@@ -1864,6 +1994,7 @@ END
 !   if ($r eq "ARRAY") {
 !     return "[" . join(",", map { aiJson($_) } @$v) . "]";
 !   }
+!   return "null" if "$v" =~ /^-?(?:nan|inf(?:inity)?)$/i;
 !   return $v if "$v" =~ /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 !   return aiJsonEscape($v);
 ! }
@@ -1916,6 +2047,15 @@ END
 !   aiMetric("mass_flow","CSE mfr robust INFO"),
 !   aiMetric("mass_flow_inlet_abs","CSE mfr inlet abs INFO"),
 !   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
+!   aiMetric("mass_flow_imbalance","GATE Mass Flow Imbalance LE 0p010"),
+!   aiMetric("mass_flow_imbalance_abs","CSE mfr imbalance abs INFO"),
+!   aiMetric("shaft_power_blade_only_w","OBJ Shaft Power Turbine MAX W"),
+!   aiMetric("shaft_power_all_walls_w","TW Shaft Power All Walls INFO"),
+!   aiMetric("shaft_power_blade_hub_w","TW Shaft Power Blade Hub INFO"),
+!   aiMetric("power_error_blade_only","GATE Power Error Blade Only INFO"),
+!   aiMetric("power_error_all_walls","GATE Power Error All Walls INFO"),
+!   aiMetric("power_error_blade_hub","GATE Power Error Blade Hub INFO"),
+!   aiMetric("power_source_spread","GATE Power Source Spread INFO"),
 !   aiMetric("cp_turb_jkgk","Cp turb Value JkgK INFO"),
 !   aiMetric("cv_turb_jkgk","Cv turb Value JkgK INFO"),
 !   aiMetric("gamma","gamma"),

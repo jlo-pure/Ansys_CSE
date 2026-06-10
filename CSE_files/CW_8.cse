@@ -95,7 +95,11 @@ END
 
 ! no warnings qw(redefine uninitialized numeric);
 ! $dataDir = $ENV{CUE_LOCAL_DATA_DIR};
-> readsession filename=$dataDir/PostReports/turboReportCommon.cse
+! if (-e "$dataDir/PostReports/turboReportCommon.cse") {
+>   readsession filename=$dataDir/PostReports/turboReportCommon.cse
+! } else {
+!   print "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
+! }
 
 ! sub safeOptionalReportStep {
 !   my ($label, $code) = @_;
@@ -137,7 +141,7 @@ END
 #### Shared evalStatus, optRow, and sectionRow live in automotive_helpers.cse.
 #### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
 #### Manual CFX-Post sessions prefer the shared local helper path when present.
-! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || (-e "C:/ansys_projects/CSE/automotive_helpers.cse" ? "C:/ansys_projects/CSE/automotive_helpers.cse" : "automotive_helpers.cse");
+! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
 > readsession filename=$autoHelper
 
 
@@ -184,6 +188,10 @@ LIBRARY:
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
       #### Tip Mach number
+      #### Normalised by INLET sound speed (ain), not local TE conditions.
+      #### Inlet air is coldest/densest so ain is the minimum sound speed in
+      #### the machine, so ain is the conservative sound-speed reference making
+      #### rotor tip Mach and is the intended screening convention (choke guard).
       SIM Mtip LE 1p25 = abs(U te) / max(ain, 1e-6 [m s^-1])
 
       #### Local guardrails. These keep the report/AI handoff alive if a
@@ -200,7 +208,12 @@ LIBRARY:
       CSE mfr inlet abs INFO = abs(mfr)
       CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
-      GATE Mass Flow Imbalance LE 0p030 = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO) / \
+      #### Absolute inlet/outlet imbalance in kg/s. The gate below normalises this
+      #### to a dimensionless ratio; at very low flow rates a large absolute
+      #### imbalance can still produce an acceptable ratio, so the absolute value
+      #### is exported as an INFO alias (A21) for the DOE handoff as well.
+      CSE mfr imbalance abs INFO = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO)
+      GATE Mass Flow Imbalance LE 0p030 = CSE mfr imbalance abs INFO / \
                                           max(CSE mfr robust INFO, 1e-12 [kg s^-1])
 
       #### Isentropic and polytropic head - fully unit-stripped to avoid CEL dimension errors
@@ -273,6 +286,12 @@ LIBRARY:
 
       #### Rotor passage loss (relative-frame total pressure drop)
       LOSS Rotor Pt Loss Pa INFO    = Pt rel le - Pt rel te
+      #### Loss coefficient denominator is the relative-frame dynamic pressure at LE:
+      ####   Pt_rel_le - P_le  =  q_rel_le  (Lieblein Y_loss convention)
+      #### This is NOT dPt_rel/Pt_rel_le (fractional) nor dPt_rel/q_TE (exit-ref).
+      #### The 0.15 threshold is calibrated to this LE-referenced denominator;
+      #### a direct numeric comparison against other sources requires confirming
+      #### they use the same reference dynamic pressure.
       CON Rotor Loss Coeff LE 0p15 = (Pt rel le - Pt rel te) / max(abs(Pt rel le - P le), 1 [Pa])
 
       #### Downstream (diffuser/volute) loss
@@ -299,9 +318,6 @@ LIBRARY:
       #### meanline/row check.  Use Vista TF loading CSVs for true spanwise min.
       CON DeHaller Meanline GE 0p75   = W te / max(W le, 1e-6 [m s^-1])
       CON Rel Diffusion Ratio LE 1p33 = W le / max(W te, 1e-6 [m s^-1])
-      #### Legacy aliases retained for older scripts that still parse these names.
-      CON DeHaller Ave GE 0p68        = CON DeHaller Meanline GE 0p75
-      CON Rel Diffusion Ratio LE 1p45 = CON Rel Diffusion Ratio LE 1p33
       #### Two-tier De Haller: hard floor ~0.71 (below = separation/fail),
       #### 0.75 is the preferred target. Signed margin to the preferred target
       #### (>=0 good, <0 below preferred but possibly still above hard floor)
@@ -632,7 +648,7 @@ COMMENT:Station Summary
   well-converged steady solution - the ratio should be close to 1.0.</p>
 END
 
-!summaryDataTable();
+!safeOptionalReportStep("summary data table", sub { summaryDataTable(); });
 
 
 #### =======================================================================
@@ -1042,6 +1058,7 @@ LIBRARY:
       A18 CW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
       A19 CW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
       A20 CW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      A21 CW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
       A30 CW INFO Corrected Mass Flow SAE = Corrected Mass Flow SAE
       A31 CW INFO Corrected Speed RPM = Corrected Speed RPM
       A32 CW INFO Shaft Power Blade Hub W = Shaft Power Blade Hub INFO
@@ -1111,6 +1128,10 @@ END
 !   ["M rel TE Shroud",            "CON M rel te shroud LE 0p70",   0,    0.70,  5, 1.5, "reduce TE blade angle or increase TE area",     "M"],
 !   ["M rel TE Hub",               "CON M rel te hub GE 0p15",      0.15, 999,   5, 1.5, "increase hub TE angle or exducer hub area",     "M"],
 !   ["M rel LE Spread",            "CON M rel le spread LE 0p50",   0,    0.50,  5, 1.5, "adjust LE blade angle spanwise distribution",   "M"],
+!   # Two-tier De Haller: health-score min here is 0.75 (preferred soft target).
+!   # The DOE hard floor is 0.71 (set in optRow min field) - the optimizer's
+!   # absolute bound.  A value of 0.71-0.75 scores as a penalty here but is
+!   # not an optimizer constraint violation.  See A41 for signed margin to 0.75.
 !   ["De Haller Meanline",         "CON DeHaller Meanline GE 0p75",  0.75, 999,   6, 2.0, "reduce camber or increase blade count",         "L"],
 !   ["Rel Diffusion Ratio",        "CON Rel Diffusion Ratio LE 1p33",0,   1.33,  4, 1.0, "reduce camber or widen meridional channel",     "L"],
 !   ["Work Input Coefficient",     "CON Work Input Coeff 0p60 to 0p78",0.60,0.78,5,1.5, "adjust backsweep angle or blade count",         "L"],
@@ -1794,6 +1815,7 @@ END
 !   if ($r eq "ARRAY") {
 !     return "[" . join(",", map { aiJson($_) } @$v) . "]";
 !   }
+!   return "null" if "$v" =~ /^-?(?:nan|inf(?:inity)?)$/i;
 !   return $v if "$v" =~ /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 !   return aiJsonEscape($v);
 ! }
@@ -1847,6 +1869,7 @@ END
 !   aiMetric("mass_flow_inlet_abs","CSE mfr inlet abs INFO"),
 !   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
 !   aiMetric("mass_flow_imbalance","GATE Mass Flow Imbalance LE 0p030"),
+!   aiMetric("mass_flow_imbalance_abs","CSE mfr imbalance abs INFO"),
 !   aiMetric("cp_comp_jkgk","Cp comp Value JkgK INFO"),
 !   aiMetric("cv_comp_jkgk","Cv comp Value JkgK INFO"),
 !   aiMetric("gamma","gamma"),
