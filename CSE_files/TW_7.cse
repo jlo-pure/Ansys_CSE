@@ -184,6 +184,10 @@ END
 #### fileInfo() is valid in CFX-Post report-table cells, but not in normal
 #### CEL/evaluate() expressions. Build a small table, export it, parse the
 #### table text, then emit literal numeric CEL values.
+#### NOTE: CUEPost::runCCL is GUI-only - in -batch (cfdpost -batch) it is
+#### undefined, so this whole block is skipped and the mesh counts stay -1
+#### (-> JSON null). Confirmed on ANSYS v252 batch 2026-06-10. Mesh provenance
+#### populates in interactive runs only; the -BaselineRun pipeline gets null.
 ! my $meshNodesActive = -1;
 ! my $meshElementsActive = -1;
 ! my $meshSuggestedCores = 1;
