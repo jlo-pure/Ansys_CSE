@@ -110,10 +110,12 @@ END
 !   print "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
 ! }
 
+! my @optional_skips;   # {label, reason} for every optional report item that was skipped
 ! sub safeOptionalReportStep {
 !   my ($label, $code) = @_;
 !   if (defined($ENV{CSE_DISABLE_OPTIONAL_VISUALS}) && $ENV{CSE_DISABLE_OPTIONAL_VISUALS} eq "1") {
 !     print "Optional report item skipped: $label: disabled by CSE_DISABLE_OPTIONAL_VISUALS\n";
+!     push @optional_skips, { label=>$label, reason=>"disabled by CSE_DISABLE_OPTIONAL_VISUALS" };
 !     return;
 !   }
 !   my $ok = eval {
@@ -125,6 +127,7 @@ END
 !     my $err = $@ || "unknown error";
 !     $err =~ s/[\r\n]+/ /g;
 !     print "Optional report item skipped: $label: $err\n";
+!     push @optional_skips, { label=>$label, reason=>$err };
 !   }
 ! }
 
@@ -1392,10 +1395,17 @@ END
 
 ! sub safeEval {
 !   my ($expr) = @_;
-!   return undef unless exprExists($expr);
+!   unless (exprExists($expr)) {
+!     print STDERR "CSE_DEBUG safeEval: expression not defined: [$expr]\n" if $ENV{CSE_DEBUG};
+!     return undef;
+!   }
 !   my ($v, $u);
 !   eval { ($v, $u) = evaluate($expr); };
-!   return $@ ? undef : $v;
+!   if ($@) {
+!     print STDERR "CSE_DEBUG safeEval: eval failed for [$expr]: $@\n" if $ENV{CSE_DEBUG};
+!     return undef;
+!   }
+!   return $v;
 ! }
 
 ! my @constraints = (
@@ -1447,6 +1457,9 @@ END
 ! }
 ! @fails = sort { $margin{$b->[0]} <=> $margin{$a->[0]} } @fails;
 
+! # -----------------------------------------------------------------------
+! # CATEGORY GRADES  (separate A-F for each discipline)
+! # -----------------------------------------------------------------------
 ! sub categoryGrade {
 !   my ($cat_filter) = @_;
 !   my $deduct = 0;
@@ -1471,7 +1484,15 @@ END
 ! my ($loss_score,$loss_grade) = categoryGrade("S");
 ! my ($gate_score,$gate_grade) = categoryGrade("G");
 
+! # Overall health score = weighted average of categories
 ! my $health_score = 0.35*$eff_score + 0.20*$load_score + 0.20*$mach_score + 0.15*$loss_score + 0.10*$gate_score;
+! # Hard gate failures tank overall score; strict-limit cautions de-rate lightly.
+! # INTENTIONAL CW/TW asymmetry (do not "fix" to match CW):
+! #  - Mass-flow imbalance health penalty keys off 0.010 here vs 0.030 in CW_8,
+! #    matching the tighter turbine mass gate (GATE Mass Flow Imbalance LE 0p010,
+! #    alias B02) documented in README. Hard reject still shared at 0.050.
+! #  - Power and rothalpy penalties are single-tier here (full penalty past the
+! #    caution limit) rather than CW's two-tier 8/30 and 6/20 ramps.
 ! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
 ! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
 ! my $gate_v_mass  = safeEval("GATE Mass Flow Imbalance LE 0p010") // 0;
@@ -1481,7 +1502,12 @@ END
 ! $health_score = $health_score<0?0:$health_score>100?100:$health_score;
 ! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
 
-! # Efficiency budget
+! # -----------------------------------------------------------------------
+! # EFFICIENCY BUDGET  (points lost per mechanism)
+! # Based on constraint violations and empirical sensitivity factors.
+! # Turbine gap is measured against the Baines benchmark (Eta Baines), where
+! # CW_8 uses the Rodgers benchmark for the compressor.
+! # -----------------------------------------------------------------------
 ! my $effts    = safeEval("OBJ Effs ts MAX GE 72pct")              // 0;
 ! my $eta_b    = safeEval("Eta Baines")               // 0;
 ! my $total_gap = ($eta_b > 0) ? $eta_b - $effts : 0;
@@ -1863,7 +1889,7 @@ END
 ! foreach my $c (@fails) {
 !   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
 !   next if $cat eq "G";
-!   push @action_items, { label=>$lbl, pp=>$pp, lever=>$lever };
+!   push @action_items, { label=>$lbl, pp=>$pp, lever=>$lever, margin=>$margin{$lbl} };
 ! }
 ! @action_items = sort { $b->{pp} <=> $a->{pp} } @action_items;
 
@@ -1886,11 +1912,7 @@ END
 
 ! $diag_html .= "<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-family:Arial;font-size:11px;margin-bottom:10px;'>";
 ! $diag_html .= "<tr style='background:#1a3a5c;color:white;'><th>Category</th><th>Score</th><th>Grade</th><th>Constraints</th></tr>";
-! sub gradeRow {
-!   my ($cat,$score,$grade,$desc)=@_;
-!   my $bg=$grade eq "A"?"#d4edda":$grade eq "B"?"#e8f4e8":$grade eq "C"?"#fff3cd":$grade eq "D"?"#ffe5b4":"#f8d7da";
-!   return "<tr style='background:$bg;'><td>$cat</td><td>".sprintf("%.1f",$score)."</td><td><b>$grade</b></td><td>$desc</td></tr>";
-! }
+! # gradeRow / tableGradeRow / gradeColor now live in automotive_helpers.cse.
 ! $diag_html .= gradeRow("Efficiency",  $eff_score,  $eff_grade,  "Effs ts, Effs tt");
 ! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "U/C0, Blade Loading, Exit Flow, Reaction, Exit Swirl, Incidence");
 ! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_abs_LE, M_rel_TE, M_abs_TE, M_rel_TE spread");
@@ -1974,39 +1996,9 @@ END
 ! }
 
 ! # AI handoff export and optional recommendation import
-! sub aiJsonEscape {
-!   my ($s) = @_;
-!   $s = "" unless defined $s;
-!   $s =~ s/\\/\\\\/g;
-!   $s =~ s/"/\\"/g;
-!   $s =~ s/\r/\\r/g;
-!   $s =~ s/\n/\\n/g;
-!   $s =~ s/\t/\\t/g;
-!   return "\"$s\"";
-! }
-! sub aiJson {
-!   my ($v) = @_;
-!   return "null" unless defined $v;
-!   my $r = ref($v);
-!   if ($r eq "HASH") {
-!     return "{" . join(",", map { aiJsonEscape($_) . ":" . aiJson($v->{$_}) } sort keys %$v) . "}";
-!   }
-!   if ($r eq "ARRAY") {
-!     return "[" . join(",", map { aiJson($_) } @$v) . "]";
-!   }
-!   return "null" if "$v" =~ /^-?(?:nan|inf(?:inity)?)$/i;
-!   return $v if "$v" =~ /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-!   return aiJsonEscape($v);
-! }
-! sub aiHtmlEscape {
-!   my ($s) = @_;
-!   $s = "" unless defined $s;
-!   $s =~ s/&/&amp;/g;
-!   $s =~ s/</&lt;/g;
-!   $s =~ s/>/&gt;/g;
-!   $s =~ s/\x22/&quot;/g;
-!   return $s;
-! }
+! # aiJsonEscape / aiJson / aiHtmlEscape now live in automotive_helpers.cse
+! # (loaded via readsession above). aiMetric / aiConstraintPayload stay here
+! # because they close over this file's lexical @constraints/%status/%val/%margin.
 ! sub aiMetric {
 !   my ($name,$expr) = @_;
 !   my $v = safeEval($expr);
@@ -2036,7 +2028,7 @@ END
 ! my @ai_actions;
 ! for (my $i=0; $i<@action_items && $i<8; $i++) {
 !   my $a = $action_items[$i];
-!   push @ai_actions, { rank=>$i+1, label=>$a->{label}, recovery_pp=>$a->{pp}, lever=>$a->{lever} };
+!   push @ai_actions, { rank=>$i+1, label=>$a->{label}, recovery_pp=>$a->{pp}, lever=>$a->{lever}, margin_pct=>$a->{margin} };
 ! }
 ! my @ai_strategy_moves;
 ! for (my $i=0; $i<@strategy_moves && $i<6; $i++) {
@@ -2112,16 +2104,29 @@ END
 ! );
 ! my @lt = localtime();
 ! my $ai_timestamp = sprintf("%04d-%02d-%02dT%02d:%02d:%02d", $lt[5]+1900, $lt[4]+1, $lt[3], $lt[2], $lt[1], $lt[0]);
-! my $ai_json_path = "./TW_7_ai_handoff.json";
-! my $ai_txt_path  = "./TW_7_ai_handoff.txt";
-! my $ai_reco_txt_path  = "./TW_7_ai_recommendation.txt";
-! my $ai_reco_json_path = "./TW_7_ai_recommendation.json";
+! my @ut = gmtime();
+! my $ai_timestamp_utc = sprintf("%04d-%02d-%02dT%02d:%02d:%02dZ", $ut[5]+1900, $ut[4]+1, $ut[3], $ut[2], $ut[1], $ut[0]);
+! # U5 provenance: TW already extracts mesh counts at load time (see $meshNodesActive
+! # / $meshElementsActive above); export them, null when unavailable (<=0).
+! my $mesh_nodes = ($meshNodesActive > 0) ? $meshNodesActive : undef;
+! my $mesh_elements = ($meshElementsActive > 0) ? $meshElementsActive : undef;
+! # U5: honor CSE_AI_HANDOFF_DIR for output location; fall back to "." (current dir).
+! my $ai_handoff_dir = $ENV{CSE_AI_HANDOFF_DIR};
+! $ai_handoff_dir = "." unless defined($ai_handoff_dir) && length($ai_handoff_dir);
+! $ai_handoff_dir =~ s{[\\/]+$}{};
+! my $ai_json_path = "$ai_handoff_dir/TW_7_ai_handoff.json";
+! my $ai_txt_path  = "$ai_handoff_dir/TW_7_ai_handoff.txt";
+! my $ai_reco_txt_path  = "$ai_handoff_dir/TW_7_ai_recommendation.txt";
+! my $ai_reco_json_path = "$ai_handoff_dir/TW_7_ai_recommendation.json";
 ! my $ai_payload = {
 !   payload_version=>"1.0",
+!   schema_version=>"1.1",
 !   created_local=>$ai_timestamp,
+!   created_utc=>$ai_timestamp_utc,
 !   machine_type=>"automotive_radial_turbine",
 !   source_cse=>"CSE_files/TW_7.cse",
 !   report_path=>"./TW_7_Report.htm",
+!   mesh=>{ nodes=>(defined($mesh_nodes)?0+$mesh_nodes:undef), elements=>(defined($mesh_elements)?0+$mesh_elements:undef) },
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
 !   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
@@ -2160,6 +2165,11 @@ END
 ! };
 ! my $ai_export_status = "not attempted";
 ! my $ai_export_error = "";
+! if (!defined(&aiJson) || !defined(&aiHtmlEscape)) {
+!   $ai_export_status = "skipped - helpers not loaded";
+!   $ai_export_error = "automotive_helpers.cse failed to load; aiJson/aiHtmlEscape unavailable - AI handoff export skipped";
+!   print STDERR "WARNING: $ai_export_error\n";
+! } else {
 ! eval {
 !   open(my $jfh, ">", $ai_json_path) or die "cannot write $ai_json_path: $!";
 !   print $jfh aiJson($ai_payload), "\n";
@@ -2198,6 +2208,7 @@ END
 !   chomp($ai_export_error);
 !   $ai_export_status = "failed";
 ! }
+! }
 ! my $ai_recommendation_text = "";
 ! my $ai_recommendation_path = "";
 ! foreach my $rp ($ai_reco_txt_path, $ai_reco_json_path) {
@@ -2223,6 +2234,65 @@ END
 ! }
 ! $diag_html .= $ai_handoff_html;
 
+! # U4c: Optional sections skipped (only when non-empty) - added near the end of the section.
+! if (@optional_skips) {
+!   $diag_html .= "<h4 style='color:#7d4e00;margin-top:12px;'>OPTIONAL SECTIONS SKIPPED (" . scalar(@optional_skips) . ")</h4>";
+!   $diag_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:11px;'>";
+!   $diag_html .= "<tr style='background:#fff3cd;'><th>Section</th><th>Reason</th></tr>";
+!   foreach my $sk (@optional_skips) {
+!     $diag_html .= "<tr><td>" . aiHtmlEscape($sk->{label}) . "</td><td>" . aiHtmlEscape($sk->{reason}) . "</td></tr>";
+!   }
+!   $diag_html .= "</table>";
+! }
+
+! # U3: surface each non-passing gate's "what to do" action next to the failure.
+! my @gate_actions = grep { ($_->{status} || "PASS") ne "PASS" } @reliability_gates;
+! if (@gate_actions) {
+!   my $ga_html = "<h4 style='color:#c00;margin-top:12px;'>GATE ACTIONS (what to fix before trusting this run)</h4>";
+!   $ga_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:11px;'>";
+!   $ga_html .= "<tr style='background:#f8d7da;'><th>Gate</th><th>Status</th><th>Value vs limit</th><th>Action</th></tr>";
+!   foreach my $g (@gate_actions) {
+!     my $gbg = $g->{status} eq "FAIL" ? "f8d7da" : "fff3cd";
+!     my $blk = $g->{blocks_doe} ? " (blocks DOE)" : "";
+!     $ga_html .= "<tr style='background:#$gbg;'><td>" . aiHtmlEscape($g->{name}) . "$blk</td><td>" . aiHtmlEscape($g->{status}) . "</td><td>" . sprintf("%.4f",$g->{value}) . " / " . aiHtmlEscape($g->{limit}) . "</td><td>" . aiHtmlEscape($g->{action}) . "</td></tr>";
+!   }
+!   $ga_html .= "</table>";
+!   $diag_html = $ga_html . $diag_html;
+! }
+
+! # U6: compact constraint glossary (document-only; no formulas change) at the end.
+! $diag_html .= "<h4 style='color:#1a3a5c;margin-top:12px;'>GLOSSARY (constraint shorthand)</h4>";
+! $diag_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:10px;'>";
+! $diag_html .= "<tr style='background:#e8edf5;'><th>Term</th><th>Meaning</th><th>Thresholds</th></tr>";
+! $diag_html .= "<tr><td>U/C0</td><td>Velocity ratio: blade speed / spouting velocity (isentropic ideal jet speed)</td><td>0.65 to 0.72</td></tr>";
+! $diag_html .= "<tr><td>Blade Loading Coeff</td><td>Stage loading (Euler work / U^2)</td><td>0.80 to 1.20</td></tr>";
+! $diag_html .= "<tr><td>Reaction (turbine)</td><td>Fraction of stage static-enthalpy drop across the rotor</td><td>0.40 to 0.60</td></tr>";
+! $diag_html .= "<tr><td>Incidence Proxy</td><td>Rotor LE incidence mismatch indicator</td><td>&lt;=0.15</td></tr>";
+! $diag_html .= "<tr><td>Exit Swirl Proxy</td><td>Residual tangential velocity at rotor exit (exhaust loss driver)</td><td>&lt;=0.18</td></tr>";
+! $diag_html .= "<tr><td>M abs LE / M abs TE</td><td>Absolute Mach number at nozzle LE / rotor TE</td><td>LE &lt;=0.90; TE &lt;=0.50</td></tr>";
+! $diag_html .= "<tr><td>M rel TE</td><td>Relative Mach number at rotor TE (exducer)</td><td>0.40 to 0.70</td></tr>";
+! $diag_html .= "</table>";
+
+! # U4b: flag silent degradation when metrics were unavailable (grades/budget partially estimated).
+! if ($nna > 0) {
+!   print "WARNING: $nna constraint metric(s) unavailable (N/A); grades and efficiency budget are partially estimated from defaults.\n";
+!   $diag_html = "<p style='background:#fff3cd;border-left:4px solid #c00;padding:6px 10px;font-size:12px;'><b>NOTE:</b> $nna metric(s) unavailable - grades and efficiency budget are partially estimated from defaults.</p>" . $diag_html;
+! }
+
+! # U2: VERDICT banner - first thing the reader sees in the Auto-Diagnosis section.
+! # Reuses already-computed values; recomputes nothing. (Full relocation ahead of the
+! # Optimization Quick-Reference table was deferred - needs a CFX-Post -BaselineRun to verify.)
+! my $verdict = $hard_gate_fail ? "REJECT"
+!             : (!$doe_fit || $nfail > 0 || $trust_score < 65) ? "CAUTION"
+!             : "ACCEPT";
+! my $verdict_color = $verdict eq "ACCEPT" ? "d4edda" : $verdict eq "CAUTION" ? "fff3cd" : "f8d7da";
+! my $blocker_text = @doe_blockers ? join(", ", map { $_->{name} } @doe_blockers) : "none";
+! my $verdict_html = "<div style='background:#$verdict_color;border:2px solid #1a3a5c;padding:8px 12px;margin-bottom:10px;font-family:Arial;'>";
+! $verdict_html .= "<span style='font-size:16px;font-weight:bold;'>VERDICT: $verdict</span><br/>";
+! $verdict_html .= "<span style='font-size:12px;'>Health " . sprintf("%.1f",$health_score) . " ($health_grade) &nbsp;|&nbsp; Trust $trust_score ($trust_grade) &nbsp;|&nbsp; DOE fit: " . ($doe_fit ? "YES" : "NO") . "</span><br/>";
+! $verdict_html .= "<span style='font-size:12px;'>Blocking gates: $blocker_text</span></div>";
+! $diag_html = $verdict_html . $diag_html;
+
 
 COMMENT:Auto Diagnosis
   Comment Heading = Auto-Diagnosis and Design Grade Report
@@ -2244,16 +2314,7 @@ TABLE:Design Health Score Table
 
 ! my $score_bg = $health_score>=90?"d4edda":$health_score>=70?"fff3cd":"f8d7da";
 ! my $dr = 2;
-! sub tableGradeRow {
-!   my ($rowRef,$cat,$score,$grade,$notes) = @_;
-!   my $r = $$rowRef;
-!   my $bg=$grade eq "A"?"d4edda":$grade eq "B"?"e8f4e8":$grade eq "C"?"fff3cd":$grade eq "D"?"ffe5b4":"f8d7da";
-    A$r = "$cat",   False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
-    B$r = "$score", False, False, False, Right,  False, 0, Font Name, 1|1, %.1f, False, $bg,    000000, True
-    C$r = "$grade", False, False, False, Center, False, 1, Font Name, 1|1, %s,   True, $bg,    000000, True
-    D$r = "$notes", False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
-!   $$rowRef++;
-! }
+! # tableGradeRow now lives in automotive_helpers.cse.
 ! tableGradeRow(\$dr,"Efficiency (35%)",  $eff_score, $eff_grade, "Effs ts, Effs tt  Target >= 72%");
 ! tableGradeRow(\$dr,"Loading (20%)",     $load_score,$load_grade,"U/C0, Blade Loading, Exit Flow, Reaction, Swirl, Incidence");
 ! tableGradeRow(\$dr,"Mach / Flow (20%)", $mach_score,$mach_grade,"M_abs_LE, M_rel_TE, M_abs_TE, TE spread");
@@ -2449,20 +2510,13 @@ TABLE:Turbine Acoustic Table
 ! optRow(\$ra, "Shaft Frequency [Hz]", "Shaft Freq Turb Hz", "%8.1f", 0, 0, "info", "U_rotor / (pi * D_rotor)  auto from solution");
 ! optRow(\$ra, "Blade Count (numComponents)", "Turb Blade Count INFO", "%8.0f", 0, 0, "info", "Detected from turbo domain");
 
+! # Turbine resonance risk bands (Hz) - machine-specific, must not move.
+! my @tw_acoustic_bands = ([200,600],[500,1000]);
 ! sub turbAcousticRow {
 !   my ($rowRef, $label, $expr) = @_;
-!   my $v = safeEval($expr) // 0;
-!   my $r = $$rowRef;
-!   my $risk = ($v >= 200 && $v <= 600) || ($v >= 500 && $v <= 1000);
-!   my $bg = $risk ? "f8d7da" : "d4edda";
-!   my $st = $risk ? "RISK"   : "OK";
-!   my $note = $risk ? sprintf("%.0f Hz in automotive exhaust/manifold resonance band - evaluate blade count change", $v)
-!                    : sprintf("%.0f Hz - no common resonance risk band overlap", $v);
-    A$r = "$label", False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
-    B$r = "=$expr", False, False, False, Right, False, 0, Font Name, 1|1, %8.1f, False, $bg,    000000, True
-    C$r = "$st",    False, False, False, Center,False, 1, Font Name, 1|1, %s,    True, $bg,    000000, True
-    D$r = "$note",  False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
-!   $$rowRef++;
+!   acousticRowBanded($rowRef, $label, $expr, safeEval($expr), \@tw_acoustic_bands,
+!     "%.0f Hz in automotive exhaust/manifold resonance band - evaluate blade count change",
+!     "%.0f Hz - no common resonance risk band overlap");
 ! }
 
 ! turbAcousticRow(\$ra, "BPF 1st order [Hz]",  "Turb BPF Hz");

@@ -111,11 +111,17 @@ if (-not $SkipValidate) {
   $validator = Join-Path $cseRoot "validate-cse-project.ps1"
   if (Test-Path -LiteralPath $validator) {
     Write-Step "Local validation pre-flight"
-    & $validator -SkipVistaTf | Out-Null
+    $validateOut = & $validator -SkipVistaTf 2>&1
     if ($LASTEXITCODE -ne 0) {
+      Write-Host ""
+      Write-Host "--- validate-cse-project.ps1 output ---"
+      $validateOut | ForEach-Object { Write-Host $_ }
+      Write-Host "---------------------------------------"
       throw "Local validation failed; aborting push. Re-run with -SkipValidate to override."
     }
     Write-Info "validate-cse-project.ps1 passed."
+    $perlNotice = $validateOut | Where-Object { $_ -match "PERL SYNTAX NOT CHECKED" }
+    if ($perlNotice) { Write-Info ($perlNotice | Select-Object -First 1) }
   } else {
     Write-Info "validate-cse-project.ps1 not found; skipping pre-flight."
   }
@@ -127,9 +133,9 @@ if (-not $SkipValidate) {
 # Confirm the remote is reachable over SSH with non-interactive key auth.
 # ---------------------------------------------------------------------------
 Write-Step "Remote connectivity ($RemoteHost)"
-$remoteHostName = & ssh -o BatchMode=yes -o ConnectTimeout=8 $RemoteHost "hostname"
+$remoteHostName = & ssh -o BatchMode=yes -o ConnectTimeout=8 $RemoteHost "hostname" 2>&1
 if ($LASTEXITCODE -ne 0) {
-  throw "Cannot reach '$RemoteHost' over SSH with key auth. Check ~/.ssh/config, the key, and that the CFD PC is on the LAN."
+  throw "Cannot reach '$RemoteHost' over SSH with key auth. Check ~/.ssh/config, the key, and that the CFD PC is on the LAN. ssh said: $($remoteHostName | Out-String)"
 }
 Write-Info "Connected to $($remoteHostName.Trim())."
 
@@ -178,7 +184,8 @@ foreach ($f in $localFiles) {
   }
   & scp -q -- $f.LocalPath $dest
   if ($LASTEXITCODE -ne 0) {
-    throw "scp failed for $($f.Name). Remote backup (if made) is at $backupDir."
+    $restoreNote = if (-not $NoBackup) { " Remote backup is at $backupDir." } else { "" }
+    throw "scp failed for $($f.Name).$restoreNote"
   }
   Write-Info "sent $($f.Name)"
 }
@@ -226,7 +233,8 @@ foreach ($f in $localFiles) {
 
 Write-Host ""
 if ($failures.Count -gt 0) {
-  throw "Verification failed for: $($failures -join ', '). Restore from $backupDir if needed."
+  $restoreNote = if (-not $NoBackup) { " Restore from $backupDir if needed." } else { "" }
+  throw "Verification failed for: $($failures -join ', ').$restoreNote"
 }
 
 Write-Host "Push complete: $($localFiles.Count) file(s) verified on $($remoteHostName.Trim())."

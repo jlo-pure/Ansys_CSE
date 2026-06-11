@@ -104,3 +104,107 @@
     D$r = "", True, False, False, Left, False, 1, Font Name, 1|1, %s, True, e8edf5, 1a3a5c, True
 !   $$rowRef++;
 ! }
+
+
+#### -----------------------------------------------------------------------
+#### AI-handoff serialization helpers (shared by CW_8.cse and TW_7.cse)
+####   aiJsonEscape - quote/escape a scalar as a JSON string
+####   aiJson       - recursively serialize a scalar/HASH/ARRAY ref to JSON
+####   aiHtmlEscape - escape a scalar for safe HTML text
+#### These are pure (argument-only); they capture no report-local state, so
+#### they are safe to live here. Report-local builders (aiMetric,
+#### aiConstraintPayload) stay in each report file because they close over
+#### that file's lexical @constraints/%status/%val/%margin.
+#### -----------------------------------------------------------------------
+
+! sub aiJsonEscape {
+!   my ($s) = @_;
+!   $s = "" unless defined $s;
+!   $s =~ s/\\/\\\\/g;
+!   $s =~ s/"/\\"/g;
+!   $s =~ s/\r/\\r/g;
+!   $s =~ s/\n/\\n/g;
+!   $s =~ s/\t/\\t/g;
+!   return "\"$s\"";
+! }
+! sub aiJson {
+!   my ($v) = @_;
+!   return "null" unless defined $v;
+!   my $r = ref($v);
+!   if ($r eq "HASH") {
+!     return "{" . join(",", map { aiJsonEscape($_) . ":" . aiJson($v->{$_}) } sort keys %$v) . "}";
+!   }
+!   if ($r eq "ARRAY") {
+!     return "[" . join(",", map { aiJson($_) } @$v) . "]";
+!   }
+!   return "null" if "$v" =~ /^-?(?:nan|inf(?:inity)?)$/i;
+!   return $v if "$v" =~ /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+!   return aiJsonEscape($v);
+! }
+! sub aiHtmlEscape {
+!   my ($s) = @_;
+!   $s = "" unless defined $s;
+!   $s =~ s/&/&amp;/g;
+!   $s =~ s/</&lt;/g;
+!   $s =~ s/>/&gt;/g;
+!   $s =~ s/\x22/&quot;/g;
+!   return $s;
+! }
+
+
+#### -----------------------------------------------------------------------
+#### Grade colour + grade-row helpers (shared by CW_8.cse and TW_7.cse)
+####   gradeColor    - single source of truth for the A/B/C/D/else palette,
+####                   returns the bare 6-hex (caller prepends '#' for HTML).
+####   gradeRow      - one coloured <tr> for the HTML grade summary table.
+####   tableGradeRow - one coloured row inside a CFX-Post TABLE CELLS block.
+#### Pure (argument-only); capture no report-local state.
+#### -----------------------------------------------------------------------
+
+! sub gradeColor {
+!   my ($grade) = @_;
+!   return $grade eq "A" ? "d4edda" : $grade eq "B" ? "e8f4e8" : $grade eq "C" ? "fff3cd" : $grade eq "D" ? "ffe5b4" : "f8d7da";
+! }
+! sub gradeRow {
+!   my ($cat,$score,$grade,$desc) = @_;
+!   my $bg = "#" . gradeColor($grade);
+!   return "<tr style='background:$bg;'><td>$cat</td><td>".sprintf("%.1f",$score)."</td><td><b>$grade</b></td><td>$desc</td></tr>";
+! }
+! sub tableGradeRow {
+!   my ($rowRef,$cat,$score,$grade,$notes) = @_;
+!   my $r = $$rowRef;
+!   my $bg = gradeColor($grade);
+    A$r = "$cat",   False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
+    B$r = "$score", False, False, False, Right,  False, 0, Font Name, 1|1, %.1f, False, $bg,    000000, True
+    C$r = "$grade", False, False, False, Center, False, 1, Font Name, 1|1, %s,   True, $bg,    000000, True
+    D$r = "$notes", False, False, False, Left,   False, 0, Font Name, 1|1, %s,   True, ffffff, 000000, True
+!   $$rowRef++;
+! }
+
+
+#### -----------------------------------------------------------------------
+#### acousticRowBanded - one BPF/harmonic acoustic row, classified against a
+#### caller-supplied set of resonance risk bands. The bands are MACHINE-SPECIFIC
+#### and stay in each report file (compressor vs turbine); this helper only
+#### renders the row, it owns no thresholds.
+####   $bandsRef    - arrayref of [lo_hz, hi_hz] inclusive risk bands
+####   $riskNote/$okNote - sprintf templates taking the frequency (one %f/%.0f)
+#### Pure (argument-only): the caller passes the already-evaluated value, so this
+#### helper does not depend on the report file's safeEval.
+#### -----------------------------------------------------------------------
+
+! sub acousticRowBanded {
+!   my ($rowRef, $label, $expr, $value, $bandsRef, $riskNote, $okNote) = @_;
+!   my $v = $value // 0;
+!   my $r = $$rowRef;
+!   my $risk = 0;
+!   foreach my $b (@$bandsRef) { if ($v >= $b->[0] && $v <= $b->[1]) { $risk = 1; last; } }
+!   my $bg = $risk ? "f8d7da" : "d4edda";
+!   my $st = $risk ? "RISK"   : "OK";
+!   my $note = $risk ? sprintf($riskNote, $v) : sprintf($okNote, $v);
+    A$r = "$label", False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+    B$r = "=$expr", False, False, False, Right, False, 0, Font Name, 1|1, %8.1f, False, $bg,    000000, True
+    C$r = "$st",    False, False, False, Center,False, 1, Font Name, 1|1, %s,    True, $bg,    000000, True
+    D$r = "$note",  False, False, False, Left,  False, 0, Font Name, 1|1, %s,    True, ffffff, 000000, True
+!   $$rowRef++;
+! }

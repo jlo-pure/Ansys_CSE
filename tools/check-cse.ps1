@@ -1,10 +1,15 @@
 param(
-  [string[]]$Files = @()
+  [string[]]$Files = @(),
+  # Hard-fail (exit 1) if Perl is unavailable so embedded-Perl syntax cannot be
+  # checked. Off by default: not every dev box has Perl, and the caller may
+  # accept a static-only check. Turn on in CI / before a production push.
+  [switch]$RequirePerl
 )
 
 $ErrorActionPreference = "Continue"
 $script:Issues = New-Object System.Collections.Generic.List[string]
 $script:Warnings = New-Object System.Collections.Generic.List[string]
+$script:PerlSkipped = $false
 
 function Add-Issue {
   param([string]$Message)
@@ -306,7 +311,12 @@ function Test-PerlSyntax {
   )
 
   if (-not $PerlPath) {
-    Add-Warning "Perl not found; skipped embedded Perl syntax check"
+    $script:PerlSkipped = $true
+    if ($RequirePerl) {
+      Add-Issue "$File embedded Perl syntax NOT checked: Perl not found and -RequirePerl was set. Install Perl (e.g. Git for Windows ships one) or drop -RequirePerl."
+    } else {
+      Add-Warning "Perl not found; skipped embedded Perl syntax check"
+    }
     return
   }
 
@@ -347,6 +357,9 @@ foreach ($file in $resolvedFiles) {
 }
 
 Write-Host "Checked $($resolvedFiles.Count) CSE file(s)."
+if ($script:PerlSkipped -and -not $RequirePerl) {
+  Write-Host "  >>> PERL SYNTAX NOT CHECKED - Perl not found on this machine. Embedded-Perl errors will NOT be caught. Install Perl (Git for Windows ships one) for full coverage."
+}
 if ($script:Warnings.Count -gt 0) {
   Write-Host "Warnings:"
   foreach ($warning in $script:Warnings) {

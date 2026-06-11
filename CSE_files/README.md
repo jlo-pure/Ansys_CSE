@@ -50,8 +50,40 @@ Use `test-vista-tf-cse.ps1` for `save\VistaTFCentrifugalCompressorReport.cse`; i
 
 Do not create new root-level copies of these files. If loading `CW_8.cse` or `TW_7.cse` manually outside repository automation, either set `AUTOMOTIVE_HELPERS_CSE` to the full path of `automotive_helpers.cse` or copy the helper into the CFX-Post working directory first.
 
-Recommended manual environment value:
+Recommended manual environment value (resolve the path dynamically so it works regardless of where the repo is checked out):
 
 ```powershell
-$env:AUTOMOTIVE_HELPERS_CSE = "C:/AI_projects/Ansys_CSE/CSE_files/automotive_helpers.cse"
+$env:AUTOMOTIVE_HELPERS_CSE = (Resolve-Path "CSE_files\automotive_helpers.cse").Path -replace "\\","/"
 ```
+
+## Deploy to the CFD PC
+
+`push-cse.ps1` is the one-way, on-demand sync from this folder to the No-Internet CFD PC over SSH. It is the only path to the production CFD PC.
+
+Default file set: `CW_8.cse`, `TW_7.cse`, `automotive_helpers.cse`, `README.md`, `validate-cse-project.ps1`. The Vista TF files in `save\` are archived and are **not** pushed (see "Vista TF" below).
+
+Always dry-run first to see exactly what would happen without touching the remote:
+
+```powershell
+powershell -NoProfile -File .\push-cse.ps1 -DryRun
+```
+
+Then push for real:
+
+```powershell
+powershell -NoProfile -File .\push-cse.ps1
+```
+
+What a real run does, in order:
+
+1. **Pre-flight validation** - runs `validate-cse-project.ps1 -SkipVistaTf` and aborts the push if it fails (the validator's output is printed on failure). Override with `-SkipValidate` only if you know why.
+2. **SSH reachability check** - confirms the remote (`-RemoteHost`, default `cfd`) answers over non-interactive key auth.
+3. **Remote backup** - copies the current remote copies into a timestamped folder under `security_backups` so a bad push is always recoverable. Skip with `-NoBackup` (not recommended).
+4. **Transfer** - `scp` each file into place. Nothing is ever deleted on the remote; files not in `-Files` are left untouched.
+5. **SHA-256 verify** - every transferred file's local hash must equal its remote hash, or the run throws.
+
+Useful parameters: `-Files CW_8.cse,TW_7.cse` (push a subset), `-RemoteDir` / `-RemoteHost` / `-RemoteBackupRoot` (override targets). See the script header for full parameter docs.
+
+### Vista TF validation/push split
+
+The Vista TF files (`save\VistaTFCentrifugalCompressorReport.cse`, `save\VistaTF_AutomotiveCW_OutputOverlay_1.cse`) are archived checkpoints. They are **static-checked** by `validate-cse-project.ps1`, but the push pre-flight runs with `-SkipVistaTf` and the deploy never copies them to the CFD PC - only the active automotive set is deployed. This split is intentional: the Vista TF macros are reference/checkpoint material, not part of the live optimizer loop.

@@ -3,6 +3,9 @@ param(
   [switch]$SkipAliasFixtureTests,
   [switch]$WorkspaceHealth,
   [switch]$BaselineRun,
+  # Forwarded to tools\check-cse.ps1: hard-fail if Perl is unavailable so
+  # embedded-Perl syntax cannot be checked. Off by default (not every box has Perl).
+  [switch]$RequirePerl,
   [string[]]$CaseKey = @("TW_BASELINE", "CW_BASELINE")
 )
 
@@ -135,7 +138,25 @@ function Test-CseAliasHandoff {
     }
   }
 
-  $gapText = if ($gaps.Count -gt 0) { " gaps: " + (($gaps | ForEach-Object { "{0:D2}" -f ([int]$_) }) -join ",") } else { "" }
+  # Compress consecutive gap numbers into ranges, e.g. 22-29,43-89.
+  $gapText = ""
+  if ($gaps.Count -gt 0) {
+    $sorted = @($gaps | ForEach-Object { [int]$_ } | Sort-Object)
+    $ranges = @()
+    $runStart = $sorted[0]
+    $runEnd = $sorted[0]
+    for ($i = 1; $i -lt $sorted.Count; $i++) {
+      if ($sorted[$i] -eq $runEnd + 1) {
+        $runEnd = $sorted[$i]
+      } else {
+        $ranges += if ($runStart -eq $runEnd) { "$runStart" } else { "$runStart-$runEnd" }
+        $runStart = $sorted[$i]
+        $runEnd = $sorted[$i]
+      }
+    }
+    $ranges += if ($runStart -eq $runEnd) { "$runStart" } else { "$runStart-$runEnd" }
+    $gapText = " gaps: " + ($ranges -join ",")
+  }
   if (-not $Quiet) {
     Write-Host ("{0}: {1} aliases, {2} aiMetric entries.{3}" -f (Split-Path -Leaf $Path), $aliases.Count, $aiMetrics.Count, $gapText)
   }
@@ -184,7 +205,7 @@ if (-not (Test-Path -LiteralPath $checkCse)) {
 }
 
 Invoke-CheckedBlock -Label "CSE static syntax" -Block {
-  & $checkCse -Files $cseFiles
+  & $checkCse -Files $cseFiles -RequirePerl:$RequirePerl
 }
 
 Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {

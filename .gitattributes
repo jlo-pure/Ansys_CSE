@@ -1,0 +1,10 @@
+# Line-ending hygiene. CSE files travel Windows -> scp -> No-Internet CFD PC;
+# pinning eol keeps the bytes (and SHA-256 push verification) stable everywhere.
+#
+# All of these files are LF on disk today and work in CFX-Post / PowerShell 5.1,
+# so every rule below matches the current state == no working-tree churn.
+# (The 2026-06-10 handoff suggested CRLF for *.ps1, but the .ps1 files are
+#  already LF and run fine, so we lock LF rather than rewrite them.)
+*.cse     text eol=lf
+*.fixture text eol=lf
+*.ps1     text eol=lf
