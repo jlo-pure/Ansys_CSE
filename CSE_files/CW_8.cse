@@ -169,6 +169,65 @@ END
 !commonCEL();
 ! $regionRotorPowerWalls = createCalcLocator('CSE Rotor Power Wall Region', "$regionBlade, $regionHub");
 
+#### Mesh count extraction for provenance (U5). Ported from TW_7.
+#### fileInfo() is valid in CFX-Post report-table cells, but not in normal
+#### CEL/evaluate() expressions. Build a small table, export it, parse the
+#### table text. Falls back to -1 (-> JSON null) if the domain name does not
+#### match; override with CSE_MESH_CASE_NAME / CSE_MESH_DOMAIN_NAME.
+! my $meshNodesActive = -1;
+! my $meshElementsActive = -1;
+! my $meshCaseName = (defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "") ? $ENV{CSE_MESH_CASE_NAME} : "Case TFF";
+! my $meshDomainName = (defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "") ? $ENV{CSE_MESH_DOMAIN_NAME} : "R1";
+! if (defined(&CUEPost::runCCL)) {
+!   my $meshTempDir = $ENV{TEMP} || $ENV{TMP} || ".";
+!   $meshTempDir =~ s/\\/\//g;
+!   $meshTempDir =~ s/[\/]+$//;
+!   my $meshExportFile = $meshTempDir . "/codex_cw_mesh_info_" . $$ . ".txt";
+!   my $meshTableName = "__Codex CW Mesh Information";
+!   my $meshPath = "/DATA READER/CASE:$meshCaseName/DOMAIN:$meshDomainName";
+!   my $meshTableCcl =
+!     "TABLE:$meshTableName\n" .
+!     "  Export Table Only = True\n" .
+!     "  Table Export Lines = All\n" .
+!     "  Table Export Trailing Separators = False\n" .
+!     "  Table Export Separator = Tab\n" .
+!     "  OBJECT REPORT OPTIONS:\n" .
+!     "    Report Caption = Codex Mesh Information\n" .
+!     "  END\n" .
+!     "  TABLE CELLS:\n" .
+!     "    A1 = \"Domain\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    A2 = \"$meshDomainName\", False, False, False, Center, False, 0, Font Name, 1|1, %s, True, e8eef5, 000000, True\n" .
+!     "    B1 = \"Nodes\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    B2 = \"=fileInfo( \"numberofnodes\", \"$meshPath\" )\", False, False, False, Right, False, 0, Font Name, 1|1, %12.0f, True, ffffff, 000000, True\n" .
+!     "    C1 = \"Elements\", True, False, False, Center, False, 0, Font Name, 1|1, %s, True, d1dcea, 000000, True\n" .
+!     "    C2 = \"=fileInfo( \"numberofelements\", \"$meshPath\" )\", False, False, False, Right, False, 0, Font Name, 1|1, %12.0f, True, ffffff, 000000, True\n" .
+!     "  END\n" .
+!     "END\n";
+!   eval { CUEPost::runCCL($meshTableCcl); };
+!   eval { CUEPost::runCCL(">table save=$meshExportFile, name=$meshTableName"); };
+!   if (open(my $meshfh, "<", $meshExportFile)) {
+!     while (my $meshLine = <$meshfh>) {
+!       chomp($meshLine);
+!       next unless $meshLine =~ /\S/;
+!       my @meshFields = split(/\t+|,+/, $meshLine);
+!       next unless scalar(@meshFields) >= 3;
+!       next unless $meshFields[0] =~ /\Q$meshDomainName\E/i || $meshLine =~ /\Q$meshDomainName\E/i;
+!       my $nodeCandidate = $meshFields[1];
+!       my $elementCandidate = $meshFields[2];
+!       $nodeCandidate =~ s/[^\d\.\-Ee+]//g if defined($nodeCandidate);
+!       $elementCandidate =~ s/[^\d\.\-Ee+]//g if defined($elementCandidate);
+!       if (defined($elementCandidate) && $elementCandidate =~ /^-?\d/ && $elementCandidate > 0) {
+!         $meshNodesActive = (defined($nodeCandidate) && $nodeCandidate =~ /^-?\d/) ? int($nodeCandidate) : -1;
+!         $meshElementsActive = int($elementCandidate);
+!         last;
+!       }
+!     }
+!     close($meshfh);
+!   }
+!   unlink($meshExportFile) if -f $meshExportFile;
+!   eval { CUEPost::runCCL(">delete /TABLE:$meshTableName"); };
+! }
+
 
 #### =======================================================================
 #### CUSTOM AUTOMOTIVE CEL EXPRESSIONS
@@ -1846,11 +1905,11 @@ END
 !   aiMetric("mass_flow_outlet_abs","CSE mfr outlet abs INFO"),
 !   aiMetric("mass_flow_imbalance","GATE Mass Flow Imbalance LE 0p030"),
 !   aiMetric("mass_flow_imbalance_abs","CSE mfr imbalance abs INFO"),
-!   aiMetric("cp_comp_jkgk","Cp comp Value JkgK INFO"),
-!   aiMetric("cv_comp_jkgk","Cv comp Value JkgK INFO"),
+!   aiMetric("cp_jkgk","Cp comp Value JkgK INFO"),
+!   aiMetric("cv_jkgk","Cv comp Value JkgK INFO"),
 !   aiMetric("gamma","gamma"),
-!   aiMetric("theta_inlet","Theta inlet"),
-!   aiMetric("delta_inlet","Delta inlet"),
+!   aiMetric("theta","Theta inlet"),
+!   aiMetric("delta","Delta inlet"),
 !   aiMetric("corrected_mass_flow_sae","Corrected Mass Flow SAE"),
 !   aiMetric("corrected_speed_rpm","Corrected Speed RPM"),
 !   aiMetric("strategy_first_move_severity","OPT CW First Move Severity INFO"),
@@ -1917,12 +1976,10 @@ END
 !   aiMetric("yplus_blade_hub_avg","GATE Yplus Ave BladeHub INFO"),
 !   aiMetric("yplus_blade_hub_max","GATE Yplus Max BladeHub INFO")
 ! );
-! # U5 provenance: CW does not yet extract mesh node/element counts into Perl the
-! # way TW_7 does (see TW_7 $meshNodesActive/$meshElementsActive). Declared undef so
-! # the JSON carries mesh:{nodes:null,elements:null} for schema parity; porting TW's
-! # runtime table-parse extraction to CW is a follow-up (needs a -BaselineRun to verify).
-! my $mesh_nodes = undef;
-! my $mesh_elements = undef;
+! # U5 provenance: mesh counts extracted earlier (see $meshNodesActive/$meshElementsActive
+! # block after commonCEL); null when unavailable (<=0).
+! my $mesh_nodes = ($meshNodesActive > 0) ? $meshNodesActive : undef;
+! my $mesh_elements = ($meshElementsActive > 0) ? $meshElementsActive : undef;
 ! my @lt = localtime();
 ! my $ai_timestamp = sprintf("%04d-%02d-%02dT%02d:%02d:%02d", $lt[5]+1900, $lt[4]+1, $lt[3], $lt[2], $lt[1], $lt[0]);
 ! my @ut = gmtime();
@@ -1937,7 +1994,7 @@ END
 ! my $ai_reco_json_path = "$ai_handoff_dir/CW_8_ai_recommendation.json";
 ! my $ai_payload = {
 !   payload_version=>"1.0",
-!   schema_version=>"1.1",
+!   schema_version=>"1.2",
 !   created_local=>$ai_timestamp,
 !   created_utc=>$ai_timestamp_utc,
 !   machine_type=>"automotive_radial_compressor",
