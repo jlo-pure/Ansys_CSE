@@ -145,7 +145,14 @@ END
 #### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
 #### Manual CFX-Post sessions prefer the shared local helper path when present.
 ! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
-> readsession filename=$autoHelper
+! if (-e $autoHelper) {
+>   readsession filename=$autoHelper
+! } else {
+!   print STDERR "WARNING: automotive helper not found at '$autoHelper'. Set AUTOMOTIVE_HELPERS_CSE to the absolute copied helper path, or run from CSE_files so the local 'automotive_helpers.cse' resolves. Report helper subs (optRow/sectionRow/safeEval) will be missing.\n";
+! }
+! unless (defined(&optRow) && defined(&safeEval)) {
+!   print STDERR "FATAL: automotive_helpers.cse did not load (optRow/safeEval undefined). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
+! }
 
 
 #### =======================================================================
@@ -505,6 +512,196 @@ LIBRARY:
 END
 
 
+
+#### =======================================================================
+#### ADDITIONAL CEL EXPRESSIONS
+#### =======================================================================
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+
+      #### ================================================================
+      #### CORRECTED COMPRESSOR MAP COORDINATES  (SAE J1826)
+      #### Reference: T_ref = 298.15 K, P_ref = 101325 Pa
+      #### These are the axes used on every published automotive compressor map.
+      #### ================================================================
+
+      T ref SAE = 298.15 [K]
+      P ref SAE = 101325 [Pa]
+
+      #### Temperature and pressure correction factors
+      Theta inlet  = Tt in / T ref SAE
+      Delta inlet  = Pt in / P ref SAE
+      Theta inlet safe INFO = max(Theta inlet, 1e-6)
+      Delta inlet safe INFO = max(Delta inlet, 1e-6)
+
+      #### Corrected mass flow  [kg/s]  - horizontal axis of compressor map
+      #### Standard form: m_corr = abs(m_actual) * sqrt(theta) / delta
+      Corrected Mass Flow SAE = abs(mfr) * sqrt(Theta inlet safe INFO) / Delta inlet safe INFO
+
+      #### Shaft frequency from tip speed and auto-detected tip diameter
+      #### U_te = omega * D_te/2  -->  f_shaft = U_te / (pi * D_te)
+      Shaft Freq Hz = U te safe INFO / (3.14159265 * D te safe INFO)
+
+      #### Corrected speed  [RPM]  - vertical axis of compressor map
+      #### N_corr = N_actual / sqrt(theta)
+      Corrected Speed RPM = Shaft Freq Hz * 60 / sqrt(Theta inlet safe INFO)
+
+      #### Corrected speed in rad/s (for non-dimensional use)
+      Corrected Speed Rad = Shaft Freq Hz * 2 * 3.14159265 / sqrt(Theta inlet safe INFO)
+
+      #### ================================================================
+      #### RODGERS (1977) EFFICIENCY BENCHMARK
+      #### Predicts maximum achievable polytropic efficiency for a
+      #### well-designed centrifugal compressor at this specific speed.
+      #### Source: Rodgers, C. (1977). ASME 77-GT-16.
+      #### Valid range: Ns approx 0.3 to 1.5
+      #### ================================================================
+
+      #### Rodgers predicted peak polytropic efficiency [%]
+      SIM Specific Speed safe INFO = max(SIM Specific Speed Ns 0p55 to 0p95, 0.01)
+      Eta Rodgers = (1.0 - 0.0335 * SIM Specific Speed safe INFO^(-0.75) - \
+                     0.005 * max(SIM Specific Speed safe INFO - 0.5, 0)^2) * 100
+
+      #### Efficiency gap: positive = exceeds benchmark (excellent)
+      ####                  negative = points left on the table
+      Efficiency Gap Rodgers = OBJ Effp out MAX GE 76pct - Eta Rodgers
+
+      #### ================================================================
+      #### CORDIER DIAGRAM DEVIATION
+      #### Cordier optimal line: Ds_opt approx 2.0 * Ns^(-0.5)
+      #### Source: Cordier, O. (1953) and Balje, O.E. (1981)
+      #### ================================================================
+
+      #### Cordier-optimal specific diameter for this specific speed
+      Ds Cordier Opt = 2.0 * SIM Specific Speed safe INFO^(-0.5)
+
+      #### Deviation from Cordier line [%]
+      #### Positive = wheel is larger than optimal (lower Ns than ideal)
+      #### Negative = wheel is smaller than optimal (higher Ns than ideal)
+      #### Within +-15% is acceptable; outside suggests re-sizing wheel
+      Cordier Deviation Pct = (SIM Specific Diameter Ds 3p0 to 5p0 - Ds Cordier Opt) / \
+                               max(Ds Cordier Opt, 0.01) * 100
+
+      #### ================================================================
+      #### BLADE PASSING FREQUENCY  (ACOUSTIC ASSESSMENT)
+      #### ================================================================
+
+      #### Fundamental blade passing frequency [Hz]
+      Blade Count INFO = numComponents
+      BPF Hz = Shaft Freq Hz * Blade Count INFO
+
+      #### Harmonics - check against housing resonance frequencies
+      BPF 2nd Hz = 2 * BPF Hz
+      BPF 3rd Hz = 3 * BPF Hz
+      BPF 4th Hz = 4 * BPF Hz
+
+      #### ================================================================
+      #### TE NON-UNIFORMITY INDICES
+      #### Quantifies spanwise maldistribution at blade trailing edge.
+      #### Computed as (max - min) / mean across the TE cut plane.
+      #### Large values indicate poor diffuser inflow quality.
+      #### ================================================================
+
+      #### Total pressure non-uniformity at TE
+      #### Target: < 0.05 for good diffuser inflow
+      Pt TE Non Uniformity = (maxVal(Total Pressure in Stn Frame)@Stream Blade TE - \
+                               minVal(Total Pressure in Stn Frame)@Stream Blade TE) / \
+                              max(abs(Pt te - P te), 1 [Pa])
+
+      #### Static entropy non-uniformity at TE
+      #### Large values = spanwise loss concentration (hub or shroud dominant)
+      s TE Non Uniformity = (maxVal(Static Entropy)@Stream Blade TE - \
+                              minVal(Static Entropy)@Stream Blade TE) / \
+                             max(abs(s te - s in), 1e-6 [J kg^-1 K^-1])
+
+      #### Mach non-uniformity at TE (relative frame)
+      #### Large values = spanwise flow maldistribution at impeller exit
+      M rel TE Non Uniformity = CON M rel te shroud LE 0p70 - CON M rel te hub GE 0p15
+
+      #### ================================================================
+      #### OPTIMIZATION STRATEGY INDICES
+      #### Dimensionless priority scores. Values near 0 mean no strong
+      #### signal; values above 1 mean the lever should be considered a
+      #### primary next-iteration branch.
+      #### ================================================================
+
+      OPT CW Surge Risk Index INFO = max((0.055 - SIM Inlet Flow Coeff 0p04 to 0p12) / 0.055, 0) + \
+                                     max((0.75 - CON DeHaller Meanline GE 0p75) / 0.75, 0) + \
+                                     max((CON Cp Diffuser 0p40 to 0p60 - 0.60) / 0.60, 0)
+
+      OPT CW Choke Risk Index INFO = max((CON M rel le shroud LE 1p10 - 1.05) / 0.20, 0) + \
+                                     max((SIM Mtip LE 1p25 - 1.20) / 0.05, 0) + \
+                                     max((SIM Inlet Flow Coeff 0p04 to 0p12 - 0.105) / 0.105, 0)
+
+      OPT CW Rotor Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.50, 0) + \
+                                         max((CON Rotor Loss Coeff LE 0p15 / 0.15) - 1, 0) + \
+                                         max((CON M rel le shroud LE 1p10 - 1.05) / 0.20, 0)
+
+      OPT CW Diffuser Priority Index INFO = max(LOSS Diffuser Loss Fraction INFO - 0.40, 0) + \
+                                            max((abs(CON Cp Diffuser 0p40 to 0p60 - 0.50) / 0.10) - 1, 0) + \
+                                            max((Pt TE Non Uniformity / 0.05) - 1, 0)
+
+      OPT CW Span Match Priority Index INFO = max((CON M rel le spread LE 0p50 / 0.35) - 1, 0) + \
+                                              max((0.40 - CON M rel le hub GE 0p35) / 0.40, 0) + \
+                                              max((M rel TE Non Uniformity / 0.35) - 1, 0)
+
+      OPT CW Loading Bias INFO = (CON Work Input Coeff 0p60 to 0p78 - 0.69) / 0.09 + \
+                                 (CON Reaction 0p50 to 0p65 - 0.575) / 0.075
+
+      OPT CW Tip Speed Trim Pct INFO = (1.20 / max(SIM Mtip LE 1p25, 1e-6) - 1) * 100
+      OPT CW Specific Speed Trim Pct INFO = (0.75 / max(SIM Specific Speed safe INFO, 0.01) - 1) * 100
+
+      OPT CW First Move Severity INFO = max(max(OPT CW Surge Risk Index INFO, OPT CW Choke Risk Index INFO), \
+                                       max(max(OPT CW Rotor Priority Index INFO, OPT CW Diffuser Priority Index INFO), \
+                                           OPT CW Span Match Priority Index INFO))
+
+      #### ================================================================
+      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
+      #### ================================================================
+
+      A00 CW OBJ Effs tt pct MAX = OBJ Effs out GE 74pct
+      A01 CW CON Power Error LE 0p025 = GATE Power Error LE 0p025
+      A02 CW CON Mass Imbalance LE 0p030 = GATE Mass Flow Imbalance LE 0p030
+      A03 CW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
+      A04 CW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
+      A05 CW CON PRtt 2p00 to 4p00 = OBJ Total Pressure Ratio TARGET
+      A06 CW CON Tip Speed Mach LE 1p25 = SIM Mtip LE 1p25
+      A07 CW CON LE Shroud Rel Mach LE 1p10 = CON M rel le shroud LE 1p10
+      A08 CW CON LE Hub Rel Mach GE 0p35 = CON M rel le hub GE 0p35
+      A09 CW CON LE Rel Mach Spread LE 0p50 = CON M rel le spread LE 0p50
+      A10 CW CON Flow Coeff 0p04 to 0p12 = SIM Inlet Flow Coeff 0p04 to 0p12
+      A11 CW CON Work Coeff 0p60 to 0p78 = CON Work Input Coeff 0p60 to 0p78
+      A12 CW CON Head Coeff 0p45 to 0p62 = CON Head Coeff 0p45 to 0p62
+      A13 CW CON Poly Head Coeff 0p48 to 0p65 = CON Polytropic Head Coeff 0p48 to 0p65
+      A14 CW CON De Haller Hard Floor GE 0p71 = CON DeHaller Hard Floor GE 0p71 INFO
+      A15 CW CON Rotor Loss Coeff LE 0p15 = CON Rotor Loss Coeff LE 0p15
+      A16 CW CON Diffuser Cp 0p40 to 0p60 = CON Cp Diffuser 0p40 to 0p60
+      A17 CW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
+      A18 CW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
+      A19 CW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
+      A20 CW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      A21 CW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
+      A30 CW INFO Corrected Mass Flow SAE = Corrected Mass Flow SAE
+      A31 CW INFO Corrected Speed RPM = Corrected Speed RPM
+      A32 CW INFO Shaft Power Blade Hub W = Shaft Power Blade Hub INFO
+      A33 CW INFO Specific Speed Ns = SIM Specific Speed Ns 0p55 to 0p95
+      A34 CW INFO Specific Diameter Ds = SIM Specific Diameter Ds 3p0 to 5p0
+      A35 CW INFO Cordier Dev Pct = Cordier Deviation Pct
+      A36 CW INFO Rodgers Gap pct = Efficiency Gap Rodgers
+      A37 CW INFO Pt TE Non Uniformity = Pt TE Non Uniformity
+      A38 CW INFO First Move Severity = OPT CW First Move Severity INFO
+      A39 CW INFO Tip Speed Trim Pct = OPT CW Tip Speed Trim Pct INFO
+      A40 CW INFO Specific Speed Trim Pct = OPT CW Specific Speed Trim Pct INFO
+      A41 CW INFO De Haller Margin To 0p75 = CON DeHaller Margin To 0p75 INFO
+      A42 CW INFO De Haller Meanline = CON DeHaller Meanline GE 0p75
+      A90 CW INFO Old Beta 90minus DoNotOptimize = CW Beta Old 90minus LE Avg deg DoNotOptimize INFO
+      A91 CW INFO Beta Convention Delta = CW Beta Convention Delta DoNotOptimize INFO
+
+    END
+  END
+END
 
 #### =======================================================================
 #### SECTION 1: OPTIMIZATION QUICK-REFERENCE SUMMARY
@@ -963,195 +1160,6 @@ END
 #### ADVANCED ANALYSIS - AUTO-DIAGNOSIS, DOE METRICS, BENCHMARKS, ACOUSTICS
 #### =======================================================================
 
-#### =======================================================================
-#### ADDITIONAL CEL EXPRESSIONS
-#### =======================================================================
-
-LIBRARY:
-  CEL:
-    EXPRESSIONS:
-
-      #### ================================================================
-      #### CORRECTED COMPRESSOR MAP COORDINATES  (SAE J1826)
-      #### Reference: T_ref = 298.15 K, P_ref = 101325 Pa
-      #### These are the axes used on every published automotive compressor map.
-      #### ================================================================
-
-      T ref SAE = 298.15 [K]
-      P ref SAE = 101325 [Pa]
-
-      #### Temperature and pressure correction factors
-      Theta inlet  = Tt in / T ref SAE
-      Delta inlet  = Pt in / P ref SAE
-      Theta inlet safe INFO = max(Theta inlet, 1e-6)
-      Delta inlet safe INFO = max(Delta inlet, 1e-6)
-
-      #### Corrected mass flow  [kg/s]  - horizontal axis of compressor map
-      #### Standard form: m_corr = abs(m_actual) * sqrt(theta) / delta
-      Corrected Mass Flow SAE = abs(mfr) * sqrt(Theta inlet safe INFO) / Delta inlet safe INFO
-
-      #### Shaft frequency from tip speed and auto-detected tip diameter
-      #### U_te = omega * D_te/2  -->  f_shaft = U_te / (pi * D_te)
-      Shaft Freq Hz = U te safe INFO / (3.14159265 * D te safe INFO)
-
-      #### Corrected speed  [RPM]  - vertical axis of compressor map
-      #### N_corr = N_actual / sqrt(theta)
-      Corrected Speed RPM = Shaft Freq Hz * 60 / sqrt(Theta inlet safe INFO)
-
-      #### Corrected speed in rad/s (for non-dimensional use)
-      Corrected Speed Rad = Shaft Freq Hz * 2 * 3.14159265 / sqrt(Theta inlet safe INFO)
-
-      #### ================================================================
-      #### RODGERS (1977) EFFICIENCY BENCHMARK
-      #### Predicts maximum achievable polytropic efficiency for a
-      #### well-designed centrifugal compressor at this specific speed.
-      #### Source: Rodgers, C. (1977). ASME 77-GT-16.
-      #### Valid range: Ns approx 0.3 to 1.5
-      #### ================================================================
-
-      #### Rodgers predicted peak polytropic efficiency [%]
-      SIM Specific Speed safe INFO = max(SIM Specific Speed Ns 0p55 to 0p95, 0.01)
-      Eta Rodgers = (1.0 - 0.0335 * SIM Specific Speed safe INFO^(-0.75) - \
-                     0.005 * max(SIM Specific Speed safe INFO - 0.5, 0)^2) * 100
-
-      #### Efficiency gap: positive = exceeds benchmark (excellent)
-      ####                  negative = points left on the table
-      Efficiency Gap Rodgers = OBJ Effp out MAX GE 76pct - Eta Rodgers
-
-      #### ================================================================
-      #### CORDIER DIAGRAM DEVIATION
-      #### Cordier optimal line: Ds_opt approx 2.0 * Ns^(-0.5)
-      #### Source: Cordier, O. (1953) and Balje, O.E. (1981)
-      #### ================================================================
-
-      #### Cordier-optimal specific diameter for this specific speed
-      Ds Cordier Opt = 2.0 * SIM Specific Speed safe INFO^(-0.5)
-
-      #### Deviation from Cordier line [%]
-      #### Positive = wheel is larger than optimal (lower Ns than ideal)
-      #### Negative = wheel is smaller than optimal (higher Ns than ideal)
-      #### Within +-15% is acceptable; outside suggests re-sizing wheel
-      Cordier Deviation Pct = (SIM Specific Diameter Ds 3p0 to 5p0 - Ds Cordier Opt) / \
-                               max(Ds Cordier Opt, 0.01) * 100
-
-      #### ================================================================
-      #### BLADE PASSING FREQUENCY  (ACOUSTIC ASSESSMENT)
-      #### ================================================================
-
-      #### Fundamental blade passing frequency [Hz]
-      Blade Count INFO = numComponents
-      BPF Hz = Shaft Freq Hz * Blade Count INFO
-
-      #### Harmonics - check against housing resonance frequencies
-      BPF 2nd Hz = 2 * BPF Hz
-      BPF 3rd Hz = 3 * BPF Hz
-      BPF 4th Hz = 4 * BPF Hz
-
-      #### ================================================================
-      #### TE NON-UNIFORMITY INDICES
-      #### Quantifies spanwise maldistribution at blade trailing edge.
-      #### Computed as (max - min) / mean across the TE cut plane.
-      #### Large values indicate poor diffuser inflow quality.
-      #### ================================================================
-
-      #### Total pressure non-uniformity at TE
-      #### Target: < 0.05 for good diffuser inflow
-      Pt TE Non Uniformity = (maxVal(Total Pressure in Stn Frame)@Stream Blade TE - \
-                               minVal(Total Pressure in Stn Frame)@Stream Blade TE) / \
-                              max(abs(Pt te - P te), 1 [Pa])
-
-      #### Static entropy non-uniformity at TE
-      #### Large values = spanwise loss concentration (hub or shroud dominant)
-      s TE Non Uniformity = (maxVal(Static Entropy)@Stream Blade TE - \
-                              minVal(Static Entropy)@Stream Blade TE) / \
-                             max(abs(s te - s in), 1e-6 [J kg^-1 K^-1])
-
-      #### Mach non-uniformity at TE (relative frame)
-      #### Large values = spanwise flow maldistribution at impeller exit
-      M rel TE Non Uniformity = CON M rel te shroud LE 0p70 - CON M rel te hub GE 0p15
-
-      #### ================================================================
-      #### OPTIMIZATION STRATEGY INDICES
-      #### Dimensionless priority scores. Values near 0 mean no strong
-      #### signal; values above 1 mean the lever should be considered a
-      #### primary next-iteration branch.
-      #### ================================================================
-
-      OPT CW Surge Risk Index INFO = max((0.055 - SIM Inlet Flow Coeff 0p04 to 0p12) / 0.055, 0) + \
-                                     max((0.75 - CON DeHaller Meanline GE 0p75) / 0.75, 0) + \
-                                     max((CON Cp Diffuser 0p40 to 0p60 - 0.60) / 0.60, 0)
-
-      OPT CW Choke Risk Index INFO = max((CON M rel le shroud LE 1p10 - 1.05) / 0.20, 0) + \
-                                     max((SIM Mtip LE 1p25 - 1.20) / 0.05, 0) + \
-                                     max((SIM Inlet Flow Coeff 0p04 to 0p12 - 0.105) / 0.105, 0)
-
-      OPT CW Rotor Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.50, 0) + \
-                                         max((CON Rotor Loss Coeff LE 0p15 / 0.15) - 1, 0) + \
-                                         max((CON M rel le shroud LE 1p10 - 1.05) / 0.20, 0)
-
-      OPT CW Diffuser Priority Index INFO = max(LOSS Diffuser Loss Fraction INFO - 0.40, 0) + \
-                                            max((abs(CON Cp Diffuser 0p40 to 0p60 - 0.50) / 0.10) - 1, 0) + \
-                                            max((Pt TE Non Uniformity / 0.05) - 1, 0)
-
-      OPT CW Span Match Priority Index INFO = max((CON M rel le spread LE 0p50 / 0.35) - 1, 0) + \
-                                              max((0.40 - CON M rel le hub GE 0p35) / 0.40, 0) + \
-                                              max((M rel TE Non Uniformity / 0.35) - 1, 0)
-
-      OPT CW Loading Bias INFO = (CON Work Input Coeff 0p60 to 0p78 - 0.69) / 0.09 + \
-                                 (CON Reaction 0p50 to 0p65 - 0.575) / 0.075
-
-      OPT CW Tip Speed Trim Pct INFO = (1.20 / max(SIM Mtip LE 1p25, 1e-6) - 1) * 100
-      OPT CW Specific Speed Trim Pct INFO = (0.75 / max(SIM Specific Speed safe INFO, 0.01) - 1) * 100
-
-      OPT CW First Move Severity INFO = max(max(OPT CW Surge Risk Index INFO, OPT CW Choke Risk Index INFO), \
-                                       max(max(OPT CW Rotor Priority Index INFO, OPT CW Diffuser Priority Index INFO), \
-                                           OPT CW Span Match Priority Index INFO))
-
-      #### ================================================================
-      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
-      #### ================================================================
-
-      A00 CW OBJ Effs tt pct MAX = OBJ Effs out GE 74pct
-      A01 CW CON Power Error LE 0p025 = GATE Power Error LE 0p025
-      A02 CW CON Mass Imbalance LE 0p030 = GATE Mass Flow Imbalance LE 0p030
-      A03 CW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
-      A04 CW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
-      A05 CW CON PRtt 2p00 to 4p00 = OBJ Total Pressure Ratio TARGET
-      A06 CW CON Tip Speed Mach LE 1p25 = SIM Mtip LE 1p25
-      A07 CW CON LE Shroud Rel Mach LE 1p10 = CON M rel le shroud LE 1p10
-      A08 CW CON LE Hub Rel Mach GE 0p35 = CON M rel le hub GE 0p35
-      A09 CW CON LE Rel Mach Spread LE 0p50 = CON M rel le spread LE 0p50
-      A10 CW CON Flow Coeff 0p04 to 0p12 = SIM Inlet Flow Coeff 0p04 to 0p12
-      A11 CW CON Work Coeff 0p60 to 0p78 = CON Work Input Coeff 0p60 to 0p78
-      A12 CW CON Head Coeff 0p45 to 0p62 = CON Head Coeff 0p45 to 0p62
-      A13 CW CON Poly Head Coeff 0p48 to 0p65 = CON Polytropic Head Coeff 0p48 to 0p65
-      A14 CW CON De Haller Hard Floor GE 0p71 = CON DeHaller Hard Floor GE 0p71 INFO
-      A15 CW CON Rotor Loss Coeff LE 0p15 = CON Rotor Loss Coeff LE 0p15
-      A16 CW CON Diffuser Cp 0p40 to 0p60 = CON Cp Diffuser 0p40 to 0p60
-      A17 CW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
-      A18 CW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
-      A19 CW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
-      A20 CW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
-      A21 CW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
-      A30 CW INFO Corrected Mass Flow SAE = Corrected Mass Flow SAE
-      A31 CW INFO Corrected Speed RPM = Corrected Speed RPM
-      A32 CW INFO Shaft Power Blade Hub W = Shaft Power Blade Hub INFO
-      A33 CW INFO Specific Speed Ns = SIM Specific Speed Ns 0p55 to 0p95
-      A34 CW INFO Specific Diameter Ds = SIM Specific Diameter Ds 3p0 to 5p0
-      A35 CW INFO Cordier Dev Pct = Cordier Deviation Pct
-      A36 CW INFO Rodgers Gap pct = Efficiency Gap Rodgers
-      A37 CW INFO Pt TE Non Uniformity = Pt TE Non Uniformity
-      A38 CW INFO First Move Severity = OPT CW First Move Severity INFO
-      A39 CW INFO Tip Speed Trim Pct = OPT CW Tip Speed Trim Pct INFO
-      A40 CW INFO Specific Speed Trim Pct = OPT CW Specific Speed Trim Pct INFO
-      A41 CW INFO De Haller Margin To 0p75 = CON DeHaller Margin To 0p75 INFO
-      A42 CW INFO De Haller Meanline = CON DeHaller Meanline GE 0p75
-      A90 CW INFO Old Beta 90minus DoNotOptimize = CW Beta Old 90minus LE Avg deg DoNotOptimize INFO
-      A91 CW INFO Beta Convention Delta = CW Beta Convention Delta DoNotOptimize INFO
-
-    END
-  END
-END
 
 
 #### =======================================================================

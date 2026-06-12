@@ -154,7 +154,14 @@ END
 #### Automation sets AUTOMOTIVE_HELPERS_CSE to an absolute copied helper path.
 #### Manual CFX-Post sessions prefer the shared local helper path when present.
 ! $autoHelper = $ENV{AUTOMOTIVE_HELPERS_CSE} || "automotive_helpers.cse";
-> readsession filename=$autoHelper
+! if (-e $autoHelper) {
+>   readsession filename=$autoHelper
+! } else {
+!   print STDERR "WARNING: automotive helper not found at '$autoHelper'. Set AUTOMOTIVE_HELPERS_CSE to the absolute copied helper path, or run from CSE_files so the local 'automotive_helpers.cse' resolves. Report helper subs (optRow/sectionRow/safeEval) will be missing.\n";
+! }
+! unless (defined(&optRow) && defined(&safeEval)) {
+!   print STDERR "FATAL: automotive_helpers.cse did not load (optRow/safeEval undefined). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
+! }
 
 
 #### =======================================================================
@@ -704,6 +711,196 @@ END
 
 
 #### =======================================================================
+#### ADDITIONAL CEL EXPRESSIONS
+#### =======================================================================
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+
+      #### ================================================================
+      #### SAE J1826 CORRECTED TURBINE MAP COORDINATES
+      #### T_ref = 923.15 K (650 degC - typical turbine inlet)
+      #### P_ref = 101325 Pa
+      #### These are the axes of a standard automotive turbine map
+      #### ================================================================
+
+      T ref SAE Turb = 923.15 [K]
+      P ref SAE Turb = 101325 [Pa]
+
+      Theta turb = Tt turb in / T ref SAE Turb
+      Delta turb = Pt turb in / P ref SAE Turb
+      Theta turb safe INFO = max(Theta turb, 1e-6)
+      Delta turb safe INFO = max(Delta turb, 1e-6)
+
+      #### Corrected mass flow [kg/s] - horizontal axis of turbine map
+      Turb Corrected MFR = abs(mfr) * sqrt(Theta turb safe INFO) / Delta turb safe INFO
+
+      #### Shaft frequency from rotor inlet tip speed
+      Shaft Freq Turb Hz = U rotor in safe INFO / (3.14159265 * GEO D rotor in safe INFO)
+
+      #### Corrected speed [RPM] - vertical axis of turbine map
+      Turb Corrected Speed RPM = Shaft Freq Turb Hz * 60 / sqrt(Theta turb safe INFO)
+
+      #### Reduced speed proxy for same-gas/same-unit map comparisons
+      Turb Reduced Speed = Shaft Freq Turb Hz * GEO D rotor in safe INFO / sqrt(Tt turb in safe INFO)
+
+      #### Reduced mass-flow proxy for same-gas/same-unit map comparisons
+      Turb Reduced MFR = abs(mfr) * sqrt(Tt turb in safe INFO) / Pt turb in safe INFO / GEO D rotor in safe INFO^2
+
+      #### ================================================================
+      #### BAINES EFFICIENCY BENCHMARK
+      #### Predicts peak total-to-static efficiency for a well-designed
+      #### radial turbine at this specific speed.
+      #### Source: Baines, N.C. (1998), Radial and Mixed Flow Turbine
+      #### Design, VKI Lecture Series; adapted from Rohlik (1968) NASA TN D-4384
+      #### Valid range: Ns approx 0.3 to 1.2
+      #### Formula: eta_ts_max approx 0.87 - 1.07*(Ns - 0.55)^2
+      #### (empirical fit to best-practice radial turbines)
+      #### ================================================================
+
+      Eta Baines = (0.87 - 1.07 * (SIM Specific Speed Ns 0p50 to 0p90 - 0.55)^2) * 100
+
+      #### Efficiency gap: positive = exceeds benchmark
+      Turb Efficiency Gap = OBJ Effs ts MAX GE 72pct - Eta Baines
+
+      #### ================================================================
+      #### TURBINE CORDIER LINE
+      #### Turbine Cordier optimal: Ds_opt approx 1.55 * Ns^(-0.5)
+      #### Slightly lower than compressor line (turbines are more compact)
+      #### ================================================================
+
+      Turb Ds Cordier Opt = 1.55 * max(SIM Specific Speed Ns 0p50 to 0p90, 0.01)^(-0.5)
+      Turb Cordier Dev Pct = (SIM Specific Diameter Ds INFO - Turb Ds Cordier Opt) / \
+                              max(Turb Ds Cordier Opt, 0.01) * 100
+
+      #### ================================================================
+      #### BLADE PASSING FREQUENCY - TURBINE
+      #### ================================================================
+
+      Turb Blade Count INFO = numComponents
+      Turb BPF Hz   = Shaft Freq Turb Hz * Turb Blade Count INFO
+      Turb BPF 2 Hz = 2 * Turb BPF Hz
+      Turb BPF 3 Hz = 3 * Turb BPF Hz
+      Turb BPF 4 Hz = 4 * Turb BPF Hz
+
+      #### ================================================================
+      #### TE NON-UNIFORMITY INDICES
+      #### ================================================================
+
+      Turb Pt TE Non Uniformity = (maxVal(Total Pressure in Stn Frame)@Stream Blade TE - \
+                                    minVal(Total Pressure in Stn Frame)@Stream Blade TE) / \
+                                   max(abs(Pt turb te - P turb te), 1 [Pa])
+
+      Turb s TE Non Uniformity = (maxVal(Static Entropy)@Stream Blade TE - \
+                                   minVal(Static Entropy)@Stream Blade TE) / \
+                                  max(abs(LOSS ds rotor), 1e-6 [J kg^-1 K^-1])
+
+      Turb M TE Non Uniformity = CON M rel TE spread LE 0p40
+
+      #### ================================================================
+      #### SWIRL ANGLE AT EXIT  (computed from velocity ratio Cu/Cm)
+      #### ================================================================
+
+      Turb Exit Swirl Deg = atan(CON Exit Swirl Proxy LE 0p18) * 180 / 3.14159265
+
+      #### ================================================================
+      #### OPTIMIZATION STRATEGY INDICES
+      #### Dimensionless priority scores. Values near 0 mean no strong
+      #### signal; values above 1 mean the lever should be considered a
+      #### primary next-iteration branch.
+      #### ================================================================
+
+      OPT TW Velocity Ratio Error INFO = CON Velocity Ratio 0p65 to 0p72 - 0.685
+      OPT TW U C0 Priority Index INFO = abs(OPT TW Velocity Ratio Error INFO) / 0.035
+
+      OPT TW Nozzle Match Priority Index INFO = max((CON M abs LE LE 0p90 - 0.85) / 0.15, 0) + \
+                                                max((LOSS Stator Loss Fraction INFO - 0.35) / 0.35, 0) + \
+                                                max((CON Incidence Proxy LE 0p15 / 0.15) - 1, 0)
+
+      OPT TW Exducer Priority Index INFO = max((CON M rel TE mean 0p40 to 0p70 - 0.70) / 0.20, 0) + \
+                                           max((CON Exit Swirl Proxy LE 0p18 / 0.18) - 1, 0) + \
+                                           max((LOSS Exit KE Fraction LE 0p10 / 0.10) - 1, 0) + \
+                                           max((CON M rel TE spread LE 0p40 / 0.40) - 1, 0)
+
+      OPT TW Rotor Loss Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.55, 0) + \
+                                              max((LOSS Rotor Loss Coeff LE 0p15 / 0.15) - 1, 0) + \
+                                              max((Turb s TE Non Uniformity / 1.50) - 1, 0)
+
+      OPT TW Stress Priority Index INFO = max(((SIM AN2 Proxy INFO / 1 [m^2 s^-2]) / 3.5e10) - 1, 0)
+
+      OPT TW Map Fit Risk Index INFO = max((abs(SIM Specific Speed Ns 0p50 to 0p90 - 0.70) / 0.20) - 1, 0) + \
+                                       max((abs(Turb Cordier Dev Pct) / 15) - 1, 0)
+
+      OPT TW U C0 Speed Trim Pct INFO = (0.685 / max(CON Velocity Ratio 0p65 to 0p72, 1e-6) - 1) * 100
+      OPT TW Specific Speed Trim Pct INFO = (0.70 / max(SIM Specific Speed Ns 0p50 to 0p90, 0.01) - 1) * 100
+
+      OPT TW First Move Severity INFO = max(max(OPT TW U C0 Priority Index INFO, OPT TW Nozzle Match Priority Index INFO), \
+                                       max(max(OPT TW Exducer Priority Index INFO, OPT TW Rotor Loss Priority Index INFO), \
+                                           max(OPT TW Stress Priority Index INFO, OPT TW Map Fit Risk Index INFO)))
+
+      #### ================================================================
+      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
+      #### ================================================================
+
+      B00 TW OBJ Effs ts pct MAX = OBJ Effs ts MAX GE 72pct
+      B01 TW GATE Power Error LE 0p025 = GATE Power Error LE 0p025
+      B02 TW GATE Mass Imbalance LE 0p010 = GATE Mass Flow Imbalance LE 0p010
+      B03 TW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
+      B04 TW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
+      B05 TW CON Velocity Ratio 0p65 to 0p72 = CON Velocity Ratio 0p65 to 0p72
+      B06 TW CON Blade Loading 0p80 to 1p20 = CON Blade Loading Coeff 0p80 to 1p20
+      B07 TW CON Reaction 0p40 to 0p60 = CON Reaction Turbine 0p40 to 0p60
+      B08 TW CON Exit Flow Coeff 0p20 to 0p35 = CON Exit Flow Coeff 0p20 to 0p35
+      B09 TW CON Exit Swirl Proxy LE 0p18 = CON Exit Swirl Proxy LE 0p18
+      B10 TW CON Exit KE Fraction LE 0p10 = LOSS Exit KE Fraction LE 0p10
+      B11 TW CON Rotor Loss Coeff LE 0p15 = LOSS Rotor Loss Coeff LE 0p15
+      B12 TW CON M abs LE LE 0p90 = CON M abs LE LE 0p90
+      B13 TW CON M rel LE Max LE 1p10 = CON M rel LE Max LE 1p10
+      B14 TW CON M rel TE Mean 0p40 to 0p70 = CON M rel TE mean 0p40 to 0p70
+      B15 TW CON M rel TE Spread LE 0p40 = CON M rel TE spread LE 0p40
+      B16 TW CON Incidence Abs Avg LE 6deg = CON Incidence Abs Avg LE 6deg
+      B17 TW CON Incidence RMS LE 10deg = CON Incidence RMS LE 10deg
+      B18 TW INFO Incidence Signed Avg deg = TW Incidence Signed Avg deg INFO
+      B19 TW INFO Beta LE Corrected Avg deg = TW Beta LE Corrected Avg deg INFO
+      B20 TW INFO Beta LE Raw Avg deg = TW Beta LE Raw Avg deg INFO
+      B21 TW CON Tip Speed Mach LE 0p90 = SIM Mtip Turbine 0p50 to 0p90
+      B22 TW CON Re Turbine GE 1e5 = SIM Re Turbine GE 1e5
+      B23 TW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
+      B24 TW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
+      B25 TW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
+      B26 TW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
+      B27 TW INFO Mesh Elements Active Domain = Mesh Elements Active Domain INFO
+      B28 TW INFO Mesh Nodes Active Domain = Mesh Nodes Active Domain INFO
+      B29 TW INFO Suggested Cores 60k = Mesh Suggested Cores 60k INFO
+      B30 TW INFO Expansion Ratio TS = OBJ Expansion Ratio TS TARGET
+      B31 TW INFO Expansion Ratio TT = OBJ Expansion Ratio TT TARGET
+      B32 TW INFO Corrected MFR = Turb Corrected MFR
+      B33 TW INFO Corrected Speed RPM = Turb Corrected Speed RPM
+      B34 TW INFO Specific Speed Ns = SIM Specific Speed Ns 0p50 to 0p90
+      B35 TW INFO Specific Diameter Ds = SIM Specific Diameter Ds INFO
+      B36 TW INFO Cordier Dev Pct = Turb Cordier Dev Pct
+      B37 TW INFO Shaft Power W = OBJ Shaft Power Turbine MAX W
+      B38 TW INFO Exit Swirl Deg = Turb Exit Swirl Deg
+      B39 TW INFO AN2 Proxy = SIM AN2 Proxy INFO
+      B40 TW INFO BPF Hz = Turb BPF Hz
+      B41 TW INFO Efficiency Gap vs Baines pct = Turb Efficiency Gap
+      B42 TW INFO Reduced MFR = Turb Reduced MFR
+      B43 TW INFO Reduced Speed = Turb Reduced Speed
+      B44 TW INFO U C0 Speed Trim Pct = OPT TW U C0 Speed Trim Pct INFO
+      B45 TW INFO Specific Speed Trim Pct = OPT TW Specific Speed Trim Pct INFO
+      B46 TW INFO First Move Severity = OPT TW First Move Severity INFO
+      B47 TW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
+      B48 TW INFO Shaft Power Blade Hub W = TW Shaft Power Blade Hub INFO
+      B49 TW INFO Power Source Spread = GATE Power Source Spread INFO
+      B90 TW INFO Old Incidence Raw Abs DoNotOptimize = TW Incidence Old 90minus Raw Abs DoNotOptimize INFO
+      B91 TW INFO Incidence Convention Delta = TW Incidence Convention Delta DoNotOptimize INFO
+
+    END
+  END
+END
+
+#### =======================================================================
 #### SECTION 1: OPTIMIZATION QUICK-REFERENCE SUMMARY
 #### Dynamically coloured: green = PASS, amber = WARN, red = FAIL
 #### =======================================================================
@@ -1196,195 +1393,6 @@ END
 #### ADVANCED ANALYSIS - AUTO-DIAGNOSIS, DOE METRICS, BENCHMARKS, ACOUSTICS
 #### =======================================================================
 
-#### =======================================================================
-#### ADDITIONAL CEL EXPRESSIONS
-#### =======================================================================
-
-LIBRARY:
-  CEL:
-    EXPRESSIONS:
-
-      #### ================================================================
-      #### SAE J1826 CORRECTED TURBINE MAP COORDINATES
-      #### T_ref = 923.15 K (650 degC - typical turbine inlet)
-      #### P_ref = 101325 Pa
-      #### These are the axes of a standard automotive turbine map
-      #### ================================================================
-
-      T ref SAE Turb = 923.15 [K]
-      P ref SAE Turb = 101325 [Pa]
-
-      Theta turb = Tt turb in / T ref SAE Turb
-      Delta turb = Pt turb in / P ref SAE Turb
-      Theta turb safe INFO = max(Theta turb, 1e-6)
-      Delta turb safe INFO = max(Delta turb, 1e-6)
-
-      #### Corrected mass flow [kg/s] - horizontal axis of turbine map
-      Turb Corrected MFR = abs(mfr) * sqrt(Theta turb safe INFO) / Delta turb safe INFO
-
-      #### Shaft frequency from rotor inlet tip speed
-      Shaft Freq Turb Hz = U rotor in safe INFO / (3.14159265 * GEO D rotor in safe INFO)
-
-      #### Corrected speed [RPM] - vertical axis of turbine map
-      Turb Corrected Speed RPM = Shaft Freq Turb Hz * 60 / sqrt(Theta turb safe INFO)
-
-      #### Reduced speed proxy for same-gas/same-unit map comparisons
-      Turb Reduced Speed = Shaft Freq Turb Hz * GEO D rotor in safe INFO / sqrt(Tt turb in safe INFO)
-
-      #### Reduced mass-flow proxy for same-gas/same-unit map comparisons
-      Turb Reduced MFR = abs(mfr) * sqrt(Tt turb in safe INFO) / Pt turb in safe INFO / GEO D rotor in safe INFO^2
-
-      #### ================================================================
-      #### BAINES EFFICIENCY BENCHMARK
-      #### Predicts peak total-to-static efficiency for a well-designed
-      #### radial turbine at this specific speed.
-      #### Source: Baines, N.C. (1998), Radial and Mixed Flow Turbine
-      #### Design, VKI Lecture Series; adapted from Rohlik (1968) NASA TN D-4384
-      #### Valid range: Ns approx 0.3 to 1.2
-      #### Formula: eta_ts_max approx 0.87 - 1.07*(Ns - 0.55)^2
-      #### (empirical fit to best-practice radial turbines)
-      #### ================================================================
-
-      Eta Baines = (0.87 - 1.07 * (SIM Specific Speed Ns 0p50 to 0p90 - 0.55)^2) * 100
-
-      #### Efficiency gap: positive = exceeds benchmark
-      Turb Efficiency Gap = OBJ Effs ts MAX GE 72pct - Eta Baines
-
-      #### ================================================================
-      #### TURBINE CORDIER LINE
-      #### Turbine Cordier optimal: Ds_opt approx 1.55 * Ns^(-0.5)
-      #### Slightly lower than compressor line (turbines are more compact)
-      #### ================================================================
-
-      Turb Ds Cordier Opt = 1.55 * max(SIM Specific Speed Ns 0p50 to 0p90, 0.01)^(-0.5)
-      Turb Cordier Dev Pct = (SIM Specific Diameter Ds INFO - Turb Ds Cordier Opt) / \
-                              max(Turb Ds Cordier Opt, 0.01) * 100
-
-      #### ================================================================
-      #### BLADE PASSING FREQUENCY - TURBINE
-      #### ================================================================
-
-      Turb Blade Count INFO = numComponents
-      Turb BPF Hz   = Shaft Freq Turb Hz * Turb Blade Count INFO
-      Turb BPF 2 Hz = 2 * Turb BPF Hz
-      Turb BPF 3 Hz = 3 * Turb BPF Hz
-      Turb BPF 4 Hz = 4 * Turb BPF Hz
-
-      #### ================================================================
-      #### TE NON-UNIFORMITY INDICES
-      #### ================================================================
-
-      Turb Pt TE Non Uniformity = (maxVal(Total Pressure in Stn Frame)@Stream Blade TE - \
-                                    minVal(Total Pressure in Stn Frame)@Stream Blade TE) / \
-                                   max(abs(Pt turb te - P turb te), 1 [Pa])
-
-      Turb s TE Non Uniformity = (maxVal(Static Entropy)@Stream Blade TE - \
-                                   minVal(Static Entropy)@Stream Blade TE) / \
-                                  max(abs(LOSS ds rotor), 1e-6 [J kg^-1 K^-1])
-
-      Turb M TE Non Uniformity = CON M rel TE spread LE 0p40
-
-      #### ================================================================
-      #### SWIRL ANGLE AT EXIT  (computed from velocity ratio Cu/Cm)
-      #### ================================================================
-
-      Turb Exit Swirl Deg = atan(CON Exit Swirl Proxy LE 0p18) * 180 / 3.14159265
-
-      #### ================================================================
-      #### OPTIMIZATION STRATEGY INDICES
-      #### Dimensionless priority scores. Values near 0 mean no strong
-      #### signal; values above 1 mean the lever should be considered a
-      #### primary next-iteration branch.
-      #### ================================================================
-
-      OPT TW Velocity Ratio Error INFO = CON Velocity Ratio 0p65 to 0p72 - 0.685
-      OPT TW U C0 Priority Index INFO = abs(OPT TW Velocity Ratio Error INFO) / 0.035
-
-      OPT TW Nozzle Match Priority Index INFO = max((CON M abs LE LE 0p90 - 0.85) / 0.15, 0) + \
-                                                max((LOSS Stator Loss Fraction INFO - 0.35) / 0.35, 0) + \
-                                                max((CON Incidence Proxy LE 0p15 / 0.15) - 1, 0)
-
-      OPT TW Exducer Priority Index INFO = max((CON M rel TE mean 0p40 to 0p70 - 0.70) / 0.20, 0) + \
-                                           max((CON Exit Swirl Proxy LE 0p18 / 0.18) - 1, 0) + \
-                                           max((LOSS Exit KE Fraction LE 0p10 / 0.10) - 1, 0) + \
-                                           max((CON M rel TE spread LE 0p40 / 0.40) - 1, 0)
-
-      OPT TW Rotor Loss Priority Index INFO = max(LOSS Rotor Loss Fraction INFO - 0.55, 0) + \
-                                              max((LOSS Rotor Loss Coeff LE 0p15 / 0.15) - 1, 0) + \
-                                              max((Turb s TE Non Uniformity / 1.50) - 1, 0)
-
-      OPT TW Stress Priority Index INFO = max(((SIM AN2 Proxy INFO / 1 [m^2 s^-2]) / 3.5e10) - 1, 0)
-
-      OPT TW Map Fit Risk Index INFO = max((abs(SIM Specific Speed Ns 0p50 to 0p90 - 0.70) / 0.20) - 1, 0) + \
-                                       max((abs(Turb Cordier Dev Pct) / 15) - 1, 0)
-
-      OPT TW U C0 Speed Trim Pct INFO = (0.685 / max(CON Velocity Ratio 0p65 to 0p72, 1e-6) - 1) * 100
-      OPT TW Specific Speed Trim Pct INFO = (0.70 / max(SIM Specific Speed Ns 0p50 to 0p90, 0.01) - 1) * 100
-
-      OPT TW First Move Severity INFO = max(max(OPT TW U C0 Priority Index INFO, OPT TW Nozzle Match Priority Index INFO), \
-                                       max(max(OPT TW Exducer Priority Index INFO, OPT TW Rotor Loss Priority Index INFO), \
-                                           max(OPT TW Stress Priority Index INFO, OPT TW Map Fit Risk Index INFO)))
-
-      #### ================================================================
-      #### PRIORITY-PREFIXED WORKBENCH OUTPUT ALIASES
-      #### ================================================================
-
-      B00 TW OBJ Effs ts pct MAX = OBJ Effs ts MAX GE 72pct
-      B01 TW GATE Power Error LE 0p025 = GATE Power Error LE 0p025
-      B02 TW GATE Mass Imbalance LE 0p010 = GATE Mass Flow Imbalance LE 0p010
-      B03 TW CON Rothalpy Error LE 0p020 = GATE Rothalpy Error LE 0p020
-      B04 TW CON Eff Cross Check LE 0p030 = GATE Eff Cross Check LE 0p030
-      B05 TW CON Velocity Ratio 0p65 to 0p72 = CON Velocity Ratio 0p65 to 0p72
-      B06 TW CON Blade Loading 0p80 to 1p20 = CON Blade Loading Coeff 0p80 to 1p20
-      B07 TW CON Reaction 0p40 to 0p60 = CON Reaction Turbine 0p40 to 0p60
-      B08 TW CON Exit Flow Coeff 0p20 to 0p35 = CON Exit Flow Coeff 0p20 to 0p35
-      B09 TW CON Exit Swirl Proxy LE 0p18 = CON Exit Swirl Proxy LE 0p18
-      B10 TW CON Exit KE Fraction LE 0p10 = LOSS Exit KE Fraction LE 0p10
-      B11 TW CON Rotor Loss Coeff LE 0p15 = LOSS Rotor Loss Coeff LE 0p15
-      B12 TW CON M abs LE LE 0p90 = CON M abs LE LE 0p90
-      B13 TW CON M rel LE Max LE 1p10 = CON M rel LE Max LE 1p10
-      B14 TW CON M rel TE Mean 0p40 to 0p70 = CON M rel TE mean 0p40 to 0p70
-      B15 TW CON M rel TE Spread LE 0p40 = CON M rel TE spread LE 0p40
-      B16 TW CON Incidence Abs Avg LE 6deg = CON Incidence Abs Avg LE 6deg
-      B17 TW CON Incidence RMS LE 10deg = CON Incidence RMS LE 10deg
-      B18 TW INFO Incidence Signed Avg deg = TW Incidence Signed Avg deg INFO
-      B19 TW INFO Beta LE Corrected Avg deg = TW Beta LE Corrected Avg deg INFO
-      B20 TW INFO Beta LE Raw Avg deg = TW Beta LE Raw Avg deg INFO
-      B21 TW CON Tip Speed Mach LE 0p90 = SIM Mtip Turbine 0p50 to 0p90
-      B22 TW CON Re Turbine GE 1e5 = SIM Re Turbine GE 1e5
-      B23 TW CON Yplus kE Ave 30 to 150 = GATE Yplus Ave kE 30 to 150
-      B24 TW CON Yplus kE Max LE 300 = GATE Yplus Max kE LE 300
-      B25 TW CON Yplus SST Ave LE 1 = GATE Yplus Ave LE 1 SST
-      B26 TW CON Yplus SST Max LE 2 = GATE Yplus Max LE 2 SST
-      B27 TW INFO Mesh Elements Active Domain = Mesh Elements Active Domain INFO
-      B28 TW INFO Mesh Nodes Active Domain = Mesh Nodes Active Domain INFO
-      B29 TW INFO Suggested Cores 60k = Mesh Suggested Cores 60k INFO
-      B30 TW INFO Expansion Ratio TS = OBJ Expansion Ratio TS TARGET
-      B31 TW INFO Expansion Ratio TT = OBJ Expansion Ratio TT TARGET
-      B32 TW INFO Corrected MFR = Turb Corrected MFR
-      B33 TW INFO Corrected Speed RPM = Turb Corrected Speed RPM
-      B34 TW INFO Specific Speed Ns = SIM Specific Speed Ns 0p50 to 0p90
-      B35 TW INFO Specific Diameter Ds = SIM Specific Diameter Ds INFO
-      B36 TW INFO Cordier Dev Pct = Turb Cordier Dev Pct
-      B37 TW INFO Shaft Power W = OBJ Shaft Power Turbine MAX W
-      B38 TW INFO Exit Swirl Deg = Turb Exit Swirl Deg
-      B39 TW INFO AN2 Proxy = SIM AN2 Proxy INFO
-      B40 TW INFO BPF Hz = Turb BPF Hz
-      B41 TW INFO Efficiency Gap vs Baines pct = Turb Efficiency Gap
-      B42 TW INFO Reduced MFR = Turb Reduced MFR
-      B43 TW INFO Reduced Speed = Turb Reduced Speed
-      B44 TW INFO U C0 Speed Trim Pct = OPT TW U C0 Speed Trim Pct INFO
-      B45 TW INFO Specific Speed Trim Pct = OPT TW Specific Speed Trim Pct INFO
-      B46 TW INFO First Move Severity = OPT TW First Move Severity INFO
-      B47 TW INFO Mass Imbalance Abs kgps = CSE mfr imbalance abs INFO
-      B48 TW INFO Shaft Power Blade Hub W = TW Shaft Power Blade Hub INFO
-      B49 TW INFO Power Source Spread = GATE Power Source Spread INFO
-      B90 TW INFO Old Incidence Raw Abs DoNotOptimize = TW Incidence Old 90minus Raw Abs DoNotOptimize INFO
-      B91 TW INFO Incidence Convention Delta = TW Incidence Convention Delta DoNotOptimize INFO
-
-    END
-  END
-END
 
 
 #### =======================================================================
