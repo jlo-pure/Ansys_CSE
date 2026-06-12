@@ -2448,16 +2448,25 @@ TABLE:Acoustic Assessment Table
 ! # Compressor resonance risk bands (Hz) - machine-specific, must not move.
 ! my @cw_acoustic_bands = ([400,800],[1200,2000],[2000,4000]);
 ! sub acousticRow {
-!   my ($rowRef, $label, $expr, $harmonic) = @_;
-!   acousticRowBanded($rowRef, $label, $expr, safeEval($expr), \@cw_acoustic_bands,
-!     "%.0f Hz falls in automotive resonance risk band - evaluate acoustic countermeasures",
-!     "%.0f Hz - no common resonance risk band overlap at this operating point");
+!   my ($rowRef, $label, $expr) = @_;
+!   if (!exprExists($expr) || !defined(safeEval($expr))) {
+!     my $r = $$rowRef;
+    A$r = "$label", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B$r = "n/a",    False, False, False, Right, False, 0, Font Name, 1|1, %s, True, e2e3e5, 000000, True
+    C$r = "N/A",    False, False, False, Center,False, 1, Font Name, 1|1, %s, True, e2e3e5, 000000, True
+    D$r = "BPF expression not available in this result", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+!     $$rowRef++;
+!   } else {
+!     acousticRowBanded($rowRef, $label, $expr, safeEval($expr), \@cw_acoustic_bands,
+!       "%.0f Hz falls in automotive resonance risk band - evaluate acoustic countermeasures",
+!       "%.0f Hz - no common resonance risk band overlap at this operating point");
+!   }
 ! }
 
-! acousticRow(\$ra, "BPF  (1st order) [Hz]",  "BPF Hz",      1);
-! acousticRow(\$ra, "BPF  2nd harmonic [Hz]",  "BPF 2nd Hz",  2);
-! acousticRow(\$ra, "BPF  3rd harmonic [Hz]",  "BPF 3rd Hz",  3);
-! acousticRow(\$ra, "BPF  4th harmonic [Hz]",  "BPF 4th Hz",  4);
+! acousticRow(\$ra, "BPF  (1st order) [Hz]",  "BPF Hz");
+! acousticRow(\$ra, "BPF  2nd harmonic [Hz]",  "BPF 2nd Hz");
+! acousticRow(\$ra, "BPF  3rd harmonic [Hz]",  "BPF 3rd Hz");
+! acousticRow(\$ra, "BPF  4th harmonic [Hz]",  "BPF 4th Hz");
 
   END
 END

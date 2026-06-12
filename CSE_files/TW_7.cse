@@ -1623,7 +1623,7 @@ END
 !     bg => "f8d7da",
 !     desc => sprintf("Rotor entry absolute Mach = %.3f and stator entropy rise is %.0f%% of rotor rise. " .
 !       "The nozzle is generating high velocity that is causing a passage shock at rotor entry " .
-!       "and elevated stator losses.", $mabs_le, $ds_s/($ds_r+0.001)*100),
+!       "and elevated stator losses.", $mabs_le, $ds_s/pmax(abs($ds_r), 1e-6)*100),
 !     action => "Reduce nozzle vane exit angle to lower the absolute velocity entering the rotor. " .
 !       "Target M_abs_LE < 0.85. Also check whether rotor inlet area needs to increase."
 !   };
@@ -1728,7 +1728,8 @@ END
 ! }
 
 ! # Pattern 11: Multiple first-order levers active
-! if ($first_move_idx > 1.2 && $uc0_idx > 1.0 && $exd_idx > 1.0) {
+! my $coupled_uc0_exd = ($first_move_idx > 1.2 && $uc0_idx > 1.0 && $exd_idx > 1.0) ? 1 : 0;
+! if ($coupled_uc0_exd) {
 !   push @patterns, {
 !     name => "COUPLED U/C0 AND EXDUCER OPTIMIZATION",
 !     bg => "fff3cd",
@@ -1748,13 +1749,13 @@ END
 
 ! # Next-run DOE recipe
 ! my @run_recipe;
-! push @run_recipe, "Velocity-ratio branch: raise U/C0 by increasing RPM or increasing rotor inlet diameter; recheck AN2 after the change." if $vr < 0.60;
-! push @run_recipe, "Velocity-ratio branch: lower U/C0 by reducing RPM or reducing rotor inlet diameter; this often reduces rotor relative velocity loss." if $vr > 0.78;
+! push @run_recipe, "Velocity-ratio branch: raise U/C0 by increasing RPM or increasing rotor inlet diameter; recheck AN2 after the change." if $vr < 0.60 && !$coupled_uc0_exd;
+! push @run_recipe, "Velocity-ratio branch: lower U/C0 by reducing RPM or reducing rotor inlet diameter; this often reduces rotor relative velocity loss." if $vr > 0.78 && !$coupled_uc0_exd;
 ! push @run_recipe, "Nozzle branch: reduce nozzle exit angle or increase rotor inlet area; target M_abs_LE below 0.85 with lower stator entropy rise." if $mabs_le > 0.85 || $ds_s > $ds_r*0.6;
-! push @run_recipe, "Exducer branch: increase exit area or alter exit blade angle; judge by M_rel_TE, exit swirl angle and exit KE fraction." if $mrel_te > 0.70 || $swirl > 0.18 || $ekf > 0.10;
+! push @run_recipe, "Exducer branch: increase exit area or alter exit blade angle; judge by M_rel_TE, exit swirl angle and exit KE fraction." if ($mrel_te > 0.70 || $swirl > 0.18 || $ekf > 0.10) && !$coupled_uc0_exd;
 ! push @run_recipe, "Clearance branch: reduce tip clearance or test shroud contouring; judge by TE entropy non-uniformity and rotor loss fraction." if $rlf > 0.60 && (safeEval("Turb s TE Non Uniformity") // 0) > 1.5;
 ! push @run_recipe, "Stress branch: reduce speed or rotor inlet radius before chasing efficiency; AN2 is above the screening limit." if $an2 > 3.5e10;
-! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run the two highest strategy-index perturbations as a crossed DOE, not independent one-factor sweeps.", $first_move_idx) if $first_move_idx > 1.5;
+! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run the two highest strategy-index perturbations as a crossed DOE, not independent one-factor sweeps.", $first_move_idx) if $first_move_idx > 1.5 || $coupled_uc0_exd;
 ! my $acoustic_risk = 0;
 ! foreach my $fexpr ("Turb BPF Hz","Turb BPF 2 Hz","Turb BPF 3 Hz","Turb BPF 4 Hz") {
 !   my $f = safeEval($fexpr) // 0;
@@ -1846,11 +1847,19 @@ END
 !   ($vr < 0.685 ? "Raise U/C0 with higher speed or larger rotor inlet diameter; recheck AN2 immediately." :
 !                  "Lower U/C0 with lower speed or smaller rotor inlet diameter; recheck exit KE and rotor loss."),
 !   "U/C0 priority index, velocity ratio, AN2, exit KE fraction, TS efficiency",
-!   "Stop if U/C0 improves but AN2 or exit KE moves outside limits.") if $uc0_idx > 1.0;
+!   "Stop if U/C0 improves but AN2 or exit KE moves outside limits.") if $uc0_idx > 1.0 && !$coupled_uc0_exd;
 ! addStrategyMove(88 + 10*$exd_idx, "EXDUCER DOE",
 !   "Perturb exducer exit area and exit blade angle together; do not change nozzle first.",
 !   "Exducer priority index, M rel TE, exit swirl, exit KE fraction, M rel TE spread",
-!   "Stop if exit KE falls but rotor loss coefficient rises enough to erase TS efficiency gain.") if $exd_idx > 1.0;
+!   "Stop if exit KE falls but rotor loss coefficient rises enough to erase TS efficiency gain.") if $exd_idx > 1.0 && !$coupled_uc0_exd;
+! # When U/C0 and exducer priorities are coupled, the two moves above are
+! # superseded by one crossed-DOE move so the optimizer does not run them as
+! # contradictory one-factor sweeps. The exducer move's 'do not change nozzle
+! # first' guidance conflicts with the coupled crossed-DOE advice.
+! addStrategyMove(96 + 12*$uc0_idx + 10*$exd_idx, "COUPLED U/C0 + EXDUCER DOE",
+!   "Run one U/C0 perturbation crossed with one exducer area/exit-angle perturbation as a single DOE; do not run the U/C0 and exducer moves independently.",
+!   "U/C0 priority, exducer priority, velocity ratio, AN2, exit KE fraction, exit swirl, TS efficiency",
+!   "Stop if the crossed DOE improves TS efficiency without pushing AN2 or exit KE outside limits.") if $coupled_uc0_exd;
 ! addStrategyMove(84 + 10*$noz_idx, "NOZZLE MATCH DOE",
 !   "Perturb nozzle exit angle and rotor inlet area to reduce entry Mach and incidence.",
 !   "Nozzle match priority index, M abs LE, incidence proxy, stator loss fraction, reaction",
@@ -2526,9 +2535,18 @@ TABLE:Turbine Acoustic Table
 ! my @tw_acoustic_bands = ([200,600],[500,1000]);
 ! sub turbAcousticRow {
 !   my ($rowRef, $label, $expr) = @_;
-!   acousticRowBanded($rowRef, $label, $expr, safeEval($expr), \@tw_acoustic_bands,
-!     "%.0f Hz in automotive exhaust/manifold resonance band - evaluate blade count change",
-!     "%.0f Hz - no common resonance risk band overlap");
+!   if (!exprExists($expr) || !defined(safeEval($expr))) {
+!     my $r = $$rowRef;
+    A$r = "$label", False, False, False, Left,  False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+    B$r = "n/a",    False, False, False, Right, False, 0, Font Name, 1|1, %s, True, e2e3e5, 000000, True
+    C$r = "N/A",    False, False, False, Center,False, 1, Font Name, 1|1, %s, True, e2e3e5, 000000, True
+    D$r = "BPF expression not available in this result", False, False, False, Left, False, 0, Font Name, 1|1, %s, True, ffffff, 000000, True
+!     $$rowRef++;
+!   } else {
+!     acousticRowBanded($rowRef, $label, $expr, safeEval($expr), \@tw_acoustic_bands,
+!       "%.0f Hz in automotive exhaust/manifold resonance band - evaluate blade count change",
+!       "%.0f Hz - no common resonance risk band overlap");
+!   }
 ! }
 
 ! turbAcousticRow(\$ra, "BPF 1st order [Hz]",  "Turb BPF Hz");
