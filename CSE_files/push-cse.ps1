@@ -111,13 +111,31 @@ if (-not $SkipValidate) {
   $validator = Join-Path $cseRoot "validate-cse-project.ps1"
   if (Test-Path -LiteralPath $validator) {
     Write-Step "Local validation pre-flight"
-    $validateOut = & $validator -SkipVistaTf 2>&1
-    if ($LASTEXITCODE -ne 0) {
+    # The validator fails by 'throw' (its own $ErrorActionPreference='Stop'),
+    # which would otherwise terminate this script before the curated output
+    # block runs. Capture ALL streams (*>) to a temp file so the FAIL lines and
+    # the "PERL SYNTAX NOT CHECKED" notice (both Write-Host / Information stream,
+    # which 2>&1 cannot see) survive even when the validator throws.
+    $validateLog = New-TemporaryFile
+    $validateOut = @()
+    try {
+      & $validator -SkipVistaTf *> $validateLog.FullName
+      $validateCode = $LASTEXITCODE
+      $validateOut = @(Get-Content -LiteralPath $validateLog.FullName -ErrorAction SilentlyContinue)
+      if ($validateCode -ne 0) {
+        throw "validate-cse-project.ps1 exited $validateCode"
+      }
+    }
+    catch {
+      $validateOut = @(Get-Content -LiteralPath $validateLog.FullName -ErrorAction SilentlyContinue)
       Write-Host ""
       Write-Host "--- validate-cse-project.ps1 output ---"
       $validateOut | ForEach-Object { Write-Host $_ }
       Write-Host "---------------------------------------"
-      throw "Local validation failed; aborting push. Re-run with -SkipValidate to override."
+      throw "Local validation failed; aborting push. Re-run with -SkipValidate to override. ($($_.Exception.Message))"
+    }
+    finally {
+      Remove-Item -LiteralPath $validateLog.FullName -Force -ErrorAction SilentlyContinue
     }
     Write-Info "validate-cse-project.ps1 passed."
     $perlNotice = $validateOut | Where-Object { $_ -match "PERL SYNTAX NOT CHECKED" }

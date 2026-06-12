@@ -364,10 +364,10 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 
 | Task | Status | Notes |
 |---|---|---|
-| G1 | | |
-| G2 | | |
-| G3 | | |
-| G4 | | |
+| G1 | DONE 2026-06-12 (byte-identical both files) | CW 1236 / TW 1445 `$val{$expr} = $v // 0;` → `$val{$expr} = $v;`. Confirmed all `%val` readers guard defined-ness first: CW 1277/1708 (`next unless defined`), 1883 (status N/A gate); TW 1473/1873/2019 same. `-RequirePerl` green, counts unchanged. **Behavior change**: missing metrics no longer deduct ~29 pts from category grade — only visible on runs with an N/A metric; before/after on baselines needs `-BaselineRun`. |
+| G2 | DONE 2026-06-12 (CW only) | Added independent enthalpy/head route `OBJ Effs CFD XCHECK = 100 * (Hs in to out)/(abs(Specific Work CFD))` (CW ~324); repointed gate 2nd operand from `(100 * Eta TT Manual)` (self) to `OBJ Effs CFD XCHECK`; reworded the CW 605-609 comment. Threshold 0.030 unchanged; A04 target name unchanged. `-RequirePerl` green, counts unchanged. **Gate value now nonzero — confirm small (<0.03) on a healthy baseline via `-BaselineRun`.** |
+| G3 | DONE 2026-06-12 (CW only) | Added `my $mfr_raw = safeEval("mfr"); my $mfr = $mfr_raw // 0;` in the pattern-var block. Rebuilt scalar-sanity as `@scalar_sanity_trips` legs (Mtip>3, PR>10, mfr<0, mfr~0 no-flow with abs<1e-6 — no-flow leg only fires on a defined raw value, respecting P2-6's "no fixed kg/s gate"). Gate limit string updated to enumerate legs; action string now names which leg(s) tripped (CW D4). `-RequirePerl` green. **Negated/zero-mfr trip path needs a scratch/`-BaselineRun` to exercise.** |
+| G4 | DONE 2026-06-12 (both files where shared) | (a) CW registry max `300.0`→`2.0` (TW parity; GATE_CAUTION now reachable in CW). (b) `status_counts.total` += `$ngate_caution` in BOTH files (CW 2030 / TW 2136). (c) TW Quick-Ref Yplus Max row `"gate",2.0`→`"gate_warn",2.0,300.0` matching CW 595; message reworded to caution>2 / reject>300. `-RequirePerl` green, counts unchanged. **Behavior change (G4a)**: CW convergence grade now de-rates for y+ in 2–300, matching TW — record before/after on baselines via `-BaselineRun`. |
 | G5 | | |
 | G6 | | |
 | G7 | | |
@@ -378,12 +378,13 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 | P1-P12 | | |
 | J1-J11 | | |
 | S1-S6 | | |
-| T1 | | |
-| T2 | | |
-| T3 | | |
-| T4 | | |
-| T5-T10 | | |
-| O1 | | |
+| T1 | DONE 2026-06-12 | `analyze-cse-handoff.ps1`: schema_version=="1.2" guard + null-checks on trust(score/grade)/doe_fit.include after parse. `get-r4bgd11-next-action.ps1`: soft `Write-Warning` on unexpected schema_version after handoff parse. Verified: bad-schema and missing-trust both throw. |
+| T2 | DONE 2026-06-12 | `check-cse.ps1`: compute `$dupOrdinal`/`$dupCaseOnly` before mutating `$defs` (case-only check was unreachable). Verified: crafted `Foo Bar`/`foo bar` now FAILs (exit 1); fixture T6 still TODO. |
+| T3 | CODE DONE 2026-06-12 — BaselineRun-gated (unverified end-to-end; no CFX-Post on dev box) | `validate-cse-project.ps1`: added `-PassThru` to `Test-CseAliasHandoff` (returns AiMetricNames); new "Baseline handoff JSON assertions" block asserts per-case: file fetched, parses, schema_version=="1.2", top-level keys (mesh/trust/doe_fit/metrics), created_utc freshness vs run-start (600s skew tolerance), mesh.nodes/elements null-in-batch, and metrics name-set == .cse aiMetric names. Parses clean; normal validation still exit 0 / counts unchanged. **Needs one `-BaselineRun` on the CFD PC to prove assertions pass on a good run.** |
+| T4 | DONE 2026-06-12 | `run-cfdpost-case.ps1`: compute `$missing` after filter; throw listing unknown keys (unless `-All`) before any remote work. Verified: `-CaseKey CW_BASLINE` throws "Unknown -CaseKey value(s): CW_BASLINE". |
+| T7 | DONE 2026-06-12 (pinned to 1.2) | `validate-cse-project.ps1`: new "Cross-file contract audit" block + `Get-ExportGuardBlock` helper. Asserts (a) exactly one `schema_version` literal per file, equal, == "1.2"; (b) 12 shared-core aiMetric names present in both files; (c) 4-line export-guard block byte-identical CW↔TW. Green on current files. **Bump `$expectedSchema` here in the same change as the J-group.** |
+| T5,T6,T8,T9,T10 | | |
+| O1 | DONE 2026-06-12 | `push-cse.ps1`: validator pre-flight now captures ALL streams via `*>` to a temp file (so the curated FAIL block + "PERL SYNTAX NOT CHECKED" Information-stream notice survive the validator's terminating `throw`), wrapped in try/catch/finally; `$LASTEXITCODE` check kept inside try. Parses clean; happy-path push pre-flight unaffected (push not executed — DryRun only when owner asks). |
 | O2 | | |
 | O3-O9 | | |
 | W1-W7 | | |

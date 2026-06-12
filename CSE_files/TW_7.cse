@@ -784,7 +784,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "Power Error [-]",                  "GATE Power Error LE 0p025",  "%8.5f",0.025,0,    "gate",  "GATE Power Error LE 0p025      reject if > 0.025");
 ! optRow(\$r, "Rothalpy Error Rotor [-]",         "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "GATE Rothalpy Error LE 0p020   reject if > 0.020");
 ! optRow(\$r, "Efficiency Cross Check [-]",       "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0,"gate","GATE Eff Cross Check LE 0p030  investigate if > 0.030");
-! optRow(\$r, "Yplus Max [-]",                    "GATE Yplus Max LE 2 SST",    "%8.3f",2.0,  0,    "gate",  "GATE Yplus Max LE 2 SST  SST: reject > 2   Wall Fn: reject > 300");
+! optRow(\$r, "Yplus Max [-]",                    "GATE Yplus Max LE 2 SST",    "%8.3f",2.0,  300.0,"gate_warn",  "GATE Yplus Max LE 2 SST  SST caution > 2   wall-function reject > 300");
 ! optRow(\$r, "Yplus Ave [-]",                    "GATE Yplus Ave LE 1 SST",    "%8.3f",1.0,  0,    "gate",  "GATE Yplus Ave LE 1 SST  SST: reject > 1   Wall Fn: reject > 150");
 
   END
@@ -1442,7 +1442,7 @@ END
 ! foreach my $c (@constraints) {
 !   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
 !   my $v = safeEval($expr);
-!   $val{$expr} = $v // 0;
+!   $val{$expr} = $v;
 !   unless (defined $v) { $status{$lbl} = "N/A"; next; }
 !   my ($failed, $marg);
 !   if ($mn > 0 && $v < $mn) { $failed=1; $marg=($mn-$v)/abs($mn)*100; }
@@ -2133,7 +2133,7 @@ END
 !   mesh=>{ nodes=>(defined($mesh_nodes)?0+$mesh_nodes:undef), elements=>(defined($mesh_elements)?0+$mesh_elements:undef) },
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
-!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_caution+$ngate_ok+$nna },
 !   category_scores=>{
 !     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
 !     loading=>{ score=>0+$load_score, grade=>$load_grade },

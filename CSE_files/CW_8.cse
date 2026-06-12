@@ -321,6 +321,13 @@ LIBRARY:
       OBJ Effp out MAX GE 76pct = 100 * ((gamma-1)/gamma) * \
                        ln(max(OBJ Total Pressure Ratio TARGET, 1e-6)) / \
                        max(ln(max(Total Temperature Ratio, 1e-6)), 1e-6)
+      #### Independent isentropic-efficiency cross-check route (enthalpy/head):
+      #### ideal isentropic head over actual specific work. This uses a different
+      #### thermodynamic path than Eta TT Manual (pressure/temperature ratios), so
+      #### GATE Eff Cross Check below can actually detect a discrepancy. (Previously
+      #### the gate compared OBJ Effs out with itself and was identically zero.)
+      OBJ Effs CFD XCHECK = 100 * (Hs in to out / 1 [J kg^-1]) / \
+                       max(abs(Specific Work CFD / 1 [J kg^-1]), 1e-6)
 
       #### Work and power
       OBJ Input Power MIN W       = abs(mfr) * Specific Work CFD
@@ -448,7 +455,7 @@ LIBRARY:
       CSE Stream TE Fraction INFO = 0.749
 
       #### Efficiency cross-check: solver variable vs manual calculation
-      GATE Eff Cross Check LE 0p030 = abs(OBJ Effs out GE 74pct - (100 * Eta TT Manual)) / \
+      GATE Eff Cross Check LE 0p030 = abs(OBJ Effs out GE 74pct - OBJ Effs CFD XCHECK) / \
                                max(OBJ Effs out GE 74pct, 1e-6)
 
       #### Mesh quality (auto-detected wall region from getDomainInfo)
@@ -602,11 +609,12 @@ COMMENT:Overall Performance
   Comment Text = \
   <p>Key aerodynamic and thermodynamic performance at wheel inlet and \
   outlet. All values auto-detected from the loaded solution.</p> \
-  <p><b>Eta TT Manual</b> is computed independently from the solver \
-  efficiency variable using only pressure and temperature ratios. A \
-  discrepancy greater than 3% vs OBJ Effs out GE 74pct indicates a reference pressure \
-  or rotating-frame mismatch and should be investigated before using \
-  the efficiency values for optimization.</p> \
+  <p><b>Eta TT Manual</b> (pressure/temperature-ratio route) is cross-checked \
+  against <b>OBJ Effs CFD XCHECK</b>, an independent enthalpy/head efficiency \
+  (ideal isentropic head over actual specific work). A discrepancy greater than \
+  3% (GATE Eff Cross Check) indicates a reference-pressure or rotating-frame \
+  mismatch and should be investigated before using the efficiency values for \
+  optimization.</p> \
   <p><b>D te</b> is computed dynamically from \
   2*areaAve(Radius)@Stream Blade TE and updates automatically for every \
   design variant in a DOE loop.</p>
@@ -1217,7 +1225,7 @@ END
 !   ["Power Error",                "GATE Power Error LE 0p025",      0,    0.050, 20, 0,  "run more iterations - energy balance failing",   "G"],
 !   ["Mass Flow Imbalance",        "GATE Mass Flow Imbalance LE 0p030",0,  0.050, 20, 0,  "check inlet/outlet locator, boundary setup, and convergence", "G"],
 !   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0, 0.050, 15, 0,  "check mesh quality and rotating interface",     "G"],
-!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",        0,    300.0, 10, 0,  "refine first near-wall cell layer",             "G"],
+!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",        0,    2.0, 10, 0,  "refine first near-wall cell layer",             "G"],
 ! );
 
 ! # -----------------------------------------------------------------------
@@ -1233,7 +1241,7 @@ END
 ! foreach my $c (@constraints) {
 !   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
 !   my $v = safeEval($expr);
-!   $val{$expr} = $v // 0;
+!   $val{$expr} = $v;
 !   unless (defined $v) { $status{$lbl} = "N/A"; next; }
 !   my ($failed, $marg);
 !   if ($mn > 0 && $v < $mn) {
@@ -1356,6 +1364,13 @@ END
 ! my $span_idx  = safeEval("OPT CW Span Match Priority Index INFO") // 0;
 ! my $load_bias = safeEval("OPT CW Loading Bias INFO") // 0;
 ! my $first_move_idx = safeEval("OPT CW First Move Severity INFO") // 0;
+! # Mass flow for the scalar-sanity gate. Keep the raw (possibly undef) value so
+! # the no-flow leg only trips on a genuinely extracted near-zero/negative mfr,
+! # not when mfr simply failed to evaluate (undef). The 1e-6 kg/s threshold is a
+! # no-flow detector (dead/collapsed solve where in~out~0), NOT a machine-size
+! # flow-rate gate (see P2-6: absolute kg/s gates are machine-size dependent).
+! my $mfr_raw = safeEval("mfr");
+! my $mfr = $mfr_raw // 0;
 
 ! my @core_exprs = (
 !   "mfr","Pt in","Pt out","Tt in","Tt out","H in","H out",
@@ -1611,7 +1626,12 @@ END
 ! my $gate_fail_mass  = $gate_v_mass  > 0.050 ? 1 : 0;
 ! my $gate_fail_roth  = $gate_v_roth  > 0.050 ? 1 : 0;
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
-! my $gate_fail_scalar_sanity = ($mtip > 3.0 || $pr > 10.0 || $mfr < 0.0) ? 1 : 0;
+! my @scalar_sanity_trips;
+! push @scalar_sanity_trips, sprintf("Mtip>3.0 (%.3g)", $mtip) if $mtip > 3.0;
+! push @scalar_sanity_trips, sprintf("PR>10.0 (%.3g)", $pr) if $pr > 10.0;
+! push @scalar_sanity_trips, sprintf("mfr<0 (%.4g)", $mfr_raw) if defined($mfr_raw) && $mfr_raw < 0.0;
+! push @scalar_sanity_trips, sprintf("mfr~0 no-flow (%.4g)", $mfr_raw) if defined($mfr_raw) && abs($mfr_raw) < 1e-6;
+! my $gate_fail_scalar_sanity = @scalar_sanity_trips ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
 ! my $gate_fail_yplus_wall = ($yplus_max > 300.0 || ($yplus_avg > 0 && ($yplus_avg < 30.0 || $yplus_avg > 150.0))) ? 1 : 0;
 ! my $yplus_interpretation = $gate_fail_yplus_wall ? "fails high-Re wall-function screening" :
@@ -1626,7 +1646,7 @@ END
 ! addReliabilityGate("Mass-flow balance", "GATE Mass Flow Imbalance LE 0p030", $gate_v_mass, "<=0.030 caution / <=0.050 hard", $gate_fail_mass?"FAIL":($gate_caution_mass?"CAUTION":"PASS"), $gate_fail_mass, "confirm inlet/outlet locators and run enough iterations for periodic mass balance before geometry DOE");
 ! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020 caution / <=0.050 hard", $gate_fail_roth?"FAIL":($gate_caution_roth?"CAUTION":"PASS"), $gate_fail_roth, "compare streamwise LE/TE and inlet/outlet rothalpy diagnostics before moving LE/TE locators");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
-! addReliabilityGate("CSE scalar sanity", "SIM Mtip LE 1p25", $mtip, "Mtip < 3 and PR < 10 for a finite diagnostic", $gate_fail_scalar_sanity?"FAIL":"PASS", $gate_fail_scalar_sanity, "reject this handoff as a locator/boundary extraction problem before interpreting aero trends");
+! addReliabilityGate("CSE scalar sanity", "SIM Mtip LE 1p25", $mtip, "Mtip < 3, PR < 10, and mfr > 0 (non-zero) for a finite diagnostic", $gate_fail_scalar_sanity?"FAIL":"PASS", $gate_fail_scalar_sanity, ($gate_fail_scalar_sanity ? "tripped legs: ".join("; ", @scalar_sanity_trips).". Reject this handoff as a locator/boundary extraction problem before interpreting aero trends" : "reject this handoff as a locator/boundary extraction problem before interpreting aero trends"));
 ! addReliabilityGate("Yplus wall treatment", "GATE Yplus Max LE 2 SST", $yplus_max, "SST max <=2; k-e avg 30-150 and max <=300", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "match the mesh to the turbulence model before DOE: SST needs wall-resolved y+; high-Re k-e needs wall-function y+ average 30-150 and max below about 300");
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
@@ -2007,7 +2027,7 @@ END
 !   mesh=>{ nodes=>(defined($mesh_nodes)?0+$mesh_nodes:undef), elements=>(defined($mesh_elements)?0+$mesh_elements:undef) },
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
-!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_caution+$ngate_ok+$nna },
 !   category_scores=>{
 !     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
 !     loading=>{ score=>0+$load_score, grade=>$load_grade },

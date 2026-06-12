@@ -105,14 +105,20 @@ function Get-ExpressionDefinitions {
     if ($trimmed -match '^([^#!>][^=]*?)\s*=\s*(.+)$') {
       $name = $Matches[1].Trim()
       $lineNo = $i + 1
-      if ($defs.ContainsKey($name)) {
+      # Compute both collision verdicts BEFORE mutating $defs: an ordinal dup
+      # (exact same spelling) and a case-only dup (differs only by case from a
+      # prior name). Reading $defs/$seenIgnoreCase after inserting $name made
+      # the case-only check unreachable (the name was always present by then).
+      $dupOrdinal = $defs.ContainsKey($name)
+      $dupCaseOnly = (-not $dupOrdinal) -and $seenIgnoreCase.ContainsKey($name)
+      if ($dupOrdinal) {
         Add-Issue "${File}:$lineNo duplicate CEL expression '$name' first seen at line $($defs[$name])"
       }
       else {
         $defs[$name] = $lineNo
       }
 
-      if ($seenIgnoreCase.ContainsKey($name) -and -not $defs.ContainsKey($name)) {
+      if ($dupCaseOnly) {
         Add-Issue "${File}:$lineNo case-only CEL expression collision '$name' near line $($seenIgnoreCase[$name])"
       }
       elseif (-not $seenIgnoreCase.ContainsKey($name)) {

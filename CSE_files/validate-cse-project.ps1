@@ -41,7 +41,8 @@ function Test-CseAliasHandoff {
   param(
     [Parameter(Mandatory = $true)][string]$Path,
     [Parameter(Mandatory = $true)][string]$Prefix,
-    [switch]$Quiet
+    [switch]$Quiet,
+    [switch]$PassThru
   )
 
   if (-not (Test-Path -LiteralPath $Path)) {
@@ -160,6 +161,16 @@ function Test-CseAliasHandoff {
   if (-not $Quiet) {
     Write-Host ("{0}: {1} aliases, {2} aiMetric entries.{3}" -f (Split-Path -Leaf $Path), $aliases.Count, $aiMetrics.Count, $gapText)
   }
+
+  if ($PassThru) {
+    return [pscustomobject]@{
+      Path = $Path
+      Prefix = $Prefix
+      AliasCount = $aliases.Count
+      AiMetricCount = $aiMetrics.Count
+      AiMetricNames = @($aiMetrics | ForEach-Object { $_.Metric })
+    }
+  }
 }
 
 function Invoke-CseAliasAuditExpectedFailure {
@@ -192,6 +203,21 @@ function Invoke-CseAliasAuditExpectedFailure {
   Write-Host ("{0}: failed as expected" -f (Split-Path -Leaf $Path))
 }
 
+function Get-ExportGuardBlock {
+  param([Parameter(Mandatory = $true)][string]$Path)
+  # Return the 4-line AI-handoff export-guard anchor (the `if (!defined(&aiJson)...`
+  # line plus the 3 lines that set status/error and warn) as a single string, so
+  # the cross-file contract audit can assert it is byte-identical across files.
+  $lines = @(Get-Content -LiteralPath $Path)
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match 'if \(!defined\(&aiJson\)') {
+      if ($i + 3 -ge $lines.Count) { return $null }
+      return ($lines[$i..($i + 3)] -join "`n")
+    }
+  }
+  return $null
+}
+
 $checkCse = Join-Path $repoRoot "tools\check-cse.ps1"
 $cseFiles = @(
   (Join-Path $cseRoot "CW_8.cse"),
@@ -211,6 +237,68 @@ Invoke-CheckedBlock -Label "CSE static syntax" -Block {
 Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
   Test-CseAliasHandoff -Path (Join-Path $cseRoot "CW_8.cse") -Prefix "A"
   Test-CseAliasHandoff -Path (Join-Path $cseRoot "TW_7.cse") -Prefix "B"
+}
+
+# Cross-file contract audit: keeps CW_8/TW_7 in lock-step on the machine-readable
+# handoff contract so U5-style drift cannot reappear. Pinned to the current
+# schema; bump $expectedSchema here in the same change as the J-group schema bump.
+Invoke-CheckedBlock -Label "Cross-file contract audit (schema 1.2)" -Block {
+  $expectedSchema = "1.2"
+  $cwPath = Join-Path $cseRoot "CW_8.cse"
+  $twPath = Join-Path $cseRoot "TW_7.cse"
+  $issues = New-Object System.Collections.Generic.List[string]
+
+  # (a) schema_version literal: exactly one per file, equal across files, == expected.
+  $schemaOf = @{}
+  foreach ($p in @($cwPath, $twPath)) {
+    $leaf = Split-Path -Leaf $p
+    $found = @(Select-String -LiteralPath $p -Pattern 'schema_version\s*=>\s*"([^"]+)"' -AllMatches |
+      ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value })
+    if ($found.Count -ne 1) {
+      [void]$issues.Add("${leaf}: expected exactly one schema_version literal, found $($found.Count)")
+    }
+    else {
+      $schemaOf[$leaf] = $found[0]
+      if ($found[0] -ne $expectedSchema) {
+        [void]$issues.Add("${leaf}: schema_version '$($found[0])' != expected '$expectedSchema'")
+      }
+    }
+  }
+  if ($schemaOf.Count -eq 2 -and $schemaOf["CW_8.cse"] -ne $schemaOf["TW_7.cse"]) {
+    [void]$issues.Add("schema_version mismatch: CW='$($schemaOf['CW_8.cse'])' TW='$($schemaOf['TW_7.cse'])'")
+  }
+
+  # (b) shared-core aiMetric names present in BOTH files (machine-independent core).
+  $sharedCore = @(
+    "mass_flow", "mass_flow_imbalance", "cp_jkgk", "cv_jkgk", "gamma", "theta",
+    "delta", "power_error", "rothalpy_error", "efficiency_cross_check",
+    "yplus_max", "bpf_hz"
+  )
+  $cwInfo = Test-CseAliasHandoff -Path $cwPath -Prefix "A" -Quiet -PassThru
+  $twInfo = Test-CseAliasHandoff -Path $twPath -Prefix "B" -Quiet -PassThru
+  foreach ($entry in @(
+      [pscustomobject]@{ Leaf = "CW_8.cse"; Names = @($cwInfo.AiMetricNames) },
+      [pscustomobject]@{ Leaf = "TW_7.cse"; Names = @($twInfo.AiMetricNames) })) {
+    $missing = @($sharedCore | Where-Object { $entry.Names -notcontains $_ })
+    if ($missing.Count -gt 0) {
+      [void]$issues.Add("$($entry.Leaf): missing shared-core aiMetric(s): $($missing -join ', ')")
+    }
+  }
+
+  # (c) export-guard block byte-identical across files.
+  $cwGuard = Get-ExportGuardBlock $cwPath
+  $twGuard = Get-ExportGuardBlock $twPath
+  if (-not $cwGuard) { [void]$issues.Add("CW_8.cse: export-guard anchor not found") }
+  if (-not $twGuard) { [void]$issues.Add("TW_7.cse: export-guard anchor not found") }
+  if ($cwGuard -and $twGuard -and $cwGuard -ne $twGuard) {
+    [void]$issues.Add("export-guard block differs between CW_8.cse and TW_7.cse")
+  }
+
+  if ($issues.Count -gt 0) {
+    foreach ($i in $issues) { Write-Host "FAIL: $i" }
+    throw "Cross-file contract audit failure(s):`n$($issues -join "`n")"
+  }
+  Write-Host ("Cross-file contract audit OK: schema {0}, {1} shared-core metrics present in both, export-guard identical." -f $expectedSchema, $sharedCore.Count)
 }
 
 if (-not $SkipAliasFixtureTests) {
@@ -257,10 +345,17 @@ if ($BaselineRun) {
   if (-not (Test-Path -LiteralPath $baselineRunner)) {
     throw "Missing CFX-Post baseline runner: $baselineRunner"
   }
+  # Capture the run start (UTC) so we can reject a STALE handoff: run-cfdpost-case
+  # fetches handoffJson from a persistent workDir with -Optional, so a leftover
+  # JSON from a previous run would otherwise pass ExitCode==0 unnoticed.
+  $baselineStartUtc = (Get-Date).ToUniversalTime()
+  $clockSkewToleranceSec = 600
+
   Invoke-CheckedBlock -Label "CFX-Post baseline cases" -Block {
     & $baselineRunner -CaseKey $CaseKey -RunId $runId
   }
-  $summaryPath = Join-Path (Join-Path $repoRoot "remote_runs") (Join-Path $runId "summary.json")
+  $localRunDir = Join-Path (Join-Path $repoRoot "remote_runs") $runId
+  $summaryPath = Join-Path $localRunDir "summary.json"
   if (-not (Test-Path -LiteralPath $summaryPath)) {
     throw "Baseline runner did not produce summary: $summaryPath"
   }
@@ -269,6 +364,106 @@ if ($BaselineRun) {
   if ($failedCases.Count -gt 0) {
     $failedText = ($failedCases | ForEach-Object { "$($_.Case) exit $($_.ExitCode)" }) -join ", "
     throw "CFX-Post baseline case failure(s): $failedText"
+  }
+
+  # ----------------------------------------------------------------------
+  # Assert on the GENERATED handoff JSON for each case. ExitCode==0 alone
+  # does not prove the export macro ran (it is wrapped in eval; failures
+  # only surface in HTML). Verify the JSON exists, parses, matches schema,
+  # is fresh, has the expected shape, and carries exactly the aiMetric set
+  # declared in the matching .cse.
+  Invoke-CheckedBlock -Label "Baseline handoff JSON assertions" -Block {
+    $configPath = Join-Path $repoRoot "config\cfd-pipeline.json"
+    if (-not (Test-Path -LiteralPath $configPath)) {
+      throw "Missing pipeline config for baseline assertions: $configPath"
+    }
+    $pipeline = Get-Content -Raw -LiteralPath $configPath | ConvertFrom-Json
+
+    # aiMetric name set per CSE file (canonical contract for the metrics array).
+    $aiMetricByCse = @{}
+    $cwInfo = Test-CseAliasHandoff -Path (Join-Path $cseRoot "CW_8.cse") -Prefix "A" -Quiet -PassThru
+    $twInfo = Test-CseAliasHandoff -Path (Join-Path $cseRoot "TW_7.cse") -Prefix "B" -Quiet -PassThru
+    $aiMetricByCse["CW_8.cse"] = @($cwInfo.AiMetricNames)
+    $aiMetricByCse["TW_7.cse"] = @($twInfo.AiMetricNames)
+
+    $wanted = @{}
+    foreach ($key in $CaseKey) { $wanted[$key] = $true }
+    $selected = @($pipeline.cfdpostCases | Where-Object { $wanted.ContainsKey($_.key) })
+
+    $assertIssues = New-Object System.Collections.Generic.List[string]
+    foreach ($case in $selected) {
+      $cseLeaf = Split-Path -Leaf ([string]$case.cse)
+      $handoffLeaf = "$($case.key)_$($case.handoffJson)"
+      $handoffPath = Join-Path $localRunDir $handoffLeaf
+
+      if (-not (Test-Path -LiteralPath $handoffPath)) {
+        [void]$assertIssues.Add("$($case.key): handoff JSON not fetched: $handoffPath")
+        continue
+      }
+
+      try {
+        $h = Get-Content -Raw -LiteralPath $handoffPath | ConvertFrom-Json
+      }
+      catch {
+        [void]$assertIssues.Add("$($case.key): handoff JSON does not parse ($handoffPath): $($_.Exception.Message)")
+        continue
+      }
+
+      $sv = [string]$h.schema_version
+      if ($sv -ne "1.2") {
+        [void]$assertIssues.Add("$($case.key): schema_version '$sv' (expected 1.2)")
+      }
+
+      foreach ($topKey in @("mesh", "trust", "doe_fit", "metrics")) {
+        if ($null -eq $h.$topKey) {
+          [void]$assertIssues.Add("$($case.key): missing top-level key '$topKey'")
+        }
+      }
+
+      # Freshness: created_utc must be at/after the run start (minus skew).
+      $created = $null
+      if ($h.created_utc) {
+        try { $created = ([datetime]::Parse([string]$h.created_utc, $null, [Globalization.DateTimeStyles]::AssumeUniversal -bor [Globalization.DateTimeStyles]::AdjustToUniversal)) }
+        catch { $created = $null }
+      }
+      if ($null -eq $created) {
+        [void]$assertIssues.Add("$($case.key): created_utc missing or unparseable ('$($h.created_utc)')")
+      }
+      elseif ($created -lt $baselineStartUtc.AddSeconds(-$clockSkewToleranceSec)) {
+        [void]$assertIssues.Add("$($case.key): STALE handoff - created_utc $($created.ToString('o')) predates run start $($baselineStartUtc.ToString('o')) beyond ${clockSkewToleranceSec}s skew")
+      }
+
+      # Batch runs cannot populate mesh counts (runCCL is GUI-only): expect null.
+      if ($null -ne $h.mesh) {
+        if ($null -ne $h.mesh.nodes -or $null -ne $h.mesh.elements) {
+          [void]$assertIssues.Add("$($case.key): mesh.nodes/elements expected null in batch but got nodes=$($h.mesh.nodes) elements=$($h.mesh.elements)")
+        }
+      }
+
+      # Metric-name set must equal the aiMetric names in the matching .cse.
+      $expectedNames = $aiMetricByCse[$cseLeaf]
+      if ($null -eq $expectedNames) {
+        [void]$assertIssues.Add("$($case.key): no aiMetric reference set for cse '$cseLeaf'")
+      }
+      else {
+        $actualNames = @($h.metrics | ForEach-Object { [string]$_.name })
+        $missingNames = @($expectedNames | Where-Object { $actualNames -notcontains $_ })
+        $extraNames = @($actualNames | Where-Object { $expectedNames -notcontains $_ })
+        if ($missingNames.Count -gt 0) {
+          [void]$assertIssues.Add("$($case.key): metrics missing aiMetric name(s): $($missingNames -join ', ')")
+        }
+        if ($extraNames.Count -gt 0) {
+          [void]$assertIssues.Add("$($case.key): metrics has unexpected name(s) not in .cse: $($extraNames -join ', ')")
+        }
+      }
+
+      Write-Host ("{0}: handoff JSON OK ({1} metrics, schema {2})" -f $case.key, @($h.metrics).Count, $sv)
+    }
+
+    if ($assertIssues.Count -gt 0) {
+      foreach ($issue in $assertIssues) { Write-Host "FAIL: $issue" }
+      throw "Baseline handoff JSON assertion failure(s):`n$($assertIssues -join "`n")"
+    }
   }
 }
 

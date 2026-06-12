@@ -15,6 +15,14 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $config = Get-CfdPipelineConfig -ConfigPath $ConfigPath
 $cases = @($config.cfdpostCases)
 if (-not $All) {
+  $known = @{}
+  foreach ($c in $cases) { $known[$c.key] = $true }
+  # Detect typo'd / unknown keys instead of silently running the subset that
+  # happened to match (e.g. -CaseKey TW_BASELINE,CW_BASLINE would run TW only).
+  $missing = @($CaseKey | Where-Object { -not $known.ContainsKey($_) })
+  if ($missing.Count -gt 0) {
+    throw "Unknown -CaseKey value(s): $($missing -join ', '). Known cases: $(@($cases | ForEach-Object { $_.key }) -join ', ')."
+  }
   $wanted = @{}
   foreach ($key in $CaseKey) { $wanted[$key] = $true }
   $cases = @($cases | Where-Object { $wanted.ContainsKey($_.key) })

@@ -13,6 +13,22 @@ if (-not (Test-Path -LiteralPath $HandoffJson)) {
 }
 
 $handoff = Get-Content -Raw -LiteralPath $HandoffJson | ConvertFrom-Json
+
+# Contract guard: refuse to emit a confident-looking recommendation from a
+# handoff whose schema we do not understand. Without this, a renamed/missing
+# key silently coerces to 0 below ([double]/[int]) and looks authoritative.
+$AcceptedSchemaVersion = "1.2"
+$sv = [string]$handoff.schema_version
+if ($sv -ne $AcceptedSchemaVersion) {
+  throw "Unsupported ai_handoff schema_version '$sv' (expected $AcceptedSchemaVersion): $HandoffJson"
+}
+if ($null -eq $handoff.trust -or $null -eq $handoff.trust.score -or $null -eq $handoff.trust.grade) {
+  throw "ai_handoff missing required 'trust' (score/grade): $HandoffJson"
+}
+if ($null -eq $handoff.doe_fit -or $null -eq $handoff.doe_fit.include) {
+  throw "ai_handoff missing required 'doe_fit.include': $HandoffJson"
+}
+
 if (-not $OutputDirectory) {
   $OutputDirectory = Split-Path -Parent (Resolve-Path -LiteralPath $HandoffJson)
 }

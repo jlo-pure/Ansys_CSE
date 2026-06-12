@@ -52,6 +52,10 @@ if (Test-Path -LiteralPath $remoteRunsRoot) {
     Select-Object -First 1
   if ($latestCseHandoffFile) {
     $latestCseHandoff = Get-Content -Raw -LiteralPath $latestCseHandoffFile.FullName | ConvertFrom-Json
+    $sv = [string]$latestCseHandoff.schema_version
+    if ($sv -ne "1.2") {
+      Write-Warning "Latest CW_8 handoff has unexpected schema_version '$sv' (expected 1.2): $($latestCseHandoffFile.FullName). Metric reads below may be unreliable."
+    }
     $latestCseHandoff | Add-Member -NotePropertyName localPath -NotePropertyValue $latestCseHandoffFile.FullName -Force
   }
 }
