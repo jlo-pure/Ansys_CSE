@@ -56,12 +56,14 @@ param(
     "CW_8.cse",
     "TW_7.cse",
     "automotive_helpers.cse",
-    "README.md",
-    "validate-cse-project.ps1"
+    "README.md"
   ),
+  [int]$KeepBackups = 25,
   [switch]$DryRun,
   [switch]$NoBackup,
-  [switch]$SkipValidate
+  [switch]$SkipValidate,
+  [switch]$NoRequirePerl,
+  [switch]$Force
 )
 
 $ErrorActionPreference = "Stop"
@@ -84,10 +86,76 @@ function Invoke-Remote {
   return ($out | Out-String).Trim()
 }
 
+# Default deploy set. -Files entries outside this set need -Force (O9); e.g. an
+# archived save\ Vista TF file must never be deployed. NOTE: validate-cse-project.ps1
+# is intentionally NOT pushed - it depends on tools\ and test_fixtures\ that do not
+# exist on the CFD PC, so validation is dev-side only (O5).
+$DefaultFileSet = @("CW_8.cse", "TW_7.cse", "automotive_helpers.cse", "README.md")
+$PushLogDir = Join-Path $cseRoot "push_logs"
+$ManifestPath = Join-Path $PushLogDir "latest.json"
+
+# Fetch current remote SHA-256 for each named file (used for drift check + verify).
+function Get-RemoteFileHashes {
+  param([Parameter(Mandatory = $true)][string[]]$Names)
+  $list = ($Names | ForEach-Object { "'" + $_ + "'" }) -join ","
+  $script = @"
+foreach (`$n in @($list)) {
+  `$p = Join-Path '$RemoteDir' `$n
+  if (Test-Path -LiteralPath `$p) {
+    Write-Output ("{0}={1}" -f `$n, (Get-FileHash -LiteralPath `$p -Algorithm SHA256).Hash)
+  } else {
+    Write-Output ("{0}=MISSING" -f `$n)
+  }
+}
+"@
+  $out = Invoke-Remote -Command $script
+  $map = @{}
+  foreach ($line in ($out -split "`r?`n")) {
+    if ($line -match '^(.+)=([0-9A-Fa-f]+|MISSING)$') { $map[$Matches[1]] = $Matches[2] }
+  }
+  return $map
+}
+
+# Prune remote backups beyond -KeepBackups (O3). -WhatIf only lists.
+function Invoke-RemoteBackupPrune {
+  param([switch]$WhatIf)
+  if ($NoBackup -or $KeepBackups -le 0) { return }
+  $listScript = @"
+`$all = @(Get-ChildItem -LiteralPath '$RemoteBackupRoot' -Directory -Filter 'push_*' -ErrorAction SilentlyContinue | Sort-Object Name)
+if (`$all.Count -gt $KeepBackups) { `$all[0..(`$all.Count - $KeepBackups - 1)] | ForEach-Object { Write-Output `$_.Name } }
+"@
+  $old = @((Invoke-Remote -Command $listScript) -split "`r?`n" | Where-Object { $_ })
+  if ($old.Count -eq 0) { Write-Info "No old backups to prune (keep newest $KeepBackups)."; return }
+  if ($WhatIf) {
+    Write-Info "[dry-run] would prune $($old.Count) backup folder(s): $($old -join ', ')."
+    return
+  }
+  $del = ($old | ForEach-Object { "'" + $_ + "'" }) -join ","
+  $delScript = @"
+foreach (`$n in @($del)) { Remove-Item -LiteralPath (Join-Path '$RemoteBackupRoot' `$n) -Recurse -Force -ErrorAction SilentlyContinue }
+"@
+  Invoke-Remote -Command $delScript | Out-Null
+  Write-Info "Pruned $($old.Count) old backup folder(s) beyond the newest $KeepBackups."
+}
+
 # ---------------------------------------------------------------------------
 # Resolve and sanity-check the local files first.
 # ---------------------------------------------------------------------------
 Write-Step "Local files"
+# O9: reject path-qualified names (a 'save\X' would embed a backslash in the scp
+# target) and warn+require -Force for any file outside the default deploy set.
+$badNames = @($Files | Where-Object { $_ -match '[\\/]' })
+if ($badNames.Count -gt 0) {
+  throw "Refusing path-qualified -Files name(s) (no '\' or '/' allowed): $($badNames -join ', ')."
+}
+$outsideDefault = @($Files | Where-Object { $DefaultFileSet -notcontains $_ })
+if ($outsideDefault.Count -gt 0) {
+  if (-not $Force) {
+    throw "These -Files entries are outside the default deploy set: $($outsideDefault -join ', '). Re-run with -Force only if you really mean to deploy them (never push archived save\ Vista TF files)."
+  }
+  Write-Warning "Pushing file(s) outside the default deploy set (-Force): $($outsideDefault -join ', ')."
+}
+
 $localFiles = @()
 foreach ($name in $Files) {
   $path = Join-Path $cseRoot $name
@@ -118,8 +186,11 @@ if (-not $SkipValidate) {
     # which 2>&1 cannot see) survive even when the validator throws.
     $validateLog = New-TemporaryFile
     $validateOut = @()
+    # O4: enforce the embedded-Perl syntax check before a production push by
+    # default (this box has Git-for-Windows perl). -NoRequirePerl opts out.
+    $requirePerl = -not $NoRequirePerl
     try {
-      & $validator -SkipVistaTf *> $validateLog.FullName
+      & $validator -SkipVistaTf -RequirePerl:$requirePerl *> $validateLog.FullName
       $validateCode = $LASTEXITCODE
       $validateOut = @(Get-Content -LiteralPath $validateLog.FullName -ErrorAction SilentlyContinue)
       if ($validateCode -ne 0) {
@@ -151,11 +222,42 @@ if (-not $SkipValidate) {
 # Confirm the remote is reachable over SSH with non-interactive key auth.
 # ---------------------------------------------------------------------------
 Write-Step "Remote connectivity ($RemoteHost)"
-$remoteHostName = & ssh -o BatchMode=yes -o ConnectTimeout=8 $RemoteHost "hostname" 2>&1
+# O7: do not redirect native stderr into the success variable under EAP=Stop -
+# a benign stderr line would wrap as a NativeCommandError. Test $LASTEXITCODE only.
+$remoteHostName = & ssh -o BatchMode=yes -o ConnectTimeout=8 $RemoteHost "hostname"
 if ($LASTEXITCODE -ne 0) {
-  throw "Cannot reach '$RemoteHost' over SSH with key auth. Check ~/.ssh/config, the key, and that the CFD PC is on the LAN. ssh said: $($remoteHostName | Out-String)"
+  throw "Cannot reach '$RemoteHost' over SSH with key auth. Check ~/.ssh/config, the key, and that the CFD PC is on the LAN."
 }
 Write-Info "Connected to $($remoteHostName.Trim())."
+
+# ---------------------------------------------------------------------------
+# Remote-drift detection (O2): compare current remote hashes against the
+# manifest from our last push. A CFD-PC-side hotfix would otherwise be silently
+# clobbered. Degrades gracefully when no manifest exists yet.
+# ---------------------------------------------------------------------------
+Write-Step "Remote-drift check"
+if (Test-Path -LiteralPath $ManifestPath) {
+  $manifest = Get-Content -Raw -LiteralPath $ManifestPath | ConvertFrom-Json
+  $recorded = @{}
+  foreach ($e in @($manifest.files)) { $recorded[[string]$e.name] = [string]$e.sha256 }
+  $currentRemote = Get-RemoteFileHashes -Names @($localFiles | ForEach-Object { $_.Name })
+  $drifted = @()
+  foreach ($f in $localFiles) {
+    $rh = $currentRemote[$f.Name]
+    $known = $recorded[$f.Name]
+    if ($known -and $rh -and $rh -ne "MISSING" -and $rh -ne $known) {
+      $drifted += $f.Name
+      Write-Warning ("Remote drift: {0} on {1} differs from last-pushed hash (remote {2} != manifest {3})." -f $f.Name, $RemoteHost, $rh.Substring(0, 12), $known.Substring(0, 12))
+    }
+  }
+  if ($drifted.Count -gt 0 -and -not $Force) {
+    throw "Remote file(s) changed since the last push: $($drifted -join ', '). A CFD-PC-side edit would be overwritten. Re-run with -Force to proceed (a backup is still taken first)."
+  }
+  if ($drifted.Count -gt 0) { Write-Info "Proceeding despite drift (-Force)." }
+  else { Write-Info "No remote drift vs last push manifest." }
+} else {
+  Write-Info "No push manifest yet ($ManifestPath); skipping drift check."
+}
 
 # ---------------------------------------------------------------------------
 # Back up current remote copies into a timestamped folder, then push.
@@ -209,6 +311,8 @@ foreach ($f in $localFiles) {
 }
 
 if ($DryRun) {
+  Write-Step "Prune preview"
+  Invoke-RemoteBackupPrune -WhatIf
   Write-Step "Dry run complete"
   Write-Info "No remote changes were made."
   return
@@ -254,6 +358,28 @@ if ($failures.Count -gt 0) {
   $restoreNote = if (-not $NoBackup) { " Restore from $backupDir if needed." } else { "" }
   throw "Verification failed for: $($failures -join ', ').$restoreNote"
 }
+
+# ---------------------------------------------------------------------------
+# Write the push manifest (O2): the drift baseline for the next run. Committed
+# to the repo so the baseline survives a dev-box reimage.
+# ---------------------------------------------------------------------------
+New-Item -ItemType Directory -Force -Path $PushLogDir | Out-Null
+$manifestObj = [ordered]@{
+  stamp     = $stamp
+  host      = $remoteHostName.Trim()
+  dir       = $RemoteDir
+  backupDir = if (-not $NoBackup) { $backupDir } else { $null }
+  files     = @($localFiles | ForEach-Object { [ordered]@{ name = $_.Name; bytes = $_.Length; sha256 = $_.Hash } })
+}
+$manifestJson = $manifestObj | ConvertTo-Json -Depth 5
+$stampManifest = Join-Path $PushLogDir ("push_{0}.json" -f $stamp)
+$manifestJson | Set-Content -LiteralPath $stampManifest -Encoding ASCII
+$manifestJson | Set-Content -LiteralPath $ManifestPath -Encoding ASCII
+Write-Info "Wrote push manifest: $(Split-Path -Leaf $stampManifest) + latest.json (commit latest.json to keep the drift baseline)."
+
+# Prune old remote backups beyond -KeepBackups, gated on verify success (O3).
+Write-Step "Prune remote backups (keep newest $KeepBackups)"
+Invoke-RemoteBackupPrune
 
 Write-Host "Push complete: $($localFiles.Count) file(s) verified on $($remoteHostName.Trim())."
 if (-not $NoBackup) { Write-Host "Remote backup: $backupDir" }

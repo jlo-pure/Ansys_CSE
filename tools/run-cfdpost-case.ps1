@@ -79,7 +79,12 @@ foreach (`$case in @(`$payload.cases)) {
   else {
     `$sw = [Diagnostics.Stopwatch]::StartNew()
     Push-Location `$case.workDir
+    `$prevEap = `$ErrorActionPreference
     try {
+      # The remote wrapper injects EAP='Stop'; a benign cfdpost stderr line
+      # (license chatter) would otherwise wrap as a NativeCommandError and
+      # mis-classify a good run as exit 9999. Drop to Continue for the native call.
+      `$ErrorActionPreference = 'Continue'
       & `$cfdPost -batch `$remoteCse `$case.result > `$stdout 2> `$stderr
       `$exit = `$LASTEXITCODE
     }
@@ -88,6 +93,7 @@ foreach (`$case in @(`$payload.cases)) {
       `$_.Exception.ToString() | Set-Content -LiteralPath `$stderr -Encoding ASCII
     }
     finally {
+      `$ErrorActionPreference = `$prevEap
       Pop-Location
     }
     `$sw.Stop()

@@ -385,8 +385,14 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 | T7 | DONE 2026-06-12 (pinned to 1.2) | `validate-cse-project.ps1`: new "Cross-file contract audit" block + `Get-ExportGuardBlock` helper. Asserts (a) exactly one `schema_version` literal per file, equal, == "1.2"; (b) 12 shared-core aiMetric names present in both files; (c) 4-line export-guard block byte-identical CW↔TW. Green on current files. **Bump `$expectedSchema` here in the same change as the J-group.** |
 | T5,T6,T8,T9,T10 | | |
 | O1 | DONE 2026-06-12 | `push-cse.ps1`: validator pre-flight now captures ALL streams via `*>` to a temp file (so the curated FAIL block + "PERL SYNTAX NOT CHECKED" Information-stream notice survive the validator's terminating `throw`), wrapped in try/catch/finally; `$LASTEXITCODE` check kept inside try. Parses clean; happy-path push pre-flight unaffected (push not executed — DryRun only when owner asks). |
-| O2 | | |
-| O3-O9 | | |
+| O2 | CODE DONE 2026-06-12 — needs CFD-PC `-DryRun` | push-cse: drift check before backup (fetch remote hashes via new `Get-RemoteFileHashes`, compare to `push_logs\latest.json`; per-file `Write-Warning` on drift; require `-Force` to proceed). After verify, write `push_logs\push_<stamp>.json` + `latest.json` ({stamp,host,dir,backupDir,files[{name,bytes,sha256}]}). `latest.json` is not gitignored (commit it as the drift baseline). **Unverified — even `-DryRun` needs the CFD PC reachable.** |
+| O3 | CODE DONE 2026-06-12 — needs CFD-PC `-DryRun` | push-cse `-KeepBackups=25`; `Invoke-RemoteBackupPrune` prunes `push_*` beyond newest N after verify success; `-WhatIf` preview in the dry-run path; skipped under `-NoBackup`. Unverified (remote). |
+| O4 | DONE 2026-06-12 | push-cse pre-flight now passes `-RequirePerl` by default (`$requirePerl = -not $NoRequirePerl`); added `-NoRequirePerl` escape hatch. Parse-checked. |
+| O5 | DONE 2026-06-12 | Dropped `validate-cse-project.ps1` from push-cse's default `-Files` set (depends on `tools\`/`test_fixtures\` absent on CFD PC); documented dev-side-only validation in the script header (README note belongs to W-group). |
+| O6 | BLOCKED on DEC-2 | Not started — Workbench-side reader location on CFD PC unknown. |
+| O7 | CODE DONE 2026-06-12 — remote path unverified | push-cse SSH probe drops `2>&1`, tests `$LASTEXITCODE` only. run-cfdpost-case remote script saves/sets `$ErrorActionPreference='Continue'` around the native `cfdpost` call and restores in finally (benign stderr no longer mis-classifies as 9999). Parse-checked; remote behavior unverified. |
+| O8 | | not started (dead/stale runner code) |
+| O9 | DONE 2026-06-12 | push-cse rejects path-qualified `-Files` names (`[\\/]`) and warns+requires `-Force` for any file outside the default set. Verified: `save\x.cse` and `random_extra.cse` both throw before SSH. |
 | W1-W7 | | |
 | DEC-1..5 | | owner responses |
 
