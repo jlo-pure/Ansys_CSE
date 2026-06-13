@@ -133,9 +133,9 @@ powershell -NoProfile -File .\push-cse.ps1 -DryRun                    # after an
 
 | Task | Status | Files / commit | Notes |
 |---|---|---|---|
-| C1 (R12) | OPEN | | needs interactive GUI load |
-| C2 (O6/DEC-2) | OPEN | | blocked on DEC-2 (Workbench reader path) |
-| C3 (backup) | OPEN | | owner-only push |
+| C1 (R12) | STAGED — awaiting GUI load | branch `r12-verdict-banner-tw-prototype` @ d91b0bc — TW_7.cse (early `COMMENT:Run Verdict` placeholder + late re-issue) + tools/check-cse.ps1 (narrow one-reissue exemption) | option-ii prototype. `-RequirePerl` **and** `-BaselineRun` both exit 0 — CFX-Post does NOT crash on the duplicate-object re-issue, so the execution risk is retired; only the visual banner position is unconfirmed. GUI verdict → real verdict early: drop the Auto-Diagnosis prepend + mirror byte-identically to CW_8.cse; literal "pending": revert the branch, close won't-fix. |
+| C2 (O6/DEC-2) | DRAFTED + `-BaselineRun`-verified — awaiting DEC-2 | branch `c2-percase-handoff-dir` @ a0070ac — tools/run-cfdpost-case.ps1 | `CSE_AI_HANDOFF_DIR` → per-case ephemeral dir + remote copy-back to workDir (DEC-2-agnostic reader bridge). Smoke exit 0: handoff landed in the per-case dir, copy-back to workDir confirmed (mtime = run time). No schema change. CAVEAT: `CSE_AI_HANDOFF_DIR` also governs recommendation-INPUT lookup. Merge after DEC-2 confirms the Workbench reader path. |
+| C3 (backup) | OPEN — owner-only | | `git push backup --all` (+ `--tags`); permission classifier blocks the agent. |
 
 ## Pointers for the next agent
 - Read this file first, then `CSE_KE_DEFAULT_YPLUS_PARITY_HANDOFF_20260613.md`
