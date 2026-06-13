@@ -360,6 +360,16 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 - push-cse is the only path to the production CFD PC: `-DryRun` after every edit; never push during this work unless the owner asks; J-group must NOT be pushed before DEC-1.
 - Do not use `-ExecutionPolicy Bypass` (denied by the permission classifier here); `powershell -NoProfile -File` works.
 
+## Baseline verification — 2026-06-12 23:39 (CFD PC `CFD_Desktop`, ANSYS v252)
+
+`validate-cse-project.ps1 -BaselineRun` ran clean on the real solutions and **closes the baseline gate** for the gated work:
+- **Both cases exit 0** (TW_BASELINE dp1348 39.2s; CW_BASELINE dp9894 28.3s). The reports build end-to-end under every G-group change → confirms **S1** (helper-resolved `safeEval`/`pmax` work at runtime — the report would have died otherwise) and **S4** (acoustic recipe executes).
+- **T3 assertions ran and passed on real output**: "TW_BASELINE: handoff JSON OK (70 metrics, schema 1.3)", "CW_BASELINE: handoff JSON OK (76 metrics, schema 1.3)" — schema, freshness, top-keys, mesh-null-in-batch, and metric-name-set == aiMetric names all verified.
+- **J-group 1.3 contract verified in the generated JSON**: `payload_version` gone; `schema_version`=1.3; `mesh{case:"Case TFF",domain:"R1",extraction_valid:0,nodes/elements:null}`; `verdict{state:"REJECT",blocking_gates:[...]}`; `doe_blockers` slimmed to `{name,action}`; every metric carries `unit` (e.g. `corrected_mass_flow` → `kg s^-1`, dimensionless metrics empty). Metric-name diff vs the pre-J (1.2) files: CW −`corrected_mass_flow_sae`/−`isentropic_efficiency_pct`, +`corrected_mass_flow`/+`specific_work_jkg`/+`tt_isentropic_efficiency_pct`; TW −`shaft_power_w`, +`yplus_avg`/`yplus_ke_avg`/`yplus_ke_max`/`le_beta_raw_deg`/`le_beta_corrected_180minus_deg`/`incidence_signed_avg_deg`. De Haller `tier:"soft"` present (CW).
+- **Grading observations** (baseline cases): CW health 79.3 (C) / trust 67 (MEDIUM) / convergence 90.0 (A), yplus_max **8.54 (in the 2–300 band)** — confirms **G4a** now de-rates CW convergence for in-band y+ (was no-violation at the old 300 cap). TW health 41.3 (F) / trust 13 (REJECT) / convergence 55.3 (F), yplus_max 221.9. **0 N/A constraints on both** → **G1**'s change has no effect on these specific cases (correct; it only bites a missing metric). Both verdicts REJECT (known y+ diagnostic baselines, not a regression). A precise pre/post-G4a numeric delta would require re-running the original (pre-G) files — offer standing.
+
+Remaining un-run: **R12** (needs the interactive GUI load, not just batch) and **J10/J11** (opt-in/GUI-only). Owner items: W4/W6, DEC-2.
+
 ## Results (fixing agent: append per-task outcomes below)
 
 | Task | Status | Notes |
