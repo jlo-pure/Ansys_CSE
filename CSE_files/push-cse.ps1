@@ -41,12 +41,28 @@
 .PARAMETER SkipValidate
   Skip the local validate-cse-project.ps1 pre-flight check.
 
+.PARAMETER AllowNonDefaultFiles
+  Permit -Files entries outside the default deploy set (e.g. a one-off file).
+  Does NOT affect the remote-drift interlock.
+
+.PARAMETER OverrideDrift
+  Proceed even when a remote file drifted from the last-push manifest, or when
+  no manifest exists and a target already exists remotely. A backup is still
+  taken first. Does NOT permit non-default files.
+
+.PARAMETER Force
+  Back-compat alias that implies BOTH -AllowNonDefaultFiles and -OverrideDrift.
+  Prefer the specific switch so one override does not silently disable the other
+  interlock.
+
 .EXAMPLE
   powershell -NoProfile -File .\push-cse.ps1 -DryRun
 .EXAMPLE
   powershell -NoProfile -File .\push-cse.ps1
 .EXAMPLE
   powershell -NoProfile -File .\push-cse.ps1 -Files CW_8.cse,TW_7.cse
+.EXAMPLE
+  powershell -NoProfile -File .\push-cse.ps1 -OverrideDrift   # accept a known CFD-PC-side change
 #>
 param(
   [string]$RemoteHost = "cfd",
@@ -63,10 +79,17 @@ param(
   [switch]$NoBackup,
   [switch]$SkipValidate,
   [switch]$NoRequirePerl,
+  [switch]$AllowNonDefaultFiles,
+  [switch]$OverrideDrift,
   [switch]$Force
 )
 
 $ErrorActionPreference = "Stop"
+
+# T2: -Force is a documented back-compat alias that implies BOTH specific
+# overrides, so the rest of the script reads the narrow intents and one switch
+# no longer silently disables an unrelated interlock.
+if ($Force) { $AllowNonDefaultFiles = $true; $OverrideDrift = $true }
 $cseRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Write-Step { param([string]$Msg) Write-Host ""; Write-Host "== $Msg ==" }
@@ -150,10 +173,10 @@ if ($badNames.Count -gt 0) {
 }
 $outsideDefault = @($Files | Where-Object { $DefaultFileSet -notcontains $_ })
 if ($outsideDefault.Count -gt 0) {
-  if (-not $Force) {
-    throw "These -Files entries are outside the default deploy set: $($outsideDefault -join ', '). Re-run with -Force only if you really mean to deploy them (never push archived save\ Vista TF files)."
+  if (-not $AllowNonDefaultFiles) {
+    throw "These -Files entries are outside the default deploy set: $($outsideDefault -join ', '). Re-run with -AllowNonDefaultFiles (or -Force) only if you really mean to deploy them (never push archived save\ Vista TF files)."
   }
-  Write-Warning "Pushing file(s) outside the default deploy set (-Force): $($outsideDefault -join ', ')."
+  Write-Warning "Pushing file(s) outside the default deploy set (-AllowNonDefaultFiles): $($outsideDefault -join ', ')."
 }
 
 $localFiles = @()
@@ -250,13 +273,23 @@ if (Test-Path -LiteralPath $ManifestPath) {
       Write-Warning ("Remote drift: {0} on {1} differs from last-pushed hash (remote {2} != manifest {3})." -f $f.Name, $RemoteHost, $rh.Substring(0, 12), $known.Substring(0, 12))
     }
   }
-  if ($drifted.Count -gt 0 -and -not $Force) {
-    throw "Remote file(s) changed since the last push: $($drifted -join ', '). A CFD-PC-side edit would be overwritten. Re-run with -Force to proceed (a backup is still taken first)."
+  if ($drifted.Count -gt 0 -and -not $OverrideDrift) {
+    throw "Remote file(s) changed since the last push: $($drifted -join ', '). A CFD-PC-side edit would be overwritten. Re-run with -OverrideDrift (or -Force) to proceed (a backup is still taken first)."
   }
-  if ($drifted.Count -gt 0) { Write-Info "Proceeding despite drift (-Force)." }
+  if ($drifted.Count -gt 0) { Write-Info "Proceeding despite drift (-OverrideDrift)." }
   else { Write-Info "No remote drift vs last push manifest." }
 } else {
-  Write-Info "No push manifest yet ($ManifestPath); skipping drift check."
+  # T2: fail-loud instead of skip-silent. With no manifest baseline we cannot
+  # prove a remote file is safe to overwrite, so refuse if any target already
+  # exists remotely (a true first deploy - all MISSING - still proceeds).
+  Write-Info "No push manifest yet ($ManifestPath); checking remote for existing target files."
+  $currentRemote = Get-RemoteFileHashes -Names @($localFiles | ForEach-Object { $_.Name })
+  $existing = @($localFiles | Where-Object { $currentRemote[$_.Name] -and $currentRemote[$_.Name] -ne "MISSING" } | ForEach-Object { $_.Name })
+  if ($existing.Count -gt 0 -and -not $OverrideDrift) {
+    throw "No drift manifest, but these target file(s) already exist on $RemoteHost and would be overwritten without a known baseline: $($existing -join ', '). Re-run with -OverrideDrift (or -Force) to proceed (a backup is still taken first)."
+  }
+  if ($existing.Count -gt 0) { Write-Info "Overwriting $($existing.Count) pre-existing remote file(s) with no baseline (-OverrideDrift)." }
+  else { Write-Info "No pre-existing remote target files; safe first deploy." }
 }
 
 # ---------------------------------------------------------------------------

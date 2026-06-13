@@ -1,8 +1,8 @@
 # T2 Design Proposal — split `push-cse.ps1 -Force`, fail-loud on missing drift manifest (2026-06-13)
 
-> **Status:** DESIGN ONLY (not implemented). Owner deferred T2 during the
-> 2026-06-13 KE-default y+ parity session. This note is the ready-to-implement
-> spec so a future session can land it without re-deriving the analysis.
+> **Status:** IMPLEMENTED 2026-06-13 (same session, after owner approval). The
+> design below is what was built in `push-cse.ps1`; all 5 acceptance scenarios
+> were verified via `-DryRun` (see the parent work order's T2 Results row).
 > Parent work order: `CSE_KE_DEFAULT_YPLUS_PARITY_HANDOFF_20260613.md` (T2 row).
 
 ## Problem (verified against current `push-cse.ps1`)
