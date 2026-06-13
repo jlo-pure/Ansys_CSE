@@ -370,6 +370,16 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 
 Remaining un-run: **R12** (needs the interactive GUI load, not just batch) and **J10/J11** (opt-in/GUI-only). Owner items: W4/W6, DEC-2.
 
+## Follow-on: turbulence-model-aware y+ grading (schema 1.4) — 2026-06-13
+
+Owner flagged that runs are **KE / wall-function now, SST later**. A parallel audit confirmed the y+ convergence grade, verdict/DOE-blocker, trust penalty and interpretation all hardcoded the SST `max<=2` gate (G4a propagated this into CW; TW always did it), over-penalizing healthy KE meshes. Fix (commit 7e11d1b): `$turbModel` (default **KE**, `CSE_TURBULENCE_MODEL=sst` to opt in) drives the registry y+ row (gate expr + limit 2.0 SST / 300 KE), `categoryGrade` limit, status cutoff, `$gate_fail_yplus`, interpretation, reliability gate status/blocks_doe, and trust penalty in BOTH files; both SST and k-e y+ values stay visible. New JSON `turbulence_model` field; **schema 1.3 → 1.4** (consumers + cross-file audit + README in lockstep); `cfdpostCases` gain `turbulenceModel` and the runner exports `CSE_TURBULENCE_MODEL` per case.
+
+**KE `-BaselineRun` verification (2026-06-13, exit 0, schema 1.4, T3 OK)** — KE vs the prior SST grading on the same solutions:
+- TW_BASELINE: convergence 55.28 F → **65.28 D**, trust 13 → **28**, y+ gate FAIL/blocks → **PASS** (y+ 221 < 300 is fine for wall-function); "passes high-Re wall-function screening". Still REJECT for non-y+ reasons.
+- CW_BASELINE: convergence 90.0 → **100 A**, health 79.26 C → **80.26 B**. Still REJECT — correctly: y+ max 8.54 is fine but y+ **avg < 30**, so that mesh is genuinely too fine for wall-function KE (the avg-band gate still flags it). The fix removed the false max-penalty, kept the real avg-band flag.
+
+Owner note: CW_BASELINE's mesh is over-refined for KE (y+ avg < 30) — a real finding surfaced once the false SST penalty was removed.
+
 ## Results (fixing agent: append per-task outcomes below)
 
 | Task | Status | Notes |
