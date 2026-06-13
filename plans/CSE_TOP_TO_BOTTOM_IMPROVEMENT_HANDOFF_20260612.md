@@ -394,7 +394,11 @@ Rules: all J-items land together as **schema_version "1.3"**; update both files 
 | O7 | CODE DONE 2026-06-12 — remote path unverified | push-cse SSH probe drops `2>&1`, tests `$LASTEXITCODE` only. run-cfdpost-case remote script saves/sets `$ErrorActionPreference='Continue'` around the native `cfdpost` call and restores in finally (benign stderr no longer mis-classifies as 9999). Parse-checked; remote behavior unverified. |
 | O8 | | not started (dead/stale runner code) |
 | O9 | DONE 2026-06-12 | push-cse rejects path-qualified `-Files` names (`[\\/]`) and warns+requires `-Force` for any file outside the default set. Verified: `save\x.cse` and `random_extra.cse` both throw before SSH. |
-| W1-W7 | | |
+| W1 | DONE 2026-06-12 (at schema 1.2) | Added "AI handoff contract" section to CSE_files/README.md: output filenames, `CSE_AI_HANDOFF_DIR`, full runtime env-var table, schema-1.2 key summary (shared-core vs machine-specific), mesh-null-in-batch, the `_ai_recommendation` loop, and "consumers must check schema_version". **Re-version to 1.3 with the J-group.** |
+| W2 | DONE 2026-06-12 | README line 7 now states `A22-A29` and `A43-A89` are intentionally unused/reserved (numbering not contiguous). |
+| W3 | DONE 2026-06-12 | README Fast Validation rewritten with a 6-row flag table (`-RequirePerl`/`-SkipVistaTf`/`-SkipAliasFixtureTests`/`-WorkspaceHealth`/`-BaselineRun`/`-CaseKey`); dropped `-ExecutionPolicy Bypass` from documented commands; documented the cross-file contract audit. Also corrected the deploy docs for O5 (validator not pushed, dev-side-only validation), O4 (`-RequirePerl` default in pre-flight), and O2/O3 (drift check + manifest + prune steps). |
+| W4 | BLOCKED on owner backup target | DEC-3 = add backup + rename master→main; awaiting NAS/USB/hosted target. |
+| W5-W7 | | not started (gitattributes md/json LF; net-use permission narrowing; untrack tailscale log). |
 | DEC-1 | 2026-06-12: APPROVED all (J6 renames + J7 doe_blockers reshape + J8 drop payload_version) | J-group cleared for schema 1.3; update both consumers in the same change. |
 | DEC-2 | open | O6 still blocked (Workbench-side reader location on CFD PC). |
 | DEC-3 | 2026-06-12: Add off-machine backup + rename master→main | W4: need backup target (NAS/USB/hosted) from owner before wiring the remote. |
