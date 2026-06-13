@@ -1,6 +1,12 @@
 # CSE Top-to-Bottom Improvement Handoff — 2026-06-12
 
-Full-surface review of the automotive CSE workspace: `CSE_files\CW_8.cse`, `CSE_files\TW_7.cse`, `CSE_files\automotive_helpers.cse`, the validation/deploy tooling (`validate-cse-project.ps1`, `push-cse.ps1`, `tools\check-cse.ps1`, `tools\run-cfdpost-case.ps1`, `tools\analyze-cse-handoff.ps1`, workspace health), the AI-handoff JSON contract and its consumers, README, fixtures, and repo hygiene. This document is the complete work order for the next agent(s). **No fixes have been applied.**
+> ⚠️ **OWNER TODO (do first): back up the repo off this disk** — from `C:\AI_projects\Ansys_CSE`:
+> `git push backup --all && git push backup --tags`
+> (Only off-machine copy today is the 5 deployed CSE files. The agent is classifier-blocked from this push.)
+>
+> **STATUS 2026-06-13: this work order is COMPLETE and DEPLOYED.** All G/P/R/T/O/W/J tasks done; schema bumped 1.2→1.3→1.4; KE-default turbulence-model-aware y+ grading added; baseline-verified on the CFD PC (KE + SST) and pushed to production (tag `cfd-deploy-1.4`). `main` = production. See the Baseline-verification, Follow-on, and Results sections below. Remaining: the backup push above; R12 (needs GUI load); J10/J11 (opt-in); DEC-2 (Workbench-side reader unknown); CW_BASELINE mesh is over-refined for KE (y+ avg < 30, a real finding).
+
+Full-surface review of the automotive CSE workspace: `CSE_files\CW_8.cse`, `CSE_files\TW_7.cse`, `CSE_files\automotive_helpers.cse`, the validation/deploy tooling (`validate-cse-project.ps1`, `push-cse.ps1`, `tools\check-cse.ps1`, `tools\run-cfdpost-case.ps1`, `tools\analyze-cse-handoff.ps1`, workspace health), the AI-handoff JSON contract and its consumers, README, fixtures, and repo hygiene. This document is the complete work order. **As of 2026-06-13 all of it has been applied, verified, and deployed** (see the status banner above and the Results table below).
 
 Predecessors — both fully executed, this document subsumes their leftovers:
 - `CSE_TW_CW_REVIEW_HANDOFF_20260609.md` — P0/P1 DONE; its P2/P3 carry-forwards are resolved or re-issued in the ledger below.
