@@ -189,15 +189,13 @@ function Test-ObjectNameDuplicates {
     [string[]]$Lines
   )
 
-  # R12 (option-ii prototype): COMMENT:Run Verdict is intentionally defined twice -
-  # an early-positioned placeholder (ahead of the Quick-Reference table) whose text
+  # R12: COMMENT:Run Verdict is intentionally defined twice in CW_8.cse and TW_7.cse
+  # - an early-positioned placeholder (ahead of the Quick-Reference table) whose text
   # is re-issued in place after the diagnosis engine computes the verdict. CFX-Post
-  # is last-writer-wins on a re-defined object (cf. Test-DuplicateCells's note for
-  # cells), so this re-issue is the mechanism that lets the banner render early with
-  # late content. Exactly ONE re-issue is sanctioned; a further duplicate (3rd
-  # definition) is still flagged. If the interactive GUI load shows CFX-Post does
-  # NOT honor the in-place overwrite, revert the .cse re-issue and this exemption
-  # together (R12 -> won't-fix). All other duplicate report objects remain errors.
+  # keeps the first-definition report position and applies the late content (verified
+  # in an interactive load 2026-06-13; last-writer-wins, cf. Test-DuplicateCells).
+  # Exactly ONE re-issue is sanctioned per file; a further duplicate (3rd definition)
+  # is still flagged. All other duplicate report objects remain errors.
   $reissueAllowed = @{ 'COMMENT:Run Verdict' = 1 }
   $reissueUsed = @{}
 
