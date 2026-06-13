@@ -5,7 +5,9 @@
 #### DROP-IN SESSION FILE  -  Load via File > Load State in CFX-Post.
 #### Contains the main report and advanced analysis, with shared helper
 #### routines loaded from automotive_helpers.cse.
-#### No user editing required. All values auto-detected from solution.
+#### No routine user editing required; values auto-detect from the solution.
+#### Exceptions: the CSE_* environment overrides (CSE_MESH_CASE_NAME/DOMAIN_NAME,
+#### CSE_AI_HANDOFF_DIR, CSE_DISABLE_OPTIONAL_VISUALS - see README).
 ####
 #### NEW IN v3:
 ####   - Dynamic PASS / WARN / FAIL cell colouring on every metric table.
@@ -771,18 +773,18 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "CON Rel Diffusion Ratio LE 1p33 (Wle/Wte) [-]",   "CON Rel Diffusion Ratio LE 1p33","%8.4f",0,   1.33, "max",   "CW_Con_RelDiffusionRatio      <= 1.33 preferred companion to De Haller >= 0.75");
 
 ! sectionRow(\$r, "LOADING CONSTRAINTS  (tag: CW_Con_*)");
-! optRow(\$r, "CON Work Input Coeff 0p60 to 0p78 [-]",          "CON Work Input Coeff 0p60 to 0p78","%8.4f", 0.60, 0.78, "range", "CW_Con_WorkInputCoeff         0.60 - 0.78");
-! optRow(\$r, "CON Head Coeff 0p45 to 0p62 (isen.) [-]",        "CON Head Coeff 0p45 to 0p62",    "%8.4f", 0.45, 0.62, "range", "CW_Con_HeadCoeff              0.45 - 0.62");
-! optRow(\$r, "CON Polytropic Head Coeff 0p48 to 0p65 [-]",     "CON Polytropic Head Coeff 0p48 to 0p65","%8.4f",0.48,0.65,"range","CW_Con_PolytropicHeadCoeff    0.48 - 0.65");
-! optRow(\$r, "CON Reaction 0p50 to 0p65 [-]",                        "CON Reaction 0p50 to 0p65",          "%8.4f", 0.50, 0.65, "range", "CW_Con_Reaction               0.50 - 0.65");
-! optRow(\$r, "CON Cp Diffuser 0p40 to 0p60 [-]",                     "CON Cp Diffuser 0p40 to 0p60",       "%8.4f", 0.40, 0.60, "range", "CW_Con_CpDiffuser             0.40 - 0.60  vaneless diffuser");
-! optRow(\$r, "CON Pressure Rise Coeff 0p70 to 1p30 [-]",       "CON Pressure Rise Coeff 0p70 to 1p30","%8.4f",0.70,1.30,"range","CW_Con_PressureRiseCoeff      0.70 - 1.30");
+! optRow(\$r, "Work Input Coefficient [-]",          "CON Work Input Coeff 0p60 to 0p78","%8.4f", 0.60, 0.78, "range", "CW_Con_WorkInputCoeff         0.60 - 0.78");
+! optRow(\$r, "Head Coefficient (isentropic) [-]",        "CON Head Coeff 0p45 to 0p62",    "%8.4f", 0.45, 0.62, "range", "CW_Con_HeadCoeff              0.45 - 0.62");
+! optRow(\$r, "Polytropic Head Coefficient [-]",     "CON Polytropic Head Coeff 0p48 to 0p65","%8.4f",0.48,0.65,"range","CW_Con_PolytropicHeadCoeff    0.48 - 0.65");
+! optRow(\$r, "Reaction [-]",                        "CON Reaction 0p50 to 0p65",          "%8.4f", 0.50, 0.65, "range", "CW_Con_Reaction               0.50 - 0.65");
+! optRow(\$r, "Diffuser Cp [-]",                     "CON Cp Diffuser 0p40 to 0p60",       "%8.4f", 0.40, 0.60, "range", "CW_Con_CpDiffuser             0.40 - 0.60  vaneless diffuser");
+! optRow(\$r, "Pressure Rise Coefficient [-]",       "CON Pressure Rise Coeff 0p70 to 1p30","%8.4f",0.70,1.30,"range","CW_Con_PressureRiseCoeff      0.70 - 1.30");
 ! optRow(\$r, "Rotor Loss Coefficient [-]",          "CON Rotor Loss Coeff LE 0p15",  "%8.4f", 0,    0.15, "max",   "CW_Con_RotorLossCoeff         <= 0.15");
-! optRow(\$r, "CON Slip Proxy 0p80 to 0p92 Cu_te/U_te [-]",           "CON Slip Proxy 0p80 to 0p92",        "%8.4f", 0.80, 0.92, "range", "CW_Con_SlipProxy              0.80 - 0.92  radial-tipped blades");
+! optRow(\$r, "Slip Proxy (Cu_te/U_te) [-]",           "CON Slip Proxy 0p80 to 0p92",        "%8.4f", 0.80, 0.92, "range", "CW_Con_SlipProxy              0.80 - 0.92  radial-tipped blades");
 
 ! sectionRow(\$r, "SIMILARITY  (tag: CW_Sim_*)");
 ! optRow(\$r, "Specific Speed Ns 0.55-0.95 [-]",               "SIM Specific Speed Ns 0p55 to 0p95",    "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed          0.55 - 0.95  outside = wrong topology");
-! optRow(\$r, "SIM Inlet Flow Coeff 0p04 to 0p12 [-]",           "SIM Inlet Flow Coeff 0p04 to 0p12","%8.4f",0.04,0.12,"range","CW_Sim_InletFlowCoeff         0.04 - 0.12");
+! optRow(\$r, "Inlet Flow Coefficient [-]",           "SIM Inlet Flow Coeff 0p04 to 0p12","%8.4f",0.04,0.12,"range","CW_Sim_InletFlowCoeff         0.04 - 0.12");
 ! optRow(\$r, "Tip speed Mach SIM Mtip LE 1p25 [-]",                    "SIM Mtip LE 1p25",              "%8.4f", 0,    1.25, "max",   "CW_Sim_TipMach                <= 1.25 hard preliminary limit; <= 1.20 preferred");
 ! optRow(\$r, "Reynolds Number Re [-]",              "SIM Re Machine GE 3e5",        "%8.3e", 3e5,  0,    "min",   "CW_Sim_Reynolds               >= 3e5  below this viscous scaling dominates");
 
@@ -806,7 +808,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "GATE Power Error [-]",                    "GATE Power Error LE 0p025",       "%8.5f", 0.025,0.050, "gate_warn",  "CW_Gate_PowerError            caution > 0.025  reject > 0.050");
 ! optRow(\$r, "GATE Mass Flow Imbalance [-]",            "GATE Mass Flow Imbalance LE 0p030","%8.5f",0.030,0.050,"gate_warn",  "CW_Gate_MassFlowImbalance     caution > 0.030  reject > 0.050");
 ! optRow(\$r, "GATE Rothalpy Error [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0.050,"gate_warn",  "CW_Gate_RothalpyError         caution > 0.020  reject > 0.050");
-! optRow(\$r, "GATE Eff Cross Check LE 0p030 [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
+! optRow(\$r, "Efficiency Cross-Check [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
 ! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  300.0,"gate_warn",  "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300");
 ! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", 1.0,  0,    "gate",  "CW_Gate_YplusAve              SST: reject > 1   Wall Fn: reject > 150");
 
@@ -913,7 +915,7 @@ TABLE:Loss Decomposition Table
 ! optRow(\$r3, "T*ds Residual Fraction [-]",       "LOSS Tds Residual Fraction INFO",  "%8.3f", 0,    0.25, "max",   "< 0.25 means station loss buckets are consistent");
 ! optRow(\$r3, "LOSS Rotor Loss Fraction INFO",              "LOSS Rotor Loss Fraction INFO",  "%8.3f", 0,    0,    "info",  "CW_Loss_RotorFraction  > 0.7 = rotor dominant  < 0.4 = diffuser dominant");
 ! optRow(\$r3, "LOSS Diffuser Loss Fraction INFO",           "LOSS Diffuser Loss Fraction INFO","%8.3f",0,    0,    "info",  "CW_Loss_DiffuserFraction  complement of LOSS Rotor Loss Fraction INFO");
-! optRow(\$r3, "CON Cp Diffuser 0p40 to 0p60",                      "CON Cp Diffuser 0p40 to 0p60",         "%8.4f", 0.40, 0.60, "range", "CW_Con_CpDiffuser  0.40-0.60 vaneless  0.60-0.70 with vaned diffuser");
+! optRow(\$r3, "Diffuser Cp",                      "CON Cp Diffuser 0p40 to 0p60",         "%8.4f", 0.40, 0.60, "range", "CW_Con_CpDiffuser  0.40-0.60 vaneless  0.60-0.70 with vaned diffuser");
 ! optRow(\$r3, "ds Rotor (s_te - s_in)",           "ds rotor",            "%8.4f", 0,    0,    "info",  "Entropy rise across rotor  [J/(kg*K)]");
 ! optRow(\$r3, "ds Diffuser (s_out - s_te)",        "ds diffuser",         "%8.4f", 0,    0,    "info",  "Entropy rise downstream of TE");
 ! optRow(\$r3, "ds Total",                          "ds total",            "%8.4f", 0,    0,    "info",  "Total entropy rise inlet to outlet");
@@ -1011,7 +1013,8 @@ COMMENT:Streamwise Charts
   <p><b>Mach chart</b>: M rel should decelerate smoothly from LE to TE. \
   A plateau or increase mid-passage indicates a re-acceleration zone \
   (suction side loading reversal) which is a separation precursor. \
-  M abs should increase through the rotor as kinetic energy is added.</p>
+  M abs should increase through the rotor as kinetic energy is added.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("streamwise Pt/P", sub { streamwiseChart( "Streamwise Plot of Pt and P",  15, "Total Pressure in Stn Frame", "Pt", "mass", "Pressure", "P", "area" ); });
@@ -1042,7 +1045,8 @@ COMMENT:Spanwise Charts
   <p><b>Total pressure Pt at TE</b>: non-uniformity across span indicates \
   the wheel is adding energy unevenly. Large span gradients in Pt at TE \
   will produce non-uniform inflow to any downstream diffuser and reduce \
-  overall stage efficiency.</p>
+  overall stage efficiency.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("spanwise M rel LE", sub { spanwiseChart( "Spanwise Plot of M rel", "at LE", $locStreamLE, 25, "Mach Number", "M rel", "area" ); });
@@ -1075,7 +1079,8 @@ COMMENT:Blade Loading
   A plateau near mid-chord indicates a secondary flow vortex anchor point.<br/> \
   <b>Compare 20% vs 80% span</b>: if the suction side peak near the LE \
   is much higher at 80% span (shroud) than 20% (hub), the inducer is \
-  over-loaded at the shroud - consistent with high CON M rel le shroud LE 1p10.</p>
+  over-loaded at the shroud - consistent with high CON M rel le shroud LE 1p10.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade loading low span", sub { bladeLoadingChart( "Blade Loading", "Pressure", $locSpanLow ); });
@@ -1107,7 +1112,8 @@ COMMENT:Blade to Blade Contours
   the TE. A large entropy wake emanating from the suction-side LE \
   indicates inducer shock or separation losses that dominate the rotor \
   loss budget. This is the first contour to examine after changing \
-  LE geometry in a DOE.</p>
+  LE geometry in a DOE.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade-to-blade M rel low span", sub { bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanLow,  25 ); });
@@ -1141,7 +1147,8 @@ COMMENT:Meridional Contours
   near the hub, mid-span, or shroud, and whether they occur early \
   (inducer) or late (diffuser) in the passage. Use this view to decide \
   which spanwise region and which axial zone to target in the next \
-  design iteration.</p>
+  design iteration.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("meridional pressure", sub { meridionalContourPlot( "Pressure",       "P",     25 ); });
@@ -1161,7 +1168,8 @@ COMMENT:Blade Geometry View
   wheel. Use the 3D view to confirm blade count, geometry import quality \
   and shroud clearance. Use the mesh view to visually confirm that the \
   blade passage mesh is sufficiently fine, particularly near the leading \
-  edge and blade suction surface where loss gradients are steepest.</p>
+  edge and blade suction surface where loss gradients are steepest.</p> \
+  <p><i>If no figure follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade geometry plots", sub { bladeGeometryPlots(); });
@@ -1169,7 +1177,7 @@ END
 
 
 #### =======================================================================
-#### END - Reset view to isometric 3D geometry
+#### END OF MAIN REPORT SECTIONS
 #### =======================================================================
 
 
@@ -1820,7 +1828,7 @@ END
 ! $diag_html .= "<tr style='background:#1a3a5c;color:white;'><th>Category</th><th>Score</th><th>Grade</th><th>Constraints checked</th></tr>";
 
 ! # gradeRow / tableGradeRow / gradeColor now live in automotive_helpers.cse.
-! $diag_html .= gradeRow("Efficiency",  $eff_score,  $eff_grade,  "OBJ Effs out GE 74pct, Effs out");
+! $diag_html .= gradeRow("Efficiency",  $eff_score,  $eff_grade,  "Eff polytropic (>=76%), Eff isentropic (>=74%)");
 ! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
 ! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_rel LE/TE hub/shroud, LE spread");
 ! $diag_html .= gradeRow("Loss / Sim",  $loss_score, $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Inlet Flow Coeff");
@@ -2253,10 +2261,6 @@ END
 ! $diag_html = $verdict_html . $diag_html;
 
 
-#### -----------------------------------------------------------------------
-#### ADVANCED SELF-GRADING AND DIAGNOSIS ENGINE
-#### -----------------------------------------------------------------------
-
 #### =======================================================================
 #### DIAGNOSIS AND HEALTH SCORE
 #### =======================================================================
@@ -2283,7 +2287,7 @@ TABLE:Design Health Score Table
 ! my $score_bg = $health_score >= 90 ? "d4edda" : $health_score >= 70 ? "fff3cd" : "f8d7da";
 ! my $dr = 2;
 ! # tableGradeRow now lives in automotive_helpers.cse.
-! tableGradeRow(\$dr, "Efficiency (35% weight)",  $eff_score,    $eff_grade,  "OBJ Effs out GE 74pct, Effs out  Target >= 76%");
+! tableGradeRow(\$dr, "Efficiency (35% weight)",  $eff_score,    $eff_grade,  "Eff polytropic (>=76%), Eff isentropic (>=74%)");
 ! tableGradeRow(\$dr, "Loading (20% weight)",     $load_score,   $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
 ! tableGradeRow(\$dr, "Mach / Flow (20% weight)", $mach_score,   $mach_grade, "M_rel LE/TE shroud/hub, LE spread");
 ! tableGradeRow(\$dr, "Loss / Sim (15% weight)",  $loss_score,   $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Flow Coeff");
@@ -2307,7 +2311,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 3: CORRECTED COMPRESSOR MAP COORDINATES
+#### FEATURE: CORRECTED COMPRESSOR MAP COORDINATES
 #### -----------------------------------------------------------------------
 
 COMMENT:Compressor Map Coordinates
@@ -2380,7 +2384,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 5 + 6: RODGERS BENCHMARK AND CORDIER DEVIATION
+#### FEATURE: RODGERS BENCHMARK AND CORDIER DEVIATION
 #### -----------------------------------------------------------------------
 
 COMMENT:Design Benchmarks
@@ -2449,7 +2453,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 7: BLADE PASSING FREQUENCY ACOUSTIC ASSESSMENT
+#### FEATURE: BLADE PASSING FREQUENCY ACOUSTIC ASSESSMENT
 #### -----------------------------------------------------------------------
 
 COMMENT:Acoustic Assessment
@@ -2514,7 +2518,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 8: TE NON-UNIFORMITY INDICES
+#### FEATURE: TE NON-UNIFORMITY INDICES
 #### -----------------------------------------------------------------------
 
 COMMENT:Non Uniformity

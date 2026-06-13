@@ -5,7 +5,9 @@
 #### DROP-IN SESSION FILE  -  Load via File > Load State in CFX-Post.
 #### Contains the main report and advanced analysis, with shared helper
 #### routines loaded from automotive_helpers.cse.
-#### No user editing required. All values auto-detected from solution.
+#### No routine user editing required; values auto-detect from the solution.
+#### Exceptions: the inletangle convention value and the CSE_* environment
+#### overrides (CSE_MESH_CASE_NAME/DOMAIN_NAME, CSE_AI_HANDOFF_DIR, etc. - see README).
 ####
 #### KEY TURBINE DIFFERENCES vs COMPRESSOR:
 ####   - Flow direction: HIGH pressure inlet --> LOW pressure outlet
@@ -295,8 +297,9 @@ LIBRARY:
       GEO D exducer   = 2 * areaAve(Radius)@$regionStreamTE
       GEO R exducer   = GEO D exducer / 2
 
-      #### Blade height at rotor inlet (span from hub to shroud at LE)
-      #### Used for AN^2 stress proxy and clearance ratio
+      #### Blade height at rotor inlet (span from hub to shroud at LE).
+      #### INFO/reference geometry only - currently not consumed by any metric
+      #### (the AN^2 stress proxy uses SIM AN2 Proxy INFO, not this height).
       GEO b rotor in  = maxVal(Radius)@$regionStreamLE - \
                         minVal(Radius)@$regionStreamLE
 
@@ -958,7 +961,7 @@ TABLE:Optimization Summary Table
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (OBJ *)");
 ! optRow(\$r, "TS Isentropic Efficiency [%]",    "OBJ Effs ts MAX GE 72pct",           "%8.3f", 72,   0,    "min",   "OBJ Effs ts MAX GE 72pct         MAXIMIZE  >= 72%  best-in-class > 78%");
 ! optRow(\$r, "TT Isentropic Efficiency [%]",    "OBJ Effs tt GE 75pct",           "%8.3f", 0,    0,    "info",  "OBJ Effs tt GE 75pct         graded >= 75 in health score (Efficiency weight 10)");
-! optRow(\$r, "Solver Expansion Efficiency [%]", "OBJ Effs solver XCHECK",       "%8.3f", 72,   0,    "min",   "OBJ Effs solver XCHECK     cross-check vs OBJ Effs ts MAX GE 72pct");
+! optRow(\$r, "Expansion Eff (manual P/T x-check) [%]", "OBJ Effs solver XCHECK",       "%8.3f", 72,   0,    "min",   "OBJ Effs solver XCHECK     cross-check vs OBJ Effs ts MAX GE 72pct");
 ! optRow(\$r, "Shaft Power [W]",                 "OBJ Shaft Power Turbine MAX W","%8.1f",0,    0,    "info",  "OBJ Shaft Power Turbine MAX W  MAXIMIZE - relative comparator");
 ! optRow(\$r, "Expansion Ratio TT [-]",          "OBJ Expansion Ratio TT TARGET","%8.4f",0,    0,    "info",  "OBJ Expansion Ratio TT TARGET  per engine design target");
 ! optRow(\$r, "Expansion Ratio TS [-]",          "OBJ Expansion Ratio TS TARGET","%8.4f",0,    0,    "info",  "OBJ Expansion Ratio TS TARGET  typically 1.5-4.0 automotive");
@@ -1048,7 +1051,7 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "Expansion Ratio TS",                "OBJ Expansion Ratio TS TARGET",   "%8.4f", 0,    0,    "info", "Pt_in / P_out  larger than TT ratio");
 ! optRow(\$r2, "TS Isentropic Efficiency [%]",      "OBJ Effs ts MAX GE 72pct",              "%8.3f", 72,   0,    "min",  "OBJ Effs ts MAX GE 72pct  PRIMARY OBJECTIVE  >= 72%  best > 78%");
 ! optRow(\$r2, "TT Isentropic Efficiency [%]",      "OBJ Effs tt GE 75pct",              "%8.3f", 0,    0,    "info", "OBJ Effs tt GE 75pct  graded >= 75 in health score (Efficiency weight 10)");
-! optRow(\$r2, "Solver Expansion Efficiency [%]",   "OBJ Effs solver XCHECK",          "%8.3f", 72,   0,    "min",  "OBJ Effs solver XCHECK  cross-check - should match OBJ Effs ts MAX GE 72pct");
+! optRow(\$r2, "Expansion Eff (manual P/T x-check) [%]",   "OBJ Effs solver XCHECK",          "%8.3f", 72,   0,    "min",  "OBJ Effs solver XCHECK  cross-check - should match OBJ Effs ts MAX GE 72pct");
 ! optRow(\$r2, "Specific Work Turbine [J/kg]",      "OBJ Specific Work Jkg INFO","%8.1f", 0,    0,    "info", "OBJ Specific Work Jkg INFO  H_in - H_out  positive for turbine");
 ! optRow(\$r2, "Shaft Power [W]",                   "OBJ Shaft Power Turbine MAX W",  "%8.1f", 0,    0,    "info", "OBJ Shaft Power Turbine MAX W  from blade force integral  positive output");
 ! optRow(\$r2, "Enthalpy Power [W]",                "OBJ Input Enthalpy Power W", "%8.1f", 0,    0,    "info", "abs(mfr) * specific work; negative means reversed turbine work  compare vs shaft power for gate check");
@@ -1215,7 +1218,8 @@ COMMENT:Streamwise Charts
   TE (diffusion in the relative frame). A monotonically decreasing \
   relative Mach from LE to TE indicates a reaction-dominated design. \
   Compare the relative frame Mach gradient with the blade loading \
-  charts to identify any local separation.</p>
+  charts to identify any local separation.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("streamwise Pt/P", sub { streamwiseChart( "Streamwise Plot of Pt and P",    15, "Total Pressure in Stn Frame", "Pt", "mass", "Pressure", "P", "area" ); });
@@ -1247,7 +1251,8 @@ COMMENT:Spanwise Charts
   typically indicates tip clearance leakage loss. A monotonically \
   increasing entropy from hub to shroud at the TE is the signature of \
   tip leakage dominating the rotor loss budget. Reducing tip clearance \
-  or using a shrouded design are the primary countermeasures.</p>
+  or using a shrouded design are the primary countermeasures.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("spanwise M rel LE", sub { spanwiseChart( "Spanwise Plot of M rel", "at LE", $locStreamLE, 25, "Mach Number", "M rel", "area" ); });
@@ -1282,7 +1287,8 @@ COMMENT:Blade Loading
   the TE at high reaction.<br/> \
   <b>Compare 20% vs 80% span:</b> Large differences in loading between \
   hub and shroud indicate strong spanwise loading gradients that drive \
-  secondary flows and tip leakage vortices.</p>
+  secondary flows and tip leakage vortices.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade loading low span", sub { bladeLoadingChart( "Blade Loading", "Pressure", $locSpanLow ); });
@@ -1314,7 +1320,8 @@ COMMENT:Blade to Blade Contours
   and blade height or clearance should be adjusted.</p> \
   <p><b>Vector plot at 50% span:</b> Look for flow separation on the \
   suction surface near LE (vectors turning away from the blade) or \
-  recirculation in the exducer passage near TE hub.</p>
+  recirculation in the exducer passage near TE hub.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade-to-blade M rel low span", sub { bladetobladeContourPlot( "Mach Number",    "M rel", $locSpanLow,  25 ); });
@@ -1346,7 +1353,8 @@ COMMENT:Meridional Contours
   TE = hub separation or secondary flow loss. Uniform low entropy \
   through mid-passage with sharp rises only near the walls = well-designed \
   blade with losses confined to thin boundary layers. This is the first \
-  plot to examine after any blade shape change in a DOE.</p>
+  plot to examine after any blade shape change in a DOE.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("meridional pressure", sub { meridionalContourPlot( "Pressure",                "P",   25 ); });
@@ -1376,7 +1384,8 @@ COMMENT:Circumferential Contours
   severe the mixing losses would be in the real unsteady machine.</p> \
   <p><b>Entropy at TE:</b> High-entropy regions at the TE circumferential \
   plane map directly to the mixing loss that will occur as the rotor \
-  wake mixes with the downstream exhaust flow.</p>
+  wake mixes with the downstream exhaust flow.</p> \
+  <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("circumferential Mach LE",    sub { circContourPlot( "Mach Number",    "M rel", $locStreamLE, "Blade LE", 25, -1 ); });
@@ -1397,7 +1406,8 @@ COMMENT:Blade Geometry View
   Confirm blade count, back-disk geometry, and shroud clearance \
   representation. For unshrouded radial turbines verify that the \
   tip gap is correctly modelled - even a small error in the modelled \
-  clearance has a large effect on efficiency prediction.</p>
+  clearance has a large effect on efficiency prediction.</p> \
+  <p><i>If no figure follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
 !safeOptionalReportStep("blade geometry plots", sub { bladeGeometryPlots(); });
@@ -1405,7 +1415,7 @@ END
 
 
 #### =======================================================================
-#### END - Reset to isometric view
+#### END OF MAIN REPORT SECTIONS
 #### =======================================================================
 
 
@@ -2546,7 +2556,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 7: ACOUSTIC ASSESSMENT
+#### FEATURE: ACOUSTIC ASSESSMENT
 #### -----------------------------------------------------------------------
 
 COMMENT:Turbine Acoustic Assessment
@@ -2607,7 +2617,7 @@ END
 
 
 #### -----------------------------------------------------------------------
-#### FEATURE 8: TE NON-UNIFORMITY INDICES
+#### FEATURE: TE NON-UNIFORMITY INDICES
 #### -----------------------------------------------------------------------
 
 COMMENT:Turbine Non Uniformity
