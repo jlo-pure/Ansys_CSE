@@ -17,7 +17,7 @@ $handoff = Get-Content -Raw -LiteralPath $HandoffJson | ConvertFrom-Json
 # Contract guard: refuse to emit a confident-looking recommendation from a
 # handoff whose schema we do not understand. Without this, a renamed/missing
 # key silently coerces to 0 below ([double]/[int]) and looks authoritative.
-$AcceptedSchemaVersion = "1.4"
+$AcceptedSchemaVersion = "1.5"
 $sv = [string]$handoff.schema_version
 if ($sv -ne $AcceptedSchemaVersion) {
   throw "Unsupported ai_handoff schema_version '$sv' (expected $AcceptedSchemaVersion): $HandoffJson"

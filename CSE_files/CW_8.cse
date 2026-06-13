@@ -1299,7 +1299,11 @@ END
 !   }
 !   $margin{$lbl} = $marg;
 !   if ($cat eq "G") {
-!     $status{$lbl} = ($failed && $lbl =~ /Yplus/ && defined($v) && $v <= $yplusMaxLimit) ? "GATE_CAUTION" : ($failed ? "GATE_FAIL" : "GATE_OK");
+!     # GATE_CAUTION removed (Y5): the registry max and the caution ceiling were both
+!     # $yplusMaxLimit, so the old caution arm ($v <= $yplusMaxLimit while $failed) was
+!     # mutually exclusive with $failed and never assigned. Reachable caution lives in
+!     # the reliability-gate layer ($gate_caution_*), not here.
+!     $status{$lbl} = $failed ? "GATE_FAIL" : "GATE_OK";
 !   } elsif ($failed) {
 !     $status{$lbl} = "FAIL";
 !     push @fails, $c;
@@ -1816,14 +1820,13 @@ END
 ! my $nwarn  = scalar @warns;
 ! my $npass  = scalar @passes;
 ! my $ntotal = $nfail + $nwarn + $npass;
-! my $ngate_fail=0; my $ngate_caution=0; my $ngate_ok=0; my $nna=0;
+! my $ngate_fail=0; my $ngate_ok=0; my $nna=0;
 ! foreach my $c (@constraints) {
 !   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
 !   my $st = $status{$lbl} || "N/A";
 !   $nna++ if $st eq "N/A";
 !   if ($cat eq "G") {
 !     $ngate_fail++ if $st eq "GATE_FAIL";
-!     $ngate_caution++ if $st eq "GATE_CAUTION";
 !     $ngate_ok++ if $st eq "GATE_OK";
 !   }
 ! }
@@ -2084,7 +2087,7 @@ END
 ! my $verdict_color = $verdict eq "ACCEPT" ? "d4edda" : $verdict eq "CAUTION" ? "fff3cd" : "f8d7da";
 ! my $blocker_text = @doe_blockers ? join(", ", map { $_->{name} } @doe_blockers) : "none";
 ! my $ai_payload = {
-!   schema_version=>"1.4",
+!   schema_version=>"1.5",
 !   turbulence_model=>$turbModel,
 !   created_local=>$ai_timestamp,
 !   created_utc=>$ai_timestamp_utc,
@@ -2095,7 +2098,7 @@ END
 !   verdict=>{ state=>$verdict, blocking_gates=>[ map { $_->{name} } @doe_blockers ] },
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
-!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_caution+$ngate_ok+$nna },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
 !   category_scores=>{
 !     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
 !     loading=>{ score=>0+$load_score, grade=>$load_grade },

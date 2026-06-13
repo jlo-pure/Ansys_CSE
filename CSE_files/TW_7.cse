@@ -1499,7 +1499,10 @@ END
 !     $marg = -1*($head_lo<$head_hi ? $head_lo : $head_hi);
 !   }
 !   $margin{$lbl} = $marg;
-!   if ($cat eq "G") { $status{$lbl} = ($failed && $lbl =~ /Yplus/ && defined($v) && $v <= $yplusMaxLimit) ? "GATE_CAUTION" : ($failed ? "GATE_FAIL" : "GATE_OK"); }
+!   # GATE_CAUTION removed (Y5): registry max == caution ceiling == $yplusMaxLimit made
+!   # the old caution arm unreachable. Reachable caution lives in the reliability-gate
+!   # layer ($gate_caution_*), not here.
+!   if ($cat eq "G") { $status{$lbl} = $failed ? "GATE_FAIL" : "GATE_OK"; }
 !   elsif ($failed) { $status{$lbl} = "FAIL"; push @fails, $c; }
 !   elsif ($marg > -10) { $status{$lbl} = "WARN"; push @warns, $c; }
 !   else { $status{$lbl} = "PASS"; push @passes, $lbl; }
@@ -1592,6 +1595,12 @@ END
 ! my $er_tt   = safeEval("OBJ Expansion Ratio TT TARGET") // 0;
 ! my $er_ts   = safeEval("OBJ Expansion Ratio TS TARGET") // 0;
 ! my $specw   = safeEval("OBJ Specific Work Jkg INFO") // 0;
+! # Scalar-sanity inputs (Y3, mirrors CW). Keep the RAW (possibly undef) mfr so the
+! # no-flow leg only trips on a genuinely extracted near-zero/negative mfr, not on
+! # undef (failed eval). 1e-6 kg/s is a no-flow detector (dead/collapsed turbine
+! # solve, in~out~0), NOT a machine-size flow-rate gate. $mtip_turb is U/a tip Mach.
+! my $mfr_raw = safeEval("mfr");
+! my $mtip_turb = safeEval("SIM Mtip Turbine 0p50 to 0p90") // 0;
 ! my $an2     = safeEval("SIM AN2 Proxy INFO") // 0;
 ! my $shaft_hz = safeEval("Shaft Freq Turb Hz") // 0;
 ! my $loss_res_frac = safeEval("LOSS Tds Residual Fraction INFO") // 0;
@@ -1827,13 +1836,14 @@ END
 
 ! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
+! my $yplus_avg = safeEval("GATE Yplus Ave LE 1 SST") // 0;
 ! my $gate_fail_power = $gate_v_power > 0.025 ? 1 : 0;
 ! my $gate_fail_mass    = $gate_v_mass > 0.050 ? 1 : 0;
 ! my $gate_caution_mass = ($gate_v_mass > 0.010 && $gate_v_mass <= 0.050) ? 1 : 0;
 ! my $gate_fail_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
-! my $gate_fail_yplus_wall = $yplus_max > 300.0 ? 1 : 0;
+! my $gate_fail_yplus_wall = ($yplus_max > 300.0 || ($yplus_avg > 0 && ($yplus_avg < 30.0 || $yplus_avg > 150.0))) ? 1 : 0;
 ! # Authoritative y+ failure for THIS run's turbulence model (KE: max<=300; SST: max<=2).
 ! my $gate_fail_yplus = ($turbModel eq "sst") ? $gate_fail_yplus_sst : $gate_fail_yplus_wall;
 ! my $yplus_interpretation = ($turbModel eq "sst")
@@ -1848,7 +1858,18 @@ END
 ! addReliabilityGate("Mass-flow balance", "GATE Mass Flow Imbalance LE 0p010", $gate_v_mass, "<=0.010 caution / <=0.050 hard", $gate_fail_mass?"FAIL":($gate_caution_mass?"CAUTION":"PASS"), $gate_fail_mass, "confirm inlet/outlet locators and run enough iterations for periodic mass balance before geometry DOE");
 ! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020", $gate_fail_roth?"FAIL":"PASS", $gate_fail_roth, "check rotating-interface setup, mesh quality and LE/TE locator placement");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
-! addReliabilityGate("Yplus wall treatment", $yplusGateExpr, $yplus_max, "model=$turbModel; <=2 SST / <=300 wall-function", $gate_fail_yplus?"FAIL":"PASS", $gate_fail_yplus, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
+! addReliabilityGate("Yplus wall treatment", $yplusGateExpr, $yplus_max, "model=$turbModel; SST max <=2; k-e avg 30-150 and max <=300", $gate_fail_yplus?"FAIL":"PASS", $gate_fail_yplus, "match the mesh to the turbulence model before DOE: SST needs wall-resolved y+; high-Re k-e needs wall-function y+ average 30-150 and max below about 300");
+! # Scalar-sanity / no-flow DOE-blocker (Y3, mirrors CW). Turbine degenerate
+! # signatures: absurd tip Mach, absurd expansion ratio, or a dead/reversed mfr.
+! # The mass-imbalance gate normalizes by max(robust mfr,1e-12) so a collapsed
+! # in~out~0 solve reads imbalance~0 and PASSES - this gate is what catches it.
+! my @scalar_sanity_trips;
+! push @scalar_sanity_trips, sprintf("Mtip>3.0 (%.3g)", $mtip_turb) if $mtip_turb > 3.0;
+! push @scalar_sanity_trips, sprintf("ER_TT>10.0 (%.3g)", $er_tt) if $er_tt > 10.0;
+! push @scalar_sanity_trips, sprintf("mfr<0 (%.4g)", $mfr_raw) if defined($mfr_raw) && $mfr_raw < 0.0;
+! push @scalar_sanity_trips, sprintf("mfr~0 no-flow (%.4g)", $mfr_raw) if defined($mfr_raw) && abs($mfr_raw) < 1e-6;
+! my $gate_fail_scalar_sanity = @scalar_sanity_trips ? 1 : 0;
+! addReliabilityGate("CSE scalar sanity", "SIM Mtip Turbine 0p50 to 0p90", $mtip_turb, "Mtip < 3, expansion ratio TT < 10, and mfr > 0 (non-zero) for a finite diagnostic", $gate_fail_scalar_sanity?"FAIL":"PASS", $gate_fail_scalar_sanity, ($gate_fail_scalar_sanity ? "tripped legs: ".join("; ", @scalar_sanity_trips).". Reject this handoff as a locator/boundary extraction problem before interpreting aero trends" : "reject this handoff as a locator/boundary extraction problem before interpreting aero trends"));
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
 ! push @fingerprint, "gate-suspect" if $hard_gate_fail;
@@ -1860,6 +1881,7 @@ END
 ! $trust_score -= 25 if $gate_v_roth  > 0.020;
 ! $trust_score -= 20 if $eff_gate     > 0.030;
 ! $trust_score -= 15 if $gate_fail_yplus;
+! $trust_score -= 20 if $gate_fail_scalar_sanity;
 ! $trust_score -= 12 if @self_heal_notes;
 ! $trust_score -= 5 * scalar(@missing_core);
 ! $trust_score = 0 if $trust_score < 0;
@@ -1962,14 +1984,13 @@ END
 
 ! # Build HTML
 ! my $nfail=$#fails+1; my $nwarn=$#warns+1; my $npass=$#passes+1; my $ntotal=$nfail+$nwarn+$npass;
-! my $ngate_fail=0; my $ngate_caution=0; my $ngate_ok=0; my $nna=0;
+! my $ngate_fail=0; my $ngate_ok=0; my $nna=0;
 ! foreach my $c (@constraints) {
 !   my ($lbl,$expr,$mn,$mx,$wt,$pp,$lever,$cat) = @$c;
 !   my $st = $status{$lbl} || "N/A";
 !   $nna++ if $st eq "N/A";
 !   if ($cat eq "G") {
 !     $ngate_fail++ if $st eq "GATE_FAIL";
-!     $ngate_caution++ if $st eq "GATE_CAUTION";
 !     $ngate_ok++ if $st eq "GATE_OK";
 !   }
 ! }
@@ -2203,7 +2224,7 @@ END
 ! my $verdict_color = $verdict eq "ACCEPT" ? "d4edda" : $verdict eq "CAUTION" ? "fff3cd" : "f8d7da";
 ! my $blocker_text = @doe_blockers ? join(", ", map { $_->{name} } @doe_blockers) : "none";
 ! my $ai_payload = {
-!   schema_version=>"1.4",
+!   schema_version=>"1.5",
 !   turbulence_model=>$turbModel,
 !   created_local=>$ai_timestamp,
 !   created_utc=>$ai_timestamp_utc,
@@ -2214,7 +2235,7 @@ END
 !   verdict=>{ state=>$verdict, blocking_gates=>[ map { $_->{name} } @doe_blockers ] },
 !   health=>{ score=>0+$health_score, grade=>$health_grade },
 !   trust=>{ score=>0+$trust_score, grade=>$trust_grade },
-!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_caution=>$ngate_caution, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_caution+$ngate_ok+$nna },
+!   status_counts=>{ fail=>$nfail, warn=>$nwarn, pass=>$npass, gate_fail=>$ngate_fail, gate_ok=>$ngate_ok, not_available=>$nna, total=>$ntotal+$ngate_fail+$ngate_ok+$nna },
 !   category_scores=>{
 !     efficiency=>{ score=>0+$eff_score, grade=>$eff_grade },
 !     loading=>{ score=>0+$load_score, grade=>$load_grade },

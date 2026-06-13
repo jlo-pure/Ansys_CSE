@@ -24,8 +24,8 @@ $env:PYTHONDONTWRITEBYTECODE = "1"
 
 # Single source of truth for the AI-handoff schema version. Bump this ONE literal in
 # the same change as the J-group schema bump; the cross-file contract audit and the
-# -BaselineRun JSON assertion both read it (T1: previously two independent "1.4" literals).
-$script:ExpectedSchema = "1.4"
+# -BaselineRun JSON assertion both read it (T1: previously two independent literals here).
+$script:ExpectedSchema = "1.5"
 
 function Invoke-CheckedBlock {
   param(
@@ -266,7 +266,7 @@ Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
 # Cross-file contract audit: keeps CW_8/TW_7 in lock-step on the machine-readable
 # handoff contract so U5-style drift cannot reappear. Pinned to the current
 # schema; bump $expectedSchema here in the same change as the J-group schema bump.
-Invoke-CheckedBlock -Label "Cross-file contract audit (schema 1.4)" -Block {
+Invoke-CheckedBlock -Label "Cross-file contract audit (schema $script:ExpectedSchema)" -Block {
   $expectedSchema = $script:ExpectedSchema
   $cwPath = Join-Path $cseRoot "CW_8.cse"
   $twPath = Join-Path $cseRoot "TW_7.cse"
