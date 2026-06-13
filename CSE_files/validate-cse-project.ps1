@@ -242,8 +242,8 @@ Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
 # Cross-file contract audit: keeps CW_8/TW_7 in lock-step on the machine-readable
 # handoff contract so U5-style drift cannot reappear. Pinned to the current
 # schema; bump $expectedSchema here in the same change as the J-group schema bump.
-Invoke-CheckedBlock -Label "Cross-file contract audit (schema 1.2)" -Block {
-  $expectedSchema = "1.2"
+Invoke-CheckedBlock -Label "Cross-file contract audit (schema 1.3)" -Block {
+  $expectedSchema = "1.3"
   $cwPath = Join-Path $cseRoot "CW_8.cse"
   $twPath = Join-Path $cseRoot "TW_7.cse"
   $issues = New-Object System.Collections.Generic.List[string]
@@ -410,8 +410,8 @@ if ($BaselineRun) {
       }
 
       $sv = [string]$h.schema_version
-      if ($sv -ne "1.2") {
-        [void]$assertIssues.Add("$($case.key): schema_version '$sv' (expected 1.2)")
+      if ($sv -ne "1.3") {
+        [void]$assertIssues.Add("$($case.key): schema_version '$sv' (expected 1.3)")
       }
 
       foreach ($topKey in @("mesh", "trust", "doe_fit", "metrics")) {
