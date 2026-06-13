@@ -1,0 +1,13 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Target One = 1 []
+      A00 CW OBJ First = Fixture Target One
+      A01 CW CON Points At Report Attribute = Report Format
+    END
+  END
+END
+TABLE: Fixture Table
+  Report Format = HTML
+  CFX Post Version = 22.0
+END

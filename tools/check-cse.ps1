@@ -343,6 +343,64 @@ function Test-PerlSyntax {
   }
 }
 
+# T8a: duplicate cell coordinate within a single CELLS: block (silent
+# last-writer-wins in CFX-Post).
+function Test-DuplicateCells {
+  param([string]$File, [string[]]$Lines)
+  $inCells = $false
+  $seen = $null
+  for ($i = 0; $i -lt $Lines.Count; $i++) {
+    $line = $Lines[$i]
+    if ($line -match '^\s*CELLS:\s*$') {
+      $inCells = $true
+      $seen = @{}
+      continue
+    }
+    if ($inCells -and $line -match '^\s*END\s*$') {
+      $inCells = $false
+      $seen = $null
+      continue
+    }
+    if ($inCells -and $line -match '^\s*([A-Z]+\d+)\s*=') {
+      $coord = $Matches[1]
+      if ($seen.ContainsKey($coord)) {
+        Add-Issue "${File}:$($i + 1) duplicate cell coordinate '$coord' in CELLS block (first at line $($seen[$coord]); CFX-Post keeps the last)"
+      }
+      else {
+        $seen[$coord] = $i + 1
+      }
+    }
+  }
+}
+
+# T8b: warn when a checked file readsessions the automotive helper but no sibling
+# automotive_helpers.cse exists next to it.
+function Test-HelperSibling {
+  param([string]$File, [string[]]$Lines)
+  $usesHelper = $Lines | Where-Object { $_ -match 'readsession\s+filename=\$autoHelper' -or $_ -match 'AUTOMOTIVE_HELPERS_CSE' }
+  if (-not $usesHelper) { return }
+  $sibling = Join-Path (Split-Path -Parent $File) "automotive_helpers.cse"
+  if (-not (Test-Path -LiteralPath $sibling)) {
+    Add-Warning "${File}: readsessions the automotive helper but no sibling automotive_helpers.cse found at $sibling (set AUTOMOTIVE_HELPERS_CSE or copy the helper alongside)."
+  }
+}
+
+# T8c: warn on header lines that look like a CCL object/block declaration but are
+# not a recognized open token, so a new CCL object type surfaces instead of
+# silently skewing the END-balance count.
+function Test-UnknownObjectTypes {
+  param([string]$File, [string[]]$Lines)
+  for ($i = 0; $i -lt $Lines.Count; $i++) {
+    $line = $Lines[$i]
+    if ($line -match '^\s*[!#>]') { continue }
+    if ($line -match '[<>]') { continue }   # skip embedded HTML in Comment Text
+    # Case-SENSITIVE: a genuine CCL object header is ALL-CAPS word(s) + colon.
+    if ($line -cmatch '^\s*[A-Z][A-Z ]+:\s*\S' -and -not (Get-CclOpenToken $line)) {
+      Add-Warning "${File}:$($i + 1) unrecognized CCL object-type header '$($line.Trim())' (not in the known open-token set; may skew block balance)."
+    }
+  }
+}
+
 $resolvedFiles = @(Resolve-CseFiles $Files)
 if ($resolvedFiles.Count -eq 0) {
   Write-Host "No .cse files found."
@@ -359,6 +417,9 @@ foreach ($file in $resolvedFiles) {
   Test-References $file $lines $defs
   Test-LineHygiene $file $lines
   Test-StalePatterns $file $lines
+  Test-DuplicateCells $file $lines
+  Test-HelperSibling $file $lines
+  Test-UnknownObjectTypes $file $lines
   Test-PerlSyntax $file $perlPath
 }
 

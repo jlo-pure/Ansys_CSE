@@ -53,28 +53,49 @@ function Test-CseAliasHandoff {
   $definitions = @{}
   $aliases = @()
   $aiMetrics = @()
+  $issues = New-Object System.Collections.Generic.List[string]
+  $numWidth = 2   # alias numbers are 2 digits (Axx/Bxx); see out-of-range scan below
 
+  # Track CCL block nesting (T5) so an indented `name = value` is only treated as
+  # an expression DEFINITION when it sits inside an EXPRESSIONS block - not when
+  # it is a report attribute such as "Report Format = HTML" / "CFX Post Version = 22.0".
+  $stack = New-Object System.Collections.Generic.List[string]
   for ($i = 0; $i -lt $lines.Count; $i++) {
     $line = [string]$lines[$i]
     $lineNo = $i + 1
 
-    if ($line -match '^\s{2,}([^=!#][^=]*?)\s*=\s*(.+?)\s*$') {
+    if ($line -match '^\s*END\s*$') {
+      if ($stack.Count -gt 0) { $stack.RemoveAt($stack.Count - 1) }
+      continue
+    }
+    $openToken = $null
+    if ($line -match '^\s*([A-Z][A-Z ]+):\s*$') { $openToken = $Matches[1] }
+    elseif ($line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE):.+?)\s*$') { $openToken = ($Matches[1] -split ':')[0] }
+    if ($openToken) { [void]$stack.Add($openToken); continue }
+
+    $inExpressions = $stack.Count -gt 0 -and $stack[$stack.Count - 1] -eq "EXPRESSIONS"
+
+    if ($inExpressions -and $line -match '^\s{2,}([^=!#][^=]*?)\s*=\s*(.+?)\s*$') {
       $name = $Matches[1].Trim()
       if ($name -notmatch '^[A-Z]+\d+$') {
         $definitions[$name] = $lineNo
       }
     }
 
-    if ($line -match ("^\s+(" + [regex]::Escape($Prefix) + "\d{2}\s+[^=]+?)\s*=\s*(.+?)\s*$")) {
+    # Alias prefix length is derived from $Prefix (T9), not hardcoded to 1 char.
+    if ($line -match ("^\s+(" + [regex]::Escape($Prefix) + "\d{$numWidth}\s+[^=]+?)\s*=\s*(.+?)\s*$")) {
       $aliasName = $Matches[1].Trim()
       $rhs = $Matches[2].Trim()
-      $num = [int]$aliasName.Substring(1, 2)
+      $num = [int]$aliasName.Substring($Prefix.Length, $numWidth)
       $aliases += [pscustomobject]@{
         Line = $lineNo
         Number = $num
         Name = $aliasName
         Rhs = $rhs
       }
+    }
+    elseif ($line -match ("^\s+" + [regex]::Escape($Prefix) + "\d{" + ($numWidth + 1) + ",}\s")) {
+      [void]$issues.Add("$Path line ${lineNo}: $Prefix alias number out of audited ${numWidth}-digit range: $($line.Trim())")
     }
 
     foreach ($match in [regex]::Matches($line, 'aiMetric\("([^"]+)"\s*,\s*"([^"]+)"\)')) {
@@ -89,8 +110,6 @@ function Test-CseAliasHandoff {
   if ($aliases.Count -eq 0) {
     throw "No $Prefix optimizer aliases found in $Path"
   }
-
-  $issues = New-Object System.Collections.Generic.List[string]
 
   $aliases | Group-Object Number | Where-Object { $_.Count -gt 1 } | ForEach-Object {
     $names = ($_.Group | ForEach-Object { "$($_.Name) line $($_.Line)" }) -join "; "
@@ -316,6 +335,14 @@ if (-not $SkipAliasFixtureTests) {
       -Path (Join-Path $fixtureRoot "alias_audit_bad_ai_metrics.fixture") `
       -Prefix "B" `
       -ExpectedPatterns @("duplicate aiMetric name 'Fixture AI Metric'", "references undefined expression 'Fixture Missing AI Target'")
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_no_aliases.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @("No A optimizer aliases found")
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_report_attribute_target.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @("references undefined expression 'Report Format'")
   }
 }
 

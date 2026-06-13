@@ -1,0 +1,8 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Target One = 1 []
+      Fixture Target Two = 2 []
+    END
+  END
+END

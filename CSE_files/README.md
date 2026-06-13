@@ -39,6 +39,8 @@ powershell -NoProfile -File .\CSE_files\validate-cse-project.ps1 -WorkspaceHealt
 powershell -NoProfile -File .\CSE_files\validate-cse-project.ps1 -BaselineRun        # CFX-Post smoke (CFD PC)
 ```
 
+Note: `-WorkspaceHealth` runs the broader workspace-health gate, which couples CSE validation to the OpenProp/r4bgd11 checks and runs its `cse_static` step **without** `-RequirePerl`. For a Perl-checked CSE-only run, use the default invocation with `-RequirePerl` (above); reserve `-WorkspaceHealth` for full-workspace checks.
+
 The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions, and runs a cross-file contract audit (shared `schema_version`, shared-core AI-metric set, byte-identical export-guard) across `CW_8.cse` and `TW_7.cse`. The alias audit is regression-tested by default against intentionally bad fixtures; use `-SkipAliasFixtureTests` only when isolating live-file checks.
 
 ## Manual Checks
