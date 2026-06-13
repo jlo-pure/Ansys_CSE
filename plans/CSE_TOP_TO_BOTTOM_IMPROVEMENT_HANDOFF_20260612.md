@@ -380,6 +380,8 @@ Owner flagged that runs are **KE / wall-function now, SST later**. A parallel au
 
 Owner note: CW_BASELINE's mesh is over-refined for KE (y+ avg < 30) — a real finding surfaced once the false SST penalty was removed.
 
+**SST-path verification (2026-06-13, `CSE_TURBULENCE_MODEL=sst` on the same solutions, exit 0, schema 1.4):** the selector tightens correctly in the other direction — TW (y+ 221) conv 65 D → **55 F**, trust 28 → **13**, y+ status `GATE_FAIL`, gate **blocks_doe=1**; CW (y+ 8.54) conv 100 → **90 A**, y+ status `GATE_FAIL` (8.54 > 2), blocks. Both interpretations read "fails strict SST yplus screening". Confirms KE↔SST switching is correct end-to-end; KE is the default for current use, SST is ready for future wall-resolved runs.
+
 ## Results (fixing agent: append per-task outcomes below)
 
 | Task | Status | Notes |
