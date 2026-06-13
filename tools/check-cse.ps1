@@ -189,12 +189,30 @@ function Test-ObjectNameDuplicates {
     [string[]]$Lines
   )
 
+  # R12: COMMENT:Run Verdict is intentionally defined twice in CW_8.cse and TW_7.cse
+  # - an early-positioned placeholder (ahead of the Quick-Reference table) whose text
+  # is re-issued in place after the diagnosis engine computes the verdict. CFX-Post
+  # keeps the first-definition report position and applies the late content (verified
+  # in an interactive load 2026-06-13; last-writer-wins, cf. Test-DuplicateCells).
+  # Exactly ONE re-issue is sanctioned per file; a further duplicate (3rd definition)
+  # is still flagged. All other duplicate report objects remain errors.
+  $reissueAllowed = @{ 'COMMENT:Run Verdict' = 1 }
+  $reissueUsed = @{}
+
   $seen = @{}
   for ($i = 0; $i -lt $Lines.Count; $i++) {
     if ($Lines[$i] -match '^(COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE):(.+)$') {
       $key = "$($Matches[1]):$($Matches[2].Trim())"
       if ($seen.ContainsKey($key)) {
-        Add-Issue "${File}:$($i + 1) duplicate object '$key' first seen at line $($seen[$key])"
+        $allowed = $reissueAllowed[$key]
+        $used = $reissueUsed[$key]
+        if (-not $used) { $used = 0 }
+        if ($allowed -and $used -lt $allowed) {
+          $reissueUsed[$key] = $used + 1
+        }
+        else {
+          Add-Issue "${File}:$($i + 1) duplicate object '$key' first seen at line $($seen[$key])"
+        }
       }
       else {
         $seen[$key] = $i + 1

@@ -929,6 +929,20 @@ END
 #### Dynamically coloured: green = PASS, amber = WARN, red = FAIL
 #### =======================================================================
 
+#### R12: early-positioned verdict banner. Declared here so the rendered report
+#### shows the VERDICT first, ahead of the Optimization Quick-Reference table.
+#### Its placeholder "pending" text is overwritten in place by the matching
+#### COMMENT:Run Verdict re-issued after the diagnosis engine (just before
+#### COMMENT:Auto Diagnosis); CFX-Post keeps this first-definition report
+#### position and applies the late content (verified 2026-06-13).
+COMMENT:Run Verdict
+  Comment Heading = Run Verdict
+  Heading Level = 1
+  Comment Text = \
+  <p style='background:#fff3cd;border:2px solid #1a3a5c;padding:8px 12px;font-family:Arial;font-size:12px;'>\
+  <i>VERDICT pending - re-issued with the computed verdict after the diagnosis engine runs.</i></p>
+END
+
 COMMENT:Optimization Summary
   Comment Heading = Optimization Quick-Reference Summary
   Heading Level = 1
@@ -2387,16 +2401,25 @@ END
 !   $diag_html = "<p style='background:#fff3cd;border-left:4px solid #c00;padding:6px 10px;font-size:12px;'><b>NOTE:</b> $nna metric(s) unavailable - grades and efficiency budget are partially estimated from defaults.</p>" . $diag_html;
 ! }
 
-! # U2: VERDICT banner - first thing the reader sees in the Auto-Diagnosis section.
-! # Reuses already-computed values; recomputes nothing. (Full relocation ahead of the
-! # Optimization Quick-Reference table was deferred - needs a CFX-Post -BaselineRun to verify.)
+! # U2: VERDICT banner - computed here (reuses already-computed values, recomputes
+! # nothing). It is rendered EARLY via the re-issued COMMENT:Run Verdict below,
+! # ahead of the Optimization Quick-Reference table (R12, verified 2026-06-13).
 ! # $verdict / $verdict_color / $blocker_text are computed above the payload (J2).
 ! my $verdict_html = "<div style='background:#$verdict_color;border:2px solid #1a3a5c;padding:8px 12px;margin-bottom:10px;font-family:Arial;'>";
 ! $verdict_html .= "<span style='font-size:16px;font-weight:bold;'>VERDICT: $verdict</span><br/>";
 ! $verdict_html .= "<span style='font-size:12px;'>Health " . sprintf("%.1f",$health_score) . " ($health_grade) &nbsp;|&nbsp; Trust $trust_score ($trust_grade) &nbsp;|&nbsp; DOE fit: " . ($doe_fit ? "YES" : "NO") . "</span><br/>";
 ! $verdict_html .= "<span style='font-size:12px;'>Blocking gates: $blocker_text</span></div>";
-! $diag_html = $verdict_html . $diag_html;
-
+! # R12: re-issue the early-positioned COMMENT:Run Verdict with the now-computed
+! # verdict. Same object name => CFX-Post overwrites the placeholder "pending"
+! # text in place while keeping the early (first-definition) report position -
+! # verified in an interactive CFX-Post load 2026-06-13. The verdict shows once,
+! # here near the top; it is intentionally no longer prepended into Auto-Diagnosis.
+COMMENT:Run Verdict
+  Comment Heading = Run Verdict
+  Heading Level = 1
+  Comment Text = \
+  $verdict_html
+END
 
 COMMENT:Auto Diagnosis
   Comment Heading = Auto-Diagnosis and Design Grade Report
