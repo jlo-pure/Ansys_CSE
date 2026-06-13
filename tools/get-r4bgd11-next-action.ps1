@@ -67,7 +67,10 @@ function Get-HandoffMetricValue {
   )
   if (-not $Handoff -or -not $Handoff.metrics) { return $null }
   $metric = @($Handoff.metrics | Where-Object { $_.name -eq $Name }) | Select-Object -First 1
-  if (-not $metric) { return $null }
+  # A present-but-null metric value (uncomputable CEL expr -> JSON null) must return
+  # $null, not coerce to 0.0 via [double]$null - otherwise lower-is-better gates read a
+  # collapsed/uncomputed metric as a perfect 0 (mirrors analyze-cse-handoff.ps1's guard).
+  if (-not $metric -or $null -eq $metric.value) { return $null }
   return [double]$metric.value
 }
 
