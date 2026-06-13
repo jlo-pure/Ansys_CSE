@@ -8,3 +8,7 @@
 *.cse     text eol=lf
 *.fixture text eol=lf
 *.ps1     text eol=lf
+# README.md is pushed + SHA-256-verified to the CFD PC; config\cfd-pipeline.json
+# is parsed by every runner. Both are already LF, so this is zero churn.
+*.md      text eol=lf
+*.json    text eol=lf

@@ -3,12 +3,29 @@ param(
   [string]$Mode = "Both",
 
   [string]$CfdPostExe = "C:\Program Files\ANSYS Inc\v252\CFD-Post\bin\cfdpost.exe",
-  [string]$TwResultPath = "C:\Users\ohara\OneDrive\Desktop\Ansys\TW_files\dp710\TFF\CFX\Turbomachinery Fluid Flow_026.res",
-  [string]$CwResultPath = "C:\Users\ohara\OneDrive\Desktop\Ansys\CW_IE_HP_files\dp9894\CFX\CFX\CFX_cw3_125k_001.res",
+  [string]$TwResultPath = "",
+  [string]$CwResultPath = "",
   [string]$OutputRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) "local_runs")
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "cfd-common.ps1")
+
+# Result paths default to the configured baseline cases (same config the other
+# runners read) so they cannot go stale. Override via -TwResultPath / -CwResultPath.
+if (-not $TwResultPath -or -not $CwResultPath) {
+  $pipelineConfig = Get-CfdPipelineConfig
+  if (-not $TwResultPath) {
+    $twCase = @($pipelineConfig.cfdpostCases | Where-Object { $_.key -eq "TW_BASELINE" }) | Select-Object -First 1
+    if (-not $twCase) { throw "TW_BASELINE not found in cfd-pipeline.json" }
+    $TwResultPath = [string]$twCase.result
+  }
+  if (-not $CwResultPath) {
+    $cwCase = @($pipelineConfig.cfdpostCases | Where-Object { $_.key -eq "CW_BASELINE" }) | Select-Object -First 1
+    if (-not $cwCase) { throw "CW_BASELINE not found in cfd-pipeline.json" }
+    $CwResultPath = [string]$cwCase.result
+  }
+}
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $cseRoot = Join-Path $projectRoot "CSE_files"
