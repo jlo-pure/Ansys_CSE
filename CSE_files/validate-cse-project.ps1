@@ -22,6 +22,11 @@ if (-not (Test-Path -LiteralPath $helperCse)) {
 $env:AUTOMOTIVE_HELPERS_CSE = ((Resolve-Path -LiteralPath $helperCse).Path -replace "\\", "/")
 $env:PYTHONDONTWRITEBYTECODE = "1"
 
+# Single source of truth for the AI-handoff schema version. Bump this ONE literal in
+# the same change as the J-group schema bump; the cross-file contract audit and the
+# -BaselineRun JSON assertion both read it (T1: previously two independent "1.4" literals).
+$script:ExpectedSchema = "1.4"
+
 function Invoke-CheckedBlock {
   param(
     [Parameter(Mandatory = $true)][string]$Label,
@@ -262,7 +267,7 @@ Invoke-CheckedBlock -Label "Optimizer alias audit" -Block {
 # handoff contract so U5-style drift cannot reappear. Pinned to the current
 # schema; bump $expectedSchema here in the same change as the J-group schema bump.
 Invoke-CheckedBlock -Label "Cross-file contract audit (schema 1.4)" -Block {
-  $expectedSchema = "1.4"
+  $expectedSchema = $script:ExpectedSchema
   $cwPath = Join-Path $cseRoot "CW_8.cse"
   $twPath = Join-Path $cseRoot "TW_7.cse"
   $issues = New-Object System.Collections.Generic.List[string]
@@ -437,8 +442,8 @@ if ($BaselineRun) {
       }
 
       $sv = [string]$h.schema_version
-      if ($sv -ne "1.4") {
-        [void]$assertIssues.Add("$($case.key): schema_version '$sv' (expected 1.4)")
+      if ($sv -ne $script:ExpectedSchema) {
+        [void]$assertIssues.Add("$($case.key): schema_version '$sv' (expected $script:ExpectedSchema)")
       }
 
       foreach ($topKey in @("mesh", "trust", "doe_fit", "metrics")) {
@@ -484,7 +489,7 @@ if ($BaselineRun) {
         }
       }
 
-      Write-Host ("{0}: handoff JSON OK ({1} metrics, schema {2})" -f $case.key, @($h.metrics).Count, $sv)
+      Write-Host ("{0}: handoff JSON OK ({1} metrics, schema {2})" -f $case.key, @($h.metrics | ForEach-Object { $_ }).Count, $sv)
     }
 
     if ($assertIssues.Count -gt 0) {

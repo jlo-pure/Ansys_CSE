@@ -756,6 +756,22 @@ TABLE:Optimization Summary Table
     C1 = "Status",             True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
     D1 = "Automotive Target",  True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
 
+! # -----------------------------------------------------------------------
+! # Turbulence model selects which y+ band the convergence GRADE and the
+! # authoritative y+ DOE-blocker use. Default KE / wall-function (good y+ is
+! # avg 30-150, max < 300); set CSE_TURBULENCE_MODEL=sst for wall-resolved runs
+! # (good y+ is max < 2). Both the SST and k-e y+ values stay visible in the
+! # report and JSON regardless; only the grading/blocking threshold switches.
+! # Hoisted above the summary table (Y6) so the avg-y+ row colours per model.
+! my $turbModel = lc($ENV{CSE_TURBULENCE_MODEL} || "ke");
+! $turbModel = "ke" unless $turbModel eq "sst";
+! my $yplusMaxLimit = ($turbModel eq "sst") ? 2.0 : 300.0;
+! my $yplusGateExpr = ($turbModel eq "sst") ? "GATE Yplus Max LE 2 SST" : "GATE Yplus Max kE LE 300";
+! # Model-aware avg-y+ display band: SST rejects avg > 1 (gate); KE wall-function
+! # is green within 30-150 (range), so a correct KE mesh no longer shows red REJECT.
+! my ($yplusAveP1,$yplusAveP2,$yplusAveType) = ($turbModel eq "sst") ? (1.0, 0, "gate") : (30.0, 150.0, "range");
+! my $yplusAveNote = ($turbModel eq "sst") ? "CW_Gate_YplusAve              SST: reject > 1" : "CW_Gate_YplusAve              k-e wall-function: green 30-150";
+
 ! my $r = 2;
 
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (tag: CW_Obj_*)");
@@ -811,7 +827,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "GATE Rothalpy Error [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0.050,"gate_warn",  "CW_Gate_RothalpyError         caution > 0.020  reject > 0.050");
 ! optRow(\$r, "Efficiency Cross-Check [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
 ! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  300.0,"gate_warn",  "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300");
-! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", 1.0,  0,    "gate",  "CW_Gate_YplusAve              SST: reject > 1   Wall Fn: reject > 150");
+! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", $yplusAveP1, $yplusAveP2, $yplusAveType, $yplusAveNote);
 
   END
 END
@@ -1223,15 +1239,9 @@ END
 ! # recovery_pp = estimated efficiency points recoverable if fixed
 ! # category: E=Efficiency L=Loading M=Mach/Flow S=Loss/Similarity G=Gate
 ! # -----------------------------------------------------------------------
-! # Turbulence model selects which y+ band the convergence GRADE and the
-! # authoritative y+ DOE-blocker use. Default KE / wall-function (good y+ is
-! # avg 30-150, max < 300); set CSE_TURBULENCE_MODEL=sst for wall-resolved runs
-! # (good y+ is max < 2). Both the SST and k-e y+ values stay visible in the
-! # report and JSON regardless; only the grading/blocking threshold switches.
-! my $turbModel = lc($ENV{CSE_TURBULENCE_MODEL} || "ke");
-! $turbModel = "ke" unless $turbModel eq "sst";
-! my $yplusMaxLimit = ($turbModel eq "sst") ? 2.0 : 300.0;
-! my $yplusGateExpr = ($turbModel eq "sst") ? "GATE Yplus Max LE 2 SST" : "GATE Yplus Max kE LE 300";
+! # $turbModel / $yplusMaxLimit / $yplusGateExpr are now selected ABOVE the
+! # Optimization Summary table (Y6 hoist) so the avg-y+ display row can colour
+! # per this run's turbulence model. Defined once there; reused here.
 ! my @constraints = (
 !   # [label, expr, min, max, wt, pp, lever, cat]
 !   ["Polytropic Efficiency",      "OBJ Effp out MAX GE 76pct",          76,   100,  30, 0,   "blade shape, LE geometry, tip speed",           "E"],

@@ -54,6 +54,7 @@ $remoteScript = @"
 `$env:AUTOMOTIVE_HELPERS_CSE = (`$helperCse -replace '\\','/')
 `$summary = @()
 foreach (`$case in @(`$payload.cases)) {
+  `$sw = `$null   # reset per case: a guard-skipped run (9003-9006) must not report the prior case's ElapsedSec
   `$caseDir = Join-Path `$runDir `$case.key
   New-Item -ItemType Directory -Force -Path `$caseDir | Out-Null
   # Per-case turbulence model selects the CSE y+ grading band (KE default).

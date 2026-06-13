@@ -217,9 +217,9 @@ Y1 (done), Y4, T1, T3 are non-gated — land them whenever.
 | Y1 | DONE 2026-06-13 | `tools\get-r4bgd11-next-action.ps1` (this session) | null-value guard added; PS parse clean |
 | Y2 | OPEN | | owner decision |
 | Y3 | OPEN | | owner decision |
-| Y4 | OPEN | | |
+| Y4 | DONE 2026-06-13 | `TW_7.cse` (+`wall-treatment-mismatch` push after :1846) | pure omission; `$gate_fail_yplus` already at TW :1829; validator green |
 | Y5 | OPEN | | owner decision |
-| Y6 | OPEN | | |
-| T1 | OPEN | | |
+| Y6 | DONE (model-aware hoist, option i) 2026-06-13 | `CW_8.cse`, `TW_7.cse` — hoisted `$turbModel`/`$yplusMaxLimit`/`$yplusGateExpr` above the Optimization Summary table (orig def block replaced w/ pointer comment); added `$yplusAveP1/P2/Type/Note` (KE→`range` 30–150, SST→`gate` ≤1); avg-y+ `optRow` now takes those vars | **Owner chose the hoist over the gate_warn default** (full acceptance: green for KE 30–150). `-BaselineRun` exit 0 (TW & CW), schema asserts pass. CFX-Post runs on the remote CFD PC (work dirs not `Test-Path` locally; only handoff JSON/txt copied to `remote_runs\`), so the row colour is inferred from `evalStatus`, not the rendered HTML: KE `range` 30–150 → **TW avg 49.96 → PASS green** ✓; **CW avg 3.10 (<30) → FAIL red** (honest — engine BLOCKS_DOE on it); SST `gate` → reject >1 ✓. End-to-end exit 0 proves the hoisted vars + `"range"` optRow call execute on real CFX-Post. Hoist logic byte-identical in both files; only the note strings differ (as before). |
+| T1 | DONE 2026-06-13 | `validate-cse-project.ps1` (new `$script:ExpectedSchema` after env setup; refs at :265 + :440 + assert message) | single source of truth; `-BaselineRun` JSON assert passed (schema 1.4) |
 | T2 | OPEN | | owner decision |
-| T3 | OPEN | | |
+| T3 | DONE 2026-06-13 | (a) `tools\run-cfdpost-case.ps1` `$sw=$null` at top of `foreach($case)` body; (b) `validate-cse-project.ps1:~491` count via `$h.metrics \| ForEach-Object` | (b) confirmed on BaselineRun: now prints "70 metrics"/"76 metrics" (was "1 metrics"); both parse-clean |
