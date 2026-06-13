@@ -17,7 +17,7 @@ $handoff = Get-Content -Raw -LiteralPath $HandoffJson | ConvertFrom-Json
 # Contract guard: refuse to emit a confident-looking recommendation from a
 # handoff whose schema we do not understand. Without this, a renamed/missing
 # key silently coerces to 0 below ([double]/[int]) and looks authoritative.
-$AcceptedSchemaVersion = "1.3"
+$AcceptedSchemaVersion = "1.4"
 $sv = [string]$handoff.schema_version
 if ($sv -ne $AcceptedSchemaVersion) {
   throw "Unsupported ai_handoff schema_version '$sv' (expected $AcceptedSchemaVersion): $HandoffJson"
@@ -55,6 +55,11 @@ function Join-WatchMetrics {
 $trustGrade = [string]$handoff.trust.grade
 $trustScore = [double]$handoff.trust.score
 $doeInclude = [int]$handoff.doe_fit.include
+# Pick the y+ gate to cite by the run's turbulence model (KE default) so we do
+# not tell a wall-function operator to chase y+ <= 2.
+$turbModel = [string]$handoff.turbulence_model
+if (-not $turbModel) { $turbModel = "ke" }
+$yplusGateMetric = if ($turbModel -eq "sst") { "GATE Yplus Max LE 2 SST" } else { "GATE Yplus Max kE LE 300" }
 $blockers = @($handoff.doe_blockers)
 $topStrategy = Get-FirstArrayItem $handoff.optimization_strategy
 $topAction = Get-FirstArrayItem $handoff.ranked_action_plan
@@ -71,7 +76,7 @@ if ($blockers.Count -gt 0 -or $trustGrade -eq "REJECT" -or $doeInclude -eq 0) {
     confidence = "high"
     next_change = "Keep geometry fixed and rerun/setup-fix the case to clear: $blockerNames."
     rationale = "Trust is $trustScore $trustGrade and DOE fit is '$($handoff.doe_fit.text)'. Required setup actions: $blockerActions."
-    validation_metrics = @("GATE Power Error LE 0p025", "GATE Rothalpy Error LE 0p020", "GATE Eff Cross Check LE 0p030", "GATE Yplus Max LE 2 SST")
+    validation_metrics = @("GATE Power Error LE 0p025", "GATE Rothalpy Error LE 0p020", "GATE Eff Cross Check LE 0p030", $yplusGateMetric)
     stop_condition = "Do not resume aero DOE until no hard DOE blockers remain and trust is MEDIUM or HIGH."
   }
 }

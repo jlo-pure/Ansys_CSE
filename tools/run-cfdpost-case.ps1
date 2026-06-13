@@ -56,6 +56,9 @@ $remoteScript = @"
 foreach (`$case in @(`$payload.cases)) {
   `$caseDir = Join-Path `$runDir `$case.key
   New-Item -ItemType Directory -Force -Path `$caseDir | Out-Null
+  # Per-case turbulence model selects the CSE y+ grading band (KE default).
+  `$tm = if (`$case.turbulenceModel) { [string]`$case.turbulenceModel } else { 'ke' }
+  `$env:CSE_TURBULENCE_MODEL = `$tm
   `$remoteCse = Join-Path `$runDir ([IO.Path]::GetFileName([string]`$case.cse))
   `$stdout = Join-Path `$caseDir 'cfdpost.stdout.txt'
   `$stderr = Join-Path `$caseDir 'cfdpost.stderr.txt'
@@ -64,6 +67,7 @@ foreach (`$case in @(`$payload.cases)) {
     "Started: `$(Get-Date -Format o)",
     "Case: `$(`$case.key)",
     "Component: `$(`$case.component)",
+    "TurbulenceModel: `$tm",
     "Computer: `$env:COMPUTERNAME",
     "User: `$env:USERDOMAIN\`$env:USERNAME",
     "CFDPost: `$cfdPost",

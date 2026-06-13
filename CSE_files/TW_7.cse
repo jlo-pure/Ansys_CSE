@@ -1440,6 +1440,14 @@ END
 ! # safeEval is defined in automotive_helpers.cse (loaded via readsession above);
 ! # the post-readsession guard checks defined(&safeEval) before any table is built.
 
+! # Turbulence model selects which y+ band the convergence GRADE and the
+! # authoritative y+ DOE-blocker use. Default KE / wall-function (good y+ is
+! # avg 30-150, max < 300); set CSE_TURBULENCE_MODEL=sst for wall-resolved runs
+! # (good y+ is max < 2). Both SST and k-e y+ values stay visible regardless.
+! my $turbModel = lc($ENV{CSE_TURBULENCE_MODEL} || "ke");
+! $turbModel = "ke" unless $turbModel eq "sst";
+! my $yplusMaxLimit = ($turbModel eq "sst") ? 2.0 : 300.0;
+! my $yplusGateExpr = ($turbModel eq "sst") ? "GATE Yplus Max LE 2 SST" : "GATE Yplus Max kE LE 300";
 ! my @constraints = (
 !   # [label, expr, min, max, wt, pp, lever, cat]
 !   ["TS Isentropic Efficiency",   "OBJ Effs ts MAX GE 72pct",           72,   999,  30, 0,   "velocity ratio, exit swirl, tip clearance",       "E"],
@@ -1461,7 +1469,7 @@ END
 !   ["Power Error",                "GATE Power Error LE 0p025", 0,    0.025,20, 0,   "run more solver iterations",                       "G"],
 !   ["Mass Flow Imbalance",        "GATE Mass Flow Imbalance LE 0p010",0,0.050,20,0,"check inlet/outlet locator, boundary setup, and convergence", "G"],
 !   ["Rothalpy Error",             "GATE Rothalpy Error LE 0p020",0,  0.020,15, 0,   "check mesh and rotating interface",                "G"],
-!   ["Yplus Max",                  "GATE Yplus Max LE 2 SST",   0,    2.0,  10, 0,   "refine first near-wall cell layer",                "G"],
+!   ["Yplus Max",                  $yplusGateExpr,   0,    $yplusMaxLimit,  10, 0,   "refine first near-wall cell layer",                "G"],
 ! );
 
 ! my %val; my %status; my %margin;
@@ -1482,7 +1490,7 @@ END
 !     $marg = -1*($head_lo<$head_hi ? $head_lo : $head_hi);
 !   }
 !   $margin{$lbl} = $marg;
-!   if ($cat eq "G") { $status{$lbl} = ($failed && $lbl =~ /Yplus/ && defined($v) && $v <= 300) ? "GATE_CAUTION" : ($failed ? "GATE_FAIL" : "GATE_OK"); }
+!   if ($cat eq "G") { $status{$lbl} = ($failed && $lbl =~ /Yplus/ && defined($v) && $v <= $yplusMaxLimit) ? "GATE_CAUTION" : ($failed ? "GATE_FAIL" : "GATE_OK"); }
 !   elsif ($failed) { $status{$lbl} = "FAIL"; push @fails, $c; }
 !   elsif ($marg > -10) { $status{$lbl} = "WARN"; push @warns, $c; }
 !   else { $status{$lbl} = "PASS"; push @passes, $lbl; }
@@ -1817,9 +1825,11 @@ END
 ! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
 ! my $gate_fail_yplus_wall = $yplus_max > 300.0 ? 1 : 0;
-! my $yplus_interpretation = $gate_fail_yplus_wall ? "fails SST and wall-function screening" :
-!                            $gate_fail_yplus_sst  ? "fails strict SST yplus screening; may be acceptable only with validated wall treatment" :
-!                                                     "passes strict SST yplus screening";
+! # Authoritative y+ failure for THIS run's turbulence model (KE: max<=300; SST: max<=2).
+! my $gate_fail_yplus = ($turbModel eq "sst") ? $gate_fail_yplus_sst : $gate_fail_yplus_wall;
+! my $yplus_interpretation = ($turbModel eq "sst")
+!   ? ($gate_fail_yplus_sst ? "fails strict SST yplus screening" : "passes strict SST yplus screening")
+!   : ($gate_fail_yplus_wall ? "fails high-Re wall-function screening" : "passes high-Re wall-function screening");
 ! my @reliability_gates;
 ! sub addReliabilityGate {
 !   my ($name,$expr,$value,$limit,$status,$blocks,$action) = @_;
@@ -1829,7 +1839,7 @@ END
 ! addReliabilityGate("Mass-flow balance", "GATE Mass Flow Imbalance LE 0p010", $gate_v_mass, "<=0.010 caution / <=0.050 hard", $gate_fail_mass?"FAIL":($gate_caution_mass?"CAUTION":"PASS"), $gate_fail_mass, "confirm inlet/outlet locators and run enough iterations for periodic mass balance before geometry DOE");
 ! addReliabilityGate("Rothalpy conservation", "GATE Rothalpy Error LE 0p020", $gate_v_roth, "<=0.020", $gate_fail_roth?"FAIL":"PASS", $gate_fail_roth, "check rotating-interface setup, mesh quality and LE/TE locator placement");
 ! addReliabilityGate("Efficiency cross-check", "GATE Eff Cross Check LE 0p030", $eff_gate, "<=0.030", $gate_fail_eff?"FAIL":"PASS", $gate_fail_eff, "check pressure reference, total/static outlet choice and efficiency formula consistency");
-! addReliabilityGate("Yplus strict SST", "GATE Yplus Max LE 2 SST", $yplus_max, "<=2 SST / <=300 wall-function", $gate_fail_yplus_wall?"FAIL":($gate_fail_yplus_sst?"CAUTION":"PASS"), $gate_fail_yplus_wall, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
+! addReliabilityGate("Yplus wall treatment", $yplusGateExpr, $yplus_max, "model=$turbModel; <=2 SST / <=300 wall-function", $gate_fail_yplus?"FAIL":"PASS", $gate_fail_yplus, "refine near-wall layer for SST or document wall-treatment basis before DOE use");
 ! my @doe_blockers = grep { $_->{blocks_doe} } @reliability_gates;
 ! my $hard_gate_fail = @doe_blockers ? 1 : 0;
 ! push @fingerprint, "gate-suspect" if $hard_gate_fail;
@@ -1839,7 +1849,7 @@ END
 ! $trust_score -= $gate_fail_mass ? 25 : ($gate_caution_mass ? 8 : 0);
 ! $trust_score -= 25 if $gate_v_roth  > 0.020;
 ! $trust_score -= 20 if $eff_gate     > 0.030;
-! $trust_score -= 15 if $yplus_max    > 2.0;
+! $trust_score -= 15 if $gate_fail_yplus;
 ! $trust_score -= 12 if @self_heal_notes;
 ! $trust_score -= 5 * scalar(@missing_core);
 ! $trust_score = 0 if $trust_score < 0;
@@ -2183,7 +2193,8 @@ END
 ! my $verdict_color = $verdict eq "ACCEPT" ? "d4edda" : $verdict eq "CAUTION" ? "fff3cd" : "f8d7da";
 ! my $blocker_text = @doe_blockers ? join(", ", map { $_->{name} } @doe_blockers) : "none";
 ! my $ai_payload = {
-!   schema_version=>"1.3",
+!   schema_version=>"1.4",
+!   turbulence_model=>$turbModel,
 !   created_local=>$ai_timestamp,
 !   created_utc=>$ai_timestamp_utc,
 !   machine_type=>"automotive_radial_turbine",

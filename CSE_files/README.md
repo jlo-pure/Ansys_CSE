@@ -74,7 +74,10 @@ The machine-readable product of the report is the AI handoff. When `CW_8.cse` / 
 
 A downstream analyzer (`tools\analyze-cse-handoff.ps1`) turns the JSON into `<base>_ai_recommendation.json` + `.txt` (the next-perturbation recommendation the DOE loop imports).
 
-**Consumers must check `schema_version` before reading.** It is currently `"1.3"`. `analyze-cse-handoff.ps1` hard-fails on any other version (a renamed/missing key otherwise coerces to 0 and looks authoritative); `get-r4bgd11-next-action.ps1` warns. Bump the accepted version in both consumers and the cross-file contract audit in lockstep with any schema change.
+**Consumers must check `schema_version` before reading.** It is currently `"1.4"`.
+
+Schema 1.4 (from 1.3) added a top-level `turbulence_model` field (`"ke"` or `"sst"`) recording which y+ band graded the run. **The y+ convergence grade and the authoritative y+ DOE-blocker now switch on the turbulence model**: KE / wall-function (default — good y+ avg 30-150, max < 300) vs SST / wall-resolved (good y+ max < 2). Both the SST and k-e y+ values stay in the report and JSON regardless; only the grading/blocking threshold changes. Select with the `CSE_TURBULENCE_MODEL` env var (default `ke`).
+ `analyze-cse-handoff.ps1` hard-fails on any other version (a renamed/missing key otherwise coerces to 0 and looks authoritative); `get-r4bgd11-next-action.ps1` warns. Bump the accepted version in both consumers and the cross-file contract audit in lockstep with any schema change.
 
 Schema 1.3 (from 1.2) added: per-metric `unit`; a machine-readable `verdict{state,blocking_gates}`; `mesh.case`/`mesh.domain`/`mesh.extraction_valid`; a soft-tier marker (`tier`/`hard_min`) on the compressor De Haller constraint; closed TW key-set holes (`yplus_avg`, `yplus_ke_avg`, `yplus_ke_max`, `le_beta_raw_deg`, `le_beta_corrected_180minus_deg`, `incidence_signed_avg_deg`) and CW `specific_work_jkg`. Breaking changes: unified names `tt_isentropic_efficiency_pct` and `corrected_mass_flow` across both machines; removed TW's duplicate `shaft_power_w`; slimmed `doe_blockers[]` to `{name,action}`; dropped `payload_version`.
 
@@ -84,13 +87,14 @@ Schema 1.3 (from 1.2) added: per-metric `unit`; a machine-readable `verdict{stat
 |---|---|
 | `AUTOMOTIVE_HELPERS_CSE` | Absolute path to `automotive_helpers.cse` (the report aborts table output if the helper does not load). |
 | `CSE_AI_HANDOFF_DIR` | Directory for the `_ai_handoff.json/.txt` output. Defaults to the result/working directory. |
+| `CSE_TURBULENCE_MODEL` | `ke` (default) or `sst` — selects which y+ band grades the run and which y+ exceedance hard-blocks DOE. KE: avg 30-150 / max < 300. SST: max < 2. |
 | `CSE_MESH_CASE_NAME` / `CSE_MESH_DOMAIN_NAME` | Override the mesh-probe case/domain names (defaults `Case TFF` / `R1`; a default is announced on stderr). |
 | `CSE_DISABLE_OPTIONAL_VISUALS` | Set to `1` to skip optional charts/contours (faster batch runs; skipped items are listed in Auto-Diagnosis). |
 | `CSE_DEBUG` | Enable extra stderr tracing. |
 
-### Schema key summary (1.3)
+### Schema key summary (1.4)
 
-- **Shared core** (both machines, enforced by the cross-file contract audit): `schema_version`, `created_utc`, `mesh{nodes,elements,case,domain,extraction_valid}`, `verdict{state,blocking_gates}`, `trust{score,grade}`, `doe_fit{include,text}`, `metrics[]` (incl. `mass_flow`, `mass_flow_imbalance`, `cp_jkgk`, `cv_jkgk`, `gamma`, `theta`, `delta`, `power_error`, `rothalpy_error`, `efficiency_cross_check`, `yplus_max`, `bpf_hz`, plus unified `corrected_mass_flow`, `tt_isentropic_efficiency_pct`, `specific_work_jkg`; each metric carries a `unit`), `doe_blockers[{name,action}]`, `reliability_gates[]`, `optimization_strategy[]`, `ranked_action_plan[]`, `fingerprint[]`.
+- **Shared core** (both machines, enforced by the cross-file contract audit): `schema_version`, `turbulence_model` (`ke`|`sst`), `created_utc`, `mesh{nodes,elements,case,domain,extraction_valid}`, `verdict{state,blocking_gates}`, `trust{score,grade}`, `doe_fit{include,text}`, `metrics[]` (incl. `mass_flow`, `mass_flow_imbalance`, `cp_jkgk`, `cv_jkgk`, `gamma`, `theta`, `delta`, `power_error`, `rothalpy_error`, `efficiency_cross_check`, `yplus_max`, `bpf_hz`, plus unified `corrected_mass_flow`, `tt_isentropic_efficiency_pct`, `specific_work_jkg`; each metric carries a `unit`), `doe_blockers[{name,action}]`, `reliability_gates[]`, `optimization_strategy[]`, `ranked_action_plan[]`, `fingerprint[]`.
 - **Machine-specific**: each machine adds its own metric names (e.g. CW `yplus_breakdown` and the De Haller `tier`/`hard_min` soft-tier markers; TW `yplus_ke_avg`/`yplus_ke_max`, beta/incidence degree metrics).
 - **Mesh is null in batch**: `cfdpost -batch` cannot run `CUEPost::runCCL`, so `mesh.nodes`/`mesh.elements` are `null` on every `-BaselineRun` (populated in interactive runs only). Consumers must tolerate null mesh.
 

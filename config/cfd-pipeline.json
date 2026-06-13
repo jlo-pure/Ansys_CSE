@@ -51,6 +51,7 @@
     {
       "key": "TW_BASELINE",
       "component": "turbine",
+      "turbulenceModel": "ke",
       "cse": "CSE_files\\TW_7.cse",
       "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp1348\\TFF\\CFX\\Turbomachinery Fluid Flow_015.res",
       "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\TW_files\\dp1348\\TFF\\CFX",
@@ -60,6 +61,7 @@
     {
       "key": "CW_BASELINE",
       "component": "compressor",
+      "turbulenceModel": "ke",
       "cse": "CSE_files\\CW_8.cse",
       "result": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX\\CFX_cw3_125k_001.res",
       "workDir": "C:\\Users\\ohara\\OneDrive\\Desktop\\Ansys\\CW_IE_HP_files\\dp9894\\CFX\\CFX",
@@ -69,6 +71,7 @@
     {
       "key": "IE_CW_DP71",
       "component": "compressor",
+      "turbulenceModel": "ke",
       "cse": "CSE_files\\CW_8.cse",
       "result": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX\\Turbomachinery Fluid Flow_005.res",
       "workDir": "C:\\ansys_projects\\IE_CW_files\\dp71\\TFF\\CFX",
