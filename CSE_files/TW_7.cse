@@ -328,7 +328,8 @@ LIBRARY:
       #### C0^2 = 2 * Hs ts  (total-to-static isentropic enthalpy drop)
       C0 spouting = sqrt(2 * max(OBJ Hs ts Jkg INFO, 1 [m^2 s^-2]))
 
-      #### Scalar velocity powers used by distortion / kinetic-energy metrics
+      #### Scalar velocity powers. INFO/reference only - currently not consumed
+      #### by any distortion or kinetic-energy metric (kept for ad-hoc use).
       CSE Velocity Squared INFO = Velocity in Stn Frame^2
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
@@ -1436,20 +1437,8 @@ END
 #### ADVANCED SELF-GRADING AND DIAGNOSIS ENGINE  (Turbine Wheel)
 #### =======================================================================
 
-! sub safeEval {
-!   my ($expr) = @_;
-!   unless (exprExists($expr)) {
-!     print STDERR "CSE_DEBUG safeEval: expression not defined: [$expr]\n" if $ENV{CSE_DEBUG};
-!     return undef;
-!   }
-!   my ($v, $u);
-!   eval { ($v, $u) = evaluate($expr); };
-!   if ($@) {
-!     print STDERR "CSE_DEBUG safeEval: eval failed for [$expr]: $@\n" if $ENV{CSE_DEBUG};
-!     return undef;
-!   }
-!   return $v;
-! }
+! # safeEval is defined in automotive_helpers.cse (loaded via readsession above);
+! # the post-readsession guard checks defined(&safeEval) before any table is built.
 
 ! my @constraints = (
 !   # [label, expr, min, max, wt, pp, lever, cat]
@@ -1858,10 +1847,7 @@ END
 ! my $trust_bg = $trust_score >= 85 ? "d4edda" : $trust_score >= 65 ? "fff3cd" : "f8d7da";
 
 ! my @control_knobs;
-! sub pmax {
-!   my ($a,$b) = @_;
-!   return $a > $b ? $a : $b;
-! }
+! # pmax is defined in automotive_helpers.cse (shared with CW_8.cse).
 ! sub addControlKnob {
 !   my ($score,$knob,$why,$watch) = @_;
 !   push @control_knobs, { score=>$score, knob=>$knob, why=>$why, watch=>$watch } if $score > 0;

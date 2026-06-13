@@ -263,7 +263,8 @@ LIBRARY:
       #### Speed of sound at inlet (from solver - no Cp/Cv dependency)
       ain = areaAve(Local Speed of Sound)@$regionInlet
 
-      #### Scalar velocity powers used by distortion / kinetic-energy metrics
+      #### Scalar velocity powers. INFO/reference only - currently not consumed
+      #### by any distortion or kinetic-energy metric (kept for ad-hoc use).
       CSE Velocity Squared INFO = Velocity in Stn Frame^2
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
@@ -1213,20 +1214,8 @@ END
 ! # -----------------------------------------------------------------------
 ! # SAFE EVALUATOR
 ! # -----------------------------------------------------------------------
-! sub safeEval {
-!   my ($expr) = @_;
-!   unless (exprExists($expr)) {
-!     print STDERR "CSE_DEBUG safeEval: expression not defined: [$expr]\n" if $ENV{CSE_DEBUG};
-!     return undef;
-!   }
-!   my ($v, $u);
-!   eval { ($v, $u) = evaluate($expr); };
-!   if ($@) {
-!     print STDERR "CSE_DEBUG safeEval: eval failed for [$expr]: $@\n" if $ENV{CSE_DEBUG};
-!     return undef;
-!   }
-!   return $v;
-! }
+! # safeEval is defined in automotive_helpers.cse (loaded via readsession above);
+! # the post-readsession guard checks defined(&safeEval) before any table is built.
 
 ! # -----------------------------------------------------------------------
 ! # CONSTRAINT REGISTRY
@@ -1319,13 +1308,13 @@ END
 !     next unless defined $val{$expr};
 !     my $v = $val{$expr};
 !     my $viol = 0;
-!     if ($mn > 0 && $v < $mn) { $viol = ($mn-$v)/abs($mn); }
-!     elsif ($mx < 999 && $v > $mx) { $viol = ($v-$mx)/abs($mx); }
-!     $deduct += $wt * (1 - exp(-4*$viol)) if $viol > 0;
+!     if ($mn>0 && $v<$mn) { $viol=($mn-$v)/abs($mn); }
+!     elsif ($mx<999 && $v>$mx) { $viol=($v-$mx)/abs($mx); }
+!     $deduct += $wt*(1-exp(-4*$viol)) if $viol>0;
 !   }
-!   my $score = 100 - $deduct;
-!   $score = $score < 0 ? 0 : $score > 100 ? 100 : $score;
-!   return ($score, $score>=90?"A":$score>=80?"B":$score>=70?"C":$score>=60?"D":"F");
+!   my $score=100-$deduct;
+!   $score=$score<0?0:$score>100?100:$score;
+!   return ($score,$score>=90?"A":$score>=80?"B":$score>=70?"C":$score>=60?"D":"F");
 ! }
 
 ! my ($eff_score,   $eff_grade)   = categoryGrade("E");
@@ -1710,10 +1699,7 @@ END
 ! my $trust_bg = $trust_score >= 85 ? "d4edda" : $trust_score >= 65 ? "fff3cd" : "f8d7da";
 
 ! my @control_knobs;
-! sub pmax {
-!   my ($a,$b) = @_;
-!   return $a > $b ? $a : $b;
-! }
+! # pmax is defined in automotive_helpers.cse (shared with TW_7.cse).
 ! sub addControlKnob {
 !   my ($score,$knob,$why,$watch) = @_;
 !   push @control_knobs, { score=>$score, knob=>$knob, why=>$why, watch=>$watch } if $score > 0;

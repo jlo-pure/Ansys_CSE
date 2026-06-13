@@ -9,6 +9,33 @@
 #### =======================================================================
 
 #### -----------------------------------------------------------------------
+#### safeEval - evaluate a CEL expression, returning its scalar value or undef
+####            (undef when the expression is undefined or evaluate() throws).
+#### pmax     - max of two scalars.
+#### Extracted from CW_8.cse / TW_7.cse where these were byte-identical; each
+#### report's post-readsession guard checks defined(&safeEval).
+#### -----------------------------------------------------------------------
+
+! sub safeEval {
+!   my ($expr) = @_;
+!   unless (exprExists($expr)) {
+!     print STDERR "CSE_DEBUG safeEval: expression not defined: [$expr]\n" if $ENV{CSE_DEBUG};
+!     return undef;
+!   }
+!   my ($v, $u);
+!   eval { ($v, $u) = evaluate($expr); };
+!   if ($@) {
+!     print STDERR "CSE_DEBUG safeEval: eval failed for [$expr]: $@\n" if $ENV{CSE_DEBUG};
+!     return undef;
+!   }
+!   return $v;
+! }
+! sub pmax {
+!   my ($a,$b) = @_;
+!   return $a > $b ? $a : $b;
+! }
+
+#### -----------------------------------------------------------------------
 #### evalStatus  - evaluate a CEL expression and return (background_colour, status_text)
 ####
 #### Arguments:
