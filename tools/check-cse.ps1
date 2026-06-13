@@ -189,12 +189,32 @@ function Test-ObjectNameDuplicates {
     [string[]]$Lines
   )
 
+  # R12 (option-ii prototype): COMMENT:Run Verdict is intentionally defined twice -
+  # an early-positioned placeholder (ahead of the Quick-Reference table) whose text
+  # is re-issued in place after the diagnosis engine computes the verdict. CFX-Post
+  # is last-writer-wins on a re-defined object (cf. Test-DuplicateCells's note for
+  # cells), so this re-issue is the mechanism that lets the banner render early with
+  # late content. Exactly ONE re-issue is sanctioned; a further duplicate (3rd
+  # definition) is still flagged. If the interactive GUI load shows CFX-Post does
+  # NOT honor the in-place overwrite, revert the .cse re-issue and this exemption
+  # together (R12 -> won't-fix). All other duplicate report objects remain errors.
+  $reissueAllowed = @{ 'COMMENT:Run Verdict' = 1 }
+  $reissueUsed = @{}
+
   $seen = @{}
   for ($i = 0; $i -lt $Lines.Count; $i++) {
     if ($Lines[$i] -match '^(COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE):(.+)$') {
       $key = "$($Matches[1]):$($Matches[2].Trim())"
       if ($seen.ContainsKey($key)) {
-        Add-Issue "${File}:$($i + 1) duplicate object '$key' first seen at line $($seen[$key])"
+        $allowed = $reissueAllowed[$key]
+        $used = $reissueUsed[$key]
+        if (-not $used) { $used = 0 }
+        if ($allowed -and $used -lt $allowed) {
+          $reissueUsed[$key] = $used + 1
+        }
+        else {
+          Add-Issue "${File}:$($i + 1) duplicate object '$key' first seen at line $($seen[$key])"
+        }
       }
       else {
         $seen[$key] = $i + 1

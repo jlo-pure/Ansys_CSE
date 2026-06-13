@@ -929,6 +929,21 @@ END
 #### Dynamically coloured: green = PASS, amber = WARN, red = FAIL
 #### =======================================================================
 
+#### R12 (option-ii prototype): early-positioned verdict banner placeholder.
+#### Declared here so the rendered report shows the VERDICT first, ahead of the
+#### Quick-Reference table. Its text is re-issued in place after the diagnosis
+#### engine computes the verdict (see the matching COMMENT:Run Verdict below,
+#### just before COMMENT:Auto Diagnosis). If the rendered report still shows the
+#### literal "pending" text, CFX-Post did not honor the late in-place overwrite
+#### and R12 option-ii should be closed won't-fix.
+COMMENT:Run Verdict
+  Comment Heading = Run Verdict
+  Heading Level = 1
+  Comment Text = \
+  <p style='background:#fff3cd;border:2px solid #1a3a5c;padding:8px 12px;font-family:Arial;font-size:12px;'>\
+  <i>VERDICT pending - re-issued with the computed verdict after the diagnosis engine runs.</i></p>
+END
+
 COMMENT:Optimization Summary
   Comment Heading = Optimization Quick-Reference Summary
   Heading Level = 1
@@ -2397,6 +2412,19 @@ END
 ! $verdict_html .= "<span style='font-size:12px;'>Blocking gates: $blocker_text</span></div>";
 ! $diag_html = $verdict_html . $diag_html;
 
+! # R12 (option-ii prototype): re-issue the early-positioned COMMENT:Run Verdict
+! # with the now-computed verdict. Same object name => CFX-Post should overwrite the
+! # "pending" text in place while keeping the early report position (the assumption
+! # this prototype tests via an interactive GUI load). The Auto-Diagnosis copy below
+! # is intentionally kept during the prototype so the branch never regresses; once a
+! # GUI load confirms the early banner renders correctly, drop the prepend above and
+! # mirror this change byte-identically into CW_8.cse.
+COMMENT:Run Verdict
+  Comment Heading = Run Verdict
+  Heading Level = 1
+  Comment Text = \
+  $verdict_html
+END
 
 COMMENT:Auto Diagnosis
   Comment Heading = Auto-Diagnosis and Design Grade Report
