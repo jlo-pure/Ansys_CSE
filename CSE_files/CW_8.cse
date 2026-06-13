@@ -98,7 +98,7 @@ END
 ! if (-e "$dataDir/PostReports/turboReportCommon.cse") {
 >   readsession filename=$dataDir/PostReports/turboReportCommon.cse
 ! } else {
-!   print "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
+!   print STDERR "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
 ! }
 
 ! my @optional_skips;   # {label, reason} for every optional report item that was skipped
@@ -187,8 +187,13 @@ END
 #### runs only; the -BaselineRun pipeline (batch) intentionally gets null.
 ! my $meshNodesActive = -1;
 ! my $meshElementsActive = -1;
-! my $meshCaseName = (defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "") ? $ENV{CSE_MESH_CASE_NAME} : "Case TFF";
-! my $meshDomainName = (defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "") ? $ENV{CSE_MESH_DOMAIN_NAME} : "R1";
+! my $meshCaseDefault = !(defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "");
+! my $meshDomainDefault = !(defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "");
+! my $meshCaseName = $meshCaseDefault ? "Case TFF" : $ENV{CSE_MESH_CASE_NAME};
+! my $meshDomainName = $meshDomainDefault ? "R1" : $ENV{CSE_MESH_DOMAIN_NAME};
+! if ($meshCaseDefault || $meshDomainDefault) {
+!   print STDERR "mesh provenance: using default case/domain names $meshCaseName/$meshDomainName - set CSE_MESH_CASE_NAME/CSE_MESH_DOMAIN_NAME if the result differs.\n";
+! }
 ! if (defined(&CUEPost::runCCL)) {
 !   my $meshTempDir = $ENV{TEMP} || $ENV{TMP} || ".";
 !   $meshTempDir =~ s/\\/\//g;
@@ -262,9 +267,9 @@ LIBRARY:
 
       #### Tip Mach number
       #### Normalised by INLET sound speed (ain), not local TE conditions.
-      #### Inlet air is coldest/densest so ain is the minimum sound speed in
-      #### the machine, so ain is the conservative sound-speed reference making
-      #### rotor tip Mach and is the intended screening convention (choke guard).
+      #### Inlet air is coldest/densest, so ain is the minimum sound speed in the
+      #### machine and the conservative sound-speed reference for tip Mach. This
+      #### is the intended screening convention (choke guard).
       SIM Mtip LE 1p25 = abs(U te) / max(ain, 1e-6 [m s^-1])
 
       #### Local guardrails. These keep the report/AI handoff alive if a
@@ -276,15 +281,20 @@ LIBRARY:
       P in safe INFO = max(P in, 1 [Pa])
       Tt in safe INFO = max(Tt in, 1 [K])
       rho in safe INFO = max(rho in, 1e-9 [kg m^-3])
+      #### massFlow() integrates a single periodic passage; x numComponents
+      #### scales to the full wheel. Every mfr/power INFO metric below (and the
+      #### power INFO metrics) is therefore full-wheel - do not compare a single
+      #### value against a single-passage solver monitor without dividing back out.
       mfr = massFlow()@$regionInlet * numComponents
       mfr out = massFlow()@$regionOutlet * numComponents
       CSE mfr inlet abs INFO = abs(mfr)
       CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
-      #### Absolute inlet/outlet imbalance in kg/s. The gate below normalises this
-      #### to a dimensionless ratio; at very low flow rates a large absolute
-      #### imbalance can still produce an acceptable ratio, so the absolute value
-      #### is exported as an INFO alias (A21) for the DOE handoff as well.
+      #### Absolute inlet/outlet imbalance in kg/s, exported as an INFO alias
+      #### (A21) for the DOE handoff. The gate below normalises it against
+      #### max(|in|,|out|); that ratio MASKS two cases the absolute value catches:
+      #### high-flow machines (a few percent is many g/s) and dead/no-flow runs
+      #### where in~out~0. (G3's no-flow scalar-sanity leg is the functional companion.)
       CSE mfr imbalance abs INFO = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO)
       GATE Mass Flow Imbalance LE 0p030 = CSE mfr imbalance abs INFO / \
                                           max(CSE mfr robust INFO, 1e-12 [kg s^-1])
@@ -372,6 +382,10 @@ LIBRARY:
       #### The 0.15 threshold is calibrated to this LE-referenced denominator;
       #### a direct numeric comparison against other sources requires confirming
       #### they use the same reference dynamic pressure.
+      #### NOTE: q_rel_le here relies on commonCEL `P le` being an ABSOLUTE pressure
+      #### (Reference Pressure included). turboReportCommon.cse is not in this repo,
+      #### so that assumption is unverifiable locally - confirm if `P le` is ever
+      #### redefined as gauge, or the denominator (and the 0.15 calibration) shifts.
       CON Rotor Loss Coeff LE 0p15 = (Pt rel le - Pt rel te) / max(abs(Pt rel le - P le), 1 [Pa])
 
       #### Downstream (diffuser/volute) loss
@@ -466,6 +480,10 @@ LIBRARY:
                                max(OBJ Effs out GE 74pct, 1e-6)
 
       #### Mesh quality (auto-detected wall region from getDomainInfo)
+      #### The SST and k-e y+ pairs below share identical RHS by design: each
+      #### alias (A17-A20) needs its own uniquely-named referenced expression.
+      #### Do NOT dedupe these - the validator's duplicate-RHS audit is per-alias
+      #### -RHS and a well-meaning merge would break the alias audit.
       GATE Yplus Ave LE 1 SST = areaAve(Yplus)@$regionWalls
       GATE Yplus Max LE 2 SST = maxVal(Yplus)@$regionWalls
       GATE Yplus Ave kE 30 to 150 = areaAve(Yplus)@$regionWalls
@@ -716,8 +734,8 @@ COMMENT:Optimization Summary
   computed from the loaded solution.</p> \
   <p><b>Colour coding applied to the Value column:</b><br/> \
   Green (PASS) = within automotive target range.<br/> \
-  Amber (WARN) = within approximately 5-10% of the target boundary \
-  - approaching the limit, monitor closely.<br/> \
+  Amber (WARN) = marginal violation - exceeds or falls short of the boundary \
+  by less than ~5% (10% of span for range limits); already past the limit.<br/> \
   Red (FAIL) = outside acceptable range - corrective action required.<br/> \
   Grey (---) = informational only; no binary pass/fail target applies.</p> \
   <p><b>Optimization metric labels:</b> The target column uses stable \
@@ -740,7 +758,7 @@ TABLE:Optimization Summary Table
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (tag: CW_Obj_*)");
 ! optRow(\$r, "Polytropic Efficiency TT [%]",    "OBJ Effp out MAX GE 76pct",           "%8.3f", 76,   100,    "range",   "CW_Obj_EfficiencyPolytropic   76-100%; >100% = reference/setup error");
 ! optRow(\$r, "Isentropic Efficiency TT [%]",    "OBJ Effs out GE 74pct",           "%8.3f", 74,   100,    "range",   "CW_Obj_EfficiencyIsentropic   74-100%; >100% = reference/setup error");
-! optRow(\$r, "OBJ Total Pressure Ratio TARGET [-]",         "OBJ Total Pressure Ratio TARGET","%8.4f", 0,    0,    "info",  "CW_Obj_TotalPressureRatio     per design target 2.0-3.5 typical");
+! optRow(\$r, "OBJ Total Pressure Ratio TARGET [-]",         "OBJ Total Pressure Ratio TARGET","%8.4f", 0,    0,    "info",  "CW_Obj_TotalPressureRatio     optimizer band 2.0-4.0 (A05); 2.0-3.5 typical per design target");
 ! optRow(\$r, "OBJ Input Power MIN W [W]",                  "OBJ Input Power MIN W",        "%8.1f", 0,    0,    "info",  "CW_Obj_InputPower             minimize - relative comparator across DOE");
 
 ! sectionRow(\$r, "AERODYNAMIC CONSTRAINTS  (tag: CW_Con_*)");
@@ -763,7 +781,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "CON Slip Proxy 0p80 to 0p92 Cu_te/U_te [-]",           "CON Slip Proxy 0p80 to 0p92",        "%8.4f", 0.80, 0.92, "range", "CW_Con_SlipProxy              0.80 - 0.92  radial-tipped blades");
 
 ! sectionRow(\$r, "SIMILARITY  (tag: CW_Sim_*)");
-! optRow(\$r, "SIM Specific Speed Ns 0p55 to 0p95 Ns [-]",               "SIM Specific Speed Ns 0p55 to 0p95",    "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed          0.55 - 0.95  outside = wrong topology");
+! optRow(\$r, "Specific Speed Ns 0.55-0.95 [-]",               "SIM Specific Speed Ns 0p55 to 0p95",    "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed          0.55 - 0.95  outside = wrong topology");
 ! optRow(\$r, "SIM Inlet Flow Coeff 0p04 to 0p12 [-]",           "SIM Inlet Flow Coeff 0p04 to 0p12","%8.4f",0.04,0.12,"range","CW_Sim_InletFlowCoeff         0.04 - 0.12");
 ! optRow(\$r, "Tip speed Mach SIM Mtip LE 1p25 [-]",                    "SIM Mtip LE 1p25",              "%8.4f", 0,    1.25, "max",   "CW_Sim_TipMach                <= 1.25 hard preliminary limit; <= 1.20 preferred");
 ! optRow(\$r, "Reynolds Number Re [-]",              "SIM Re Machine GE 3e5",        "%8.3e", 3e5,  0,    "min",   "CW_Sim_Reynolds               >= 3e5  below this viscous scaling dominates");
@@ -775,7 +793,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "Diffuser Priority Index [-]",        "OPT CW Diffuser Priority Index INFO", "%8.3f", 0,    1.0,  "max",  "Diffuser/volute priority; > 1 means downstream geometry branch first");
 ! optRow(\$r, "Span Match Priority Index [-]",      "OPT CW Span Match Priority Index INFO","%8.3f",0,    1.0,  "max",  "Hub-shroud mismatch; > 1 means spanwise blade angle branch");
 ! optRow(\$r, "Loading Bias [-]",                   "OPT CW Loading Bias INFO",            "%+8.3f",0,    0,    "info", "Positive = overloaded/add backsweep; negative = under-loaded/remove backsweep");
-! optRow(\$r, "Tip Speed Trim to Mtip 1.30 [%]",    "OPT CW Tip Speed Trim Pct INFO",      "%+8.2f",0,    0,    "info", "Positive = raise speed; negative = lower speed to target Mtip 1.30");
+! optRow(\$r, "Tip Speed Trim to Mtip 1.20 [%]",    "OPT CW Tip Speed Trim Pct INFO",      "%+8.2f",0,    0,    "info", "Positive = raise speed; negative = lower speed to target Mtip 1.20");
 ! optRow(\$r, "Specific Speed Trim to Ns 0.75 [%]", "OPT CW Specific Speed Trim Pct INFO", "%+8.2f",0,    0,    "info", "Approximate RPM trim to map center if flow/head stay fixed");
 
 ! sectionRow(\$r, "LOSS SPLIT  (tag: CW_Loss_*)");
@@ -843,7 +861,7 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "Tip speed Mach SIM Mtip LE 1p25",                 "SIM Mtip LE 1p25",                  "%8.4f", 0, 1.25, "max", "CW_Sim_TipMach  <=1.25 hard limit; <=1.20 preferred");
 ! optRow(\$r2, "Tip Diameter D_te (auto)",    "D te",                  "%8.5f", 0, 0, "info", "2*areaAve(Radius)\@TE  [m]  auto per design variant");
 ! optRow(\$r2, "Reynolds Number Re",          "SIM Re Machine GE 3e5",            "%8.3e", 3e5, 0, "min", "CW_Sim_Reynolds  >= 3e5");
-! optRow(\$r2, "SIM Specific Speed Ns 0p55 to 0p95 Ns",           "SIM Specific Speed Ns 0p55 to 0p95",        "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95");
+! optRow(\$r2, "Specific Speed Ns 0.55-0.95",           "SIM Specific Speed Ns 0p55 to 0p95",        "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95");
 
   END
 END
@@ -1332,7 +1350,12 @@ END
 ! my $eta_r = safeEval("Eta Rodgers")                 // 0;
 ! my $total_gap = ($eta_r > 0) ? $eta_r - $effp : 0;
 
-! # Apportion gap by loss fraction and known sensitivities
+! # Apportion gap by loss fraction and known sensitivities.
+! # PROVENANCE: the 0.7 apportionment factor and the per-mechanism slopes
+! # (8 pp per unit M_rel over 1.10, 15 pp per unit De Haller below 0.75, 8 pp
+! # per unit Cp below 0.40, Cp center 0.5) are in-house engineering-judgment
+! # correlations (2026), not a validated loss model. Treat every $eff_budget
+! # value as indicative ranking, not a calibrated point estimate.
 ! $eff_budget{"Rotor passage losses"}     = sprintf("~%.1f pp", $total_gap * $rlf * 0.7)  if $total_gap > 0;
 ! $eff_budget{"Diffuser/exit losses"}     = sprintf("~%.1f pp", $total_gap * $dlf * 0.7)  if $total_gap > 0;
 ! my $mrel_s = safeEval("CON M rel le shroud LE 1p10") // 0;
@@ -1581,10 +1604,14 @@ END
 ! push @run_recipe, "Diffuser branch: reduce diffuser recovery target or increase diffuser width; judge by Cp, diffuser loss fraction and TE Pt non-uniformity." if $dlf > 0.50 || $cp > 0.62;
 ! push @run_recipe, "Loading branch: add 2-4 deg backsweep if work coefficient/reaction are high; remove 1-2 deg if under-loaded." if $wic > 0.78 || $react > 0.65 || $wic < 0.60;
 ! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run a 2x2 DOE around the top two strategy indices rather than a one-variable sweep.", $first_move_idx) if $first_move_idx > 1.5;
+! # Compressor resonance risk bands (Hz) - machine-specific, must not move.
+! # Defined once here so the DOE acoustic recipe and the acoustic table (below)
+! # test the SAME bands and cannot drift apart (S4).
+! my @cw_acoustic_bands = ([400,800],[1200,2000],[2000,4000]);
 ! my $acoustic_risk = 0;
 ! foreach my $fexpr ("BPF Hz","BPF 2nd Hz","BPF 3rd Hz","BPF 4th Hz") {
 !   my $f = safeEval($fexpr) // 0;
-!   $acoustic_risk = 1 if (($f >= 1200 && $f <= 4000));
+!   foreach my $b (@cw_acoustic_bands) { if ($f >= $b->[0] && $f <= $b->[1]) { $acoustic_risk = 1; last; } }
 ! }
 ! if ($acoustic_risk && $shaft_hz > 0 && defined($numComponents) && $numComponents > 2) {
 !   push @run_recipe, sprintf("Acoustic branch: test blade counts %d or %d; first-order BPF would move to about %.0f Hz / %.0f Hz.", $numComponents-1, $numComponents+1, $shaft_hz*($numComponents-1), $shaft_hz*($numComponents+1));
@@ -2162,7 +2189,7 @@ END
 ! $diag_html .= "<table border='1' cellpadding='3' cellspacing='0' style='border-collapse:collapse;font-size:10px;'>";
 ! $diag_html .= "<tr style='background:#e8edf5;'><th>Term</th><th>Meaning</th><th>Thresholds</th></tr>";
 ! $diag_html .= "<tr><td>De Haller</td><td>Meanline relative-velocity ratio W_te/W_le; diffusion / separation indicator</td><td>HARD &gt;=0.71 (separation floor); 0.75 preferred</td></tr>";
-! $diag_html .= "<tr><td>Mtip</td><td>Inducer tip relative Mach number (tip speed / inlet sound speed)</td><td>&lt;=1.25</td></tr>";
+! $diag_html .= "<tr><td>Mtip</td><td>Tip-speed (machine) Mach number, U_te / inlet sound speed - not a flow relative Mach (inducer-tip relative Mach is CON M rel le shroud LE 1p10)</td><td>&lt;=1.25</td></tr>";
 ! $diag_html .= "<tr><td>WIC</td><td>Work input coefficient (Euler work / U2^2)</td><td>0.60 to 0.78</td></tr>";
 ! $diag_html .= "<tr><td>Reaction</td><td>Fraction of stage static-enthalpy rise across the rotor</td><td>0.50 to 0.65</td></tr>";
 ! $diag_html .= "<tr><td>Cp Diffuser</td><td>Diffuser static-pressure recovery coefficient</td><td>0.40 to 0.60</td></tr>";
@@ -2172,7 +2199,7 @@ END
 
 ! # Status summary line
 ! my $status_color = $nfail==0 ? "green" : "red";
-! $diag_html = "<p style='color:$status_color;font-size:13px;'><b>STATUS: $nfail failures | $nwarn warnings | $npass passing | $ntotal total constraints</b></p>" . $diag_html;
+! $diag_html = "<p style='color:$status_color;font-size:13px;'><b>STATUS: $nfail failures | $nwarn warnings | $npass passing | $ntotal aero constraints (gates and N/A reported separately)</b></p>" . $diag_html;
 
 ! # U3: surface each non-passing gate's "what to do" action next to the failure.
 ! my @gate_actions = grep { ($_->{status} || "PASS") ne "PASS" } @reliability_gates;
@@ -2191,7 +2218,7 @@ END
 
 ! # U4b: flag silent degradation when metrics were unavailable (grades/budget partially estimated).
 ! if ($nna > 0) {
-!   print "WARNING: $nna constraint metric(s) unavailable (N/A); grades and efficiency budget are partially estimated from defaults.\n";
+!   print STDERR "WARNING: $nna constraint metric(s) unavailable (N/A); grades and efficiency budget are partially estimated from defaults.\n";
 !   $diag_html = "<p style='background:#fff3cd;border-left:4px solid #c00;padding:6px 10px;font-size:12px;'><b>NOTE:</b> $nna metric(s) unavailable - grades and efficiency budget are partially estimated from defaults.</p>" . $diag_html;
 ! }
 
@@ -2250,7 +2277,7 @@ TABLE:Design Health Score Table
     A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
     B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
     C$dr = "$health_grade",        True, False, False, Center,False, 1, Font Name, 1|1, %s,   True, $score_bg, 000000, True
-    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gates failing apply -30/-20 penalty", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
+    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gate penalties: -30 power / -8..-30 mass / -20 rothalpy", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
 ! $dr++;
 
     A$dr = "DOE Fitness Flag",     True, False, False, Left,  False, 1, Font Name, 1|1, %s, True, ffffff, 000000, True
@@ -2373,7 +2400,7 @@ TABLE:Design Benchmarks Table
 ! my $rb = 2;
 
 ! # Rodgers rows
-! optRow(\$rb, "SIM Specific Speed Ns 0p55 to 0p95 Ns",               "SIM Specific Speed Ns 0p55 to 0p95",       "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95 automotive optimum");
+! optRow(\$rb, "Specific Speed Ns 0.55-0.95",               "SIM Specific Speed Ns 0p55 to 0p95",       "%8.4f", 0.55, 0.95, "range", "CW_Sim_SpecificSpeed  0.55-0.95 automotive optimum");
 ! optRow(\$rb, "Rodgers Max Efficiency [%]",       "Eta Rodgers",          "%8.2f", 0,    0,    "info",  "Empirical upper bound for well-designed CW at this Ns");
 ! optRow(\$rb, "Actual Polytropic Efficiency [%]", "OBJ Effp out MAX GE 76pct",             "%8.3f", 76,   100,    "range",   "CW_Obj_EfficiencyPolytropic  76-100%; >100% = setup/reference error");
 
@@ -2444,9 +2471,8 @@ TABLE:Acoustic Assessment Table
 ! optRow(\$ra, "Shaft Frequency [Hz]",      "Shaft Freq Hz",   "%8.1f", 0, 0, "info", "U_te / (pi * D_te)  auto from tip speed");
 ! optRow(\$ra, "Blade Count (numComponents)","Blade Count INFO","%8.0f", 0, 0, "info", "Detected from turbo domain");
 
-! # BPF with resonance risk check
-! # Compressor resonance risk bands (Hz) - machine-specific, must not move.
-! my @cw_acoustic_bands = ([400,800],[1200,2000],[2000,4000]);
+! # BPF with resonance risk check. @cw_acoustic_bands is defined once above the
+! # DOE acoustic recipe loop and reused here so the table and recipe stay in sync.
 ! sub acousticRow {
 !   my ($rowRef, $label, $expr) = @_;
 !   if (!exprExists($expr) || !defined(safeEval($expr))) {
@@ -2481,9 +2507,12 @@ COMMENT:Non Uniformity
   Heading Level = 1
   Comment Text = \
   <p>Spanwise non-uniformity of total pressure and entropy at the \
-  blade trailing edge cut plane, defined as (max-min)/mean. These \
-  quantify how evenly the wheel is distributing energy and loss across \
-  the span.</p> \
+  blade trailing edge cut plane. Each is (max-min) over a physically \
+  chosen reference, NOT over a mean: Pt non-uniformity is normalised by \
+  the TE dynamic head (Pt_te - P_te), entropy by the rotor entropy rise \
+  (s_te - s_in), and M_rel non-uniformity is the plain shroud-hub spread. \
+  The thresholds (0.05 / 1.5 / 0.40) are calibrated to these forms. These \
+  quantify how evenly the wheel distributes energy and loss across the span.</p> \
   <p><b>Pt non-uniformity:</b> Target below 0.05 for good diffuser \
   inflow quality. Values above 0.10 indicate the wheel is creating \
   strong spanwise total pressure gradients at its exit. These gradients \

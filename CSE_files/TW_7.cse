@@ -107,7 +107,7 @@ END
 ! if (-e "$dataDir/PostReports/turboReportCommon.cse") {
 >   readsession filename=$dataDir/PostReports/turboReportCommon.cse
 ! } else {
-!   print "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
+!   print STDERR "WARNING: turboReportCommon.cse not found at $dataDir/PostReports/turboReportCommon.cse; common subroutines may be missing.\n";
 ! }
 
 ! my @optional_skips;   # {label, reason} for every optional report item that was skipped
@@ -199,8 +199,17 @@ END
 ! my $meshElementsActive = -1;
 ! my $meshSuggestedCores = 1;
 ! my $meshExtractionValid = 0;
-! my $meshCaseName = (defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "") ? $ENV{CSE_MESH_CASE_NAME} : "Case TFF";
-! my $meshDomainName = (defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "") ? $ENV{CSE_MESH_DOMAIN_NAME} : "R1";
+! # Case/domain names for the mesh probe. Override with CSE_MESH_CASE_NAME /
+! # CSE_MESH_DOMAIN_NAME when the result uses non-default names; otherwise the
+! # defaults below ("Case TFF" / "R1") are used and announced so a wrong-name
+! # mesh miss is not silent.
+! my $meshCaseDefault = !(defined($ENV{CSE_MESH_CASE_NAME}) && $ENV{CSE_MESH_CASE_NAME} ne "");
+! my $meshDomainDefault = !(defined($ENV{CSE_MESH_DOMAIN_NAME}) && $ENV{CSE_MESH_DOMAIN_NAME} ne "");
+! my $meshCaseName = $meshCaseDefault ? "Case TFF" : $ENV{CSE_MESH_CASE_NAME};
+! my $meshDomainName = $meshDomainDefault ? "R1" : $ENV{CSE_MESH_DOMAIN_NAME};
+! if ($meshCaseDefault || $meshDomainDefault) {
+!   print STDERR "mesh provenance: using default case/domain names $meshCaseName/$meshDomainName - set CSE_MESH_CASE_NAME/CSE_MESH_DOMAIN_NAME if the result differs.\n";
+! }
 ! if (defined(&CUEPost::runCCL)) {
 !   my $meshTempDir = $ENV{TEMP} || $ENV{TMP} || ".";
 !   $meshTempDir =~ s/\\/\//g;
@@ -379,14 +388,18 @@ LIBRARY:
 
       #### Explicit inlet/outlet mass-balance gate. Define local mfr values so
       #### DOE handoff does not depend on a common-report sign convention.
+      #### massFlow() integrates a single periodic passage; x numComponents scales
+      #### to the full wheel. All mfr/power INFO metrics are therefore full-wheel -
+      #### do not compare against a single-passage solver monitor without dividing back.
       mfr = massFlow()@$regionInlet * numComponents
       mfr out = massFlow()@$regionOutlet * numComponents
       CSE mfr inlet abs INFO = abs(mfr)
       CSE mfr outlet abs INFO = abs(mfr out)
       CSE mfr robust INFO = max(CSE mfr inlet abs INFO, CSE mfr outlet abs INFO)
-      #### Absolute inlet/outlet imbalance in kg/s. The dimensionless gate below
-      #### normalises this; the absolute value is exported as an INFO alias so a
-      #### large absolute imbalance at low flow is visible to the DOE handoff.
+      #### Absolute inlet/outlet imbalance in kg/s, exported as an INFO alias for
+      #### the DOE handoff. The dimensionless gate normalises against max(|in|,|out|);
+      #### that ratio MASKS two cases the absolute value catches: high-flow machines
+      #### (a few percent is many g/s) and dead/no-flow runs where in~out~0.
       CSE mfr imbalance abs INFO = abs(CSE mfr inlet abs INFO - CSE mfr outlet abs INFO)
       GATE Mass Flow Imbalance LE 0p010 = CSE mfr imbalance abs INFO / max(CSE mfr robust INFO, 1e-12 [kg s^-1])
 
@@ -685,7 +698,10 @@ LIBRARY:
       GATE Power Source Spread INFO = max(GATE Power Error All Walls INFO, max(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO)) - \
                                min(GATE Power Error All Walls INFO, min(GATE Power Error Blade Only INFO, GATE Power Error Blade Hub INFO))
 
-      #### Rothalpy conservation across rotor
+      #### Rothalpy conservation across rotor (I_le -> I_te only). The span
+      #### deliberately does NOT cross the stationary nozzle, where rothalpy is
+      #### not conserved - so this is rotor-only and CW's inlet/outlet companion
+      #### gate is intentionally not mirrored here.
       #### Normalized by specific work; reject if > 0.020
       GATE Rothalpy Error LE 0p020 = abs(I turb le - I turb te) / \
                                   max(abs(OBJ Specific Work Jkg INFO), 1 [J kg^-1])
@@ -809,6 +825,10 @@ LIBRARY:
       #### Dimensionless priority scores. Values near 0 mean no strong
       #### signal; values above 1 mean the lever should be considered a
       #### primary next-iteration branch.
+      #### PROVENANCE of the normalization constants (in-house, 2026; indicative,
+      #### not a validated model): 0.685 = midpoint and 0.035 = half-width of the
+      #### 0.65-0.72 U/C0 band; Ns center 0.70 (Cordier optimum); the /15 Cordier
+      #### scale and per-term /0.15, /0.20, /0.35 spans are band half-widths.
       #### ================================================================
 
       OPT TW Velocity Ratio Error INFO = CON Velocity Ratio 0p65 to 0p72 - 0.685
@@ -937,7 +957,7 @@ TABLE:Optimization Summary Table
 ! my $r = 2;
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (OBJ *)");
 ! optRow(\$r, "TS Isentropic Efficiency [%]",    "OBJ Effs ts MAX GE 72pct",           "%8.3f", 72,   0,    "min",   "OBJ Effs ts MAX GE 72pct         MAXIMIZE  >= 72%  best-in-class > 78%");
-! optRow(\$r, "TT Isentropic Efficiency [%]",    "OBJ Effs tt GE 75pct",           "%8.3f", 0,    0,    "info",  "OBJ Effs tt GE 75pct         monitor - secondary metric");
+! optRow(\$r, "TT Isentropic Efficiency [%]",    "OBJ Effs tt GE 75pct",           "%8.3f", 0,    0,    "info",  "OBJ Effs tt GE 75pct         graded >= 75 in health score (Efficiency weight 10)");
 ! optRow(\$r, "Solver Expansion Efficiency [%]", "OBJ Effs solver XCHECK",       "%8.3f", 72,   0,    "min",   "OBJ Effs solver XCHECK     cross-check vs OBJ Effs ts MAX GE 72pct");
 ! optRow(\$r, "Shaft Power [W]",                 "OBJ Shaft Power Turbine MAX W","%8.1f",0,    0,    "info",  "OBJ Shaft Power Turbine MAX W  MAXIMIZE - relative comparator");
 ! optRow(\$r, "Expansion Ratio TT [-]",          "OBJ Expansion Ratio TT TARGET","%8.4f",0,    0,    "info",  "OBJ Expansion Ratio TT TARGET  per engine design target");
@@ -979,6 +999,7 @@ TABLE:Optimization Summary Table
 
 ! sectionRow(\$r, "CONVERGENCE GATES  (GATE *)  -  REJECT run if FAIL");
 ! optRow(\$r, "Power Error [-]",                  "GATE Power Error LE 0p025",  "%8.5f",0.025,0,    "gate",  "GATE Power Error LE 0p025      reject if > 0.025");
+! optRow(\$r, "Mass Flow Imbalance [-]",          "GATE Mass Flow Imbalance LE 0p010","%8.5f",0.010,0.050,"gate_warn","GATE Mass Flow Imbalance LE 0p010  caution > 0.010  reject > 0.050");
 ! optRow(\$r, "Rothalpy Error Rotor [-]",         "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "GATE Rothalpy Error LE 0p020   reject if > 0.020");
 ! optRow(\$r, "Efficiency Cross Check [-]",       "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0,"gate","GATE Eff Cross Check LE 0p030  investigate if > 0.030");
 ! optRow(\$r, "Yplus Max [-]",                    "GATE Yplus Max LE 2 SST",    "%8.3f",2.0,  300.0,"gate_warn",  "GATE Yplus Max LE 2 SST  SST caution > 2   wall-function reject > 300");
@@ -1026,7 +1047,7 @@ TABLE:Overall Performance Table
 ! optRow(\$r2, "Expansion Ratio TT",                "OBJ Expansion Ratio TT TARGET",   "%8.4f", 0,    0,    "info", "Pt_in / Pt_out  typical automotive 1.5-4.0");
 ! optRow(\$r2, "Expansion Ratio TS",                "OBJ Expansion Ratio TS TARGET",   "%8.4f", 0,    0,    "info", "Pt_in / P_out  larger than TT ratio");
 ! optRow(\$r2, "TS Isentropic Efficiency [%]",      "OBJ Effs ts MAX GE 72pct",              "%8.3f", 72,   0,    "min",  "OBJ Effs ts MAX GE 72pct  PRIMARY OBJECTIVE  >= 72%  best > 78%");
-! optRow(\$r2, "TT Isentropic Efficiency [%]",      "OBJ Effs tt GE 75pct",              "%8.3f", 0,    0,    "info", "OBJ Effs tt GE 75pct  secondary reference only");
+! optRow(\$r2, "TT Isentropic Efficiency [%]",      "OBJ Effs tt GE 75pct",              "%8.3f", 0,    0,    "info", "OBJ Effs tt GE 75pct  graded >= 75 in health score (Efficiency weight 10)");
 ! optRow(\$r2, "Solver Expansion Efficiency [%]",   "OBJ Effs solver XCHECK",          "%8.3f", 72,   0,    "min",  "OBJ Effs solver XCHECK  cross-check - should match OBJ Effs ts MAX GE 72pct");
 ! optRow(\$r2, "Specific Work Turbine [J/kg]",      "OBJ Specific Work Jkg INFO","%8.1f", 0,    0,    "info", "OBJ Specific Work Jkg INFO  H_in - H_out  positive for turbine");
 ! optRow(\$r2, "Shaft Power [W]",                   "OBJ Shaft Power Turbine MAX W",  "%8.1f", 0,    0,    "info", "OBJ Shaft Power Turbine MAX W  from blade force integral  positive output");
@@ -1149,7 +1170,7 @@ TABLE:Mach Summary Table
   END
   TABLE CELLS:
     A1 = "Location",     True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
-    B1 = "M rel",        True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
+    B1 = "Mach",         True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
     C1 = "Status",       True, False, False, Center, False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
     D1 = "M abs / Notes",True, False, False, Left,   False, 1, Font Name, 1|1, %s, True, 1a3a5c, ffffff, True
 
@@ -1164,7 +1185,7 @@ TABLE:Mach Summary Table
 ! optRow(\$r4, "Rotor TE shroud (max rel)",        "M rel te shroud turb","%8.4f", 0,    0.70, "max",  "Shroud-side exducer Mach  <= 0.70");
 ! optRow(\$r4, "Rotor TE hub (min rel)",           "M rel te hub turb",   "%8.4f", 0.20, 0,    "min",  "Hub-side exducer Mach  >= 0.20  below = separation risk");
 ! optRow(\$r4, "Rotor TE Spread (shroud-hub)",     "CON M rel TE spread LE 0p40", "%8.4f", 0,    0.40, "max",  "CON M rel TE spread LE 0p40  <= 0.40  large = poor exducer uniformity");
-! optRow(\$r4, "Machine Outlet Abs Mach",          "CON M abs TE LE 0p50",        "%8.4f", 0,    0.50, "max",  "CON M abs TE LE 0p50  <= 0.50  high = large exit KE loss");
+! optRow(\$r4, "Rotor TE Abs Mach (exit proxy)",   "CON M abs TE LE 0p50",        "%8.4f", 0,    0.50, "max",  "CON M abs TE LE 0p50  <= 0.50  high = large exit KE loss");
 
   END
 END
@@ -1522,6 +1543,10 @@ END
 ! # -----------------------------------------------------------------------
 ! my $effts    = safeEval("OBJ Effs ts MAX GE 72pct")              // 0;
 ! my $eta_b    = safeEval("Eta Baines")               // 0;
+! # Baines fit is only valid for Ns ~ 0.3-1.2 and the parabola goes negative
+! # beyond ~1.45; outside that window the gap is an extrapolation, not a benchmark.
+! my $ns_baines = safeEval("SIM Specific Speed Ns 0p50 to 0p90");
+! my $baines_extrapolated = (defined($ns_baines) && ($ns_baines < 0.3 || $ns_baines > 1.2)) ? 1 : 0;
 ! my $total_gap = ($eta_b > 0) ? $eta_b - $effts : 0;
 ! my $rlf      = safeEval("LOSS Rotor Loss Fraction INFO")  // 0.5;
 ! my $slf      = safeEval("LOSS Stator Loss Fraction INFO") // 0.2;
@@ -1756,14 +1781,19 @@ END
 ! push @run_recipe, "Clearance branch: reduce tip clearance or test shroud contouring; judge by TE entropy non-uniformity and rotor loss fraction." if $rlf > 0.60 && (safeEval("Turb s TE Non Uniformity") // 0) > 1.5;
 ! push @run_recipe, "Stress branch: reduce speed or rotor inlet radius before chasing efficiency; AN2 is above the screening limit." if $an2 > 3.5e10;
 ! push @run_recipe, sprintf("Strategy-index branch: first-move severity %.2f. Run the two highest strategy-index perturbations as a crossed DOE, not independent one-factor sweeps.", $first_move_idx) if $first_move_idx > 1.5 || $coupled_uc0_exd;
+! # Turbine resonance risk bands (Hz) - machine-specific, must not move.
+! # Defined once here so the DOE acoustic recipe and the acoustic table (below)
+! # test the SAME bands and cannot drift apart (S4).
+! my @tw_acoustic_bands = ([200,600],[500,1000]);
 ! my $acoustic_risk = 0;
 ! foreach my $fexpr ("Turb BPF Hz","Turb BPF 2 Hz","Turb BPF 3 Hz","Turb BPF 4 Hz") {
 !   my $f = safeEval($fexpr) // 0;
-!   $acoustic_risk = 1 if (($f >= 200 && $f <= 1000));
+!   foreach my $b (@tw_acoustic_bands) { if ($f >= $b->[0] && $f <= $b->[1]) { $acoustic_risk = 1; last; } }
 ! }
 ! if ($acoustic_risk && $shaft_hz > 0 && defined($numComponents) && $numComponents > 2) {
 !   push @run_recipe, sprintf("Acoustic branch: test blade counts %d or %d; first-order BPF would move to about %.0f Hz / %.0f Hz.", $numComponents-1, $numComponents+1, $shaft_hz*($numComponents-1), $shaft_hz*($numComponents+1));
 ! }
+! push @run_recipe, sprintf("Baines benchmark note: Ns = %.2f is outside the Baines validity range (0.3-1.2); the efficiency gap vs Baines is extrapolated and unreliable - do not treat it as a hard target.", $ns_baines) if $baines_extrapolated;
 ! push @run_recipe, "No single dominant lever detected: run a local perturbation on U/C0, exducer area and nozzle angle to estimate sensitivities." unless @run_recipe;
 
 ! # Run fingerprint, trust index, and control-knob ranking
@@ -1929,7 +1959,7 @@ END
 ! }
 ! my $diag_html="";
 ! my $status_color = $nfail==0 ? "green" : "red";
-! $diag_html .= "<p style='color:$status_color;font-size:13px;'><b>STATUS: $nfail failures | $nwarn warnings | $npass passing | $ntotal total</b></p>";
+! $diag_html .= "<p style='color:$status_color;font-size:13px;'><b>STATUS: $nfail failures | $nwarn warnings | $npass passing | $ntotal aero constraints (gates and N/A reported separately)</b></p>";
 
 ! $diag_html .= "<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-family:Arial;font-size:11px;margin-bottom:10px;'>";
 ! $diag_html .= "<tr style='background:#1a3a5c;color:white;'><th>Category</th><th>Score</th><th>Grade</th><th>Constraints</th></tr>";
@@ -2290,13 +2320,13 @@ END
 ! $diag_html .= "<tr><td>Reaction (turbine)</td><td>Fraction of stage static-enthalpy drop across the rotor</td><td>0.40 to 0.60</td></tr>";
 ! $diag_html .= "<tr><td>Incidence Proxy</td><td>Rotor LE incidence mismatch indicator</td><td>&lt;=0.15</td></tr>";
 ! $diag_html .= "<tr><td>Exit Swirl Proxy</td><td>Residual tangential velocity at rotor exit (exhaust loss driver)</td><td>&lt;=0.18</td></tr>";
-! $diag_html .= "<tr><td>M abs LE / M abs TE</td><td>Absolute Mach number at nozzle LE / rotor TE</td><td>LE &lt;=0.90; TE &lt;=0.50</td></tr>";
+! $diag_html .= "<tr><td>M abs LE / M abs TE</td><td>Absolute Mach number at rotor LE / rotor TE</td><td>LE &lt;=0.90; TE &lt;=0.50</td></tr>";
 ! $diag_html .= "<tr><td>M rel TE</td><td>Relative Mach number at rotor TE (exducer)</td><td>0.40 to 0.70</td></tr>";
 ! $diag_html .= "</table>";
 
 ! # U4b: flag silent degradation when metrics were unavailable (grades/budget partially estimated).
 ! if ($nna > 0) {
-!   print "WARNING: $nna constraint metric(s) unavailable (N/A); grades and efficiency budget are partially estimated from defaults.\n";
+!   print STDERR "WARNING: $nna constraint metric(s) unavailable (N/A); grades and efficiency budget are partially estimated from defaults.\n";
 !   $diag_html = "<p style='background:#fff3cd;border-left:4px solid #c00;padding:6px 10px;font-size:12px;'><b>NOTE:</b> $nna metric(s) unavailable - grades and efficiency budget are partially estimated from defaults.</p>" . $diag_html;
 ! }
 
@@ -2345,7 +2375,7 @@ TABLE:Design Health Score Table
     A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
     B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
     C$dr = "$health_grade",        True, False, False, Center,False, 1, Font Name, 1|1, %s,   True, $score_bg, 000000, True
-    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gates failing: -30/-20 penalty", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
+    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gate penalties: -30 power / -8..-30 mass / -20 rothalpy", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
 ! $dr++;
 
     A$dr = "DOE Fitness Flag",     True, False, False, Left,  False, 1, Font Name, 1|1, %s, True, ffffff, 000000, True
@@ -2448,7 +2478,10 @@ COMMENT:Turbine Benchmarks
   gap is below -3 percentage points, significant aerodynamic recovery \
   is available. The most common causes of large efficiency gaps are: \
   (1) velocity ratio far from 0.65-0.72, (2) large exit swirl, \
-  (3) tip clearance losses, (4) high incidence at rotor LE.</p> \
+  (3) tip clearance losses, (4) high incidence at rotor LE. \
+  Caution: a large POSITIVE gap (computed efficiency above Baines) combined \
+  with off-peak U/C0 is suspect extraction, not a real result - see the \
+  Auto-Diagnosis physical-inconsistency pattern (Pattern 7).</p> \
   <p><b>Turbine Cordier Line:</b> The turbine Cordier locus is slightly \
   below and left of the compressor line (radial turbines are more \
   compact). Optimal specific diameter for turbines: Ds approx 1.55 * Ns^(-0.5). \
@@ -2531,8 +2564,8 @@ TABLE:Turbine Acoustic Table
 ! optRow(\$ra, "Shaft Frequency [Hz]", "Shaft Freq Turb Hz", "%8.1f", 0, 0, "info", "U_rotor / (pi * D_rotor)  auto from solution");
 ! optRow(\$ra, "Blade Count (numComponents)", "Turb Blade Count INFO", "%8.0f", 0, 0, "info", "Detected from turbo domain");
 
-! # Turbine resonance risk bands (Hz) - machine-specific, must not move.
-! my @tw_acoustic_bands = ([200,600],[500,1000]);
+! # @tw_acoustic_bands is defined once above the DOE acoustic recipe loop and
+! # reused here so the acoustic table and recipe stay in sync (S4).
 ! sub turbAcousticRow {
 !   my ($rowRef, $label, $expr) = @_;
 !   if (!exprExists($expr) || !defined(safeEval($expr))) {
