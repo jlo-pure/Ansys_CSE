@@ -39,4 +39,7 @@ __pycache__/
 *.tmp
 *.log
 *.bak
+
+# push-cse manifests: keep latest.json (drift baseline) but not the per-push stamps
+CSE_files/push_logs/push_*.json
 ~$*

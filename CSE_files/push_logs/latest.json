@@ -1,0 +1,28 @@
+{
+    "stamp":  "20260613_005323",
+    "host":  "CFD_Desktop",
+    "dir":  "C:/ansys_projects/CSE/CSE_files",
+    "backupDir":  "C:/ansys_projects/CSE/security_backups/push_20260613_005323",
+    "files":  [
+                  {
+                      "name":  "CW_8.cse",
+                      "bytes":  160923,
+                      "sha256":  "9648525A5C6D0238B1AB479073A24AD0AE25BA0591B8C69B1CA1738402BDE6FD"
+                  },
+                  {
+                      "name":  "TW_7.cse",
+                      "bytes":  167869,
+                      "sha256":  "9A1D586FE3FC19A478EF885C2775106917E204BD37B9C254508876ECAD4ABDD5"
+                  },
+                  {
+                      "name":  "automotive_helpers.cse",
+                      "bytes":  10230,
+                      "sha256":  "E3F65A1CA4448050AF9373CDB05B5803042B27E667518C43AA57D0EDEF10F331"
+                  },
+                  {
+                      "name":  "README.md",
+                      "bytes":  13312,
+                      "sha256":  "20D051A36CF9B0956EBA1767A61BE1EA8338723ADA337D1AB3B8C590C17D7FA6"
+                  }
+              ]
+}
