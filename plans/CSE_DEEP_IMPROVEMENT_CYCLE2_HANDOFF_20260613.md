@@ -2,7 +2,7 @@
 
 > ⚠️ **OWNER TODO — STATUS 2026-06-14: cycle 2 (E1-E16 + O1) is MERGED to `main`,
 > baseline-smoked, and DEPLOYED to the CFD PC. 2026-06-14 owner decisions: O2 RESOLVED
-> (variant (a) applied, dev-side green, NOT yet deployed); D21 owner-confirmed KEEP 0.08
+> (variant (a) applied + DEPLOYED 2026-06-14 push `20260614_103348_942`); D21 owner-confirmed KEEP 0.08
 > (no change); O3 owner-confirmed LEAVE STAGED. Remaining items need owner DECISIONS only
 > (D18, DEC-2). D19/D20 already resolved (both KEEP).**
 > 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
@@ -21,8 +21,8 @@
 >    meridional/radial, 90 deg = tangential; dropped the misleading "(axial)" gloss and added
 >    a note that at a radial-inflow LE the meridional direction is predominantly radial.
 >    Comment-only, TW-only; `validate-cse-project.ps1 -RequirePerl` exit 0; TW alias counts
->    unchanged (52/70); schema 1.5. Merged to `main` (no-ff). **Dev-side only — NOT yet
->    deployed to the CFD PC (redeploy on the next push-cse window).**
+>    unchanged (52/70); schema 1.5. Merged to `main` (no-ff) and **DEPLOYED to the CFD PC
+>    2026-06-14 (push `20260614_103348_942`, SHA-256 verified 4/4).**
 > 4. **O3 (was #7) — push-cse empty backup folders consume `-KeepBackups` slots. Owner
 >    decision 2026-06-14: LEAVE STAGED (not applied)** until a CFD-PC push window so the
 >    recovery-critical prune path can be smoked, not landed blind. Narrow trigger (all
@@ -171,14 +171,14 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   `-BaselineRun` before deploy — a core gate that cannot be evaluated should never read
   ACCEPT.
 
-### O2 (was #14). [physics-doc, P3] TW `inletangle` convention comment is self-contradictory  **— ✅ RESOLVED 2026-06-14 (variant (a) applied, dev-side green, not yet deployed)**
+### O2 (was #14). [physics-doc, P3] TW `inletangle` convention comment is self-contradictory  **— ✅ RESOLVED + DEPLOYED 2026-06-14 (variant (a))**
 > **STATUS: ✅ RESOLVED — owner chose variant (a) 2026-06-14.** Comment now reads:
 > "measured from the meridional direction ... A purely meridional/radial blade is 0 deg and a
 > purely tangential blade 90 deg; typical automotive radial-inflow rotors are 60-80 deg. (At a
 > radial-inflow LE the meridional direction is predominantly radial, not axial.)" The "(axial)"
 > gloss and the contradictory "axial blade would be 90 deg" clause are gone. Comment-only,
 > TW-only; `-RequirePerl` exit 0; counts unchanged (TW 52/70); schema 1.5. Merged to `main`
-> (no-ff). Dev-side only — redeploy on the next push-cse window. Defect record retained below.
+> (no-ff) and DEPLOYED to the CFD PC 2026-06-14 (push `20260614_103348_942`, SHA-256 verified 4/4). Defect record retained below.
 - **Anchor:** TW_7 `#### axial blade would be 90 deg; typical automotive radial-inflow rotors`
   (~339), with the `#### Convention: measured from the meridional (axial) direction` lead-in (~337).
 - **Defect:** "measured FROM the meridional direction" implies a meridional/axial blade = 0°,
@@ -240,8 +240,8 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   **D19** is embedded in saved CFX-Post `.cst` Post states + `.wbjn` journals → KEEP (owner
   GUI-confirm before any delete). Full evidence in the cycle-1 handoff DEC-4 notes.
 - **2026-06-14 owner decisions:** **O2 RESOLVED** — variant (a) applied to TW_7.cse
-  (comment-only, `-RequirePerl` exit 0, merged to `main` no-ff, **dev-side only — redeploy on
-  the next push-cse window**); **D21 KEEP 0.08** — no change (the CW 0.05 / TW 0.08 split is the
+  (comment-only, `-RequirePerl` exit 0, merged to `main` no-ff, **DEPLOYED to the CFD PC
+  2026-06-14, push `20260614_103348_942`, SHA-256 verified 4/4**); **D21 KEEP 0.08** — no change (the CW 0.05 / TW 0.08 split is the
   intentional turbine exhaust-feed relaxation; D12 already fixed the note contradiction);
   **O3 LEAVE STAGED** — smoke the empty-backup-folder prune fix on a real CFD-PC push, do not
   land it blind.
