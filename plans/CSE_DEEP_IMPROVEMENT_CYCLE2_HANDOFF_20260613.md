@@ -1,8 +1,10 @@
 # CSE Deep Improvement Cycle 2 Handoff — 2026-06-13
 
 > ⚠️ **OWNER TODO — STATUS 2026-06-14: cycle 2 (E1-E16 + O1) is MERGED to `main`,
-> baseline-smoked, and DEPLOYED to the CFD PC. Remaining items need owner DECISIONS only
-> (O2, D18-D21, DEC-2).**
+> baseline-smoked, and DEPLOYED to the CFD PC. 2026-06-14 owner decisions: O2 RESOLVED
+> (variant (a) applied, dev-side green, NOT yet deployed); D21 owner-confirmed KEEP 0.08
+> (no change); O3 owner-confirmed LEAVE STAGED. Remaining items need owner DECISIONS only
+> (D18, DEC-2). D19/D20 already resolved (both KEEP).**
 > 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
 >    deployed via `push-cse.ps1` (production push `20260614_092806_404`, SHA-256 verified
 >    4/4, remote backup taken first; drift baseline `latest.json` committed). Production CFD
@@ -13,13 +15,18 @@
 >    in the push above. Scoped to the four conservation/cross-check gates (power, mass,
 >    rothalpy, efficiency); y+ deliberately excluded (its `$yplus_avg > 0` guard already
 >    treats not-extracted as not-graded).
-> 3. **O2 (was #14) — TW `inletangle` convention comment is self-contradictory.** Which
->    half is correct depends on the CFX-Post VFA convention (`beta = 180 − VFA`); I could
->    not confirm it dev-side. Comment-only; left owner-gated to avoid swapping one wrong
->    comment for another. Resolution options below.
-> 4. **O3 (was #7) — push-cse empty backup folders consume `-KeepBackups` slots.** Narrow
->    trigger (all targets absent remotely), touches the recovery-critical prune path. Left
->    documented (not applied) — recommended fix below.
+> 3. ✅ **O2 (was #14) RESOLVED 2026-06-14 — owner chose variant (a).** The TW `inletangle`
+>    convention comment was self-contradictory ("measured FROM the meridional direction" vs
+>    "a purely axial blade would be 90 deg"). Rewritten self-consistently: 0 deg =
+>    meridional/radial, 90 deg = tangential; dropped the misleading "(axial)" gloss and added
+>    a note that at a radial-inflow LE the meridional direction is predominantly radial.
+>    Comment-only, TW-only; `validate-cse-project.ps1 -RequirePerl` exit 0; TW alias counts
+>    unchanged (52/70); schema 1.5. Merged to `main` (no-ff). **Dev-side only — NOT yet
+>    deployed to the CFD PC (redeploy on the next push-cse window).**
+> 4. **O3 (was #7) — push-cse empty backup folders consume `-KeepBackups` slots. Owner
+>    decision 2026-06-14: LEAVE STAGED (not applied)** until a CFD-PC push window so the
+>    recovery-critical prune path can be smoked, not landed blind. Narrow trigger (all
+>    targets absent remotely). Recommended fix below.
 > 5. **Carried from cycle 1:** ✅ off-machine backup DONE (`git push backup --all/--tags`
 >    to the `cfd` backup repo, through `1d820b9`). Still open (owner DECISIONS): DEC-2
 >    (Workbench reader handoff-dir); decisions **D18–D21**: D18 GUI colour; **D20 RESOLVED
@@ -164,7 +171,14 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   `-BaselineRun` before deploy — a core gate that cannot be evaluated should never read
   ACCEPT.
 
-### O2 (was #14). [physics-doc, P3] TW `inletangle` convention comment is self-contradictory
+### O2 (was #14). [physics-doc, P3] TW `inletangle` convention comment is self-contradictory  **— ✅ RESOLVED 2026-06-14 (variant (a) applied, dev-side green, not yet deployed)**
+> **STATUS: ✅ RESOLVED — owner chose variant (a) 2026-06-14.** Comment now reads:
+> "measured from the meridional direction ... A purely meridional/radial blade is 0 deg and a
+> purely tangential blade 90 deg; typical automotive radial-inflow rotors are 60-80 deg. (At a
+> radial-inflow LE the meridional direction is predominantly radial, not axial.)" The "(axial)"
+> gloss and the contradictory "axial blade would be 90 deg" clause are gone. Comment-only,
+> TW-only; `-RequirePerl` exit 0; counts unchanged (TW 52/70); schema 1.5. Merged to `main`
+> (no-ff). Dev-side only — redeploy on the next push-cse window. Defect record retained below.
 - **Anchor:** TW_7 `#### axial blade would be 90 deg; typical automotive radial-inflow rotors`
   (~339), with the `#### Convention: measured from the meridional (axial) direction` lead-in (~337).
 - **Defect:** "measured FROM the meridional direction" implies a meridional/axial blade = 0°,
@@ -179,7 +193,10 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   predominantly radial). (b) if the endpoints are as written, fix the "measured from" lead-in
   instead. Do NOT change `inletangle`, the `inletradial`/`inlettheta` exprs, B16-B20, or any value.
 
-### O3 (was #7). [ops/recoverability, P3] push-cse empty backup folders consume `-KeepBackups` slots
+### O3 (was #7). [ops/recoverability, P3] push-cse empty backup folders consume `-KeepBackups` slots  **— owner decision 2026-06-14: LEAVE STAGED (smoke on a real push first)**
+> **STATUS: owner decision 2026-06-14 — LEAVE STAGED, not applied.** The fix touches the
+> recovery-critical prune selection, only truly exercisable on a live CFD-PC push, so it is to
+> be applied + smoked in a push window rather than landed blind. Recommended fix unchanged below.
 - **Anchor:** push-cse `New-Item -ItemType Directory -Force -Path '$backupDir'` (~341), then the
   prune list in `Invoke-RemoteBackupPrune` (~150-152).
 - **Defect:** the backup dir is created unconditionally; when no target file exists remotely
@@ -222,9 +239,14 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   `.wbpz` archives exist): **D20** is a registered Workbench output param P151/A17 → KEEP;
   **D19** is embedded in saved CFX-Post `.cst` Post states + `.wbjn` journals → KEEP (owner
   GUI-confirm before any delete). Full evidence in the cycle-1 handoff DEC-4 notes.
-- **Still open — owner DECISIONS only** (none access-gated): **O2** (TW inletangle convention
-  comment), **O3** (push-cse empty-backup-folder prune — declined this round), **D18**
-  (model-aware Yplus-Max display row — GUI/UX), **D21** (TW Pt-TE 0.08→0.05 threshold),
-  **DEC-2** (Workbench reader handoff-dir). **D19/D20 are resolved (both KEEP).**
+- **2026-06-14 owner decisions:** **O2 RESOLVED** — variant (a) applied to TW_7.cse
+  (comment-only, `-RequirePerl` exit 0, merged to `main` no-ff, **dev-side only — redeploy on
+  the next push-cse window**); **D21 KEEP 0.08** — no change (the CW 0.05 / TW 0.08 split is the
+  intentional turbine exhaust-feed relaxation; D12 already fixed the note contradiction);
+  **O3 LEAVE STAGED** — smoke the empty-backup-folder prune fix on a real CFD-PC push, do not
+  land it blind.
+- **Still open — owner DECISIONS only** (none access-gated): **D18** (model-aware Yplus-Max
+  display row — needs a CFD-PC GUI colour check), **DEC-2** (Workbench reader handoff-dir —
+  needs a CFD-PC reader-path confirm). **D19/D20 are resolved (both KEEP).**
 - All code + production changes are on `main` and mirrored to the backup repo; any commits
   after the deploy are handoff-doc-only (no further code or production change).
