@@ -334,10 +334,12 @@ LIBRARY:
       CSE Velocity Cubed INFO = Velocity in Stn Frame^3
 
       #### Default rotor inlet metal angle used by the companion incidence metric.
-      #### Convention: measured from the meridional (axial) direction in the same
+      #### Convention: measured from the meridional direction in the same
       #### sense as TW Beta Corrected Local deg INFO = (180 deg - VFA).  A purely
-      #### axial blade would be 90 deg; typical automotive radial-inflow rotors
-      #### are 60-80 deg.  The value 71.98 deg is a nominal default for a
+      #### meridional/radial blade is 0 deg and a purely tangential blade 90 deg;
+      #### typical automotive radial-inflow rotors are 60-80 deg.  (At a radial-
+      #### inflow LE the meridional direction is predominantly radial, not axial.)
+      #### The value 71.98 deg is a nominal default for a
       #### ~50-60 kW class automotive turbine; override for each blade family.
       #### Source: matched to the baseline rotor LE geometry used during initial
       #### calibration of the B16-B20 incidence alias suite.
