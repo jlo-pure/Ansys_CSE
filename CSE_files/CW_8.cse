@@ -788,6 +788,13 @@ TABLE:Optimization Summary Table
 ! # is green within 30-150 (range), so a correct KE mesh no longer shows red REJECT.
 ! my ($yplusAveP1,$yplusAveP2,$yplusAveType) = ($turbModel eq "sst") ? (1.0, 0, "gate") : (30.0, 150.0, "range");
 ! my $yplusAveNote = ($turbModel eq "sst") ? "CW_Gate_YplusAve              SST: reject > 1" : "CW_Gate_YplusAve              k-e wall-function: green 30-150";
+! # D18: model-aware Yplus-Max DISPLAY band, consistent with the engine paths that
+! # already use $yplusGateExpr/$yplusMaxLimit. SST keeps the caution band (gate_warn,
+! # caution > 2, reject > 300); KE wall-function is a simple gate (green <= 300,
+! # reject > 300), so a correct KE mesh no longer shows amber CAUTION on the Max row.
+! my $yplusMaxType = ($turbModel eq "sst") ? "gate_warn" : "gate";
+! my $yplusMaxP2   = ($turbModel eq "sst") ? 300.0 : 0;
+! my $yplusMaxNote = ($turbModel eq "sst") ? "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300" : "CW_Gate_YplusMax              k-e wall-function: green <= 300  reject > 300";
 
 ! my $r = 2;
 
@@ -843,7 +850,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "GATE Mass Flow Imbalance [-]",            "GATE Mass Flow Imbalance LE 0p030","%8.5f",0.030,0.050,"gate_warn",  "CW_Gate_MassFlowImbalance     caution > 0.030  reject > 0.050");
 ! optRow(\$r, "GATE Rothalpy Error [-]",           "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0.050,"gate_warn",  "CW_Gate_RothalpyError         caution > 0.020  reject > 0.050");
 ! optRow(\$r, "Efficiency Cross-Check [-]",         "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0, "gate",  "CW_Gate_EfficiencyCrossCheck  investigate if > 0.030");
-! optRow(\$r, "Yplus Max [-]",                      "GATE Yplus Max LE 2 SST",         "%8.3f", 2.0,  300.0,"gate_warn",  "CW_Gate_YplusMax              SST caution > 2   wall-function reject > 300");
+! optRow(\$r, "Yplus Max [-]",                      $yplusGateExpr,                    "%8.3f", $yplusMaxLimit,  $yplusMaxP2,$yplusMaxType,  $yplusMaxNote);
 ! optRow(\$r, "Yplus Ave [-]",                      "GATE Yplus Ave LE 1 SST",         "%8.3f", $yplusAveP1, $yplusAveP2, $yplusAveType, $yplusAveNote);
 
   END
