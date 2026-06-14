@@ -248,5 +248,19 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 - **Still open — owner DECISIONS only** (none access-gated): **D18** (model-aware Yplus-Max
   display row — needs a CFD-PC GUI colour check), **DEC-2** (Workbench reader handoff-dir —
   needs a CFD-PC reader-path confirm). **D19/D20 are resolved (both KEEP).**
-- All code + production changes are on `main` and mirrored to the backup repo; any commits
-  after the deploy are handoff-doc-only (no further code or production change).
+- **D18 — STAGED ready-to-smoke 2026-06-14 on branch `cse-d18-yplus-max-model-aware`**
+  (commit `4dedcb0`, off current `main`). Repoints the display "Yplus Max" row at the
+  model-aware `$yplusGateExpr`/`$yplusMaxLimit` already used by the engine (DOE registry +
+  reliability gate); SST unchanged (gate_warn 2/300), KE becomes a simple gate (green <= 300).
+  `validate-cse-project.ps1 -RequirePerl` exit 0; CW 37/76, TW 52/70; schema 1.5; byte-parallel
+  (per-file notes differ). **NOT merged** — needs owner UX go/no-go (Y6 deliberately kept the
+  Max row amber) + a CFD-PC GUI colour-smoke on a KE case. Merge only after both.
+- **DEC-2 — ⚠️ the staged `c2-percase-handoff-dir` branch is STALE (found 2026-06-14):** its
+  single commit `a0070ac` sits on a base **30 commits behind current `main`** (merge-base
+  `773a805`, before all of cycle 1 D1-D22 + cycle 2 E1-E16/O1 + O2). A plain `git merge` would
+  REVERT that work. The DEC-2 per-case-handoff-dir logic must be **cherry-picked / re-derived
+  onto current `main`** (not merged) once the owner confirms the CFD-PC Workbench reader path.
+  The external blocker (does the Workbench reader read from `workDir` or a per-case dir?) is
+  unchanged and still owner-only.
+- All code + production changes are on `main` and mirrored to the backup repo; the D18 prototype
+  is branch-only (not on `main`); any other commits after the deploy are handoff-doc-only.
