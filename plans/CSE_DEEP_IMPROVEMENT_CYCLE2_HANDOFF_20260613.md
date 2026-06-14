@@ -28,7 +28,9 @@
 >    recovery-critical prune path can be smoked, not landed blind. Narrow trigger (all
 >    targets absent remotely). Recommended fix below.
 > 5. **Carried from cycle 1:** ✅ off-machine backup DONE (`git push backup --all/--tags`
->    to the `cfd` backup repo, through `1d820b9`). Still open (owner DECISIONS): DEC-2
+>    to the `cfd` backup repo) — **re-run 2026-06-14 through `f60c383`** (captures the O2
+>    deploy + the `cse-d18-yplus-max-model-aware` prototype branch; `main df5ea75..f60c383`).
+>    Still open (owner DECISIONS): DEC-2
 >    (Workbench reader handoff-dir); decisions **D18–D21**: D18 GUI colour; **D20 RESOLVED
 >    by DEC-4 external check (2026-06-14) → KEEP, do NOT delete** (it is registered Workbench
 >    output param P151/A17 in the TW DesignPointLog); **D19 also KEEP-leaning** — a deeper binary
@@ -235,6 +237,8 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   drift baseline `latest.json` committed.
 - **Off-machine backup DONE** — `git push backup --all` + `--tags` to
   `cfd:C:/ansys_projects/CSE_repo_backup.git`; `backup/main` tracks `main`.
+  **Re-run 2026-06-14 (`main df5ea75..f60c383`)** after the O2 deploy: backup `main` now at
+  `f60c383`, and the `cse-d18-yplus-max-model-aware` prototype branch is mirrored too.
 - **DEC-4 external check DONE** (read-only CFD-PC scan, 7068 files / 69 `*_files` dirs; no
   `.wbpz` archives exist): **D20** is a registered Workbench output param P151/A17 → KEEP;
   **D19** is embedded in saved CFX-Post `.cst` Post states + `.wbjn` journals → KEEP (owner
