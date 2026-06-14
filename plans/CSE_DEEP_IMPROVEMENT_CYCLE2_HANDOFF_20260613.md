@@ -121,19 +121,20 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 
 ---
 
-# OWNER-GATED / DEFERRED (3 — ready patches, NOT applied)
+# OWNER-GATED (O1 ✅ DONE/deployed 2026-06-14; O2 + O3 remain owner decisions)
 
-### O1 (was N3). [engine-correctness, P2] Unevaluable reliability gates coerce `undef → 0` and read as PASS  **(CW + TW, PARITY) — APPLIED on branch, pending `-BaselineRun` smoke**
-> **STATUS: applied** in commit on `cse-deep-improvement-20260613b` (after the E1-E16
-> merge to `main`). Implemented for the four scalar conservation/cross-check gates
-> (power/mass/rothalpy/efficiency) in BOTH files as a parallel-pattern change (CW two-tier,
-> TW single-tier + 0.010 mass — NOT byte-identical). Each undef gate now: forces
-> `gate_fail`→`blocks_doe`=1 + reliability-gate status `FAIL`, docks `health_score` and
-> `trust_score` as a hard failure, and pushes a `self_heal` note. y+ excluded (see banner
-> item 2). Verified: `validate-cse-project.ps1 -RequirePerl` exit 0; standalone unit test
-> of the decision logic (undef→FAIL/blocks_doe=1/health docked; defined values unchanged).
-> Schema unchanged (reuses `reliability_gates[]` status/blocks_doe — no JSON key added).
-> **Owner: `-BaselineRun` smoke this branch before merging O1 to `main` + deploy.**
+### O1 (was N3). [engine-correctness, P2] Unevaluable reliability gates coerce `undef → 0` and read as PASS  **(CW + TW, PARITY) — ✅ DONE: smoked + merged + deployed 2026-06-14**
+> **STATUS: ✅ DONE — smoked, merged, deployed (2026-06-14).** Implemented for the four
+> scalar conservation/cross-check gates (power/mass/rothalpy/efficiency) in BOTH files as a
+> parallel-pattern change (CW two-tier, TW single-tier + 0.010 mass — NOT byte-identical).
+> Each undef gate now forces `gate_fail`→`blocks_doe`=1 + reliability-gate status `FAIL`,
+> docks `health_score` and `trust_score` as a hard failure, and pushes a `self_heal` note.
+> y+ excluded (see banner item 2). Verified: `-RequirePerl` exit 0 + a standalone unit test
+> of the decision logic; then **`-BaselineRun` on the CFD PC GREEN** (CW_BASELINE +
+> TW_BASELINE: CFX-Post exit 0; handoff JSON OK, schema 1.5, 76/70 metrics — confirms no
+> regression on a healthy run). Merged to `main` (`d8fe06c`) and deployed (push
+> `20260614_092806_404`). Schema unchanged (reuses `reliability_gates[]` status/blocks_doe —
+> no JSON key added). The defect/anchors/patch detail below is retained as the change record.
 - **Anchors:** CW_8 `my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;` (and
   `$gate_v_power`/`$gate_v_mass`/`$gate_v_roth` at ~1369-1371, `$yplus_max`/`$yplus_avg` at
   ~1680-1681); TW_7 the same companions at ~1565-1567 / ~1857-1859.
@@ -199,11 +200,31 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   after re-reading each at its anchor — they are all real and were either applied
   (E13/E14/E5/E6/E15/E16/E12) or deferred with cause (O2/O3).
 
-## Results (fixing agent appends)
-- All 16 autonomous fixes (E1–E16) applied on branch `cse-deep-improvement-20260613b` and
-  verified: `validate-cse-project.ps1 -RequirePerl` exits 0; all four edited `.ps1` parse
-  clean; E11 confirmed by standalone Perl escape test. Schema unchanged at 1.5; alias
-  counts unchanged (CW 37/76, TW 52/70). 8 files changed, +23/−17.
-- **Owner-only remaining:** merge + deploy this cycle; O1 (apply + `-BaselineRun`); O2
-  (convention confirm); O3 (recommended fix); plus carried cycle-1 items (off-machine
-  backup, DEC-2, D18–D21).
+## Results (final — 2026-06-14, all shipped)
+- **E1–E16** applied + verified (`validate-cse-project.ps1 -RequirePerl` exit 0; 4 edited
+  `.ps1` parse clean; E11 confirmed by a standalone Perl escape test), merged to `main`.
+  Schema unchanged 1.5; alias counts unchanged (CW 37/76, TW 52/70).
+- **Regression-fixture follow-up** (merged to `main`): locked **E13** — new expected-pass
+  fixture `test_fixtures/alias_audit_ok_3digit_cell.fixture` + `Invoke-CseAliasAuditExpectedPass`
+  runner (a bare 3-digit `A100 = ...` TABLE-CELLS coordinate must NOT be flagged as an
+  over-width alias; verified to discriminate vs the pre-E13 guard) — and **E2** — a multi-file
+  `check-cse -Files <ok> <bad>` assertion proving the 2nd file is checked. The validator now
+  runs 7 alias fixtures (incl. 1 expected-pass) + 6 check-cse fixtures + the E2 check, all
+  green. Dev-side only (NOT deployed to the CFD PC).
+- **O1** baseline-smoked GREEN on the CFD PC, then merged to `main`.
+- **DEPLOYED to the CFD PC 2026-06-14** — `push-cse.ps1` pushed CW_8 / TW_7 /
+  automotive_helpers / README (push `20260614_092806_404`, SHA-256 verified 4/4, remote backup
+  `push_20260614_092806_404` taken first). Production moved off the prior `20260613_211758`;
+  drift baseline `latest.json` committed.
+- **Off-machine backup DONE** — `git push backup --all` + `--tags` to
+  `cfd:C:/ansys_projects/CSE_repo_backup.git`; `backup/main` tracks `main`.
+- **DEC-4 external check DONE** (read-only CFD-PC scan, 7068 files / 69 `*_files` dirs; no
+  `.wbpz` archives exist): **D20** is a registered Workbench output param P151/A17 → KEEP;
+  **D19** is embedded in saved CFX-Post `.cst` Post states + `.wbjn` journals → KEEP (owner
+  GUI-confirm before any delete). Full evidence in the cycle-1 handoff DEC-4 notes.
+- **Still open — owner DECISIONS only** (none access-gated): **O2** (TW inletangle convention
+  comment), **O3** (push-cse empty-backup-folder prune — declined this round), **D18**
+  (model-aware Yplus-Max display row — GUI/UX), **D21** (TW Pt-TE 0.08→0.05 threshold),
+  **DEC-2** (Workbench reader handoff-dir). **D19/D20 are resolved (both KEEP).**
+- All code + production changes are on `main` and mirrored to the backup repo; any commits
+  after the deploy are handoff-doc-only (no further code or production change).
