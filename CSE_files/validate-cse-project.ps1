@@ -237,6 +237,27 @@ function Invoke-CseAliasAuditExpectedFailure {
   Write-Host ("{0}: failed as expected" -f (Split-Path -Leaf $Path))
 }
 
+function Invoke-CseAliasAuditExpectedPass {
+  # E13 regression: a VALID fixture that must PASS the alias audit. Guards a
+  # false-positive: a bare 3-digit TABLE-CELLS coordinate (e.g. `A100 = "..."`, which
+  # appears once a table runs past 99 rows) must NOT be mistaken for an over-width
+  # malformed alias. Pre-E13 the over-width scan matched `A\d{3,}\s` and false-failed it.
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Prefix
+  )
+  if (-not (Test-Path -LiteralPath $Path)) {
+    throw "Alias audit OK fixture not found: $Path"
+  }
+  try {
+    Test-CseAliasHandoff -Path $Path -Prefix $Prefix -Quiet | Out-Null
+  }
+  catch {
+    throw "Alias audit OK fixture unexpectedly failed: $Path. Message: $($_.Exception.Message)"
+  }
+  Write-Host ("{0}: passed as expected" -f (Split-Path -Leaf $Path))
+}
+
 function Invoke-CheckCseFixture {
   # D10: regression-test a check-cse.ps1 STATIC detector against a fixture crafted to
   # trip exactly that detector. Run check-cse in a CHILD powershell so its `exit` does
@@ -398,6 +419,9 @@ if (-not $SkipAliasFixtureTests) {
       -Path (Join-Path $fixtureRoot "alias_audit_bad_single_digit.fixture") `
       -Prefix "A" `
       -ExpectedPatterns @("alias number out of audited 2-digit range")
+    Invoke-CseAliasAuditExpectedPass `
+      -Path (Join-Path $fixtureRoot "alias_audit_ok_3digit_cell.fixture") `
+      -Prefix "A"
   }
 }
 
@@ -418,6 +442,19 @@ if (-not $SkipCheckCseFixtureTests) {
     # ...but exactly one sanctioned re-issue (2 definitions) must PASS.
     Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_ok_object_reissue_2x.fixture") `
       -ExpectedExitCode 0
+    # E2 regression: `-Files a b` via `powershell -File` must check EVERY path. Pre-E2,
+    # only the first value bound to $Files and the rest fell into $args, so a bad SECOND
+    # file slipped through (exit 0). Pass good-then-bad; require the bad one to be caught.
+    $e2ok  = Join-Path $checkCseFixtureRoot "checkcse_ok_object_reissue_2x.fixture"
+    $e2bad = Join-Path $checkCseFixtureRoot "checkcse_bad_unclosed_block.fixture"
+    $e2out = & (Join-Path $PSHOME "powershell.exe") -NoProfile -File $checkCse -Files $e2ok $e2bad
+    $e2code = $LASTEXITCODE
+    $global:LASTEXITCODE = 0
+    if ($e2code -ne 1) {
+      $e2text = ($e2out | ForEach-Object { [string]$_ }) -join "`n"
+      throw "check-cse multi-file -Files regression (E2): expected exit 1 (second/bad file checked), got $e2code. Output:`n$e2text"
+    }
+    Write-Host "checkcse multi-file -Files (E2): second file checked as expected"
   }
 }
 
