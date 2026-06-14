@@ -1,21 +1,18 @@
 # CSE Deep Improvement Cycle 2 Handoff — 2026-06-13
 
-> ⚠️ **OWNER TODO (open items — none block the merged work, which is validator-green on
-> branch `cse-deep-improvement-20260613b`):**
-> 1. **Merge + deploy this cycle.** Review the 16 applied fixes (table below), merge
->    `cse-deep-improvement-20260613b` → `main`, then deploy:
->    `powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun` then drop `-DryRun`.
->    Production CFD PC is at push `20260613_211758` (prior cycle); this cycle is NOT yet
->    deployed. Schema unchanged at **1.5** — no schema bump this cycle.
-> 2. **O1 (was N3) — undef reliability gates read as PASS. APPLIED on this branch
->    (NOT on `main`).** Real P2 false-confidence fix; verified static (`-RequirePerl`
->    exit 0) + a standalone unit test of the decision logic, but its runtime effect on the
->    verdict / DOE-blocker / trust path can only be confirmed by `-BaselineRun` (CFD-PC
->    smoke). **Owner action: `-BaselineRun` smoke this branch, then merge O1 to `main` and
->    deploy.** Scoped to the four conservation/cross-check gates (power, mass, rothalpy,
->    efficiency); y+ deliberately excluded (its existing `$yplus_avg > 0` guard already
->    treats not-extracted as not-graded, so forcing undef→FAIL there could wrongly block
->    legitimately-ungraded runs).
+> ⚠️ **OWNER TODO — STATUS 2026-06-14: cycle 2 (E1-E16 + O1) is MERGED to `main`,
+> baseline-smoked, and DEPLOYED to the CFD PC. Remaining items need owner DECISIONS only
+> (O2, D18-D21, DEC-2).**
+> 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
+>    deployed via `push-cse.ps1` (production push `20260614_092806_404`, SHA-256 verified
+>    4/4, remote backup taken first; drift baseline `latest.json` committed). Production CFD
+>    PC moved off the prior `20260613_211758`. Schema unchanged at **1.5** — no schema bump.
+> 2. ✅ **DONE — O1 (was N3) smoked + merged + deployed.** `-BaselineRun` on the CFD PC was
+>    GREEN (CW_BASELINE + TW_BASELINE: CFX-Post exit 0; handoff JSON OK, schema 1.5, 76/70
+>    metrics) — confirming O1 does not regress a healthy run. Merged to `main` and deployed
+>    in the push above. Scoped to the four conservation/cross-check gates (power, mass,
+>    rothalpy, efficiency); y+ deliberately excluded (its `$yplus_avg > 0` guard already
+>    treats not-extracted as not-graded).
 > 3. **O2 (was #14) — TW `inletangle` convention comment is self-contradictory.** Which
 >    half is correct depends on the CFX-Post VFA convention (`beta = 180 − VFA`); I could
 >    not confirm it dev-side. Comment-only; left owner-gated to avoid swapping one wrong
@@ -23,10 +20,10 @@
 > 4. **O3 (was #7) — push-cse empty backup folders consume `-KeepBackups` slots.** Narrow
 >    trigger (all targets absent remotely), touches the recovery-critical prune path. Left
 >    documented (not applied) — recommended fix below.
-> 5. **Carried from cycle 1 (still open, owner-only):** off-machine backup
->    (`git push backup --all && git push backup --tags` — agent classifier-blocked);
->    DEC-2 (Workbench reader handoff-dir); decisions **D18–D21** (D18 GUI colour, D19/D20
->    DEC-4 external Workbench check, D21 TW Pt-TE 0.08→0.05 threshold).
+> 5. **Carried from cycle 1:** ✅ off-machine backup DONE (`git push backup --all/--tags`
+>    to the `cfd` backup repo, through `1d820b9`). Still open (owner DECISIONS): DEC-2
+>    (Workbench reader handoff-dir); decisions **D18–D21** (D18 GUI colour, D19/D20 DEC-4
+>    external Workbench check, D21 TW Pt-TE 0.08→0.05 threshold).
 
 ## OWNER RUNBOOK (copy-paste — run from the box that can SSH the CFD PC)
 
@@ -111,7 +108,7 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 | E8 | P3 | CW Loading grade-card note omitted `Rel Diffusion Ratio` (a category-L deductible, CW_8:1276) | CW_8.cse (×2: gradeRow + tableGradeRow) | `WIC, Reaction, De Haller, Cp Diffuser, Slip` | check-cse; CW-only (TW note already complete) |
 | E9 | P3 | Dead CW Perl locals `$mrel_te_h`, `$mte_s`, `$load_bias` (assigned never read; same class as D17 `$mfr`) | CW_8.cse | `my $mte_s     = safeEval(...)` | check-cse -RequirePerl; CEL exprs + aiMetric exports unaffected (reference the expr string directly) |
 | E10 | P3 | TW "Rotor LE incidence angle" row graded the **6° average** metric against a **10°** ceiling (false PASS at 6–10°) | TW_7.cse | `"CON Incidence Angle Abs LE INFO", "%8.3f", 0, 10` | TW_7:609 maps the row expr to `CON Incidence Abs Avg LE 6deg`; ceiling now `6`. optRow is display-only (does not feed verdict/trust) |
-| E11 | P3 | `aiJsonEscape` escaped only `\ " \r \n \t`, leaving other C0 control chars (0x00-0x1F) raw → could emit invalid JSON that hard-fails the schema consumer | automotive_helpers.cse (shared) | `$s =~ s/\t/\\t/g;` | -RequirePerl + standalone Perl test (`\x00→ `, `\x07→`, `\x08→\b`, `\x0c→\f`). One edit serves both machines |
+| E11 | P3 | `aiJsonEscape` escaped only `\ " \r \n \t`, leaving other C0 control chars (0x00-0x1F) raw → could emit invalid JSON that hard-fails the schema consumer | automotive_helpers.cse (shared) | `$s =~ s/\t/\\t/g;` | -RequirePerl + standalone Perl test (`\x00→`, `\x07→`, `\x08→\b`, `\x0c→\f`). One edit serves both machines |
 | E12 | P3 | Same-second double-push reused the backup dir + manifest stamp, clobbering the earlier recovery point | CSE_files/push-cse.ps1 | `$stamp = Get-Date -Format "yyyyMMdd_HHmmss"` | parse-clean; now `_fff` sub-second. No tool parses the stamp (grep: all `Get-Date -Format`, no `ParseExact`); lexical order preserved |
 | E13 | P3 | validate-cse over-width alias guard lacked the D9 cell-exclusion → would FALSE-fail on a 3-digit `A100 = ...` TABLE-CELLS coordinate | CSE_files/validate-cse-project.ps1 | `... + ",}\s")) {` | live files still pass; mirrors the line-112 single-digit guard structure |
 | E14 | P3 | validate-cse definition first-char class `[^=!#]` diverged from check-cse's `[^#!>]` (missing `>`) | CSE_files/validate-cse-project.ps1 | `'^\s{2,}([^=!#][^=]*?)...` | parity with check-cse:116; currently inert (no `^>` expr lines) |
