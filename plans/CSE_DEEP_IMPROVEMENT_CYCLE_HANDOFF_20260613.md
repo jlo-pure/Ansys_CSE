@@ -247,9 +247,16 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 ## Results (fixing agent appends)
 
 All 17 autonomous tasks (D1–D17) + D22 applied on branch `cse-deep-improvement-20260613`
-and verified. Owner-gated D18–D21 left staged in the decision table above. No CFD-PC push
-(owner-gated). `validate-cse-project.ps1 -RequirePerl` exits 0 throughout; `push-cse.ps1
--DryRun` clean (remote still matches manifest — no drift).
+and verified, then merged to `main`. Owner-gated D18–D21 left staged in the decision table
+above. `validate-cse-project.ps1 -RequirePerl` exits 0 throughout.
+
+**Deployed to CFD PC 2026-06-13 21:17** (owner-approved): `push-cse.ps1` pushed
+CW_8.cse / TW_7.cse / automotive_helpers.cse / README.md — SHA-256 verified 4/4, remote
+backup `push_20260613_211758` taken first. Drift baseline committed (`latest.json` →
+`a254959`). Production now matches `main` (no longer at `6162440`). Schema unchanged at 1.5.
+
+**Still open (owner-only):** off-machine backup (`git push backup --all && git push backup
+--tags` — agent classifier-blocked); DEC-2; decisions D18–D21.
 
 | ID | Status | Files | Verified by | Notes |
 |----|--------|-------|-------------|-------|
