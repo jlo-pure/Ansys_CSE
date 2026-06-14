@@ -1,5 +1,20 @@
 # CSE Deep Improvement Cycle Handoff — 2026-06-13
 
+> ⚠️ **OWNER TODO (open items — none block the merged work, which is DONE on `main`):**
+> 1. **Deploy to the CFD PC** when you want the engine fixes (D7 efficiency-budget,
+>    D11 Rodgers flag) live: `powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun`
+>    (clean as of 2026-06-13), then drop `-DryRun`. `main` is currently AHEAD of the
+>    CFD PC (production still at `6162440` / push `20260613_132339`).
+> 2. **Off-machine backup:** `git push backup --all && git push backup --tags`
+>    (the agent is classifier-blocked from this).
+> 3. **DEC-2** (carried from 20260613b): does the CFD-PC Workbench-side reader read
+>    handoffs from `workDir` or can it use a per-case dir? Answer unblocks C2
+>    (branch `c2-percase-handoff-dir`).
+> 4. **Decisions D18–D21** (see the Decision Table below): D18 model-aware Yplus-Max
+>    display row (needs a GUI colour check), D19/D20 dead-CEL prunes (need the DEC-4
+>    external-reference check), D21 TW Pt-TE threshold 0.08→0.05 (D12 already fixed
+>    the note contradiction autonomously).
+
 ## Provenance
 - Produced by a deep, fan-out audit of the automotive CSE workspace (10 lens-specific
   auditors → adversarial per-finding verification → synthesis). 31 findings were
