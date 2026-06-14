@@ -1,0 +1,9 @@
+COMMENT:Run Verdict
+  Comment Text = pending
+END
+COMMENT:Run Verdict
+  Comment Text = re-issue one (sanctioned)
+END
+COMMENT:Run Verdict
+  Comment Text = re-issue two (NOT sanctioned - must FAIL)
+END

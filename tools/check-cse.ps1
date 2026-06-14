@@ -24,7 +24,18 @@ function Add-Warning {
 function Resolve-CseFiles {
   param([string[]]$InputFiles)
   if ($InputFiles -and $InputFiles.Count -gt 0) {
-    return $InputFiles | ForEach-Object { Resolve-Path -LiteralPath $_ } | ForEach-Object { $_.Path }
+    # Test-Path-guard each requested path: Resolve-Path under EAP=Continue silently
+    # drops a nonexistent entry, so an unchecked CSE could otherwise still exit 0.
+    $resolved = New-Object System.Collections.Generic.List[string]
+    foreach ($f in $InputFiles) {
+      if (Test-Path -LiteralPath $f) {
+        [void]$resolved.Add((Resolve-Path -LiteralPath $f).Path)
+      }
+      else {
+        Add-Issue "Requested file not found: $f"
+      }
+    }
+    return $resolved.ToArray()
   }
   $searchRoots = @()
   if (Test-Path -LiteralPath ".\CSE_files") {
@@ -369,7 +380,7 @@ function Test-DuplicateCells {
   $seen = $null
   for ($i = 0; $i -lt $Lines.Count; $i++) {
     $line = $Lines[$i]
-    if ($line -match '^\s*CELLS:\s*$') {
+    if ($line -match '^\s*(?:TABLE )?CELLS:\s*$') {
       $inCells = $true
       $seen = @{}
       continue

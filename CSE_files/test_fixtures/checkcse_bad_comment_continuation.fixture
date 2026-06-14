@@ -1,0 +1,6 @@
+COMMENT:Fixture Comment
+  Comment Text = \
+    first continuation line \
+    bad middle line with no trailing backslash
+    final line before end
+  END

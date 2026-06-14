@@ -1,6 +1,7 @@
 param(
   [switch]$SkipVistaTf,
   [switch]$SkipAliasFixtureTests,
+  [switch]$SkipCheckCseFixtureTests,
   [switch]$WorkspaceHealth,
   [switch]$BaselineRun,
   # Forwarded to tools\check-cse.ps1: hard-fail if Perl is unavailable so
@@ -100,6 +101,15 @@ function Test-CseAliasHandoff {
       }
     }
     elseif ($line -match ("^\s+" + [regex]::Escape($Prefix) + "\d{" + ($numWidth + 1) + ",}\s")) {
+      [void]$issues.Add("$Path line ${lineNo}: $Prefix alias number out of audited ${numWidth}-digit range: $($line.Trim())")
+    }
+    # Sibling under-width guard (D9): a single-digit alias (e.g. A5 instead of the
+    # zero-padded A05) matches neither the 2-digit capture above nor the 3+digit
+    # over-width scan, so it would otherwise be invisible to every downstream check.
+    # Mirror the 2-digit capture's structure (number + whitespace + descriptive text
+    # + '=') so a TABLE-CELLS coordinate like `A1 = "Metric"` - which has no text
+    # between the coordinate and '=' - is NOT mistaken for a malformed alias.
+    elseif ($line -match ("^\s+" + [regex]::Escape($Prefix) + "\d(?!\d)\s+[^=]+?\s*=")) {
       [void]$issues.Add("$Path line ${lineNo}: $Prefix alias number out of audited ${numWidth}-digit range: $($line.Trim())")
     }
 
@@ -227,6 +237,38 @@ function Invoke-CseAliasAuditExpectedFailure {
   Write-Host ("{0}: failed as expected" -f (Split-Path -Leaf $Path))
 }
 
+function Invoke-CheckCseFixture {
+  # D10: regression-test a check-cse.ps1 STATIC detector against a fixture crafted to
+  # trip exactly that detector. Run check-cse in a CHILD powershell so its `exit` does
+  # not terminate this script (and so the real CLI path is exercised). One fixture per
+  # call (a single -Files value binds fine; the multi-value -File quirk does not apply).
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [string[]]$ExpectedPatterns = @(),
+    [int]$ExpectedExitCode = 1
+  )
+  # Native-exe invocation: localize EAP so a child stderr write cannot raise here.
+  $ErrorActionPreference = "Continue"
+  if (-not (Test-Path -LiteralPath $Path)) {
+    throw "check-cse fixture not found: $Path"
+  }
+  $psExe = Join-Path $PSHOME "powershell.exe"
+  $output = & $psExe -NoProfile -File $checkCse -Files $Path
+  $code = $LASTEXITCODE
+  $text = ($output | ForEach-Object { [string]$_ }) -join "`n"
+  if ($code -ne $ExpectedExitCode) {
+    throw "check-cse fixture $Path exited $code (expected $ExpectedExitCode). Output:`n$text"
+  }
+  foreach ($pattern in $ExpectedPatterns) {
+    if ($text -notlike "*$pattern*") {
+      throw "check-cse fixture $Path exited as expected but did not report '$pattern'. Output:`n$text"
+    }
+  }
+  $verb = if ($ExpectedExitCode -eq 0) { "passed as expected" } else { "failed as expected" }
+  Write-Host ("{0}: {1}" -f (Split-Path -Leaf $Path), $verb)
+  $global:LASTEXITCODE = 0   # so the Invoke-CheckedBlock wrapper does not see the child's exit 1
+}
+
 function Get-ExportGuardBlock {
   param([Parameter(Mandatory = $true)][string]$Path)
   # Return the 4-line AI-handoff export-guard anchor (the `if (!defined(&aiJson)...`
@@ -296,7 +338,11 @@ Invoke-CheckedBlock -Label "Cross-file contract audit (schema $script:ExpectedSc
   $sharedCore = @(
     "mass_flow", "mass_flow_imbalance", "cp_jkgk", "cv_jkgk", "gamma", "theta",
     "delta", "power_error", "rothalpy_error", "efficiency_cross_check",
-    "yplus_max", "bpf_hz"
+    "yplus_max", "bpf_hz",
+    # Unified names (J6) that README documents the audit as enforcing; both
+    # producers already emit all three, so a single-file rename re-introducing
+    # 1.3-era drift now fails the audit instead of passing silently.
+    "corrected_mass_flow", "tt_isentropic_efficiency_pct", "specific_work_jkg"
   )
   $cwInfo = Test-CseAliasHandoff -Path $cwPath -Prefix "A" -Quiet -PassThru
   $twInfo = Test-CseAliasHandoff -Path $twPath -Prefix "B" -Quiet -PassThru
@@ -348,6 +394,30 @@ if (-not $SkipAliasFixtureTests) {
       -Path (Join-Path $fixtureRoot "alias_audit_bad_report_attribute_target.fixture") `
       -Prefix "A" `
       -ExpectedPatterns @("references undefined expression 'Report Format'")
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_single_digit.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @("alias number out of audited 2-digit range")
+  }
+}
+
+if (-not $SkipCheckCseFixtureTests) {
+  $checkCseFixtureRoot = Join-Path $cseRoot "test_fixtures"
+  Invoke-CheckedBlock -Label "check-cse detector regression fixtures" -Block {
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_bad_duplicate_cell.fixture") `
+      -ExpectedPatterns @("duplicate cell coordinate")
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_bad_unclosed_block.fixture") `
+      -ExpectedPatterns @("unclosed CCL blocks")
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_bad_comment_continuation.fixture") `
+      -ExpectedPatterns @("comment continuation missing trailing backslash")
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_bad_nonascii.fixture") `
+      -ExpectedPatterns @("non-ASCII character")
+    # R12 object-reissue exemption pin: a 3rd COMMENT:Run Verdict must FAIL...
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_bad_object_dup_3x.fixture") `
+      -ExpectedPatterns @("duplicate object 'COMMENT:Run Verdict'")
+    # ...but exactly one sanctioned re-issue (2 definitions) must PASS.
+    Invoke-CheckCseFixture -Path (Join-Path $checkCseFixtureRoot "checkcse_ok_object_reissue_2x.fixture") `
+      -ExpectedExitCode 0
   }
 }
 

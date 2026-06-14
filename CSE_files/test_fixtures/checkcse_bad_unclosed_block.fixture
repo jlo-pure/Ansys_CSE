@@ -1,0 +1,6 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Foo = 1 []
+    END
+  END

@@ -1,0 +1,7 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Naïve Expr = 1 []
+    END
+  END
+END

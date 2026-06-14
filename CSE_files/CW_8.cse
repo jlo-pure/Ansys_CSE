@@ -152,8 +152,8 @@ END
 ! } else {
 !   print STDERR "WARNING: automotive helper not found at '$autoHelper'. Set AUTOMOTIVE_HELPERS_CSE to the absolute copied helper path, or run from CSE_files so the local 'automotive_helpers.cse' resolves. Report helper subs (optRow/sectionRow/safeEval) will be missing.\n";
 ! }
-! unless (defined(&optRow) && defined(&safeEval)) {
-!   print STDERR "FATAL: automotive_helpers.cse did not load (optRow/safeEval undefined). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
+! unless (defined(&optRow) && defined(&safeEval) && defined(&evalStatus) && defined(&pmax) && defined(&sectionRow) && defined(&gradeColor) && defined(&gradeRow) && defined(&tableGradeRow) && defined(&acousticRowBanded)) {
+!   print STDERR "FATAL: automotive_helpers.cse did not load (a required report helper sub is undefined: optRow/safeEval/evalStatus/pmax/sectionRow/gradeColor/gradeRow/tableGradeRow/acousticRowBanded). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
 ! }
 
 
@@ -621,7 +621,10 @@ LIBRARY:
       #### ================================================================
       #### TE NON-UNIFORMITY INDICES
       #### Quantifies spanwise maldistribution at blade trailing edge.
-      #### Computed as (max - min) / mean across the TE cut plane.
+      #### Each index = (max - min) over the TE cut plane, normalised by a
+      #### physically meaningful reference (NOT a mean): Pt by the TE dynamic
+      #### pressure |Pt te - P te|; entropy by the rotor entropy rise |s te - s in|;
+      #### the M rel index is a raw shroud-minus-hub spread (no denominator).
       #### Large values indicate poor diffuser inflow quality.
       #### ================================================================
 
@@ -1379,10 +1382,17 @@ END
 ! my %eff_budget;
 ! my $rlf  = safeEval("LOSS Rotor Loss Fraction INFO")    // 0.5;
 ! my $dlf  = safeEval("LOSS Diffuser Loss Fraction INFO")  // 0.3;
-! my $effp = safeEval("OBJ Effp out MAX GE 76pct")                 // 0;
+! my $effp_raw = safeEval("OBJ Effp out MAX GE 76pct");
+! my $effp = defined($effp_raw) ? $effp_raw : 0;
 ! my $effs = safeEval("OBJ Effs out GE 74pct")                 // 0;
 ! my $eta_r = safeEval("Eta Rodgers")                 // 0;
-! my $total_gap = ($eta_r > 0) ? $eta_r - $effp : 0;
+! # Rodgers fit is only valid for Ns ~ 0.3-1.5; outside that window the gap vs
+! # Rodgers is an extrapolation, not a benchmark (D11, mirrors TW's Baines guard).
+! my $ns_rodgers = safeEval("SIM Specific Speed Ns 0p55 to 0p95");
+! my $rodgers_extrapolated = (defined($ns_rodgers) && ($ns_rodgers < 0.3 || $ns_rodgers > 1.5)) ? 1 : 0;
+! # Gate the budget on the efficiency actually evaluating: an N/A efficiency must
+! # not coerce to 0 and manufacture a spurious full-scale "recoverable" gap (D7).
+! my $total_gap = (defined($effp_raw) && $eta_r > 0) ? $eta_r - $effp : 0;
 
 ! # Apportion gap by loss fraction and known sensitivities.
 ! # PROVENANCE: the 0.7 apportionment factor and the per-mechanism slopes
@@ -1435,7 +1445,6 @@ END
 ! # no-flow detector (dead/collapsed solve where in~out~0), NOT a machine-size
 ! # flow-rate gate (see P2-6: absolute kg/s gates are machine-size dependent).
 ! my $mfr_raw = safeEval("mfr");
-! my $mfr = $mfr_raw // 0;
 
 ! my @core_exprs = (
 !   "mfr","Pt in","Pt out","Tt in","Tt out","H in","H out",
@@ -1650,6 +1659,7 @@ END
 ! if ($acoustic_risk && $shaft_hz > 0 && defined($numComponents) && $numComponents > 2) {
 !   push @run_recipe, sprintf("Acoustic branch: test blade counts %d or %d; first-order BPF would move to about %.0f Hz / %.0f Hz.", $numComponents-1, $numComponents+1, $shaft_hz*($numComponents-1), $shaft_hz*($numComponents+1));
 ! }
+! push @run_recipe, sprintf("Rodgers benchmark note: Ns = %.2f is outside the Rodgers validity range (0.3-1.5); the efficiency gap vs Rodgers is extrapolated and unreliable - do not treat it as a hard target.", $ns_rodgers) if $rodgers_extrapolated;
 ! push @run_recipe, "No single dominant lever detected: run a local 3-point perturbation on backsweep, eye area and diffuser width to estimate sensitivities." unless @run_recipe;
 
 ! # -----------------------------------------------------------------------

@@ -100,7 +100,11 @@ function Write-Info { param([string]$Msg) Write-Host "   $Msg" }
 function Invoke-Remote {
   param([Parameter(Mandatory = $true)][string]$Command)
   # Suppress the remoting progress stream so it does not pollute stdout/CLIXML.
-  $Command = "`$ProgressPreference='SilentlyContinue';`n" + $Command
+  # D2: run the remote command under EAP=Stop so a non-terminating remote failure
+  # (e.g. a backup Copy-Item that cannot write) exits non-zero and throws here,
+  # rather than being swallowed and letting the push proceed to clobber the file.
+  # Remote scripts that tolerate errors use explicit -ErrorAction SilentlyContinue.
+  $Command = "`$ProgressPreference='SilentlyContinue';`n`$ErrorActionPreference='Stop';`n" + $Command
   $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Command))
   $out = & ssh $RemoteHost "powershell -NoProfile -NonInteractive -EncodedCommand $encoded"
   if ($LASTEXITCODE -ne 0) {
@@ -265,6 +269,7 @@ if (Test-Path -LiteralPath $ManifestPath) {
   foreach ($e in @($manifest.files)) { $recorded[[string]$e.name] = [string]$e.sha256 }
   $currentRemote = Get-RemoteFileHashes -Names @($localFiles | ForEach-Object { $_.Name })
   $drifted = @()
+  $unbaselined = @()
   foreach ($f in $localFiles) {
     $rh = $currentRemote[$f.Name]
     $known = $recorded[$f.Name]
@@ -272,11 +277,31 @@ if (Test-Path -LiteralPath $ManifestPath) {
       $drifted += $f.Name
       Write-Warning ("Remote drift: {0} on {1} differs from last-pushed hash (remote {2} != manifest {3})." -f $f.Name, $RemoteHost, $rh.Substring(0, 12), $known.Substring(0, 12))
     }
+    # D3: a file present remotely but absent from the manifest baseline has no
+    # known hash to compare, so the drift `if` above never fires for it - it would
+    # otherwise be overwritten with zero drift protection. Bucket it separately.
+    elseif (-not $known -and $rh -and $rh -ne "MISSING") {
+      $unbaselined += $f.Name
+      Write-Warning ("Remote file {0} on {1} exists but is absent from the push manifest baseline (no known hash to compare)." -f $f.Name, $RemoteHost)
+    }
   }
   if ($drifted.Count -gt 0 -and -not $OverrideDrift) {
     throw "Remote file(s) changed since the last push: $($drifted -join ', '). A CFD-PC-side edit would be overwritten. Re-run with -OverrideDrift (or -Force) to proceed (a backup is still taken first)."
   }
-  if ($drifted.Count -gt 0) { Write-Info "Proceeding despite drift (-OverrideDrift)." }
+  if ($unbaselined.Count -gt 0 -and -not $OverrideDrift) {
+    throw "Present on $RemoteHost but absent from the push manifest baseline (would be overwritten without a known baseline): $($unbaselined -join ', '). Re-run with -OverrideDrift (or -Force) to proceed (a backup is still taken first)."
+  }
+  # D4: overriding drift/unbaselined while -NoBackup voids the "a backup is still
+  # taken first" guarantee - refuse rather than overwrite a changed remote file
+  # with no recoverable copy.
+  if ($drifted.Count -gt 0) {
+    if ($NoBackup) { throw "Refusing -NoBackup while overriding remote drift ($($drifted -join ', ')): a recoverable backup is required to overwrite a changed remote file. Drop -NoBackup for this push." }
+    Write-Info "Proceeding despite drift (-OverrideDrift)."
+  }
+  elseif ($unbaselined.Count -gt 0) {
+    if ($NoBackup) { throw "Refusing -NoBackup while overwriting unbaselined remote file(s) ($($unbaselined -join ', ')): a recoverable backup is required. Drop -NoBackup for this push." }
+    Write-Info "Proceeding despite unbaselined remote file(s) (-OverrideDrift)."
+  }
   else { Write-Info "No remote drift vs last push manifest." }
 } else {
   # T2: fail-loud instead of skip-silent. With no manifest baseline we cannot
@@ -288,7 +313,11 @@ if (Test-Path -LiteralPath $ManifestPath) {
   if ($existing.Count -gt 0 -and -not $OverrideDrift) {
     throw "No drift manifest, but these target file(s) already exist on $RemoteHost and would be overwritten without a known baseline: $($existing -join ', '). Re-run with -OverrideDrift (or -Force) to proceed (a backup is still taken first)."
   }
-  if ($existing.Count -gt 0) { Write-Info "Overwriting $($existing.Count) pre-existing remote file(s) with no baseline (-OverrideDrift)." }
+  if ($existing.Count -gt 0) {
+    # D4: same recoverable-backup requirement as the drift branch above.
+    if ($NoBackup) { throw "Refusing -NoBackup while overwriting pre-existing remote file(s) with no baseline ($($existing -join ', ')): a recoverable backup is required. Drop -NoBackup for this push." }
+    Write-Info "Overwriting $($existing.Count) pre-existing remote file(s) with no baseline (-OverrideDrift)."
+  }
   else { Write-Info "No pre-existing remote target files; safe first deploy." }
 }
 
@@ -305,16 +334,33 @@ if (-not $NoBackup) {
     Write-Info "[dry-run] would create $backupDir and copy existing remote files into it."
   } else {
     $names = ($localFiles | ForEach-Object { "'" + $_.Name + "'" }) -join ","
+    # D2: count the targets that exist remotely (expected) and the copies that
+    # actually landed in the backup dir (copied), and fail loud below if they
+    # disagree - so a partial/failed backup can never precede an overwrite.
     $backupScript = @"
 New-Item -ItemType Directory -Force -Path '$backupDir' | Out-Null
+`$expected = 0; `$copied = 0
 foreach (`$n in @($names)) {
   `$src = Join-Path '$RemoteDir' `$n
-  if (Test-Path -LiteralPath `$src) { Copy-Item -LiteralPath `$src -Destination '$backupDir' -Force }
+  if (Test-Path -LiteralPath `$src) {
+    `$expected++
+    Copy-Item -LiteralPath `$src -Destination '$backupDir' -Force
+    if (Test-Path -LiteralPath (Join-Path '$backupDir' `$n)) { `$copied++ }
+  }
 }
-(Get-ChildItem -LiteralPath '$backupDir' -File | Measure-Object).Count
+Write-Output ("expected={0} copied={1}" -f `$expected, `$copied)
 "@
-    $copied = Invoke-Remote -Command $backupScript
-    Write-Info "Backed up $copied existing remote file(s)."
+    $backupResult = Invoke-Remote -Command $backupScript
+    if ($backupResult -match 'expected=(\d+)\s+copied=(\d+)') {
+      $bExpected = [int]$Matches[1]
+      $bCopied = [int]$Matches[2]
+      if ($bCopied -lt $bExpected) {
+        throw "Remote backup incomplete: backed up $bCopied of $bExpected existing remote file(s) into $backupDir. Aborting before any overwrite."
+      }
+      Write-Info "Backed up $bCopied of $bExpected existing remote file(s)."
+    } else {
+      throw "Remote backup step returned unexpected output (cannot confirm a recoverable backup): $backupResult"
+    }
   }
 } else {
   Write-Info "Remote backup skipped (-NoBackup)."
