@@ -126,7 +126,7 @@ Run the combined non-solver health gate after workflow, script, CSE, or remote-p
 .\tools\test-ansys-cse-workspace-health.ps1 -FailOnError
 ```
 
-Before editing anything under `CSE_files\`, read the live CSE work order: `plans\CSE_TOP_TO_BOTTOM_IMPROVEMENT_HANDOFF_20260612.md` (ground rules, verified findings, owner-decision blockers).
+Before editing anything under `CSE_files\`, read the live CSE work order: `plans\CSE_DEEP_IMPROVEMENT_CYCLE2_HANDOFF_20260613.md` (latest — cycle 2 E1-E16 + O1 applied/smoked/**deployed** to the CFD PC 2026-06-14, push `20260614_092806_404`; off-machine backup done; DEC-4 resolved D19/D20 → both KEEP; open = owner decisions O2/O3/D18/D21/DEC-2). It carries the ground rules and links the predecessors (`CSE_DEEP_IMPROVEMENT_CYCLE_HANDOFF_20260613.md` holds the D19/D20 DEC-4 evidence; `CSE_TOP_TO_BOTTOM_IMPROVEMENT_HANDOFF_20260612.md` is the older work order).
 
 For narrower checks after CSE/script edits (do not add `-ExecutionPolicy Bypass`; the permission classifier denies it):
 
