@@ -1562,12 +1562,20 @@ END
 ! #    alias B02) documented in README. Hard reject still shared at 0.050.
 ! #  - Power and rothalpy penalties are single-tier here (full penalty past the
 ! #    caution limit) rather than CW's two-tier 8/30 and 6/20 ramps.
-! my $gate_v_power = safeEval("GATE Power Error LE 0p025") // 0;
-! my $gate_v_roth  = safeEval("GATE Rothalpy Error LE 0p020") // 0;
-! my $gate_v_mass  = safeEval("GATE Mass Flow Imbalance LE 0p010") // 0;
-! $health_score -= 30 if $gate_v_power > 0.025;
-! $health_score -= ($gate_v_mass > 0.050) ? 30 : (($gate_v_mass > 0.010) ? 8 : 0);
-! $health_score -= 20 if $gate_v_roth  > 0.020;
+! # O1: preserve undef (gate could not be evaluated) so an unverifiable core gate is
+! # treated as a hard failure everywhere instead of coercing to 0 (which read as PASS).
+! my $gate_v_power_raw = safeEval("GATE Power Error LE 0p025");
+! my $gate_v_roth_raw  = safeEval("GATE Rothalpy Error LE 0p020");
+! my $gate_v_mass_raw  = safeEval("GATE Mass Flow Imbalance LE 0p010");
+! my $gate_unver_power = (!defined($gate_v_power_raw)) ? 1 : 0;
+! my $gate_unver_roth  = (!defined($gate_v_roth_raw))  ? 1 : 0;
+! my $gate_unver_mass  = (!defined($gate_v_mass_raw))  ? 1 : 0;
+! my $gate_v_power = defined($gate_v_power_raw) ? $gate_v_power_raw : 0;
+! my $gate_v_roth  = defined($gate_v_roth_raw)  ? $gate_v_roth_raw  : 0;
+! my $gate_v_mass  = defined($gate_v_mass_raw)  ? $gate_v_mass_raw  : 0;
+! $health_score -= 30 if $gate_unver_power || $gate_v_power > 0.025;
+! $health_score -= ($gate_unver_mass || $gate_v_mass > 0.050) ? 30 : (($gate_v_mass > 0.010) ? 8 : 0);
+! $health_score -= 20 if $gate_unver_roth  || $gate_v_roth  > 0.020;
 ! $health_score = $health_score<0?0:$health_score>100?100:$health_score;
 ! my $health_grade = $health_score>=90?"A":$health_score>=80?"B":$health_score>=70?"C":$health_score>=60?"D":"F";
 
@@ -1854,14 +1862,20 @@ END
 ! push @fingerprint, "setup-suspect" if @self_heal_notes;
 ! push @fingerprint, "balanced/near-nominal" unless @fingerprint;
 
-! my $eff_gate = safeEval("GATE Eff Cross Check LE 0p030") // 0;
+! my $eff_gate_raw = safeEval("GATE Eff Cross Check LE 0p030");
+! my $gate_unver_eff = (!defined($eff_gate_raw)) ? 1 : 0;
+! my $eff_gate = defined($eff_gate_raw) ? $eff_gate_raw : 0;
 ! my $yplus_max = safeEval("GATE Yplus Max LE 2 SST") // 0;
 ! my $yplus_avg = safeEval("GATE Yplus Ave LE 1 SST") // 0;
-! my $gate_fail_power = $gate_v_power > 0.025 ? 1 : 0;
-! my $gate_fail_mass    = $gate_v_mass > 0.050 ? 1 : 0;
-! my $gate_caution_mass = ($gate_v_mass > 0.010 && $gate_v_mass <= 0.050) ? 1 : 0;
-! my $gate_fail_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
-! my $gate_fail_eff   = $eff_gate     > 0.030 ? 1 : 0;
+! my $gate_fail_power = ($gate_unver_power || $gate_v_power > 0.025) ? 1 : 0;
+! my $gate_fail_mass    = ($gate_unver_mass || $gate_v_mass > 0.050) ? 1 : 0;
+! my $gate_caution_mass = (!$gate_unver_mass && $gate_v_mass > 0.010 && $gate_v_mass <= 0.050) ? 1 : 0;
+! my $gate_fail_roth  = ($gate_unver_roth || $gate_v_roth  > 0.020) ? 1 : 0;
+! my $gate_fail_eff   = ($gate_unver_eff  || $eff_gate     > 0.030) ? 1 : 0;
+! push @self_heal_notes, "Power-balance gate could not be evaluated this run - treated as a DOE blocker." if $gate_unver_power;
+! push @self_heal_notes, "Mass-flow-balance gate could not be evaluated this run - treated as a DOE blocker." if $gate_unver_mass;
+! push @self_heal_notes, "Rothalpy gate could not be evaluated this run - treated as a DOE blocker." if $gate_unver_roth;
+! push @self_heal_notes, "Efficiency cross-check gate could not be evaluated this run - treated as a DOE blocker." if $gate_unver_eff;
 ! my $gate_fail_yplus_sst  = $yplus_max > 2.0   ? 1 : 0;
 ! my $gate_fail_yplus_wall = ($yplus_max > 300.0 || ($yplus_avg > 0 && ($yplus_avg < 30.0 || $yplus_avg > 150.0))) ? 1 : 0;
 ! # Authoritative y+ failure for THIS run's turbulence model (KE: max<=300; SST: max<=2).
@@ -1896,10 +1910,10 @@ END
 ! push @fingerprint, "mass-imbalance" if $gate_fail_mass;
 ! push @fingerprint, "wall-treatment-mismatch" if $gate_fail_yplus;
 ! my $trust_score = 100;
-! $trust_score -= 35 if $gate_v_power > 0.025;
+! $trust_score -= 35 if $gate_unver_power || $gate_v_power > 0.025;
 ! $trust_score -= $gate_fail_mass ? 25 : ($gate_caution_mass ? 8 : 0);
-! $trust_score -= 25 if $gate_v_roth  > 0.020;
-! $trust_score -= 20 if $eff_gate     > 0.030;
+! $trust_score -= 25 if $gate_unver_roth || $gate_v_roth  > 0.020;
+! $trust_score -= 20 if $gate_unver_eff  || $eff_gate     > 0.030;
 ! $trust_score -= 15 if $gate_fail_yplus;
 ! $trust_score -= 20 if $gate_fail_scalar_sanity;
 ! $trust_score -= 12 if @self_heal_notes;
