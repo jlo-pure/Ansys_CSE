@@ -4,8 +4,9 @@
 > baseline-smoked, and DEPLOYED to the CFD PC. 2026-06-14 owner decisions: O2 RESOLVED
 > (variant (a) applied + DEPLOYED 2026-06-14 push `20260614_103348_942`); D21 owner-confirmed KEEP 0.08
 > (no change); O3 owner-confirmed LEAVE STAGED; D18 approved + colour-smoke VERIFIED + DEPLOYED
-> (push `20260614_134609_382`). DEC-2 external blocker RESOLVED (no CFD-PC Workbench reader) —
-> only a dev-side per-case-dir re-derivation remains. D19/D20 resolved (both KEEP).**
+> (push `20260614_134609_382`). DEC-2 CLOSED as WON'T-DO (no CFD-PC Workbench reader exists, so
+> per-case dirs have no benefit; stale branch deleted, preserved on backup). D19/D20 resolved
+> (both KEEP). **NO OPEN ITEMS — work order COMPLETE.**
 > 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
 >    deployed via `push-cse.ps1` (production push `20260614_092806_404`, SHA-256 verified
 >    4/4, remote backup taken first; drift baseline `latest.json` committed). Production CFD
@@ -250,10 +251,11 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   intentional turbine exhaust-feed relaxation; D12 already fixed the note contradiction);
   **O3 LEAVE STAGED** — smoke the empty-backup-folder prune fix on a real CFD-PC push, do not
   land it blind.
-- **Still open:** **DEC-2** — its EXTERNAL blocker is now RESOLVED (no CFD-PC Workbench reader of
-  the handoff exists, see below); what remains is a **dev-side re-derivation** of the per-case
-  handoff-dir change, plus the owner deciding whether per-case dirs are still wanted. **D18 is DONE
-  + DEPLOYED** (below). **D19/D20 resolved (both KEEP).**
+- **Nothing open — work order COMPLETE.** **DEC-2 CLOSED as WON'T-DO 2026-06-14** (owner decision,
+  see below): the read-only scan found no Workbench reader of the handoff, so per-case handoff dirs
+  satisfy no external consumer and the dev-side fetch already reads from `workDir` — re-deriving the
+  stale branch is churn on the recovery-critical run path for no functional gain. **D18 DONE +
+  DEPLOYED** (below). **D19/D20 resolved (both KEEP).**
 - **D18 — ✅ DONE: MERGED + colour-smoke VERIFIED + DEPLOYED 2026-06-14.** Owner approved applying
   it (the amber Max cell contradicted the engine — which already passes KE max y+ <= 300 in the
   DOE registry + reliability gate — and the already-green avg row). Repoints the display
@@ -277,11 +279,11 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   an optional recommendation file from `$ai_handoff_dir` (TW_7 ~2363-2384, the "recommendation
   import"), so a per-case dir must also receive the recommendation input — the c2 branch's
   copy-back bridge + per-case fetch already handle this.
-- **DEC-2 remaining = dev-side only (no longer owner-gated):** re-derive the per-case-handoff-dir
-  change onto current `main`. The staged `c2-percase-handoff-dir` branch (commit `a0070ac`) is
-  **30 commits STALE** (merge-base `773a805`, before cycle 1 D1-D22 + cycle 2 E1-E16/O1 + O2/D18) —
-  a plain `git merge` would REVERT that work, so its logic must be **cherry-picked / re-derived,
-  NOT merged**, keeping the recommendation-import lookup consistent. Open question for the owner is
-  now only *whether per-case handoff dirs are still wanted*, not any external fact.
+- **DEC-2 — ✅ CLOSED as WON'T-DO 2026-06-14 (owner decision).** With no Workbench reader to
+  satisfy, the per-case-handoff-dir change has no functional benefit (the dev-side fetch already
+  reads from `workDir`), and re-deriving the **30-commit-stale** `c2-percase-handoff-dir` branch
+  (commit `a0070ac`, merge-base `773a805`) would be churn touching the recovery-critical run path.
+  The local branch was **deleted**; the prototype is **preserved on the backup remote**
+  (`backup/c2-percase-handoff-dir` @ `a0070ac`) if ever revived. No code change made.
 - All code is on `main` and mirrored to the backup repo. Production (CFD PC) holds O2 **and D18**
-  (push `20260614_134609_382`). Only DEC-2 remains open.
+  (push `20260614_134609_382`). **No open items remain.**
