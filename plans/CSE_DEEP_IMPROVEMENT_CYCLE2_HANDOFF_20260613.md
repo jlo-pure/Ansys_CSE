@@ -24,8 +24,9 @@
 >    to the `cfd` backup repo, through `1d820b9`). Still open (owner DECISIONS): DEC-2
 >    (Workbench reader handoff-dir); decisions **D18–D21**: D18 GUI colour; **D20 RESOLVED
 >    by DEC-4 external check (2026-06-14) → KEEP, do NOT delete** (it is registered Workbench
->    output param P151/A17 in the TW DesignPointLog); **D19** leans safe to delete (0 external
->    refs across 3013 files; confirm `.wbpz` in the GUI); **D21** TW Pt-TE 0.08→0.05 threshold.
+>    output param P151/A17 in the TW DesignPointLog); **D19 also KEEP-leaning** — a deeper binary
+>    scan found it in saved CFX-Post `.cst` Post states + `.wbjn` journals (owner GUI confirm
+>    before any delete); **D21** TW Pt-TE 0.08→0.05 threshold.
 > See the cycle-1 handoff's DEC-4 note for the full external-check evidence.
 
 ## OWNER RUNBOOK (copy-paste — run from the box that can SSH the CFD PC)

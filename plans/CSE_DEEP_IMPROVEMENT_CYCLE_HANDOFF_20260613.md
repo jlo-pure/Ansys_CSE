@@ -239,9 +239,17 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 >   Workbench OUTPUT PARAMETER `P151` (alias `A17`), found in
 >   `TW_files\user_files\DesignPointLog.csv`. Deleting the CEL would break that live
 >   Workbench parameter. **Recommendation flips to KEEP.**
-> - **D19 `OBJ Effp solver XCHECK` — no external reference found** in any `.wbpj` or
->   DesignPointLog (0 hits across 3013 files); leans safe to delete. Only residual gap:
->   `.wbpz` archives are binary and were not text-scanned — a final GUI glance confirms.
+> - **D19 `OBJ Effp solver XCHECK` — ALSO externally referenced; do NOT delete without GUI
+>   confirmation.** A deeper binary-tolerant scan (2026-06-14; 7068 files across 69 `*_files`
+>   dirs; confirmed NO `.wbpz` archives exist anywhere under the profile) found it in saved
+>   CFX-Post state files (`TW_test_files\dp432`, `TW_test2_files\dp463`/`dp464` →
+>   `...\TFF\Post\Turbomachinery Fluid Flow.cst`) and Workbench session journals
+>   (`TW*_files\session_files\journal2/4/9.wbjn`). It is NOT a registered design-point output
+>   parameter (absent from every DesignPointLog), but it is embedded in saved DP Post states +
+>   Workbench automation, so removing it from TW_7.cse would leave those references dangling on
+>   a Post re-run. **Recommendation: KEEP** unless the owner confirms in the Workbench GUI that
+>   no Post system still needs it. (The earlier same-day text-only pass missed these because
+>   `.cst`/`.wbjn` were outside its extension filter — this deeper scan supersedes it.)
 
 ### D21. [report-ux, P3] Decide TW Pt-TE non-uniformity threshold 0.08 → 0.05 (align to CW)
 - Blocker: threshold change needs owner sign-off; the 0.05/0.08 CW-vs-TW split may be an
@@ -254,7 +262,7 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 | ID | Decision needed | Recommended | Reason |
 |----|-----------------|-------------|--------|
 | D18 | Rebind Yplus Max display row to model-aware (KE shows green)? | Defer unless amber is confirmed undesirable | Suppresses the intentionally-visible SST-caution band; needs GUI verification |
-| D19 | Delete `OBJ Effp solver XCHECK`? | Likely yes — DEC-4 (2026-06-14) found 0 external refs across 3013 files; confirm `.wbpz` in GUI then delete | Orphaned engine surface, not registered in any Workbench project/DesignPointLog |
+| D19 | Delete `OBJ Effp solver XCHECK`? | **NO / owner-GUI-confirm** | DEC-4 deep scan (2026-06-14): appears in saved CFX-Post `.cst` DP Post states + Workbench `.wbjn` journals (not a registered DP param, but embedded in Post states) — deleting risks dangling refs |
 | D20 | Delete `CON Incidence Abs Max LE 10deg`? | **NO — KEEP** | DEC-4 (2026-06-14): it IS a registered Workbench output param P151/A17 (TW DesignPointLog) — deleting breaks a live parameter |
 | D21 | Change TW Pt-TE limit 0.08 → 0.05? | Owner call; if no, D12 note-only stands | Threshold change; CW/TW split may be intentional |
 
