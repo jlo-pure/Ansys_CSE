@@ -1,0 +1,6 @@
+COMMENT:Run Verdict
+  Comment Text = pending
+END
+COMMENT:Run Verdict
+  Comment Text = final verdict (one sanctioned re-issue - must PASS)
+END

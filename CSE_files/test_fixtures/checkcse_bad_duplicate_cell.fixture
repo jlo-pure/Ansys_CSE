@@ -1,0 +1,6 @@
+TABLE:Fixture Table
+  TABLE CELLS:
+    A1 = "One"
+    A1 = "Duplicate coordinate - CFX-Post keeps the last"
+  END
+END

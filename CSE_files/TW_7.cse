@@ -161,8 +161,8 @@ END
 ! } else {
 !   print STDERR "WARNING: automotive helper not found at '$autoHelper'. Set AUTOMOTIVE_HELPERS_CSE to the absolute copied helper path, or run from CSE_files so the local 'automotive_helpers.cse' resolves. Report helper subs (optRow/sectionRow/safeEval) will be missing.\n";
 ! }
-! unless (defined(&optRow) && defined(&safeEval)) {
-!   print STDERR "FATAL: automotive_helpers.cse did not load (optRow/safeEval undefined). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
+! unless (defined(&optRow) && defined(&safeEval) && defined(&evalStatus) && defined(&pmax) && defined(&sectionRow) && defined(&gradeColor) && defined(&gradeRow) && defined(&tableGradeRow) && defined(&acousticRowBanded)) {
+!   print STDERR "FATAL: automotive_helpers.cse did not load (a required report helper sub is undefined: optRow/safeEval/evalStatus/pmax/sectionRow/gradeColor/gradeRow/tableGradeRow/acousticRowBanded). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
 ! }
 
 
@@ -523,7 +523,9 @@ LIBRARY:
 
       #### Solver-computed efficiencies replaced with manual calculations
       #### using only Pressure and Temperature - always available in any CFX solution
-      #### TT isentropic efficiency (manual cross-check)
+      #### TS isentropic efficiency (manual P/T cross-check): static exit pressure
+      #### P turb out in the denominator makes this total-to-static, matching
+      #### OBJ Effs ts MAX GE 72pct for GATE Eff Cross Check - do NOT switch to Pt turb out.
       OBJ Effs solver XCHECK = 100 * (1 - Tt turb out / Tt turb in safe INFO) / \
                         max(1 - (P turb out / Pt turb in safe INFO)^((gamma-1)/gamma), 1e-6)
       #### Polytropic efficiency (Rogers & Mayhew form)
@@ -584,9 +586,10 @@ LIBRARY:
 
       #### Rotor LE incidence proxy
       #### Relative swirl velocity mismatch at rotor LE normalised by blade speed
-      #### Wu_le = relative circumferential velocity at LE
-      #### For zero-incidence design Wu_le should equal U_le
-      #### proxy = |Wu_le - U_le| / U_le
+      #### Velocity Circumferential is the ABSOLUTE swirl Cu_le (no frame qualifier).
+      #### Relative swirl Wu_le = Cu_le - U_le; for radial relative inflow (zero
+      #### relative incidence) Cu_le ~= U_le so Wu_le ~= 0.
+      #### proxy = |Cu_le - U_le| / U_le = |Wu_le| / U_le
       CON Incidence Proxy LE 0p15 = abs(areaAve(Velocity Circumferential)@$regionStreamLE - \
                                 U rotor in safe INFO) / U rotor in safe INFO
 
@@ -1574,13 +1577,16 @@ END
 ! # Turbine gap is measured against the Baines benchmark (Eta Baines), where
 ! # CW_8 uses the Rodgers benchmark for the compressor.
 ! # -----------------------------------------------------------------------
-! my $effts    = safeEval("OBJ Effs ts MAX GE 72pct")              // 0;
+! my $effts_raw = safeEval("OBJ Effs ts MAX GE 72pct");
+! my $effts    = defined($effts_raw) ? $effts_raw : 0;
 ! my $eta_b    = safeEval("Eta Baines")               // 0;
 ! # Baines fit is only valid for Ns ~ 0.3-1.2 and the parabola goes negative
 ! # beyond ~1.45; outside that window the gap is an extrapolation, not a benchmark.
 ! my $ns_baines = safeEval("SIM Specific Speed Ns 0p50 to 0p90");
 ! my $baines_extrapolated = (defined($ns_baines) && ($ns_baines < 0.3 || $ns_baines > 1.2)) ? 1 : 0;
-! my $total_gap = ($eta_b > 0) ? $eta_b - $effts : 0;
+! # Gate the budget on the efficiency actually evaluating: an N/A efficiency must
+! # not coerce to 0 and manufacture a spurious full-scale "recoverable" gap (D7).
+! my $total_gap = (defined($effts_raw) && $eta_b > 0) ? $eta_b - $effts : 0;
 ! my $rlf      = safeEval("LOSS Rotor Loss Fraction INFO")  // 0.5;
 ! my $slf      = safeEval("LOSS Stator Loss Fraction INFO") // 0.2;
 ! my $ekf      = safeEval("LOSS Exit KE Fraction LE 0p10")     // 0;
@@ -2019,7 +2025,7 @@ END
 ! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "U/C0, Blade Loading, Exit Flow, Reaction, Exit Swirl, Incidence");
 ! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_abs_LE, M_rel_TE, M_abs_TE, M_rel_TE spread");
 ! $diag_html .= gradeRow("Loss / Sim",  $loss_score, $loss_grade, "Rotor Loss Coeff, Exit KE Fraction, Specific Speed");
-! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Rothalpy Error, Yplus");
+! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Mass Flow, Rothalpy Error, Yplus");
 ! $diag_html .= "<tr style='background:#1a3a5c;color:white;font-weight:bold;'><td>OVERALL</td><td>".sprintf("%.1f",$health_score)."</td><td>$health_grade</td><td>Weighted composite</td></tr>";
 ! $diag_html .= "</table>";
 
@@ -2446,7 +2452,7 @@ TABLE:Design Health Score Table
 ! tableGradeRow(\$dr,"Loading (20%)",     $load_score,$load_grade,"U/C0, Blade Loading, Exit Flow, Reaction, Swirl, Incidence");
 ! tableGradeRow(\$dr,"Mach / Flow (20%)", $mach_score,$mach_grade,"M_abs_LE, M_rel_TE, M_abs_TE, TE spread");
 ! tableGradeRow(\$dr,"Loss / Sim (15%)",  $loss_score,$loss_grade,"Rotor Loss Coeff, Exit KE Fraction, Specific Speed");
-! tableGradeRow(\$dr,"Convergence (10%)", $gate_score,$gate_grade,"Power Error, Rothalpy Error, Yplus");
+! tableGradeRow(\$dr,"Convergence (10%)", $gate_score,$gate_grade,"Power Error, Mass Flow, Rothalpy Error, Yplus");
 
     A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
     B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
@@ -2697,7 +2703,7 @@ TABLE:Turbine Non Uniformity Table
     D1 = "Target / Notes",           True, False, False, Left,   False, 1, Font Name, 1|1, %s,    True, 1a3a5c, ffffff, True
 
 ! my $rn = 2;
-! optRow(\$rn, "Total Pressure Non-Uniformity at TE", "Turb Pt TE Non Uniformity", "%8.4f", 0, 0.08, "max", "Pressure spread / TE dynamic head; < 0.05 good  > 0.10 strong spanwise gradients");
+! optRow(\$rn, "Total Pressure Non-Uniformity at TE", "Turb Pt TE Non Uniformity", "%8.4f", 0, 0.08, "max", "Pressure spread / TE dynamic head; < 0.08 acceptable for exhaust feed  > 0.10 strong spanwise gradients");
 ! optRow(\$rn, "Entropy Non-Uniformity at TE",        "Turb s TE Non Uniformity",  "%8.4f", 0, 1.50, "max", "< 1.0 distributed  > 2.0 highly concentrated - tip leakage or hub sep");
 ! optRow(\$rn, "M rel TE Spread (shroud-hub)",        "Turb M TE Non Uniformity",  "%8.4f", 0, 0.40, "max", "< 0.40 good spanwise Mach distribution at exducer exit");
 ! optRow(\$rn, "Exit Swirl Angle [deg]",              "Turb Exit Swirl Deg",       "%8.2f", 0, 10.0, "max", "< 10 deg exit swirl  each degree of residual swirl ~0.2% efficiency loss");

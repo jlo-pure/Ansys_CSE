@@ -1,0 +1,9 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Target One = 1 []
+      A00 CW OBJ First = Fixture Target One
+      A5 CW Under Width = 5 []
+    END
+  END
+END
