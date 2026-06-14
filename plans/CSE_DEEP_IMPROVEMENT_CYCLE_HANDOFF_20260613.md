@@ -232,6 +232,17 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 > objective / constraint. If unregistered, deletion is ground-rule-safe (do NOT take the
 > alias/aiMetric expose path — rules 2/4).
 
+> **DEC-4 EXTERNAL check run 2026-06-14 (D19/D20) — on the CFD PC over SSH:** scanned the
+> active Workbench tree `C:\Users\ohara\OneDrive\Desktop\Ansys` (18 `.wbpj` projects;
+> 3013 text-ish files incl. every `.wbpj` and all DesignPointLog CSVs).
+> - **D20 `CON Incidence Abs Max LE 10deg` — BLOCKED, do NOT delete.** It is a registered
+>   Workbench OUTPUT PARAMETER `P151` (alias `A17`), found in
+>   `TW_files\user_files\DesignPointLog.csv`. Deleting the CEL would break that live
+>   Workbench parameter. **Recommendation flips to KEEP.**
+> - **D19 `OBJ Effp solver XCHECK` — no external reference found** in any `.wbpj` or
+>   DesignPointLog (0 hits across 3013 files); leans safe to delete. Only residual gap:
+>   `.wbpz` archives are binary and were not text-scanned — a final GUI glance confirms.
+
 ### D21. [report-ux, P3] Decide TW Pt-TE non-uniformity threshold 0.08 → 0.05 (align to CW)
 - Blocker: threshold change needs owner sign-off; the 0.05/0.08 CW-vs-TW split may be an
   intentional turbine-vs-compressor relaxation (turbine TE feeds exhaust). D12 removes the
@@ -243,8 +254,8 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 | ID | Decision needed | Recommended | Reason |
 |----|-----------------|-------------|--------|
 | D18 | Rebind Yplus Max display row to model-aware (KE shows green)? | Defer unless amber is confirmed undesirable | Suppresses the intentionally-visible SST-caution band; needs GUI verification |
-| D19 | Delete `OBJ Effp solver XCHECK`? | Yes, after DEC-4 confirms no external ref | Orphaned engine surface; deletion is the only ground-rule-safe action |
-| D20 | Delete `CON Incidence Abs Max LE 10deg`? | Yes, after DEC-4 | Orphaned; alias/aiMetric exposure would hit rules 2/4 |
+| D19 | Delete `OBJ Effp solver XCHECK`? | Likely yes — DEC-4 (2026-06-14) found 0 external refs across 3013 files; confirm `.wbpz` in GUI then delete | Orphaned engine surface, not registered in any Workbench project/DesignPointLog |
+| D20 | Delete `CON Incidence Abs Max LE 10deg`? | **NO — KEEP** | DEC-4 (2026-06-14): it IS a registered Workbench output param P151/A17 (TW DesignPointLog) — deleting breaks a live parameter |
 | D21 | Change TW Pt-TE limit 0.08 → 0.05? | Owner call; if no, D12 note-only stands | Threshold change; CW/TW split may be intentional |
 
 ## Dismissed candidates (recorded for transparency — do NOT re-open)
