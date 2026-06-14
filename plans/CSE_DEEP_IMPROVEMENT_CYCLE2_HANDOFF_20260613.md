@@ -4,7 +4,8 @@
 > baseline-smoked, and DEPLOYED to the CFD PC. 2026-06-14 owner decisions: O2 RESOLVED
 > (variant (a) applied + DEPLOYED 2026-06-14 push `20260614_103348_942`); D21 owner-confirmed KEEP 0.08
 > (no change); O3 owner-confirmed LEAVE STAGED; D18 approved + colour-smoke VERIFIED + DEPLOYED
-> (push `20260614_134609_382`). Only open DECISION: DEC-2. D19/D20 resolved (both KEEP).**
+> (push `20260614_134609_382`). DEC-2 external blocker RESOLVED (no CFD-PC Workbench reader) —
+> only a dev-side per-case-dir re-derivation remains. D19/D20 resolved (both KEEP).**
 > 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
 >    deployed via `push-cse.ps1` (production push `20260614_092806_404`, SHA-256 verified
 >    4/4, remote backup taken first; drift baseline `latest.json` committed). Production CFD
@@ -249,8 +250,10 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   intentional turbine exhaust-feed relaxation; D12 already fixed the note contradiction);
   **O3 LEAVE STAGED** — smoke the empty-backup-folder prune fix on a real CFD-PC push, do not
   land it blind.
-- **Still open:** **DEC-2** (Workbench reader handoff-dir — needs a CFD-PC reader-path confirm)
-  is the only open DECISION. **D18 is DONE + DEPLOYED** (below). **D19/D20 resolved (both KEEP).**
+- **Still open:** **DEC-2** — its EXTERNAL blocker is now RESOLVED (no CFD-PC Workbench reader of
+  the handoff exists, see below); what remains is a **dev-side re-derivation** of the per-case
+  handoff-dir change, plus the owner deciding whether per-case dirs are still wanted. **D18 is DONE
+  + DEPLOYED** (below). **D19/D20 resolved (both KEEP).**
 - **D18 — ✅ DONE: MERGED + colour-smoke VERIFIED + DEPLOYED 2026-06-14.** Owner approved applying
   it (the amber Max cell contradicted the engine — which already passes KE max y+ <= 300 in the
   DOE registry + reliability gate — and the already-green avg row). Repoints the display
@@ -264,12 +267,21 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   amber CAUTION on the SST 2/300 band). DOE/engine logic untouched (CW still blocks on avg y+ 3.1
   < 30; that avg row stays red — correct). **DEPLOYED via `push-cse` (push `20260614_134609_382`,
   SHA-256 verified 4/4, remote backup taken first).**
-- **DEC-2 — ⚠️ the staged `c2-percase-handoff-dir` branch is STALE (found 2026-06-14):** its
-  single commit `a0070ac` sits on a base **30 commits behind current `main`** (merge-base
-  `773a805`, before all of cycle 1 D1-D22 + cycle 2 E1-E16/O1 + O2). A plain `git merge` would
-  REVERT that work. The DEC-2 per-case-handoff-dir logic must be **cherry-picked / re-derived
-  onto current `main`** (not merged) once the owner confirms the CFD-PC Workbench reader path.
-  The external blocker (does the Workbench reader read from `workDir` or a per-case dir?) is
-  unchanged and still owner-only.
+- **DEC-2 — ✅ EXTERNAL blocker RESOLVED 2026-06-14 (read-only CFD-PC scan).** A fast `findstr /s`
+  scan of the CFD PC for any script that consumes the handoff or pins `CSE_AI_HANDOFF_DIR` found
+  **ZERO hits in the Workbench tree (`C:\Users\ohara\OneDrive\Desktop\Ansys`) and `C:\ansys_projects`,
+  and no launcher sets the env var.** The only 4 hits are copies of the agent's own dev-side tools
+  under the ephemeral `C:\Users\ohara\codex_cse_runs\` (e.g. `analyze-cse-handoff.ps1`). **So there
+  is no Workbench-side reader to pin `workDir`** — the handoff is written by the CSE and consumed
+  only by dev-side tooling after fetch. The one real coupling is CSE-internal: TW_7/CW_8 also READ
+  an optional recommendation file from `$ai_handoff_dir` (TW_7 ~2363-2384, the "recommendation
+  import"), so a per-case dir must also receive the recommendation input — the c2 branch's
+  copy-back bridge + per-case fetch already handle this.
+- **DEC-2 remaining = dev-side only (no longer owner-gated):** re-derive the per-case-handoff-dir
+  change onto current `main`. The staged `c2-percase-handoff-dir` branch (commit `a0070ac`) is
+  **30 commits STALE** (merge-base `773a805`, before cycle 1 D1-D22 + cycle 2 E1-E16/O1 + O2/D18) —
+  a plain `git merge` would REVERT that work, so its logic must be **cherry-picked / re-derived,
+  NOT merged**, keeping the recommendation-import lookup consistent. Open question for the owner is
+  now only *whether per-case handoff dirs are still wanted*, not any external fact.
 - All code is on `main` and mirrored to the backup repo. Production (CFD PC) holds O2 **and D18**
   (push `20260614_134609_382`). Only DEC-2 remains open.
