@@ -148,7 +148,7 @@ function Invoke-RemoteBackupPrune {
   param([switch]$WhatIf)
   if ($NoBackup -or $KeepBackups -le 0) { return }
   $listScript = @"
-`$all = @(Get-ChildItem -LiteralPath '$RemoteBackupRoot' -Directory -Filter 'push_*' -ErrorAction SilentlyContinue | Sort-Object Name)
+`$all = @(Get-ChildItem -LiteralPath '$RemoteBackupRoot' -Directory -Filter 'push_*' -ErrorAction SilentlyContinue | Sort-Object CreationTimeUtc)
 if (`$all.Count -gt $KeepBackups) { `$all[0..(`$all.Count - $KeepBackups - 1)] | ForEach-Object { Write-Output `$_.Name } }
 "@
   $old = @((Invoke-Remote -Command $listScript) -split "`r?`n" | Where-Object { $_ })
@@ -325,7 +325,7 @@ if (Test-Path -LiteralPath $ManifestPath) {
 # Back up current remote copies into a timestamped folder, then push.
 # The timestamp is generated locally and passed in (remote clock may differ).
 # ---------------------------------------------------------------------------
-$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+$stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
 $backupDir = "$RemoteBackupRoot/push_$stamp"
 
 if (-not $NoBackup) {

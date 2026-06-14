@@ -29,6 +29,7 @@ powershell -NoProfile -File .\CSE_files\validate-cse-project.ps1
 | `-RequirePerl` | Hard-fail if Perl is unavailable so embedded-Perl syntax cannot be silently skipped. | Any embedded-Perl edit; before a production push (push-cse passes it by default). |
 | `-SkipVistaTf` | Skip the Vista TF macro regression. | Faster inner loop; used by the push pre-flight. |
 | `-SkipAliasFixtureTests` | Skip the intentionally-bad alias-audit fixtures. | Only when isolating live-file checks. Do **not** use in CI. |
+| `-SkipCheckCseFixtureTests` | Skip the check-cse static-detector regression fixtures (the D10 detector suite). | Only when isolating live-file checks. Do **not** use in CI. |
 | `-WorkspaceHealth` | Also run the OpenProp/r4bgd11 workspace-health gate. | After W-group / Vista-TF-adjacent edits. |
 | `-BaselineRun` | Real CFX-Post smoke on `TW_BASELINE` + `CW_BASELINE` (CFD PC), then asserts on the generated handoff JSON (parse/schema/freshness/keys/metric set). | Before declaring baseline-gated work done; requires the CFD PC. |
 | `-CaseKey` | Restrict `-BaselineRun` to named cases (e.g. `-CaseKey CW_BASELINE`). | Targeted baseline smoke. |
@@ -41,7 +42,7 @@ powershell -NoProfile -File .\CSE_files\validate-cse-project.ps1 -BaselineRun   
 
 Note: `-WorkspaceHealth` runs the broader workspace-health gate, which couples CSE validation to the OpenProp/r4bgd11 checks and runs its `cse_static` step **without** `-RequirePerl`. For a Perl-checked CSE-only run, use the default invocation with `-RequirePerl` (above); reserve `-WorkspaceHealth` for full-workspace checks.
 
-The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions, and runs a cross-file contract audit (shared `schema_version`, shared-core AI-metric set, byte-identical export-guard) across `CW_8.cse` and `TW_7.cse`. The alias audit is regression-tested by default against intentionally bad fixtures; use `-SkipAliasFixtureTests` only when isolating live-file checks.
+The wrapper sets `AUTOMOTIVE_HELPERS_CSE` to the absolute local helper path before validation. It also audits `Axx`/`Bxx` optimizer aliases for duplicate numbers, duplicate referenced expressions, undefined alias targets, duplicate AI metric names, and undefined AI metric expressions, and runs a cross-file contract audit (shared `schema_version`, shared-core AI-metric set, byte-identical export-guard) across `CW_8.cse` and `TW_7.cse`. The alias audit is regression-tested by default against intentionally bad fixtures; use `-SkipAliasFixtureTests` only when isolating live-file checks. The check-cse static detectors are likewise regression-tested by default against the `checkcse_*` fixtures, skippable with `-SkipCheckCseFixtureTests` (only when isolating live-file checks).
 
 ## Manual Checks
 
@@ -97,8 +98,9 @@ Schema 1.3 (from 1.2) added: per-metric `unit`; a machine-readable `verdict{stat
 ### Schema key summary (1.5)
 
 - **Shared core** (both machines, enforced by the cross-file contract audit): `schema_version`, `turbulence_model` (`ke`|`sst`), `created_utc`, `mesh{nodes,elements,case,domain,extraction_valid}`, `verdict{state,blocking_gates}`, `trust{score,grade}`, `doe_fit{include,text}`, `metrics[]` (incl. `mass_flow`, `mass_flow_imbalance`, `cp_jkgk`, `cv_jkgk`, `gamma`, `theta`, `delta`, `power_error`, `rothalpy_error`, `efficiency_cross_check`, `yplus_max`, `bpf_hz`, plus unified `corrected_mass_flow`, `tt_isentropic_efficiency_pct`, `specific_work_jkg`; each metric carries a `unit`), `doe_blockers[{name,action}]`, `reliability_gates[]`, `optimization_strategy[]`, `ranked_action_plan[]`, `fingerprint[]`.
-- **Machine-specific**: each machine adds its own metric names (e.g. CW `yplus_breakdown` and the De Haller `tier`/`hard_min` soft-tier markers; TW `yplus_ke_avg`/`yplus_ke_max`, beta/incidence degree metrics).
+- **Machine-specific**: each machine adds its own metric names (e.g. CW `yplus_breakdown` and the De Haller `tier`/`hard_min` soft-tier markers; TW the beta/incidence degree metrics such as `le_beta_corrected_180minus_deg` and `incidence_signed_avg_deg`). The k-e y+ metrics `yplus_ke_avg`/`yplus_ke_max` are emitted by *both* machines (outside the enforced 15-name shared core), not TW-only.
 - **Mesh is null in batch**: `cfdpost -batch` cannot run `CUEPost::runCCL`, so `mesh.nodes`/`mesh.elements` are `null` on every `-BaselineRun` (populated in interactive runs only). Consumers must tolerate null mesh.
+- **`verdict.state` is informational**: the HTML banner and external agents may read it, but the in-repo schema-pinned consumers (`analyze-cse-handoff.ps1`, `get-r4bgd11-next-action.ps1`) intentionally derive their own DOE gate from `trust.grade` + `doe_fit.include` + `doe_blockers[]`, treating CAUTION / aero-only failures as still-optimizable. Rewiring a consumer to branch on `verdict.state` would change DOE-loop behavior and is owner-gated.
 
 ## Deploy to the CFD PC
 

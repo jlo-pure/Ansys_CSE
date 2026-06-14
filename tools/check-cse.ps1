@@ -430,6 +430,10 @@ function Test-UnknownObjectTypes {
   }
 }
 
+# When invoked as `powershell -File check-cse.ps1 -Files a b c`, only the first value
+# binds to $Files; the rest land in $args. Fold them back so every requested path is
+# checked (each still flows through the Resolve-CseFiles not-found guard below).
+if ($args.Count -gt 0) { $Files = @($Files) + @($args | ForEach-Object { [string]$_ }) }
 $resolvedFiles = @(Resolve-CseFiles $Files)
 if ($resolvedFiles.Count -eq 0) {
   Write-Host "No .cse files found."

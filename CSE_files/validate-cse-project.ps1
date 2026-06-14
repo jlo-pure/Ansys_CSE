@@ -81,7 +81,7 @@ function Test-CseAliasHandoff {
 
     $inExpressions = $stack.Count -gt 0 -and $stack[$stack.Count - 1] -eq "EXPRESSIONS"
 
-    if ($inExpressions -and $line -match '^\s{2,}([^=!#][^=]*?)\s*=\s*(.+?)\s*$') {
+    if ($inExpressions -and $line -match '^\s{2,}([^=!#>][^=]*?)\s*=\s*(.+?)\s*$') {
       $name = $Matches[1].Trim()
       if ($name -notmatch '^[A-Z]+\d+$') {
         $definitions[$name] = $lineNo
@@ -100,7 +100,7 @@ function Test-CseAliasHandoff {
         Rhs = $rhs
       }
     }
-    elseif ($line -match ("^\s+" + [regex]::Escape($Prefix) + "\d{" + ($numWidth + 1) + ",}\s")) {
+    elseif ($line -match ("^\s+" + [regex]::Escape($Prefix) + "\d{" + ($numWidth + 1) + ",}\s+[^=]+?\s*=")) {
       [void]$issues.Add("$Path line ${lineNo}: $Prefix alias number out of audited ${numWidth}-digit range: $($line.Trim())")
     }
     # Sibling under-width guard (D9): a single-digit alias (e.g. A5 instead of the
