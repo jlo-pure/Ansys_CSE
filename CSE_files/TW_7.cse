@@ -990,6 +990,13 @@ TABLE:Optimization Summary Table
 ! # is green within 30-150 (range), so a correct KE mesh no longer shows red REJECT.
 ! my ($yplusAveP1,$yplusAveP2,$yplusAveType) = ($turbModel eq "sst") ? (1.0, 0, "gate") : (30.0, 150.0, "range");
 ! my $yplusAveNote = ($turbModel eq "sst") ? "GATE Yplus Ave LE 1 SST  SST: reject > 1" : "GATE Yplus Ave LE 1 SST  k-e wall-function: green 30-150";
+! # D18: model-aware Yplus-Max DISPLAY band, consistent with the engine paths that
+! # already use $yplusGateExpr/$yplusMaxLimit. SST keeps the caution band (gate_warn,
+! # caution > 2, reject > 300); KE wall-function is a simple gate (green <= 300,
+! # reject > 300), so a correct KE mesh no longer shows amber CAUTION on the Max row.
+! my $yplusMaxType = ($turbModel eq "sst") ? "gate_warn" : "gate";
+! my $yplusMaxP2   = ($turbModel eq "sst") ? 300.0 : 0;
+! my $yplusMaxNote = ($turbModel eq "sst") ? "GATE Yplus Max LE 2 SST  SST caution > 2   wall-function reject > 300" : "GATE Yplus Max kE LE 300  k-e wall-function: green <= 300  reject > 300";
 
 ! my $r = 2;
 ! sectionRow(\$r, "PRIMARY OBJECTIVES  (OBJ *)");
@@ -1039,7 +1046,7 @@ TABLE:Optimization Summary Table
 ! optRow(\$r, "Mass Flow Imbalance [-]",          "GATE Mass Flow Imbalance LE 0p010","%8.5f",0.010,0.050,"gate_warn","GATE Mass Flow Imbalance LE 0p010  caution > 0.010  reject > 0.050");
 ! optRow(\$r, "Rothalpy Error Rotor [-]",         "GATE Rothalpy Error LE 0p020","%8.5f",0.020,0,   "gate",  "GATE Rothalpy Error LE 0p020   reject if > 0.020");
 ! optRow(\$r, "Efficiency Cross Check [-]",       "GATE Eff Cross Check LE 0p030","%8.5f",0.030,0,"gate","GATE Eff Cross Check LE 0p030  investigate if > 0.030");
-! optRow(\$r, "Yplus Max [-]",                    "GATE Yplus Max LE 2 SST",    "%8.3f",2.0,  300.0,"gate_warn",  "GATE Yplus Max LE 2 SST  SST caution > 2   wall-function reject > 300");
+! optRow(\$r, "Yplus Max [-]",                    $yplusGateExpr,               "%8.3f",$yplusMaxLimit,  $yplusMaxP2,$yplusMaxType,  $yplusMaxNote);
 ! optRow(\$r, "Yplus Ave [-]",                    "GATE Yplus Ave LE 1 SST",    "%8.3f",$yplusAveP1, $yplusAveP2, $yplusAveType, $yplusAveNote);
 
   END
