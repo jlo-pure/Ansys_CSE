@@ -116,7 +116,7 @@ if ([bool]$readiness.ReadyForCfxKeDiagnostic) {
         $nextAction = "REPAIR_R50_OUTLET_RECIRCULATION"
         $nextActionDetail = "Latest R50 outlet-extension mass-flow solve validates the outlet-block import path, but still wall-patches the outlet and has about 37.8% mass-flow imbalance. Keep geometry fixed; repair outlet recirculation/boundary strategy before geometry DOE."
       }
-      if ($null -ne $latestYPlusAvg -and $latestYPlusAvg -ge 30 -and
+      if ($null -ne $latestYPlusAvg -and $latestYPlusAvg -ge 30 -and $latestYPlusAvg -le 150 -and
           $null -ne $latestPowerError -and $latestPowerError -le 0.05 -and
           $null -ne $latestRothalpyError -and $latestRothalpyError -le 0.05 -and
           $null -ne $latestMassFlowImbalance -and $latestMassFlowImbalance -le 0.05) {

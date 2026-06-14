@@ -1417,7 +1417,6 @@ END
 ! # -----------------------------------------------------------------------
 ! my @patterns;
 ! my $mrel_hub  = safeEval("CON M rel le hub GE 0p35")     // 1;
-! my $mrel_te_h = safeEval("CON M rel te hub GE 0p15")     // 0.5;
 ! my $spread    = safeEval("CON M rel le spread LE 0p50")  // 0;
 ! my $react     = safeEval("CON Reaction 0p50 to 0p65")          // 0.55;
 ! my $wic       = safeEval("CON Work Input Coeff 0p60 to 0p78") // 0.65;
@@ -1428,7 +1427,6 @@ END
 ! my $ttr       = safeEval("Total Temperature Ratio") // 1;
 ! my $phi       = safeEval("SIM Inlet Flow Coeff 0p04 to 0p12") // 0.08;
 ! my $mtip      = safeEval("SIM Mtip LE 1p25") // 1.2;
-! my $mte_s     = safeEval("CON M rel te shroud LE 0p70") // 0;
 ! my $loss_res_frac = safeEval("LOSS Tds Residual Fraction INFO") // 0;
 ! my $spec_work = safeEval("Specific Work CFD") // 0;
 ! my $shaft_hz  = safeEval("Shaft Freq Hz") // 0;
@@ -1437,7 +1435,6 @@ END
 ! my $rotor_idx = safeEval("OPT CW Rotor Priority Index INFO") // 0;
 ! my $diff_idx  = safeEval("OPT CW Diffuser Priority Index INFO") // 0;
 ! my $span_idx  = safeEval("OPT CW Span Match Priority Index INFO") // 0;
-! my $load_bias = safeEval("OPT CW Loading Bias INFO") // 0;
 ! my $first_move_idx = safeEval("OPT CW First Move Severity INFO") // 0;
 ! # Mass flow for the scalar-sanity gate. Keep the raw (possibly undef) value so
 ! # the no-flow leg only trips on a genuinely extracted near-zero/negative mfr,
@@ -1863,7 +1860,7 @@ END
 
 ! # gradeRow / tableGradeRow / gradeColor now live in automotive_helpers.cse.
 ! $diag_html .= gradeRow("Efficiency",  $eff_score,  $eff_grade,  "Eff polytropic (>=76%), Eff isentropic (>=74%)");
-! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
+! $diag_html .= gradeRow("Loading",     $load_score, $load_grade, "WIC, Reaction, De Haller, Rel Diffusion Ratio, Cp Diffuser, Slip");
 ! $diag_html .= gradeRow("Mach / Flow", $mach_score, $mach_grade, "M_rel LE/TE hub/shroud, LE spread");
 ! $diag_html .= gradeRow("Loss / Sim",  $loss_score, $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Inlet Flow Coeff");
 ! $diag_html .= gradeRow("Convergence", $gate_score, $gate_grade, "Power Error, Mass Flow, Rothalpy Error, Yplus");
@@ -2256,7 +2253,7 @@ END
 ! $diag_html .= "<tr><td>Reaction</td><td>Fraction of stage static-enthalpy rise across the rotor</td><td>0.50 to 0.65</td></tr>";
 ! $diag_html .= "<tr><td>Cp Diffuser</td><td>Diffuser static-pressure recovery coefficient</td><td>0.40 to 0.60</td></tr>";
 ! $diag_html .= "<tr><td>Ns</td><td>Dimensionless specific speed</td><td>0.55 to 0.95</td></tr>";
-! $diag_html .= "<tr><td>Inlet Flow Coeff</td><td>Inducer axial-velocity / tip-speed ratio (phi)</td><td>0.04 to 0.12</td></tr>";
+! $diag_html .= "<tr><td>Inlet Flow Coeff</td><td>Inducer volume-flow coefficient phi = Q0 / (U_te * D_te^2)</td><td>0.04 to 0.12</td></tr>";
 ! $diag_html .= "</table>";
 
 ! # Status summary line
@@ -2332,7 +2329,7 @@ TABLE:Design Health Score Table
 ! my $dr = 2;
 ! # tableGradeRow now lives in automotive_helpers.cse.
 ! tableGradeRow(\$dr, "Efficiency (35% weight)",  $eff_score,    $eff_grade,  "Eff polytropic (>=76%), Eff isentropic (>=74%)");
-! tableGradeRow(\$dr, "Loading (20% weight)",     $load_score,   $load_grade, "WIC, Reaction, De Haller, Cp Diffuser, Slip");
+! tableGradeRow(\$dr, "Loading (20% weight)",     $load_score,   $load_grade, "WIC, Reaction, De Haller, Rel Diffusion Ratio, Cp Diffuser, Slip");
 ! tableGradeRow(\$dr, "Mach / Flow (20% weight)", $mach_score,   $mach_grade, "M_rel LE/TE shroud/hub, LE spread");
 ! tableGradeRow(\$dr, "Loss / Sim (15% weight)",  $loss_score,   $loss_grade, "Rotor Loss Coeff, SIM Specific Speed Ns 0p55 to 0p95, Flow Coeff");
 ! tableGradeRow(\$dr, "Convergence (10% weight)", $gate_score,   $gate_grade, "Power Error, Mass Flow, Rothalpy Error, Yplus");
@@ -2340,7 +2337,7 @@ TABLE:Design Health Score Table
     A$dr = "OVERALL HEALTH SCORE", True, False, False, Left,  False, 1, Font Name, 1|1, %s,   True, 1a3a5c, ffffff, True
     B$dr = "$health_score",        True, False, False, Right, False, 1, Font Name, 1|1, %.1f, False, $score_bg, 000000, True
     C$dr = "$health_grade",        True, False, False, Center,False, 1, Font Name, 1|1, %s,   True, $score_bg, 000000, True
-    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gate penalties: -30 power / -8..-30 mass / -20 rothalpy", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
+    D$dr = "A>=90 B>=80 C>=70 D>=60 F<60  Gate penalties: -8..-30 power / -8..-30 mass / -6..-20 rothalpy", True, False, False, Left, False, 0, Font Name, 1|1, %s, True, $score_bg, 000000, True
 ! $dr++;
 
     A$dr = "DOE Fitness Flag",     True, False, False, Left,  False, 1, Font Name, 1|1, %s, True, ffffff, 000000, True
@@ -2602,7 +2599,7 @@ TABLE:Non Uniformity Table
 
 ! my $rn = 2;
 ! optRow(\$rn, "Total Pressure Non-Uniformity at TE",   "Pt TE Non Uniformity",  "%8.4f", 0, 0.05, "max", "Pressure spread / TE dynamic head; < 0.05 good  > 0.10 poor diffuser inflow quality");
-! optRow(\$rn, "Static Entropy Non-Uniformity at TE",   "s TE Non Uniformity",   "%8.4f", 0, 1.50, "max", "< 1.0 distributed  > 2.0 highly localised loss region");
+! optRow(\$rn, "Static Entropy Non-Uniformity at TE",   "s TE Non Uniformity",   "%8.4f", 0, 1.50, "max", "< 1.50 acceptable (distributed)  > 1.50 loss concentrated (separation / tip-leakage vortex)");
 ! optRow(\$rn, "M rel TE Non-Uniformity (shroud-hub)",  "M rel TE Non Uniformity","%8.4f",0, 0.40, "max", "= M_rel_te_shroud - M_rel_te_hub  < 0.40 good span distribution");
 
   END

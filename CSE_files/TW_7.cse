@@ -1215,7 +1215,7 @@ TABLE:Mach Summary Table
 ! optRow(\$r4, "Rotor LE Abs Mach  KEY CON",      "CON M abs LE LE 0p90",        "%8.4f", 0,    0.90, "max",  "CON M abs LE LE 0p90  <= 0.90  above = passage shock at rotor entry");
 ! optRow(\$r4, "Rotor LE shroud (max rel)",        "M rel le shroud turb","%8.4f", 0,    0,    "info", "Shroud-side relative Mach at LE");
 ! optRow(\$r4, "Rotor LE hub (min rel)",           "M rel le hub turb",   "%8.4f", 0,    0,    "info", "Hub-side relative Mach at LE");
-! optRow(\$r4, "Rotor LE incidence angle [deg]",   "CON Incidence Angle Abs LE INFO", "%8.3f", 0, 10, "max", "Companion angle metric if inletangle is available; use with incidence proxy");
+! optRow(\$r4, "Rotor LE incidence angle [deg]",   "CON Incidence Angle Abs LE INFO", "%8.3f", 0, 6, "max", "Area-averaged LE incidence; <= 6 deg good (companion to the incidence proxy)");
 ! optRow(\$r4, "Rotor TE (mean rel)",              "CON M rel TE mean 0p40 to 0p70",   "%8.4f", 0.40, 0.70, "range","CON M rel TE mean 0p40 to 0p70  0.40-0.70  high = exducer choke risk");
 ! optRow(\$r4, "Rotor TE shroud (max rel)",        "M rel te shroud turb","%8.4f", 0,    0.70, "max",  "Shroud-side exducer Mach  <= 0.70");
 ! optRow(\$r4, "Rotor TE hub (min rel)",           "M rel te hub turb",   "%8.4f", 0.20, 0,    "min",  "Hub-side exducer Mach  >= 0.20  below = separation risk");
@@ -2704,7 +2704,7 @@ TABLE:Turbine Non Uniformity Table
 
 ! my $rn = 2;
 ! optRow(\$rn, "Total Pressure Non-Uniformity at TE", "Turb Pt TE Non Uniformity", "%8.4f", 0, 0.08, "max", "Pressure spread / TE dynamic head; < 0.08 acceptable for exhaust feed  > 0.10 strong spanwise gradients");
-! optRow(\$rn, "Entropy Non-Uniformity at TE",        "Turb s TE Non Uniformity",  "%8.4f", 0, 1.50, "max", "< 1.0 distributed  > 2.0 highly concentrated - tip leakage or hub sep");
+! optRow(\$rn, "Entropy Non-Uniformity at TE",        "Turb s TE Non Uniformity",  "%8.4f", 0, 1.50, "max", "< 1.50 acceptable (distributed)  > 1.50 highly concentrated - tip leakage or hub sep");
 ! optRow(\$rn, "M rel TE Spread (shroud-hub)",        "Turb M TE Non Uniformity",  "%8.4f", 0, 0.40, "max", "< 0.40 good spanwise Mach distribution at exducer exit");
 ! optRow(\$rn, "Exit Swirl Angle [deg]",              "Turb Exit Swirl Deg",       "%8.2f", 0, 10.0, "max", "< 10 deg exit swirl  each degree of residual swirl ~0.2% efficiency loss");
 
