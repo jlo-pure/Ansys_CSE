@@ -3,8 +3,8 @@
 > ⚠️ **OWNER TODO — STATUS 2026-06-14: cycle 2 (E1-E16 + O1) is MERGED to `main`,
 > baseline-smoked, and DEPLOYED to the CFD PC. 2026-06-14 owner decisions: O2 RESOLVED
 > (variant (a) applied + DEPLOYED 2026-06-14 push `20260614_103348_942`); D21 owner-confirmed KEEP 0.08
-> (no change); O3 owner-confirmed LEAVE STAGED; D18 approved + MERGED to `main` dev-side
-> (deploy HELD for a KE colour-smoke). Only open DECISION: DEC-2. D19/D20 resolved (both KEEP).**
+> (no change); O3 owner-confirmed LEAVE STAGED; D18 approved + colour-smoke VERIFIED + DEPLOYED
+> (push `20260614_134609_382`). Only open DECISION: DEC-2. D19/D20 resolved (both KEEP).**
 > 1. ✅ **DONE — merged + deployed.** E1-E16 + O1 merged to `main` (tip `1d820b9`) and
 >    deployed via `push-cse.ps1` (production push `20260614_092806_404`, SHA-256 verified
 >    4/4, remote backup taken first; drift baseline `latest.json` committed). Production CFD
@@ -249,19 +249,21 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   intentional turbine exhaust-feed relaxation; D12 already fixed the note contradiction);
   **O3 LEAVE STAGED** — smoke the empty-backup-folder prune fix on a real CFD-PC push, do not
   land it blind.
-- **Still open:** **D18** — UX decision MADE 2026-06-14 (apply); now MERGED to `main` dev-side,
-  **deploy HELD pending a KE colour-smoke** (owner action, not a decision). **DEC-2** (Workbench
-  reader handoff-dir — needs a CFD-PC reader-path confirm) is the only open DECISION.
-  **D19/D20 are resolved (both KEEP).**
-- **D18 — MERGED to `main` 2026-06-14 (merge `74bc566`, was branch `cse-d18-yplus-max-model-aware`
-  `4dedcb0`).** Owner approved applying it: the amber Max cell contradicted the engine (which
-  already passes KE max y+ <= 300 in the DOE registry + reliability gate) and the avg row, which
-  is already green. Repoints the display "Yplus Max" row at the model-aware
-  `$yplusGateExpr`/`$yplusMaxLimit`; SST unchanged (gate_warn 2/300), KE becomes a simple gate
-  (green <= 300). `validate-cse-project.ps1 -RequirePerl` exit 0 on merged `main`; CW 37/76,
-  TW 52/70; schema 1.5; byte-parallel (per-file notes differ). **Dev-side only — NOT deployed.
-  Deploy is HELD pending a KE colour-smoke** (confirm the Max cell renders green on a KE report —
-  CFD-PC GUI or a `-BaselineRun` on the merged files) before `push-cse`.
+- **Still open:** **DEC-2** (Workbench reader handoff-dir — needs a CFD-PC reader-path confirm)
+  is the only open DECISION. **D18 is DONE + DEPLOYED** (below). **D19/D20 resolved (both KEEP).**
+- **D18 — ✅ DONE: MERGED + colour-smoke VERIFIED + DEPLOYED 2026-06-14.** Owner approved applying
+  it (the amber Max cell contradicted the engine — which already passes KE max y+ <= 300 in the
+  DOE registry + reliability gate — and the already-green avg row). Repoints the display
+  "Yplus Max" row at the model-aware `$yplusGateExpr`/`$yplusMaxLimit`; SST unchanged
+  (gate_warn 2/300), KE becomes a simple gate (green <= 300). Merged to `main` (`74bc566`),
+  `-RequirePerl` exit 0; CW 37/76, TW 52/70; schema 1.5; byte-parallel.
+  **KE colour-smoke VERIFIED via `run-cfdpost-case.ps1 -CaseKey TW_BASELINE,CW_BASELINE` (both
+  `turbulence_model=ke`, CFX-Post exit 0):** the `Yplus Max` constraint now carries
+  `GATE Yplus Max kE LE 300` (max 300) and reports **GATE_OK** at y+max **221.87 (TW)** and
+  **8.54 (CW)** — both <= 300 → green via the same `evalStatus` the cell uses (pre-D18 both were
+  amber CAUTION on the SST 2/300 band). DOE/engine logic untouched (CW still blocks on avg y+ 3.1
+  < 30; that avg row stays red — correct). **DEPLOYED via `push-cse` (push `20260614_134609_382`,
+  SHA-256 verified 4/4, remote backup taken first).**
 - **DEC-2 — ⚠️ the staged `c2-percase-handoff-dir` branch is STALE (found 2026-06-14):** its
   single commit `a0070ac` sits on a base **30 commits behind current `main`** (merge-base
   `773a805`, before all of cycle 1 D1-D22 + cycle 2 E1-E16/O1 + O2). A plain `git merge` would
@@ -269,5 +271,5 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
   onto current `main`** (not merged) once the owner confirms the CFD-PC Workbench reader path.
   The external blocker (does the Workbench reader read from `workDir` or a per-case dir?) is
   unchanged and still owner-only.
-- All code is on `main` and mirrored to the backup repo. Production (CFD PC) holds O2 but **NOT**
-  D18 — D18 is merged dev-side only; its deploy is held for the KE colour-smoke.
+- All code is on `main` and mirrored to the backup repo. Production (CFD PC) holds O2 **and D18**
+  (push `20260614_134609_382`). Only DEC-2 remains open.
