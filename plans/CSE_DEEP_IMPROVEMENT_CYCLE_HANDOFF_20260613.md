@@ -221,6 +221,17 @@ powershell -NoProfile -File CSE_files\push-cse.ps1 -DryRun                    # 
 - Blocker: same DEC-4 gate. Avoid the alias/aiMetric "expose" path (rules 2/4). Deletion is
   the ground-rule-safe action once unblocked.
 
+> **DEC-4 check run 2026-06-13 (D19/D20):** repo-internal side is CLEAN — each CEL is
+> defined exactly once (`OBJ Effp solver XCHECK` TW_7.cse:532, `CON Incidence Abs Max LE
+> 10deg` TW_7.cse:607), with no alias, aiMetric export, table/grade use, or second
+> reference anywhere in the tracked tree. No Workbench project (`.wbpj`/`.wbpz`/`.dpf`)
+> exists in this repo, so the EXTERNAL side could not be cleared here. The `OBJ`/`CON`
+> prefixes are themselves evidence these were authored as Workbench optimizer
+> Objective/Constraint output parameters. **Remaining owner action:** open the CFD-PC
+> Workbench project and confirm neither name is registered as an output parameter /
+> objective / constraint. If unregistered, deletion is ground-rule-safe (do NOT take the
+> alias/aiMetric expose path — rules 2/4).
+
 ### D21. [report-ux, P3] Decide TW Pt-TE non-uniformity threshold 0.08 → 0.05 (align to CW)
 - Blocker: threshold change needs owner sign-off; the 0.05/0.08 CW-vs-TW split may be an
   intentional turbine-vs-compressor relaxation (turbine TE feeds exhaust). D12 removes the
