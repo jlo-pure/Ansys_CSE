@@ -162,7 +162,7 @@ END
 !   print STDERR "WARNING: automotive helper not found at '$autoHelper'. Set AUTOMOTIVE_HELPERS_CSE to the absolute copied helper path, or run from CSE_files so the local 'automotive_helpers.cse' resolves. Report helper subs (optRow/sectionRow/safeEval) will be missing.\n";
 ! }
 ! unless (defined(&optRow) && defined(&safeEval) && defined(&evalStatus) && defined(&pmax) && defined(&sectionRow) && defined(&gradeColor) && defined(&gradeRow) && defined(&tableGradeRow) && defined(&acousticRowBanded)) {
-!   print STDERR "FATAL: automotive_helpers.cse did not load (a required report helper sub is undefined: optRow/safeEval/evalStatus/pmax/sectionRow/gradeColor/gradeRow/tableGradeRow/acousticRowBanded). Tables built after this point will fail; check AUTOMOTIVE_HELPERS_CSE and the helper file path.\n";
+!   die "FATAL: automotive_helpers.cse did not load (a required report helper sub is undefined: optRow/safeEval/evalStatus/pmax/sectionRow/gradeColor/gradeRow/tableGradeRow/acousticRowBanded). Set AUTOMOTIVE_HELPERS_CSE to the helper's absolute path, or load the report from the CSE_files directory so 'automotive_helpers.cse' resolves.\n";
 ! }
 
 
