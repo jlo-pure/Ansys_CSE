@@ -1,18 +1,18 @@
 {
-    "stamp":  "20260616_090221_669",
+    "stamp":  "20260616_212520_299",
     "host":  "CFD_Desktop",
     "dir":  "C:/ansys_projects/CSE/CSE_files",
-    "backupDir":  "C:/ansys_projects/CSE/security_backups/push_20260616_090221_669",
+    "backupDir":  "C:/ansys_projects/CSE/security_backups/push_20260616_212520_299",
     "files":  [
                   {
                       "name":  "CW_8.cse",
-                      "bytes":  166217,
-                      "sha256":  "D9AE05CCACFB323D244B78286A2DD2B7107FABE2064409CD8408FE7DE056A90F"
+                      "bytes":  169837,
+                      "sha256":  "A9685D8F27404062F3D04E24DFF0C02BAB15324B91851A6DF5B13B2D0238DBBC"
                   },
                   {
                       "name":  "TW_7.cse",
-                      "bytes":  174993,
-                      "sha256":  "679974AEBCA42ECD3E670834CB182FFBAA8D3D47C55675465998FD33365C15D8"
+                      "bytes":  179015,
+                      "sha256":  "2FB6B943DE21FE4AEE1E3DE4BEEDD59499F154F7C40B9AA717B155B45236D018"
                   },
                   {
                       "name":  "automotive_helpers.cse",

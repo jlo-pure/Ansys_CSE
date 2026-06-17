@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-16
 **Branch:** `cse-wb-output-params`
-**Status:** IMPLEMENTED + batch-verified (BaselineRun green). **GATED on owner Workbench GUI verification before merge/deploy.**
+**Status:** DONE + DEPLOYED 2026-06-16. GUI-verified (owner): readsession of CW_8.cse in the project's CFD-Post registered the objective+constraint aliases as Workbench output parameters in the Parameter Set (~23 shown = our 21 + ~2 pre-existing project params; no duplicates flagged). Merged to `main`, pushed to CFD PC (push_20260616_212520_299, 4 files SHA-256 verified). Doc-backed by ANSYS_LOCAL_RESOURCE_INDEX.md "Workbench Output Parameters (Response Fields)".
 
 ## Mission
 Owner manually marks each CFD-Post expression as a Workbench output parameter in every
