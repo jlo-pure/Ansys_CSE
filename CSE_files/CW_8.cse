@@ -728,6 +728,102 @@ LIBRARY:
 END
 
 #### =======================================================================
+#### WORKBENCH RESPONSE FIELDS  (auto-exposed: objective + constraints)
+#### Registers A00 (objective) + A01-A20 (constraints/gates) as CFD-Post
+#### Workbench response fields, so DesignXplorer / optiSLang / Workbench read
+#### them back without manual per-expression selection. INFO trackers (A21+)
+#### and the A90/A91 DoNotOptimize diagnostics are intentionally NOT exposed.
+#### TW_7.cse mirrors this with its B-series set. Each RESPONSE FIELD name must
+#### match an alias EXPRESSIONS name defined above. Handoff: CSE_WB_RESPONSE_FIELDS_20260616.
+#### =======================================================================
+PARAMETERIZATION:
+  RESPONSE FIELD:A00 CW OBJ Effs tt pct MAX
+    Expression Name = A00 CW OBJ Effs tt pct MAX
+    Method = Expression
+  END
+  RESPONSE FIELD:A01 CW CON Power Error LE 0p025
+    Expression Name = A01 CW CON Power Error LE 0p025
+    Method = Expression
+  END
+  RESPONSE FIELD:A02 CW CON Mass Imbalance LE 0p030
+    Expression Name = A02 CW CON Mass Imbalance LE 0p030
+    Method = Expression
+  END
+  RESPONSE FIELD:A03 CW CON Rothalpy Error LE 0p020
+    Expression Name = A03 CW CON Rothalpy Error LE 0p020
+    Method = Expression
+  END
+  RESPONSE FIELD:A04 CW CON Eff Cross Check LE 0p030
+    Expression Name = A04 CW CON Eff Cross Check LE 0p030
+    Method = Expression
+  END
+  RESPONSE FIELD:A05 CW CON PRtt 2p00 to 4p00
+    Expression Name = A05 CW CON PRtt 2p00 to 4p00
+    Method = Expression
+  END
+  RESPONSE FIELD:A06 CW CON Tip Speed Mach LE 1p25
+    Expression Name = A06 CW CON Tip Speed Mach LE 1p25
+    Method = Expression
+  END
+  RESPONSE FIELD:A07 CW CON LE Shroud Rel Mach LE 1p10
+    Expression Name = A07 CW CON LE Shroud Rel Mach LE 1p10
+    Method = Expression
+  END
+  RESPONSE FIELD:A08 CW CON LE Hub Rel Mach GE 0p35
+    Expression Name = A08 CW CON LE Hub Rel Mach GE 0p35
+    Method = Expression
+  END
+  RESPONSE FIELD:A09 CW CON LE Rel Mach Spread LE 0p50
+    Expression Name = A09 CW CON LE Rel Mach Spread LE 0p50
+    Method = Expression
+  END
+  RESPONSE FIELD:A10 CW CON Flow Coeff 0p04 to 0p12
+    Expression Name = A10 CW CON Flow Coeff 0p04 to 0p12
+    Method = Expression
+  END
+  RESPONSE FIELD:A11 CW CON Work Coeff 0p60 to 0p78
+    Expression Name = A11 CW CON Work Coeff 0p60 to 0p78
+    Method = Expression
+  END
+  RESPONSE FIELD:A12 CW CON Head Coeff 0p45 to 0p62
+    Expression Name = A12 CW CON Head Coeff 0p45 to 0p62
+    Method = Expression
+  END
+  RESPONSE FIELD:A13 CW CON Poly Head Coeff 0p48 to 0p65
+    Expression Name = A13 CW CON Poly Head Coeff 0p48 to 0p65
+    Method = Expression
+  END
+  RESPONSE FIELD:A14 CW CON De Haller Hard Floor GE 0p71
+    Expression Name = A14 CW CON De Haller Hard Floor GE 0p71
+    Method = Expression
+  END
+  RESPONSE FIELD:A15 CW CON Rotor Loss Coeff LE 0p15
+    Expression Name = A15 CW CON Rotor Loss Coeff LE 0p15
+    Method = Expression
+  END
+  RESPONSE FIELD:A16 CW CON Diffuser Cp 0p40 to 0p60
+    Expression Name = A16 CW CON Diffuser Cp 0p40 to 0p60
+    Method = Expression
+  END
+  RESPONSE FIELD:A17 CW CON Yplus kE Ave 30 to 150
+    Expression Name = A17 CW CON Yplus kE Ave 30 to 150
+    Method = Expression
+  END
+  RESPONSE FIELD:A18 CW CON Yplus kE Max LE 300
+    Expression Name = A18 CW CON Yplus kE Max LE 300
+    Method = Expression
+  END
+  RESPONSE FIELD:A19 CW CON Yplus SST Ave LE 1
+    Expression Name = A19 CW CON Yplus SST Ave LE 1
+    Method = Expression
+  END
+  RESPONSE FIELD:A20 CW CON Yplus SST Max LE 2
+    Expression Name = A20 CW CON Yplus SST Max LE 2
+    Method = Expression
+  END
+END
+
+#### =======================================================================
 #### SECTION 1: OPTIMIZATION QUICK-REFERENCE SUMMARY
 #### Dynamically coloured table: green = PASS, amber = WARN, red = FAIL
 #### =======================================================================

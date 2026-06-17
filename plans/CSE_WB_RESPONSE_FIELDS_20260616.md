@@ -1,0 +1,72 @@
+# CSE WORK ORDER — Auto-expose Workbench output parameters (response fields)
+
+**Date:** 2026-06-16
+**Branch:** `cse-wb-output-params`
+**Status:** IMPLEMENTED + batch-verified (BaselineRun green). **GATED on owner Workbench GUI verification before merge/deploy.**
+
+## Mission
+Owner manually marks each CFD-Post expression as a Workbench output parameter in every
+new optimization project (tedious, error-prone). Have `CW_8.cse` / `TW_7.cse` emit the
+exposure automatically so DesignXplorer / optiSLang / Workbench read the objective +
+constraints back without per-expression clicking. Owner confirmed (2026-06-16) they set
+these by hand each time, so there is no pre-existing auto-registration to clash with.
+
+## Mechanism (discovered from the saved state)
+Source of truth: `C:\ansys_projects\IE_CW_VTF_files\dp196\TFF\Post\Turbomachinery Fluid Flow.cst`.
+A CFD-Post expression is exposed to Workbench via a top-level `PARAMETERIZATION:` block:
+
+```
+PARAMETERIZATION:
+  RESPONSE FIELD:<expression name>
+    Expression Name = <expression name>
+    Method = Expression
+  END
+END
+```
+
+(The `.cst` had exactly one — `A00`, the one the owner had clicked. `Workbench ID = N` on
+the DATA READER object is just the CFD-Post cell's system id, NOT a per-expression marker.)
+
+## Scope (owner decision 2026-06-16: option 1 = bake into CSE; objective + constraints only)
+Selection rule = alias **role token** ∈ {OBJ, CON, GATE}. INFO trackers and the
+A90/A91/B90/B91 DoNotOptimize diagnostics are intentionally excluded.
+- CW_8.cse: **A00–A20** (21 response fields).
+- TW_7.cse: **B00–B17, B21–B26** (24 response fields; B18–B20 are INFO, excluded).
+
+## Changes
+- `CW_8.cse`: `PARAMETERIZATION` block (21 RESPONSE FIELDs) after the alias LIBRARY (post-L728).
+- `TW_7.cse`: `PARAMETERIZATION` block (24 RESPONSE FIELDs) after the alias LIBRARY (post-L930).
+- `tools\check-cse.ps1`: taught `Get-CclOpenToken` that `RESPONSE FIELD:<name>` is a block
+  opener (else its `END` skews block-balance → false "stray END"). `PARAMETERIZATION:`
+  already matched the bare-token pattern.
+- `validate-cse-project.ps1`: mirrored the same `RESPONSE FIELD` open-token recognition
+  in `Test-CseAliasHandoff` (kept in lockstep with check-cse).
+
+### Stale-pattern guard note
+`check-cse`'s `Test-StalePatterns` bans the literal strings `OUTPUT PARAMETER` / `Params_`
+(remnants of the abandoned self-rolled DOE-CSV export). The guard was **kept intact**; the
+new comments use the accurate CFD-Post term "response fields" so they describe the feature
+without re-introducing the banned export terminology. Do not reword back to "output
+parameter" without narrowing the guard under owner sign-off.
+
+## Verification
+- `validate-cse-project.ps1 -RequirePerl`: PASS (block balance, alias audit, cross-file
+  contract schema 1.5, all alias + check-cse detector fixtures).
+- `validate-cse-project.ps1 -BaselineRun` (CFD PC, run 20260616_203858): **PASS** — CW exit 0
+  / 76 metrics, TW exit 0 / 70 metrics, schema 1.5. CFD-Post parses the PARAMETERIZATION
+  blocks with no crash; report + AI-handoff JSON unaffected. **Proves crash-safety only.**
+
+## OPEN — owner-gated before merge/deploy
+1. **Workbench GUI verification (REQUIRED).** Batch CFX-Post has no Workbench to push to, so
+   BaselineRun cannot confirm the response fields actually register in the Workbench
+   parameter set during an optimization. Owner must load `CW_8.cse` in a Workbench-driven
+   CFD-Post and confirm A00–A20 appear as output parameters (and that re-running over a
+   project that already has A00 marked does not duplicate / renumber existing P-params).
+   computer-use cannot drive the CFD-PC GUI (RDP synthetic input does not forward) — owner clicks.
+2. After GUI green: merge to `main`, deploy via `push-cse` (gated), commit drift baseline.
+
+## Possible follow-ups (not done — keep prototype focused)
+- Validator cross-check: assert every `RESPONSE FIELD` "Expression Name" matches a defined
+  expression, and that all OBJ/CON/GATE aliases are exposed (guards static-block drift if an
+  alias is later added/removed). The production files already exercise the open-token change,
+  so a reverted `Get-CclOpenToken` is caught by the real files.

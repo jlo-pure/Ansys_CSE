@@ -930,6 +930,114 @@ LIBRARY:
 END
 
 #### =======================================================================
+#### WORKBENCH RESPONSE FIELDS  (auto-exposed: objective + constraints)
+#### Registers B00 (objective) + B01-B17,B21-B26 (constraints/gates) as CFD-Post
+#### Workbench response fields, so DesignXplorer / optiSLang / Workbench read
+#### them back without manual per-expression selection. INFO trackers
+#### (B18-B20, B27+) and the B90/B91 DoNotOptimize diagnostics are NOT exposed.
+#### CW_8.cse mirrors this with its A-series set. Each RESPONSE FIELD name must
+#### match an alias EXPRESSIONS name defined above. Handoff: CSE_WB_RESPONSE_FIELDS_20260616.
+#### =======================================================================
+PARAMETERIZATION:
+  RESPONSE FIELD:B00 TW OBJ Effs ts pct MAX
+    Expression Name = B00 TW OBJ Effs ts pct MAX
+    Method = Expression
+  END
+  RESPONSE FIELD:B01 TW GATE Power Error LE 0p025
+    Expression Name = B01 TW GATE Power Error LE 0p025
+    Method = Expression
+  END
+  RESPONSE FIELD:B02 TW GATE Mass Imbalance LE 0p010
+    Expression Name = B02 TW GATE Mass Imbalance LE 0p010
+    Method = Expression
+  END
+  RESPONSE FIELD:B03 TW CON Rothalpy Error LE 0p020
+    Expression Name = B03 TW CON Rothalpy Error LE 0p020
+    Method = Expression
+  END
+  RESPONSE FIELD:B04 TW CON Eff Cross Check LE 0p030
+    Expression Name = B04 TW CON Eff Cross Check LE 0p030
+    Method = Expression
+  END
+  RESPONSE FIELD:B05 TW CON Velocity Ratio 0p65 to 0p72
+    Expression Name = B05 TW CON Velocity Ratio 0p65 to 0p72
+    Method = Expression
+  END
+  RESPONSE FIELD:B06 TW CON Blade Loading 0p80 to 1p20
+    Expression Name = B06 TW CON Blade Loading 0p80 to 1p20
+    Method = Expression
+  END
+  RESPONSE FIELD:B07 TW CON Reaction 0p40 to 0p60
+    Expression Name = B07 TW CON Reaction 0p40 to 0p60
+    Method = Expression
+  END
+  RESPONSE FIELD:B08 TW CON Exit Flow Coeff 0p20 to 0p35
+    Expression Name = B08 TW CON Exit Flow Coeff 0p20 to 0p35
+    Method = Expression
+  END
+  RESPONSE FIELD:B09 TW CON Exit Swirl Proxy LE 0p18
+    Expression Name = B09 TW CON Exit Swirl Proxy LE 0p18
+    Method = Expression
+  END
+  RESPONSE FIELD:B10 TW CON Exit KE Fraction LE 0p10
+    Expression Name = B10 TW CON Exit KE Fraction LE 0p10
+    Method = Expression
+  END
+  RESPONSE FIELD:B11 TW CON Rotor Loss Coeff LE 0p15
+    Expression Name = B11 TW CON Rotor Loss Coeff LE 0p15
+    Method = Expression
+  END
+  RESPONSE FIELD:B12 TW CON M abs LE LE 0p90
+    Expression Name = B12 TW CON M abs LE LE 0p90
+    Method = Expression
+  END
+  RESPONSE FIELD:B13 TW CON M rel LE Max LE 1p10
+    Expression Name = B13 TW CON M rel LE Max LE 1p10
+    Method = Expression
+  END
+  RESPONSE FIELD:B14 TW CON M rel TE Mean 0p40 to 0p70
+    Expression Name = B14 TW CON M rel TE Mean 0p40 to 0p70
+    Method = Expression
+  END
+  RESPONSE FIELD:B15 TW CON M rel TE Spread LE 0p40
+    Expression Name = B15 TW CON M rel TE Spread LE 0p40
+    Method = Expression
+  END
+  RESPONSE FIELD:B16 TW CON Incidence Abs Avg LE 6deg
+    Expression Name = B16 TW CON Incidence Abs Avg LE 6deg
+    Method = Expression
+  END
+  RESPONSE FIELD:B17 TW CON Incidence RMS LE 10deg
+    Expression Name = B17 TW CON Incidence RMS LE 10deg
+    Method = Expression
+  END
+  RESPONSE FIELD:B21 TW CON Tip Speed Mach LE 0p90
+    Expression Name = B21 TW CON Tip Speed Mach LE 0p90
+    Method = Expression
+  END
+  RESPONSE FIELD:B22 TW CON Re Turbine GE 1e5
+    Expression Name = B22 TW CON Re Turbine GE 1e5
+    Method = Expression
+  END
+  RESPONSE FIELD:B23 TW CON Yplus kE Ave 30 to 150
+    Expression Name = B23 TW CON Yplus kE Ave 30 to 150
+    Method = Expression
+  END
+  RESPONSE FIELD:B24 TW CON Yplus kE Max LE 300
+    Expression Name = B24 TW CON Yplus kE Max LE 300
+    Method = Expression
+  END
+  RESPONSE FIELD:B25 TW CON Yplus SST Ave LE 1
+    Expression Name = B25 TW CON Yplus SST Ave LE 1
+    Method = Expression
+  END
+  RESPONSE FIELD:B26 TW CON Yplus SST Max LE 2
+    Expression Name = B26 TW CON Yplus SST Max LE 2
+    Method = Expression
+  END
+END
+
+#### =======================================================================
 #### SECTION 1: OPTIMIZATION QUICK-REFERENCE SUMMARY
 #### Dynamically coloured: green = PASS, amber = WARN, red = FAIL
 #### =======================================================================

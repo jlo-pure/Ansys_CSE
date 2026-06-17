@@ -72,7 +72,7 @@ function Get-CclOpenToken {
   if ($Line -match '^\s*([A-Z][A-Z ]+):\s*$') {
     return $Matches[1]
   }
-  if ($Line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE):.+?)\s*$') {
+  if ($Line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE|RESPONSE FIELD):.+?)\s*$') {
     return ($Matches[1] -split ':')[0]
   }
   return $null
