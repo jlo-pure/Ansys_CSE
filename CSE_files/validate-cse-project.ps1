@@ -76,7 +76,7 @@ function Test-CseAliasHandoff {
     }
     $openToken = $null
     if ($line -match '^\s*([A-Z][A-Z ]+):\s*$') { $openToken = $Matches[1] }
-    elseif ($line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE):.+?)\s*$') { $openToken = ($Matches[1] -split ':')[0] }
+    elseif ($line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE|RESPONSE FIELD):.+?)\s*$') { $openToken = ($Matches[1] -split ':')[0] }
     if ($openToken) { [void]$stack.Add($openToken); continue }
 
     $inExpressions = $stack.Count -gt 0 -and $stack[$stack.Count - 1] -eq "EXPRESSIONS"
