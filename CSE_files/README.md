@@ -12,6 +12,16 @@ This folder is the standalone working location for active automotive CFD-Post CS
 - `validate-cse-project.ps1` - local validation wrapper for this folder.
 - `test_fixtures\*.fixture` - intentionally bad alias-audit regression fixtures. They are not `.cse` files, so generic CSE discovery does not validate them accidentally.
 
+## Workbench Output Parameters (auto-exposed)
+
+`CW_8.cse` and `TW_7.cse` each emit a top-level `PARAMETERIZATION:` block that registers their objective + constraint aliases as CFD-Post **Workbench output parameters** (one `RESPONSE FIELD` per alias, `Method = Expression`). When the report runs inside a Workbench project (CFD-Post Results cell / Design Exploration) the aliases appear in the project **Parameter Set** automatically - no manual right-click "Use as Workbench Output Parameter" per expression. Deployed to the CFD PC **2026-06-16**; GUI-verified that the aliases register.
+
+- `CW_8.cse` exposes `A00`-`A20` (21 = objective + constraints/gates).
+- `TW_7.cse` exposes `B00`-`B17` and `B21`-`B26` (24 = objective + constraints/gates).
+- INFO trackers (`A21`+, `B18`-`B20`, `B27`+) and the `A90/A91` / `B90/B91` DoNotOptimize diagnostics are intentionally **not** exposed.
+- Selection rule = alias role token `OBJ`/`CON`/`GATE`. If you add a new objective/constraint alias in that range, add a matching `RESPONSE FIELD` whose name equals the alias EXPRESSIONS name. Output (result) expressions belong in CFD-Post; input parameters that drive the solve must be set in CFX-Pre instead.
+- `check-cse` / `validate-cse-project` recognize `RESPONSE FIELD:` as a CCL block opener (so block-balance stays correct). Live registration into the Parameter Set requires the Workbench context, not headless `-BaselineRun` batch. Mechanism + evidence: `plans\CSE_WB_RESPONSE_FIELDS_20260616.md`, `plans\ANSYS_LOCAL_RESOURCE_INDEX.md` ("Workbench Output Parameters (Response Fields)").
+
 ## Fast Validation
 
 Run this from the repo root or from `CSE_files`:
@@ -59,6 +69,8 @@ Use `test-vista-tf-cse.ps1` for `save\VistaTFCentrifugalCompressorReport.cse`; i
 ## Manual CFX-Post Loading
 
 Do not create new root-level copies of these files. If loading `CW_8.cse` or `TW_7.cse` manually outside repository automation, either set `AUTOMOTIVE_HELPERS_CSE` to the full path of `automotive_helpers.cse` or copy the helper into the CFX-Post working directory first.
+
+If the helper does not load, the post-readsession guard now **`die()`s immediately** with a clear `FATAL: automotive_helpers.cse did not load ...` message naming the fix (set `AUTOMOTIVE_HELPERS_CSE` or run from `CSE_files`), instead of continuing and failing later with an opaque `Undefined subroutine &CUEPost::sectionRow` parser error. Deployed 2026-06-16. A `Machine`-scope `AUTOMOTIVE_HELPERS_CSE` env var is set on the CFD PC; processes started before it was added (e.g. an already-open Workbench) must be relaunched to inherit it.
 
 Recommended manual environment value (resolve the path dynamically so it works regardless of where the repo is checked out):
 
