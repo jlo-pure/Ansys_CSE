@@ -72,8 +72,10 @@ parameter" without narrowing the guard under owner sign-off.
   Next time in that project's Parameter Set, confirm there is exactly one entry per A00–A20 and
   identify the extra ~2. If any are stray duplicates of our aliases, delete the manual ones
   (the CSE block is now the single source). Low priority; does not affect report/JSON output.
-- Validator cross-check (optional, not done): assert every `RESPONSE FIELD` "Expression Name"
-  matches a defined expression and that all OBJ/CON/GATE aliases are exposed (guards static-block
-  drift if an alias is later added/removed). The production files already exercise the open-token
-  change, so a reverted `Get-CclOpenToken` is caught by the real files.
+- **Validator cross-check — DONE** (branch `cse-wb-rf-parity-validator`). `Test-CseAliasHandoff`
+  now asserts, for any file that ships a RESPONSE FIELD block: every OBJ/CON/GATE alias is exposed,
+  no INFO/DoNotOptimize alias is, and each `RESPONSE FIELD`'s `Expression Name` matches both the
+  field name and a defined alias. Negative fixture `alias_audit_bad_response_field_parity.fixture`
+  pins all three sub-checks; full validator green; drift-tested against a CW_8 copy. (The production
+  files already exercise the `Get-CclOpenToken` open-token change, so a revert is also caught.)
 
