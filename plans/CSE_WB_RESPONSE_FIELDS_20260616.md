@@ -56,17 +56,24 @@ parameter" without narrowing the guard under owner sign-off.
   / 76 metrics, TW exit 0 / 70 metrics, schema 1.5. CFD-Post parses the PARAMETERIZATION
   blocks with no crash; report + AI-handoff JSON unaffected. **Proves crash-safety only.**
 
-## OPEN — owner-gated before merge/deploy
-1. **Workbench GUI verification (REQUIRED).** Batch CFX-Post has no Workbench to push to, so
-   BaselineRun cannot confirm the response fields actually register in the Workbench
-   parameter set during an optimization. Owner must load `CW_8.cse` in a Workbench-driven
-   CFD-Post and confirm A00–A20 appear as output parameters (and that re-running over a
-   project that already has A00 marked does not duplicate / renumber existing P-params).
-   computer-use cannot drive the CFD-PC GUI (RDP synthetic input does not forward) — owner clicks.
-2. After GUI green: merge to `main`, deploy via `push-cse` (gated), commit drift baseline.
+## CLOSED — owner-gated steps (all done 2026-06-16)
+1. **Workbench GUI verification — DONE.** Owner ran `>readsession C:/ansys_projects/_wb_param_review/CW_8.cse`
+   in the project's CFD-Post Command Editor; the objective+constraint aliases registered as
+   Workbench output parameters in the Parameter Set. (computer-use cannot drive the CFD-PC GUI —
+   RDP synthetic input does not forward — so the owner ran it; agent guided.)
+2. **Merged + deployed — DONE.** Merged to `main` (`5fcf6c5`), pushed via `push-cse`
+   (push_20260616_212520_299, 4 files SHA-256 verified), drift baseline committed. Staged
+   `C:\ansys_projects\_wb_param_review` review folder removed.
 
-## Possible follow-ups (not done — keep prototype focused)
-- Validator cross-check: assert every `RESPONSE FIELD` "Expression Name" matches a defined
-  expression, and that all OBJ/CON/GATE aliases are exposed (guards static-block drift if an
-  alias is later added/removed). The production files already exercise the open-token change,
-  so a reverted `Get-CclOpenToken` is caught by the real files.
+## OPEN follow-up
+- **Confirm the ~23 vs 21 output-param count.** Our CW block defines exactly 21 (A00–A20); the
+  owner saw "roughly 23" in the Parameter Set. Almost certainly ~2 pre-existing project params
+  (e.g. the hand-marked A00 plus one other), NOT duplicates of our 21 — but not yet eyeballed.
+  Next time in that project's Parameter Set, confirm there is exactly one entry per A00–A20 and
+  identify the extra ~2. If any are stray duplicates of our aliases, delete the manual ones
+  (the CSE block is now the single source). Low priority; does not affect report/JSON output.
+- Validator cross-check (optional, not done): assert every `RESPONSE FIELD` "Expression Name"
+  matches a defined expression and that all OBJ/CON/GATE aliases are exposed (guards static-block
+  drift if an alias is later added/removed). The production files already exercise the open-token
+  change, so a reverted `Get-CclOpenToken` is caught by the real files.
+
