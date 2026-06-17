@@ -59,6 +59,7 @@ function Test-CseAliasHandoff {
   $definitions = @{}
   $aliases = @()
   $aiMetrics = @()
+  $responseFields = New-Object System.Collections.Generic.List[object]
   $issues = New-Object System.Collections.Generic.List[string]
   $numWidth = 2   # alias numbers are 2 digits (Axx/Bxx); see out-of-range scan below
 
@@ -77,9 +78,24 @@ function Test-CseAliasHandoff {
     $openToken = $null
     if ($line -match '^\s*([A-Z][A-Z ]+):\s*$') { $openToken = $Matches[1] }
     elseif ($line -match '^\s*((?:COMMENT|TABLE|CHART|CONTOUR|POLYLINE|VIEW|LINE|RESPONSE FIELD):.+?)\s*$') { $openToken = ($Matches[1] -split ':')[0] }
-    if ($openToken) { [void]$stack.Add($openToken); continue }
+    if ($openToken) {
+      # Record each Workbench RESPONSE FIELD opener (the name after the colon) so the
+      # parity check below can confirm it tracks the optimizer alias set 1:1.
+      if ($openToken -eq "RESPONSE FIELD" -and $line -match '^\s*RESPONSE FIELD:\s*(.+?)\s*$') {
+        [void]$responseFields.Add([pscustomobject]@{ Line = $lineNo; Name = $Matches[1].Trim(); ExprName = $null })
+      }
+      [void]$stack.Add($openToken); continue
+    }
 
     $inExpressions = $stack.Count -gt 0 -and $stack[$stack.Count - 1] -eq "EXPRESSIONS"
+
+    # Inside a RESPONSE FIELD block, capture its `Expression Name = <alias>` so parity
+    # can assert the field keys on its own name (how CFD-Post names the output param).
+    if ($responseFields.Count -gt 0 -and $stack.Count -gt 0 -and $stack[$stack.Count - 1] -eq "RESPONSE FIELD" `
+        -and $line -match '^\s*Expression Name\s*=\s*(.+?)\s*$') {
+      $responseFields[$responseFields.Count - 1].ExprName = $Matches[1].Trim()
+      continue
+    }
 
     if ($inExpressions -and $line -match '^\s{2,}([^=!#>][^=]*?)\s*=\s*(.+?)\s*$') {
       $name = $Matches[1].Trim()
@@ -150,6 +166,57 @@ function Test-CseAliasHandoff {
   foreach ($metric in $aiMetrics) {
     if (-not $definitions.ContainsKey($metric.Expression)) {
       [void]$issues.Add("$Path line $($metric.Line): aiMetric '$($metric.Metric)' references undefined expression '$($metric.Expression)'")
+    }
+  }
+
+  # Workbench response-field parity (WB-RF). Only enforced when the file actually ships a
+  # PARAMETERIZATION/RESPONSE FIELD block, so fixtures and the helper (no block) are exempt.
+  # Guards static-block drift: every OBJ/CON/GATE optimizer alias must be exposed as a
+  # Workbench response field, no INFO/DoNotOptimize alias may be, and each response field
+  # must name a real alias via a matching `Expression Name`. The role token is the 3rd
+  # whitespace field of the alias name (e.g. "A07 CW CON ..." -> CON). The objective+
+  # constraint aliases are the optimization-relevant set DesignXplorer/optiSLang read back;
+  # INFO trackers are deliberately not exposed. Handoff: CSE_WB_RESPONSE_FIELDS_20260616.
+  if ($responseFields.Count -gt 0) {
+    $exposed = @{}
+    foreach ($rf in $responseFields) {
+      if ($exposed.ContainsKey($rf.Name)) {
+        [void]$issues.Add("$Path line $($rf.Line): duplicate RESPONSE FIELD '$($rf.Name)'")
+      }
+      else {
+        $exposed[$rf.Name] = $rf.Line
+      }
+    }
+    $aliasByName = @{}
+    foreach ($a in $aliases) { $aliasByName[$a.Name] = $a }
+
+    foreach ($rf in $responseFields) {
+      if (-not $aliasByName.ContainsKey($rf.Name)) {
+        [void]$issues.Add("$Path line $($rf.Line): RESPONSE FIELD '$($rf.Name)' does not match any $Prefix optimizer alias")
+      }
+      if ($null -eq $rf.ExprName) {
+        [void]$issues.Add("$Path line $($rf.Line): RESPONSE FIELD '$($rf.Name)' is missing its 'Expression Name' line")
+      }
+      elseif ($rf.ExprName -ne $rf.Name) {
+        [void]$issues.Add("$Path line $($rf.Line): RESPONSE FIELD '$($rf.Name)' Expression Name '$($rf.ExprName)' does not match the field name")
+      }
+    }
+
+    foreach ($a in $aliases) {
+      $tokens = $a.Name -split '\s+'
+      if ($tokens.Count -lt 3) { continue }
+      $role = $tokens[2]
+      $isExposed = $exposed.ContainsKey($a.Name)
+      if ($role -eq "OBJ" -or $role -eq "CON" -or $role -eq "GATE") {
+        if (-not $isExposed) {
+          [void]$issues.Add("$Path line $($a.Line): $role alias '$($a.Name)' is not exposed as a Workbench response field")
+        }
+      }
+      elseif ($role -eq "INFO") {
+        if ($isExposed) {
+          [void]$issues.Add("$Path line $($a.Line): INFO alias '$($a.Name)' must not be exposed as a Workbench response field")
+        }
+      }
     }
   }
 
@@ -419,6 +486,15 @@ if (-not $SkipAliasFixtureTests) {
       -Path (Join-Path $fixtureRoot "alias_audit_bad_single_digit.fixture") `
       -Prefix "A" `
       -ExpectedPatterns @("alias number out of audited 2-digit range")
+    # WB-RF parity: a missing OBJ/CON/GATE exposure, an exposed INFO, and a response
+    # field with no backing alias must each be reported (guards static-block drift).
+    Invoke-CseAliasAuditExpectedFailure `
+      -Path (Join-Path $fixtureRoot "alias_audit_bad_response_field_parity.fixture") `
+      -Prefix "A" `
+      -ExpectedPatterns @(
+        "CON alias 'A01 CW CON Second' is not exposed as a Workbench response field",
+        "INFO alias 'A02 CW INFO Third' must not be exposed as a Workbench response field",
+        "RESPONSE FIELD 'A09 CW CON Phantom' does not match any A optimizer alias")
     Invoke-CseAliasAuditExpectedPass `
       -Path (Join-Path $fixtureRoot "alias_audit_ok_3digit_cell.fixture") `
       -Prefix "A"

@@ -1,0 +1,26 @@
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      Fixture Target One = 1 []
+      Fixture Target Two = 2 []
+      Fixture Target Three = 3 []
+      A00 CW OBJ First  = Fixture Target One
+      A01 CW CON Second = Fixture Target Two
+      A02 CW INFO Third = Fixture Target Three
+    END
+  END
+END
+PARAMETERIZATION:
+  RESPONSE FIELD:A00 CW OBJ First
+    Expression Name = A00 CW OBJ First
+    Method = Expression
+  END
+  RESPONSE FIELD:A02 CW INFO Third
+    Expression Name = A02 CW INFO Third
+    Method = Expression
+  END
+  RESPONSE FIELD:A09 CW CON Phantom
+    Expression Name = A09 CW CON Phantom
+    Method = Expression
+  END
+END
