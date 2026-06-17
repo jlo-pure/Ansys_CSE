@@ -16,6 +16,33 @@ C:\AI_projects\Ansys_CSE\scratch\resources_text
 
 If a needed PDF is not yet extracted, use the bundled workspace Python and `pypdf` to extract only that manual into `scratch\resources_text`.
 
+## Left / CFD PC mirror (air-gapped host)
+
+The same full Ansys 2023 R1 manual set (245 PDFs, ~2.4 GB) is mirrored on the left / CFD PC (`cfd`) at:
+
+```text
+C:\ai_left_pc\ansys_help_pdfs
+```
+
+Read these directly when working **on the air-gapped CFD host**, where the Right-PC `resources\` path is not reachable. Filenames are identical to the High-Value table below, so every `resources\<name>.pdf` maps to `C:\ai_left_pc\ansys_help_pdfs\<name>.pdf` on that box. Open over SSH, e.g.:
+
+```powershell
+ssh cfd "powershell -NoProfile -Command \"Start-Process 'C:\ai_left_pc\ansys_help_pdfs\Ansys_CFD-Post_Users_Guide.pdf'\""
+```
+
+Most relevant to this project (all present at that location):
+
+| Topic | Manual (under `C:\ai_left_pc\ansys_help_pdfs\`) |
+| --- | --- |
+| CFX-Post CEL / CCL / session behavior, expression `PARAMETERIZATION` (Workbench response fields) | `Ansys_CFD-Post_Users_Guide.pdf` |
+| CEL reducers (`areaAve`, `massFlowAve`, `maxVal`, ...) | `Ansys_CFX_Reference_Guide.pdf` |
+| Vista TF variables, de Haller, incidence, angle sign conventions | `Ansys_TurboSystem_Users_Guide.pdf` |
+| TurboGrid mesh sizing, boundary layer, y+ | `Ansys_TurboGrid_Users_Guide.pdf`, `Ansys_TurboGrid_Reference_Guide.pdf` |
+| CFX solver modeling / turbulence / wall treatment | `Ansys_CFX-Solver_Modeling_Guide.pdf`, `Ansys_CFX-Solver_Theory_Guide.pdf` |
+| Workbench output parameters, journals, design-point updates | `Workbench_Scripting_Guide.pdf`, `Workbench_Users_Guide.pdf` |
+| DOE / RSO optimization | `DesignXplorer_Users_Guide.pdf`, `DesignXplorer_Optimization_Tutorials_2023_R1.pdf` |
+| optiSLang optimization / robustness | `optiSLang_Users_Guide.pdf`, `optiSLang_Tutorials.pdf` |
+
 ## High-Value Manuals
 
 | Question | Start Here | Why It Matters |

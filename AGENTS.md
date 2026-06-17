@@ -13,6 +13,8 @@ plans/VISTA_TF_AVAILABLE_VARIABLES.md
 README.md
 ```
 
+Ansys manuals: the full 2023 R1 PDF set (245 manuals) lives at `C:\AI_projects\Ansys_CSE\resources` on the Right PC and is mirrored on the left / CFD PC at `C:\ai_left_pc\ansys_help_pdfs` for on-box reference while air-gapped. See `plans/ANSYS_LOCAL_RESOURCE_INDEX.md` for the high-value manual map (CFD-Post CCL, Workbench parameters/journals, DesignXplorer/optiSLang, Vista TF, TurboGrid).
+
 ## Current Scope
 
 - Work only in the Codex-owned branch unless the user explicitly says otherwise.
