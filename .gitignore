@@ -36,6 +36,7 @@ __pycache__/
 # Local/editor noise
 .vs/
 .vscode/
+.claude/
 *.tmp
 *.log
 *.bak
