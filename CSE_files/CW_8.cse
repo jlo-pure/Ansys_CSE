@@ -1183,6 +1183,13 @@ COMMENT:Spanwise Charts
   the wheel is adding energy unevenly. Large span gradients in Pt at TE \
   will produce non-uniform inflow to any downstream diffuser and reduce \
   overall stage efficiency.</p> \
+  <p><b>Flow angle at LE/TE</b>: the spanwise distribution of flow angle \
+  should track the local blade metal angle. A large mismatch at either end \
+  (hub or shroud) signals incidence/off-design operation, tip leakage, or a \
+  blade-pitch/twist error at that span.</p> \
+  <p><b>Cm (meridional velocity) at TE</b>: a flat profile is the target. A \
+  hub-to-shroud Cm gradient means the flow area distribution does not match \
+  the local loading - check diffuser inlet incidence and throat areas.</p> \
   <p><i>If no chart follows below, this optional section was skipped - see "Optional sections skipped" in Auto-Diagnosis.</i></p>
 END
 
@@ -1192,6 +1199,9 @@ END
 !safeOptionalReportStep("spanwise entropy LE", sub { spanwiseChart( "Spanwise Plot of Entropy", "at LE", $locStreamLE, 25, "Static Entropy", "s", "mass" ); });
 !safeOptionalReportStep("spanwise entropy TE", sub { spanwiseChart( "Spanwise Plot of Entropy", "at TE", $locStreamTE, 25, "Static Entropy", "s", "mass" ); });
 !safeOptionalReportStep("spanwise Pt TE", sub { spanwiseChart( "Spanwise Plot of Pt", "at TE", $locStreamTE, 25, "Total Pressure in Stn Frame", "Pt", "mass" ); });
+!safeOptionalReportStep("spanwise flow angle LE", sub { spanwiseChart( "Spanwise Plot of Flow Angle", "at LE", $locStreamLE, 25, "Velocity Flow Angle", "Flow Angle (deg)", "area" ); });
+!safeOptionalReportStep("spanwise flow angle TE", sub { spanwiseChart( "Spanwise Plot of Flow Angle", "at TE", $locStreamTE, 25, "Velocity Flow Angle", "Flow Angle (deg)", "area" ); });
+!safeOptionalReportStep("spanwise Cm TE", sub { spanwiseChart( "Spanwise Plot of Meridional Velocity", "at TE", $locStreamTE, 25, "Velocity Meridional", "Cm", "area" ); });
 
 
 #### =======================================================================
