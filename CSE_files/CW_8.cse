@@ -1804,10 +1804,42 @@ END
 !     $yplus_max_region = $yr;
 !   }
 ! }
-! my $yplus_mesh_advice = ($yplus_avg > 0 && $yplus_avg < 30.0 && $yplus_max > 300.0) ? "mixed: increase nominal first-layer y+ but locally refine the max-y+ wall region" :
-!                         ($yplus_avg > 0 && $yplus_avg < 30.0) ? "increase nominal first-layer height for high-Re k-e screening" :
-!                         ($yplus_max > 300.0) ? "locally refine the max-y+ wall region before DOE" :
-!                                                "wall-function y+ range is acceptable for high-Re k-e screening";
+! # Model-aware mesh advice must follow the same turbulence-model selection as
+! # the authoritative DOE gate.  Never recommend increasing first-layer height
+! # to an SST case simply because its average y+ is below the k-e wall band.
+! my $yplus_mesh_advice;
+! if ($yplus_avg <= 0 && $yplus_max <= 0) {
+!   $yplus_mesh_advice = "y+ was not extracted; verify wall locators and rerun the report before DOE";
+! }
+! elsif ($turbModel eq "sst") {
+!   if ($yplus_max > 2.0 && $yplus_avg > 1.0) {
+!     $yplus_mesh_advice = "modestly reduce nominal first-layer height toward average y+ <= 1 and locally refine the $yplus_max_region wall region for wall-resolved SST; verify y+ max <= 2 before DOE";
+!   }
+!   elsif ($yplus_max > 2.0) {
+!     $yplus_mesh_advice = "preserve nominal first-layer height and locally refine the $yplus_max_region wall region for wall-resolved SST; verify y+ max <= 2 before DOE";
+!   }
+!   else {
+!     $yplus_mesh_advice = "wall-resolved SST y+ screening passes; preserve the near-wall mesh and verify distribution on promoted candidates";
+!   }
+! }
+! elsif ($yplus_avg < 30.0 && $yplus_max > 300.0) {
+!   $yplus_mesh_advice = "mixed high-Re k-e mismatch: increase nominal first-layer height while locally refining the $yplus_max_region max-y+ region";
+! }
+! elsif ($yplus_avg < 30.0) {
+!   $yplus_mesh_advice = "increase nominal first-layer height for high-Re k-e screening";
+! }
+! elsif ($yplus_avg > 150.0 && $yplus_max > 300.0) {
+!   $yplus_mesh_advice = "reduce nominal first-layer height and locally refine the $yplus_max_region max-y+ region for high-Re k-e screening";
+! }
+! elsif ($yplus_avg > 150.0) {
+!   $yplus_mesh_advice = "reduce nominal first-layer height to bring high-Re k-e average y+ into the 30-150 band";
+! }
+! elsif ($yplus_max > 300.0) {
+!   $yplus_mesh_advice = "locally refine the $yplus_max_region max-y+ region before high-Re k-e DOE";
+! }
+! else {
+!   $yplus_mesh_advice = "wall-function y+ range is acceptable for high-Re k-e screening";
+! }
 ! my $gate_caution_power = $gate_v_power > 0.025 ? 1 : 0;
 ! my $gate_caution_mass  = $gate_v_mass  > 0.030 ? 1 : 0;
 ! my $gate_caution_roth  = $gate_v_roth  > 0.020 ? 1 : 0;
