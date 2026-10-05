@@ -1,0 +1,9 @@
+{
+  "A0_baseline": {"top": {}},
+  "B1_maxexp13": {"top": {"Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.3"}},
+  "C1_n24_exp13": {"top": {"Hub Boundary Layer Number Of Elements": "24", "Shroud Boundary Layer Number Of Elements": "24", "Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.3"}},
+  "C2_n32_exp12": {"top": {"Hub Boundary Layer Number Of Elements": "32", "Shroud Boundary Layer Number Of Elements": "32", "Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.2"}},
+  "D1_n24_gsf07": {"top": {"Global Size Factor": "0.7", "Hub Boundary Layer Number Of Elements": "24", "Shroud Boundary Layer Number Of Elements": "24", "Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.3"}},
+  "E1_n24_yplus10": {"top": {"Hub Vertex YPlus": "1.0", "Shroud Vertex YPlus": "1.0", "Shroud Tip Vertex YPlus": "1.0", "Hub Boundary Layer Number Of Elements": "24", "Shroud Boundary Layer Number Of Elements": "24", "Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.3"}},
+  "F1_n24_hubtip_exp13": {"top": {"Hub Boundary Layer Number Of Elements": "24", "Shroud Boundary Layer Number Of Elements": "24", "Target Maximum Expansion Rate Enabled": "On", "Target Maximum Expansion Rate": "1.3"}, "blade": {"ATM Hub Tip Maximum Expansion Rate Enabled": "On"}}
+}
