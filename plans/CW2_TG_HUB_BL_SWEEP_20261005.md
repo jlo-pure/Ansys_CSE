@@ -79,3 +79,13 @@ Coordinates in metres, axis Z; mesh bounding box r 6.8-54.1 mm, z -47.4..0 mm (a
 
 So the 0.977 skewness / 2 deg / 178 deg hotspot is the TE-cutoff x shroud corner, which is why TE cutoff factor and shroud-tip
 element counts move it only the wrong way or not at all.
+
+### Geometry confirmation (profile points in the state, `tools/extract-tg-profile-points.py`; shroud/hub from the mesh node envelope)
+
+- All four trailing-edge lines (Blade 1 and Blade 2, "Trailing Edge" and "Trailing Edge 2") sit at one radius, r = 39.254 mm,
+  running axially from z = 0 (shroud) to z = -7.83 mm (hub). The hotspot ring (r = 39.266-39.281 mm) is 12-27 um downstream of
+  that line, and the worst cell (theta 76.7 deg, z ~ 0) is about 1.4 deg (~1 mm) off Blade 2's TE-2 edge (theta 78.1 deg at the
+  shroud). The ring theta range 35-88 deg covers both blades' TE (Blade 1 at 47-56 deg, Blade 2 at 72-81 deg).
+- The TE is blunt: the two TE lines are 3.2 deg apart at the shroud (~2.2 mm) and ~1.0 deg at z = -7.83 mm (~0.7 mm).
+- The shroud wall is flat (z = 0) from about r = 38 mm outward and the TE line meets it at ~90 deg, so the hotspot is the
+  blunt-TE x flat-shroud corner. The first wall layer is ~0.8 um against a 2.2 mm TE face.
