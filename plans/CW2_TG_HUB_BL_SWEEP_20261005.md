@@ -61,3 +61,21 @@ error in the live session (hub layer visibility / highlight) to find which hub-t
 - Blade shroud-tip element counts (LE/TE, with override on) round-trip in the state but give a mesh identical to baseline, same
   as the CW1 finding. Global shroud-tip element count (32) is overwritten back to 24, and LE cutoff split 1.5 changes nothing.
 - Neither family fixes the 0.977 skewness / 2 deg / 178 deg hotspot; it needs a geometry/topology change at that corner, not these controls.
+
+## Hotspot location (saved DP25 state, 969,120 hexes; `tools/run-cw2-tg-hotspot.py` + `tools/analyze-cw2-mesh-hotspot.py`)
+
+Method: regenerate the saved state headlessly, export CGNS (`savemesh ... solver = cgns`; ADF format, read with VTK), compute
+per-hex face angles and edge-length ratio. Validation vs TurboGrid ALL-domain stats: min face angle 2.0815 vs 2.0815 deg, max
+face angle 177.7228 vs 177.7229 deg, hex count identical; edge-length ratio 4493 vs 4472 (slightly different definition).
+Coordinates in metres, axis Z; mesh bounding box r 6.8-54.1 mm, z -47.4..0 mm (axial inlet at z=-47, radial exit at z~0).
+
+- Worst face-angle cell (2.08 / 177.72 deg, skewness hotspot): centroid (9.03, 38.22, -0.003) mm, r = 39.28 mm (74% of the
+  52.9 mm exit radius), theta 76.7 deg, on the z = 0 plane (shroud side).
+- The 200 worst face-angle cells all lie on a thin constant-radius ring r = 39.266-39.281 mm, z from -3.4 mm to 0, theta
+  35-88 deg (about one 51.4 deg pitch). That is the blade trailing-edge cutoff plane meeting the shroud wall; the node count
+  also spikes there (about 23% of all nodes lie in the 39-40 mm radius bin).
+- Worst edge-length ratio (4493): shroud wall at the outlet end, r = 52.8 mm (99.8% of r max), z ~ 0, theta ~70 deg. This is the
+  y+ 0.8 first layer against the long outlet-extension cells, so it is expected, not a defect.
+
+So the 0.977 skewness / 2 deg / 178 deg hotspot is the TE-cutoff x shroud corner, which is why TE cutoff factor and shroud-tip
+element counts move it only the wrong way or not at all.
