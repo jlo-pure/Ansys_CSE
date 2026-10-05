@@ -40,6 +40,8 @@ READBACK = [
     "Hub Vertex YPlus",
     "Shroud Vertex YPlus",
     "TE Cutoff Edge Split Factor",
+    "LE Cutoff Edge Split Factor",
+    "Number Of Shroud Tip Elements",
     "Target Maximum Expansion Rate",
     "Target Maximum Expansion Rate Enabled",
     "Reynolds Number",

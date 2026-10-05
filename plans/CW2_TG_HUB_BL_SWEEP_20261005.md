@@ -42,3 +42,22 @@ the first query after `readstate`.
 Use B1 (max expansion 1.3) only if the extra 450k elements are acceptable; target the local hotspot via TE cutoff edge split
 factor / shroud-tip element controls (see `plans/CW1_YPLUS_HEADLESS_CLOSED_LOOP_20260829.md`), and reproduce the GUI hub layer
 error in the live session (hub layer visibility / highlight) to find which hub-tip or TE control triggers it.
+
+## Sweep 2: TE cutoff and shroud-tip controls (same base state, `sweep4`, `config/cw2-tg-sweep-variants-te-tip.json`)
+
+| Variant | Change | Elements | Max skew | Min orth deg | Min face deg | Max face deg | Skew bad % |
+|---|---|---|---|---|---|---|---|
+| A0 | saved state (TE 1.2) | 969,120 | 0.977 | 4.43 | 2.08 | 177.72 | 0.0487 |
+| T0 | TE split 1.0 | 950,232 | 0.978 | 4.24 | 1.98 | 177.80 | 0.0513 |
+| T1 | TE split 1.6 | 1,105,576 | 0.983 | 3.53 | 1.49 | 178.42 | 0.0441 |
+| T2 | TE split 2.0 | 1,189,462 | 0.983 | 3.59 | 1.51 | 178.43 | 0.0463 |
+| T3 | TE split 2.5 | 1,324,918 | 0.986 | 3.17 | 1.26 | 178.73 | 0.0368 |
+| S1/S2/S4/S3/L1 | TE tip 4 / 6, LE+TE tip 4, tip elements 32, LE split 1.5 | 969,120 | 0.977 | 4.43 | 2.08 | 177.72 | 0.0487 |
+| X1 / X2 | T1 + TE tip 4 / T2 + TE tip 6 | = T1 / = T2 | | | | | |
+
+- TE cutoff split is the only active control. Raising it makes the worst cells worse (min face angle 2.08 -> 1.26 deg at 2.5,
+  max skewness up) for a small drop in the skew-bad fraction and +14..+37% elements; the saved 1.2 is already near the best for
+  worst-cell metrics. 1.0 is slightly worse.
+- Blade shroud-tip element counts (LE/TE, with override on) round-trip in the state but give a mesh identical to baseline, same
+  as the CW1 finding. Global shroud-tip element count (32) is overwritten back to 24, and LE cutoff split 1.5 changes nothing.
+- Neither family fixes the 0.977 skewness / 2 deg / 178 deg hotspot; it needs a geometry/topology change at that corner, not these controls.

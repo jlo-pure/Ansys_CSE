@@ -1,0 +1,13 @@
+{
+  "T0_te10": {"top": {"TE Cutoff Edge Split Factor": "1.0"}},
+  "T1_te16": {"top": {"TE Cutoff Edge Split Factor": "1.6"}},
+  "T2_te20": {"top": {"TE Cutoff Edge Split Factor": "2.0"}},
+  "T3_te25": {"top": {"TE Cutoff Edge Split Factor": "2.5"}},
+  "S1_teTip4": {"top": {}, "blade": {"Override Shroud Tip Element Count Calculation": "true", "Number Of Trailing Edge Shroud Tip Elements": "4"}},
+  "S2_teTip6": {"top": {}, "blade": {"Override Shroud Tip Element Count Calculation": "true", "Number Of Trailing Edge Shroud Tip Elements": "6"}},
+  "S3_tipEl32": {"top": {"Number Of Shroud Tip Elements": "32"}},
+  "S4_leteTip4": {"top": {}, "blade": {"Override Shroud Tip Element Count Calculation": "true", "Number Of Leading Edge Shroud Tip Elements": "4", "Number Of Trailing Edge Shroud Tip Elements": "4"}},
+  "X1_te16_teTip4": {"top": {"TE Cutoff Edge Split Factor": "1.6"}, "blade": {"Override Shroud Tip Element Count Calculation": "true", "Number Of Trailing Edge Shroud Tip Elements": "4"}},
+  "X2_te20_teTip6": {"top": {"TE Cutoff Edge Split Factor": "2.0"}, "blade": {"Override Shroud Tip Element Count Calculation": "true", "Number Of Trailing Edge Shroud Tip Elements": "6"}},
+  "L1_le15": {"top": {"LE Cutoff Edge Split Factor": "1.5"}}
+}
